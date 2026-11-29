@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claim 3, pulled apart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0f; --tray: #161618; --card: #1d1d20; --line: rgba(255,255,255,.06);
+    --text: #ededee; --muted: #9a9aa0; --faint: #66666c;
+    --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 14px/1.55 Inter, -apple-system, system-ui, sans-serif; letter-spacing: -0.01em; }
+  main { max-width: 1240px; margin: 0 auto; padding: 64px 32px 140px; }
+  h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.03em; margin: 10px 0 12px; }
+  h2 { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 6px; }
+  p { color: var(--muted); max-width: 720px; margin: 0 0 10px; }
+  .meta { font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+  section { padding: 56px 0 8px; border-top: 1px solid var(--line); margin-top: 48px; }
+  section:first-of-type { border-top: 0; margin-top: 24px; }
+  .ask { color: #c9d6ff; background: rgba(122,162,255,.06); border-radius: 10px; padding: 10px 14px; display: inline-block; margin: 6px 0 22px; font-size: 13.5px; }
+  .row3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .col .lbl { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px 4px; }
+  .col .lbl b { font-family: var(--mono); font-size: 12px; color: var(--faint); font-weight: 400; }
+  .col .lbl span { font-size: 13.5px; font-weight: 500; }
+  .col .sub { font-size: 12px; color: var(--faint); margin: 10px 4px 0; line-height: 1.45; }
+
+  /* the shared component: a tray holding a card of activity rows */
+  .tray { background: var(--tray); border-radius: 22px; padding: 6px; box-shadow: 0 0 0 1px var(--line), 0 12px 32px -12px rgba(0,0,0,.6); }
+  .tray-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px 10px; }
+  .tray-head .t { font-size: 14px; font-weight: 600; letter-spacing: -0.025em; }
+  .tray-head .c { font-size: 11px; color: var(--muted); background: rgba(255,255,255,.05); padding: 2px 8px; border-radius: 99px; }
+  .card { background: var(--card); border-radius: 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,.04); padding: 4px 0; }
+  .r { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+  .r + .r { box-shadow: 0 -1px 0 var(--line); }
+  .lead { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 8px; }
+  .body { flex: 1; min-width: 0; }
+  .ti { font-size: 12.5px; font-weight: 600; letter-spacing: -0.025em; color: var(--text); }
+  .de { font-size: 12px; letter-spacing: -0.02em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .right { display: flex; align-items: center; gap: 10px; flex: none; }
+  .btn { font: 500 11.5px/1 Inter; letter-spacing: -0.02em; padding: 6px 10px; border-radius: 8px; border: 0; background: rgba(255,255,255,.08); color: var(--text); cursor: pointer; }
+  .tm { font-size: 11px; color: var(--faint); }
+  svg { display: block; }
+
+  /* data glyphs */
+  .dots { display: grid; grid-template-columns: repeat(7, 4px); gap: 2px; }
+  .dots i { width: 4px; height: 4px; border-radius: 1px; background: rgba(255,255,255,.12); }
+  .steps { display: flex; align-items: center; gap: 3px; }
+  .steps i { width: 6px; height: 6px; border-radius: 9px; background: rgba(255,255,255,.14); }
+  .steps i.l { width: 8px; height: 2px; border-radius: 1px; }
+  .bars { display: flex; align-items: end; gap: 2px; height: 16px; }
+  .bars i { width: 3px; border-radius: 1px; background: rgba(255,255,255,.16); }
+  .foot { display: flex; justify-content: space-between; align-items: center; padding: 10px 8px 4px 14px; }
+  .foot span { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .foot span i { width: 6px; height: 6px; border-radius: 9px; display: block; }
+  .pbtn { font: 500 12px/1 Inter; letter-spacing: -0.02em; padding: 8px 12px; border-radius: 10px; border: 0; cursor: pointer; }
+  .footnote { margin-top: 64px; font-size: 12.5px; color: var(--faint); max-width: 720px; }
+</style>
+</head>
+<body>
+<main>
+<span class="meta">Claim 3, pulled apart · four separate questions</span>
+<h1>Four questions instead of one claim</h1>
+<p>You were right. Claim 3 bundled four separate ideas together. Here each one gets its own test. Every test uses the same small activity card, in dark mode, with the same content. Only the one thing named in each section changes.</p>
+<p>Answer one, some or none. "B, but…" is the best kind of answer.</p>
+
+<section id="q1">
+  <span class="meta">Question 1 · how much colour</span>
+  <h2>Where does colour live?</h2>
+  <p>Same rows and the same three statuses. The only change is how much of the card is allowed to have colour.</p>
+  <div class="ask">Which one feels most like a tool you'd trust?</div>
+  <div class="row3" data-test="amount"></div>
+</section>
+
+<section id="q2">
+  <span class="meta">Question 2 · how strong the colour is</span>
+  <h2>When status colour shows up, how loud is it?</h2>
+  <p>To make the difference visible, all three use the most colourful layout from question 1. This isn't a vote for that layout. Only the strength of the status colours changes.</p>
+  <div class="ask">Which one is calmest without feeling washed out?</div>
+  <div class="row3" data-test="strength"></div>
+</section>
+
+<section id="q3">
+  <span class="meta">Question 3 · numbers</span>
+  <h2>How should numbers, timings and file names be set?</h2>
+  <p>Watch the right-hand column and the second line of each row. Proportional numbers shift width as they change. Tabular numbers keep the same width. Mono sets the data apart as a "fact" voice.</p>
+  <div class="ask">Which one reads most naturally? Is any of them fussy?</div>
+  <div class="row3" data-test="numbers"></div>
+</section>
+
+<section id="q4">
+  <span class="meta">Question 4 · status visuals and icons</span>
+  <h2>Icons, status pictures, or both?</h2>
+  <p>You said you like visual illustrations of status, "but not necessarily in place of icons". So the middle option is my own idea for that: the icon says <em>what</em> it is, and a small picture on the right says <em>how far along</em> it is.</p>
+  <div class="ask">Which one tells you the most at a glance?</div>
+  <div class="row3" data-test="glyphs"></div>
+</section>
+
+<section id="q5">
+  <span class="meta">Follow-up 5 · from your answer to question 1</span>
+  <h2>If colour stays off buttons, how does the main action stand out?</h2>
+  <p>You picked "status only", and that included a grey Retry button. Something I noticed in your bookmarks: nearly every primary button is <em>ink-coloured</em>, not brand-coloured. "Run pipeline", "Run plan" and "Create Device Key" are black on light screens. "Save rule" and "Done" are white on dark ones. Only the OTP is blue. This card now has a footer with one main action.</p>
+  <div class="ask">Which main button feels right next to "status only" colour?</div>
+  <div class="row3" data-test="primary"></div>
+</section>
+
+<section id="q6">
+  <span class="meta">Follow-up 6 · from "B, but used with restraint"</span>
+  <h2>When does a row earn its status picture?</h2>
+  <p>Status always shows as a small dot on the icon, so nothing is lost when the picture is missing. The only change is which rows get the progress picture.</p>
+  <div class="ask">Which one is "with restraint" the way you meant it?</div>
+  <div class="row3" data-test="restraint"></div>
+</section>
+
+<p class="footnote">Everything not under test stays fixed on every card: the tray holding a card (claim 5), the small, tight type (claim 4) and the dark default. The numbers tick live in question 3 so you can see the jitter.</p>
+</main>
+
+<script>
+const ICON = {
+  check:  '<path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  x:      '<path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+  spin:   '<circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="1.6"/><path d="M8 2.5a5.5 5.5 0 0 1 5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 8 8" to="360 8 8" dur="0.9s" repeatCount="indefinite"/></path>',
+  flask:  '<path d="M6 2.5h4M6.5 2.5v4L3.2 12a1 1 0 0 0 .9 1.5h7.8a1 1 0 0 0 .9-1.5L9.5 6.5v-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
+  rocket: '<path d="M9.5 2.5c2 0 4 2 4 4L9 11l-4-4 4.5-4.5zM5 7l-2 .5L2 9.5l3 .5M9 11l-.5 2-2 1-.5-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
+  merge:  '<circle cx="4.5" cy="3.5" r="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="4.5" cy="12.5" r="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="11.5" cy="8" r="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4.5 5v6M4.5 5c0 2.5 2.5 3 5.5 3" fill="none" stroke="currentColor" stroke-width="1.4"/>'
+};
+const svg = (k, s=16) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16">${ICON[k]}</svg>`;
+
+const VIVID = { ok:'#30d158', bad:'#ff453a', run:'#ffb020', act:'#4c82ff' };
+const SOFT  = { ok:'#4cc38a', bad:'#e5615a', run:'#d9a24a', act:'#6f93f0' };
+const PASTEL= { ok:'#8fcfa8', bad:'#e39a95', run:'#dcc08a', act:'#9fb4ea' };
+
+// the three rows, shared by every variant
+const ROWS = [
+  { kind:'ok',  icon:'flask',  status:'check', title:'Tests passed',  detail:['142 of 142 in ', {n:'1m 12s'}], right:{n:'2m ago'}, glyph:'dots', fill:1 },
+  { kind:'bad', icon:'rocket', status:'x',     title:'Deploy failed', detail:['Migration timed out after ', {n:'30s'}], right:{n:'4m ago'}, glyph:'steps', fill:.6, action:'Retry' },
+  { kind:'run', icon:'merge',  status:'spin',  title:'Merging PR #482', detail:[{p:'fix/checkout-flake'}, ' → ', {p:'main'}], right:{n:'0:41', live:true}, glyph:'bars', fill:.55 },
+];
+
+function glyph(type, fill, col, dim) {
+  if (type === 'dots') { let h=''; for (let i=0;i<21;i++) h += `<i style="${i < Math.round(21*fill) ? `background:${col}` : ''}"></i>`; return `<div class="dots">${h}</div>`; }
+  if (type === 'steps') { const n=5, on=Math.round(n*fill); let h=''; for (let i=0;i<n;i++){ const c = i<on-1 ? col : i===on-1 ? col : ''; h += `<i style="${c?`background:${c}`:''}"></i>`; if(i<n-1) h+=`<i class="l" style="${i<on-1?`background:${dim}`:''}"></i>`; } return `<div class="steps">${h}</div>`; }
+  if (type === 'bars') { const hs=[7,10,6,12,9,14,11,16]; return `<div class="bars">${hs.map((v,i)=>`<i style="height:${v}px;${i < Math.round(hs.length*fill) ? `background:${col}` : ''}"></i>`).join('')}</div>`; }
+}
+
+function detailHTML(parts, numStyle) {
+  return parts.map(p => {
+    if (typeof p === 'string') return p;
+    const t = p.n || p.p;
+    if (numStyle === 'mono') return `<span style="font-family:var(--mono);font-size:11px;letter-spacing:-0.02em">${t}</span>`;
+    if (numStyle === 'tabular') return `<span style="font-variant-numeric:tabular-nums">${t}</span>`;
+    return t;
+  }).join('');
+}
+
+function card(opts) {
+  const pal = opts.pal || SOFT;
+  const rows = ROWS.map(r => {
+    const col = pal[r.kind];
+    let lead, extra = '';
+    const tint = (c, a) => c + Math.round(a*255).toString(16).padStart(2,'0');
+    // leading element
+    if (opts.lead === 'statusIcon') lead = `<div class="lead" style="color:${col}">${svg(r.status)}</div>`;
+    else if (opts.lead === 'neutralIcon') lead = `<div class="lead" style="background:rgba(255,255,255,.05);color:#b8b8bd">${svg(r.icon)}</div>`;
+    else if (opts.lead === 'tintedIcon') lead = `<div class="lead" style="background:${tint(col,.14)};color:${col}">${svg(r.icon)}</div>`;
+    else if (opts.lead === 'iconWithStatus') lead = `<div class="lead" style="position:relative;background:rgba(255,255,255,.05);color:#b8b8bd">${svg(r.icon)}<span style="position:absolute;right:-2px;bottom:-2px;width:9px;height:9px;border-radius:9px;background:${col};box-shadow:0 0 0 2px var(--card)"></span></div>`;
+    else if (opts.lead === 'glyph') lead = `<div class="lead" style="width:44px;justify-items:start">${glyph(r.glyph, r.fill, col, tint(col,.5))}</div>`;
+
+    const rule = opts.glyphRule || 'all';
+    const showGlyph = rule === 'all' || (rule === 'partial' && r.fill < 1) || (rule === 'running' && r.kind === 'run');
+    if (opts.glyphRight && showGlyph) extra = glyph(r.glyph, r.fill, col, tint(col,.5));
+
+    const num = opts.num || 'tabular';
+    const rightTxt = r.right.n;
+    const rightStyle = num === 'mono' ? 'font-family:var(--mono);font-size:10.5px' : num === 'tabular' ? 'font-variant-numeric:tabular-nums' : '';
+    const time = `<span class="tm" ${r.right.live?'data-live':''} style="${rightStyle}">${rightTxt}</span>`;
+
+    let action = '';
+    if (r.action) {
+      if (opts.accent) action = `<button class="btn" style="background:${tint(pal.act,.16)};color:${pal.act}">${r.action}</button>`;
+      else action = `<button class="btn">${r.action}</button>`;
+    }
+    let titleCol = '';
+    if (opts.tintTitle) titleCol = `style="color:${col}"`;
+    let pill = '';
+    if (opts.pills) pill = `<span style="font-size:10.5px;font-weight:500;padding:2px 7px;border-radius:99px;margin-left:8px;background:${tint(col,.14)};color:${col}">${({ok:'Passed',bad:'Failed',run:'Running'})[r.kind]}</span>`;
+
+    return `<div class="r">${lead}<div class="body"><div class="ti" ${titleCol}>${r.title}${pill}</div><div class="de">${detailHTML(r.detail, num)}</div></div><div class="right">${extra}${action}${time}</div></div>`;
+  }).join('');
+  let foot = '';
+  if (opts.primary) {
+    const st = {
+      neutral: 'background:rgba(255,255,255,.10);color:var(--text)',
+      ink:     'background:#ededee;color:#141416',
+      accent:  `background:${pal.act};color:#fff`,
+    }[opts.primary];
+    foot = `<div class="foot"><span><i style="background:${pal.bad}"></i>1 of 3 needs attention</span><button class="pbtn" style="${st}">Re-run failed</button></div>`;
+  }
+  return `<div class="tray"><div class="tray-head"><span class="t">Activity</span><span class="c" style="${(opts.num||'tabular')==='mono'?'font-family:var(--mono)':''}">3 today</span></div><div class="card">${rows}</div>${foot}</div>`;
+}
+
+const TESTS = {
+  amount: [
+    { k:'A', name:'Status only', sub:'Grey everywhere. Colour appears only on the small status mark.', o:{ lead:'statusIcon', pal:SOFT } },
+    { k:'B', name:'Status plus one accent', sub:'Same, plus a single action colour on buttons you can press.', o:{ lead:'statusIcon', pal:SOFT, accent:true } },
+    { k:'C', name:'Tinted throughout', sub:'Each row carries its colour: a tinted tile, a tinted label. This is closer to the Japan trip pills.', o:{ lead:'tintedIcon', pal:SOFT, accent:true, pills:true } },
+  ],
+  strength: [
+    { k:'A', name:'Vivid', sub:'System colours at full strength, like Apple\'s green and red.', o:{ lead:'tintedIcon', pal:VIVID, accent:true, pills:true } },
+    { k:'B', name:'Softened', sub:'Same hues, about 25% less saturated.', o:{ lead:'tintedIcon', pal:SOFT, accent:true, pills:true } },
+    { k:'C', name:'Pastel', sub:'Low saturation, high lightness. Status is a hint, not a signal.', o:{ lead:'tintedIcon', pal:PASTEL, accent:true, pills:true } },
+  ],
+  numbers: [
+    { k:'A', name:'Plain sans', sub:'Inter\'s default proportional numbers. The live timer wobbles in width.', o:{ lead:'statusIcon', pal:SOFT, accent:true, num:'plain' } },
+    { k:'B', name:'Tabular sans', sub:'Same font, but numbers are fixed-width so columns and timers stay still.', o:{ lead:'statusIcon', pal:SOFT, accent:true, num:'tabular' } },
+    { k:'C', name:'Mono for data', sub:'Numbers, timings and paths switch to a monospace face, a separate "fact" voice.', o:{ lead:'statusIcon', pal:SOFT, accent:true, num:'mono' } },
+  ],
+  primary: [
+    { k:'A', name:'Neutral fill', sub:'The primary button is just a lighter grey, like every other button.', o:{ lead:'statusIcon', pal:SOFT, primary:'neutral' } },
+    { k:'B', name:'Ink (inverted)', sub:'The primary button is the text colour turned into a fill: white on dark, black on light. This is what most of your bookmarks do.', o:{ lead:'statusIcon', pal:SOFT, primary:'ink' } },
+    { k:'C', name:'Accent colour', sub:'The primary button gets the one action colour.', o:{ lead:'statusIcon', pal:SOFT, primary:'accent' } },
+  ],
+  restraint: [
+    { k:'A', name:'On every row', sub:'Every row shows its picture, even when it\'s finished.', o:{ lead:'iconWithStatus', pal:SOFT, glyphRight:true, glyphRule:'all' } },
+    { k:'B', name:'Only when unfinished', sub:'The picture shows only while there\'s progress left to show: running, or partly done.', o:{ lead:'iconWithStatus', pal:SOFT, glyphRight:true, glyphRule:'partial' } },
+    { k:'C', name:'Only what\'s live', sub:'The picture shows only on the one thing running right now.', o:{ lead:'iconWithStatus', pal:SOFT, glyphRight:true, glyphRule:'running' } },
+  ],
+  glyphs: [
+    { k:'A', name:'Icons only', sub:'A neutral icon says what it is. A coloured dot on the icon says its status.', o:{ lead:'iconWithStatus', pal:SOFT, accent:true } },
+    { k:'B', name:'Icon + status picture', sub:'My idea: the icon on the left, a small progress picture on the right.', o:{ lead:'neutralIcon', pal:SOFT, accent:true, glyphRight:true } },
+    { k:'C', name:'Picture replaces icon', sub:'The toast-style approach: the status picture takes the icon\'s place.', o:{ lead:'glyph', pal:SOFT, accent:true } },
+  ],
+};
+
+document.querySelectorAll('[data-test]').forEach(el => {
+  el.innerHTML = TESTS[el.dataset.test].map(v =>
+    `<div class="col"><div class="lbl"><b>${v.k}</b><span>${v.name}</span></div>${card(v.o)}<div class="sub">${v.sub}</div></div>`
+  ).join('');
+});
+
+// tick the live timers so numeric jitter is visible
+let s = 41;
+setInterval(() => {
+  s++; const t = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  document.querySelectorAll('[data-live]').forEach(e => e.textContent = t);
+}, 1000);
+</script>
+</body>
+</html>

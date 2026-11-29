@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion · one object, many states</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* settled dark surfaces (areas/depth.md) */
+  :root {
+    --ground: oklch(.15 0 0); --s1: oklch(.182 0 0); --s2: oklch(.214 0 0); --s3: oklch(.246 0 0);
+    --hover: oklch(1 0 0 / .05); --line: oklch(1 0 0 / .07);
+    --hair: 0 0 0 1px oklch(1 0 0 / .06);
+    --float: 0 0 0 1px oklch(1 0 0 / .09), 0 16px 40px -12px oklch(0 0 0 / .75);
+    --text: oklch(.95 0 0); --muted: oklch(.72 0 0); --faint: oklch(.55 0 0); --skel: oklch(1 0 0 / .07);
+    --ok: #4cc38a; --bad: #e5615a; --run: #d9a24a;
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body { margin: 0; background: var(--ground); color: var(--text); font: 400 13px/1.5 Inter, -apple-system, system-ui, sans-serif; letter-spacing: -0.015em; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+  button { font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer; }
+
+  #stage { max-width: 1120px; margin: 0 auto; padding: 96px 24px 180px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
+  .col { display: grid; gap: 20px; align-content: start; }
+  @media (max-width: 900px) { #stage { grid-template-columns: 1fr; max-width: 560px; } }
+
+  .tray { background: var(--s1); border-radius: 20px; padding: 5px; box-shadow: var(--hair); }
+  .tray-h { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px 10px; gap: 10px; }
+  .tray-h b { font-weight: 600; font-size: 13px; letter-spacing: -0.025em; }
+  .chip { font-size: 11px; color: var(--muted); background: var(--hover); padding: 2px 8px; border-radius: 99px; }
+  .card { background: var(--s2); border-radius: 15px; overflow: hidden; }
+  .hint { font-size: 11.5px; color: var(--faint); padding: 8px 12px 4px; }
+  .btn-2 { height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--hover); color: var(--text); font-weight: 500; font-size: 12px; }
+
+  /* trail */
+  .step { display: grid; grid-template-columns: 18px 1fr auto; gap: 12px; align-items: center; padding: 0 14px; height: 44px; border: 0; background: none; width: 100%; text-align: left; }
+  .step:hover { background: var(--hover); }
+  .step + .subs + .step, .step + .step { box-shadow: 0 -1px 0 var(--line); }
+  .st { width: 16px; height: 16px; border-radius: 99px; display: grid; place-items: center; }
+  .st.done { background: oklch(.72 .12 155 / .16); color: var(--ok); }
+  .st.run { color: var(--run); }
+  .st.wait { box-shadow: inset 0 0 0 1.5px var(--faint); }
+  .step .lbl { font-size: 12.5px; font-weight: 500; letter-spacing: -0.02em; }
+  .step.wait .lbl { color: var(--faint); }
+  .step .tm { font-size: 12px; color: var(--faint); display: flex; align-items: center; gap: 8px; }
+  .chev { transition: transform 200ms cubic-bezier(.23,1,.32,1); color: var(--faint); }
+  .step[aria-expanded="true"] .chev { transform: rotate(90deg); }
+  .subs { display: none; overflow: hidden; }
+  .subs.open { display: block; }
+  .sub { display: grid; grid-template-columns: 18px 1fr auto; gap: 12px; padding: 0 14px 0 14px; height: 30px; align-items: center; font-size: 12px; color: var(--muted); }
+  .sub i { width: 4px; height: 4px; border-radius: 9px; background: var(--faint); justify-self: center; }
+  .sub span:last-child { color: var(--faint); }
+  .subs > :last-child { margin-bottom: 8px; }
+
+  /* deploy */
+  .dep { display: flex; align-items: center; gap: 12px; padding: 14px; }
+  .dep .msg { flex: 1; min-width: 0; }
+  .dep .msg b { display: block; font-weight: 500; font-size: 12.5px; }
+  .dep .msg span { font-size: 12px; color: var(--faint); }
+  .act { height: 32px; border: 0; border-radius: 10px; padding: 0 14px; font-weight: 500; font-size: 12.5px; white-space: nowrap; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; }
+  .act[data-s="idle"] { background: var(--text); color: var(--ground); }
+  .act[data-s="pending"], .act[data-s="live"] { background: var(--hover); color: var(--text); }
+  .act .in { display: inline-flex; align-items: center; gap: 8px; }
+  .spin { width: 12px; height: 12px; border-radius: 99px; border: 1.5px solid oklch(1 0 0 / .2); border-top-color: var(--text); animation: sp .8s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .detail { overflow: hidden; }
+  .detail .d { display: flex; justify-content: space-between; padding: 10px 14px 12px; box-shadow: 0 -1px 0 var(--line); font-size: 12px; color: var(--muted); }
+  .detail .d b { color: var(--text); font-weight: 500; }
+
+  /* usage */
+  .usage { padding: 14px; }
+  .m { margin-bottom: 16px; }
+  .m:last-child { margin-bottom: 2px; }
+  .ml { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; height: 18px; align-items: center; }
+  .ml b { color: var(--text); font-weight: 500; }
+  .ml .dim { color: var(--faint); font-weight: 400; }
+  .meter { height: 6px; border-radius: 9px; background: var(--hover); overflow: hidden; }
+  .meter i { display: block; height: 100%; border-radius: 9px; background: var(--text); opacity: .85; }
+  .bone { display: inline-block; height: 10px; border-radius: 4px; background: var(--skel); }
+
+  /* harness chrome */
+  .qlabel { position: fixed; left: 16px; bottom: 16px; z-index: 2147483646; max-width: 360px; padding: 10px 12px; border-radius: 12px; background: rgba(10,10,10,.82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset; font: 12px/1.45 -apple-system, BlinkMacSystemFont, sans-serif; color: rgba(255,255,255,.62); letter-spacing: 0; }
+  .qlabel b { color: #fff; font-weight: 500; display: block; margin-bottom: 2px; }
+  .qlabel nav { display: flex; gap: 4px; margin-top: 8px; }
+  .qlabel nav a { color: rgba(255,255,255,.55); text-decoration: none; padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,.06); }
+  .qlabel nav a.on { color: #fff; background: rgba(255,255,255,.16); }
+  @media (max-width: 900px) { .qlabel { right: 16px; max-width: none; } }
+
+  /* picker: verbatim from .claude/skills/prototype/PICKER.md */
+  .proto-picker { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2147483647; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(10, 10, 10, 0.82); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 8px 24px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.12); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 13px; line-height: 1; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+  .proto-picker-highlight { position: absolute; top: 4px; left: 0; height: 28px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
+  .proto-picker[data-ready] .proto-picker-highlight { transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1), width 250ms cubic-bezier(0.23, 1, 0.32, 1); }
+  @media (prefers-reduced-motion: reduce) { .proto-picker[data-ready] .proto-picker-highlight { transition: none; } }
+  .proto-picker-item { position: relative; display: flex; align-items: center; height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: rgba(255, 255, 255, 0.55); font: inherit; cursor: pointer; transition: color 150ms ease-out, transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+  @media (hover: hover) and (pointer: fine) { .proto-picker-item:hover { color: rgba(255, 255, 255, 0.85); } }
+  .proto-picker-item:active { transform: scale(0.97); }
+  .proto-picker-item:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.4); outline-offset: 2px; }
+  .proto-picker-item[data-active] { color: #fff; }
+  .proto-picker-divider { width: 1px; height: 16px; margin: 0 4px; background: rgba(255, 255, 255, 0.12); }
+  .proto-picker-replay { padding: 0 10px; font-size: 14px; }
+  .proto-picker[data-position="top"] { bottom: auto; top: 24px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="qlabel" id="qlabel"></div>
+<nav class="proto-picker" aria-label="Prototype variants" data-position="top" id="picker"></nav>
+
+<script>
+/* ================= easing ================= */
+// Spring → CSS linear(). zeta = damping ratio (1 = no overshoot). Settles in `dur` ms.
+function springEase(zeta, dur) {
+  const N = 48, T = dur / 1000;
+  const w = zeta >= 1 ? 7.4 / T : 5.3 / (zeta * T);
+  const pts = [];
+  for (let i = 0; i <= N; i++) {
+    const t = (i / N) * T; let x;
+    if (zeta >= 1) x = 1 - (1 + w * t) * Math.exp(-w * t);
+    else { const wd = w * Math.sqrt(1 - zeta * zeta); x = 1 - Math.exp(-zeta * w * t) * (Math.cos(wd * t) + (zeta * w / wd) * Math.sin(wd * t)); }
+    pts.push(i === N ? 1 : +x.toFixed(4));
+  }
+  return `linear(${pts.join(', ')})`;
+}
+const EASE = {
+  out:    'cubic-bezier(0.23, 1, 0.32, 1)',
+  inout:  'cubic-bezier(0.77, 0, 0.175, 1)',
+  linear: 'linear',
+};
+
+/* ================= variants ================= */
+// mode: cut | fade | morph ; dur ms ; ease key or spring ; stagger ms
+const BASE = { mode: 'morph', dur: 280, ease: 'out', stagger: 30 };
+const Q = {
+  1: { title: 'How does a thing change state?', ask: 'Which feels like the same object changing, not a swap?', note: 'Same speed and curve on all three. Click a finished step, Deploy, or Refresh, or press R to replay the demo.',
+       v: [ ['Cut', { mode:'cut' }], ['Crossfade', { mode:'fade' }], ['Morph', { mode:'morph' }] ] },
+  2: { title: 'How fast?', ask: 'Which speed feels like it respects your time but still shows you what happened?', note: 'Morph, same curve. Only the duration changes.',
+       v: [ ['120ms', { dur:120 }], ['220ms', { dur:220 }], ['350ms', { dur:350 }], ['600ms', { dur:600 }] ] },
+  3: { title: 'What\'s the character of the movement?', ask: 'Which one feels like you?', note: 'Morph, about 350ms (slowed slightly so the curve is visible). Only the shape of the curve changes.',
+       v: [ ['Even', { dur:350, ease:'linear' }], ['Symmetric', { dur:350, ease:'inout' }], ['Quick settle', { dur:350, ease:'out' }], ['Spring', { dur:420, ease:'spring1' }], ['Bouncy spring', { dur:520, ease:'spring06' }] ] },
+  4: { title: 'When several things appear, all at once or in turn?', ask: 'Watch the sub-steps opening and the usage rows loading in. Which feels right?', note: 'Morph, same speed and curve. Only the delay between items changes.',
+       v: [ ['Together', { stagger:0 }], ['Ripple', { stagger:30 }], ['Cascade', { stagger:80 }] ] },
+};
+
+const params = new URLSearchParams(location.search);
+const qn = Q[params.get('q')] ? params.get('q') : '1';
+const q = Q[qn];
+let V = { ...BASE };
+const ease = () => V.ease === 'spring1' ? springEase(1, V.dur) : V.ease === 'spring06' ? springEase(0.6, V.dur) : EASE[V.ease];
+
+/* ================= motion primitives ================= */
+const running = new WeakMap();
+function anim(el, kf, opts) {
+  const a = el.animate(kf, { duration: V.dur, easing: ease(), fill: 'both', ...opts });
+  return a;
+}
+// Change content/size of `box` via mutate(). Respects V.mode.
+async function change(box, mutate, { enter = [] } = {}) {
+  if (V.mode === 'cut') { mutate(); return; }
+  if (V.mode === 'fade') {
+    const out = box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: V.dur * 0.45, easing: 'ease', fill: 'forwards' });
+    await out.finished; mutate();
+    box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: V.dur * 0.55, easing: 'ease', fill: 'none' });
+    out.cancel(); return;
+  }
+  // morph: animate size continuously, new content arrives in place
+  const h0 = box.getBoundingClientRect().height, w0 = box.getBoundingClientRect().width;
+  box.getAnimations().forEach(a => a.cancel());
+  mutate();
+  const h1 = box.getBoundingClientRect().height, w1 = box.getBoundingClientRect().width;
+  const sizeKF = box.dataset.axis === 'x' ? [{ width: w0 + 'px' }, { width: w1 + 'px' }] : [{ height: h0 + 'px' }, { height: h1 + 'px' }];
+  const a = anim(box, sizeKF, { fill: 'none' });
+  enter.forEach((el, i) => anim(el, [{ opacity: 0, transform: 'translateY(4px)', filter: 'blur(2px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { delay: i * V.stagger, fill: 'backwards' }));
+  return a.finished.catch(() => {});
+}
+
+/* ================= scene ================= */
+const svgs = {
+  check: '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>',
+  chev: '<svg class="chev" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg>',
+};
+const STEPS = [
+  { t:'Read the bug report', s:'done', time:'8s', subs:[['Opened issue #318','github'],['Linked 2 Sentry events','sentry']] },
+  { t:'Reproduce the crash', s:'done', time:'34s', subs:[['Ran checkout with an empty cart','—'],['TypeError at cart.ts:142','stack'],['Saved repro as a test','+1']] },
+  { t:'Patch the checkout form', s:'done', time:'52s', subs:[['Added a guard for empty carts','+18 −3'],['Added 2 tests','+41'],['All tests pass','214/214']] },
+  { t:'Write the release note', s:'run', time:'Writing', subs:[] },
+  { t:'Open a pull request', s:'wait', time:'', subs:[] },
+];
+
+function scene() {
+  const steps = STEPS.map((st, i) => `
+    <button class="step ${st.s}" data-i="${i}" ${st.subs.length ? 'aria-expanded="false"' : 'disabled'}>
+      <span class="st ${st.s}">${st.s==='done'?svgs.check: st.s==='run' ? '<span class="spin" style="width:12px;height:12px;border-top-color:var(--run)"></span>' : ''}</span>
+      <span class="lbl">${st.t}</span>
+      <span class="tm">${st.time}${st.subs.length ? svgs.chev : ''}</span>
+    </button>
+    ${st.subs.length ? `<div class="subs" data-i="${i}">${st.subs.map(s => `<div class="sub"><i></i><span>${s[0]}</span><span>${s[1]}</span></div>`).join('')}</div>` : ''}`).join('');
+  return `
+  <div class="col">
+    <div class="tray">
+      <div class="tray-h"><b>Fix the checkout crash</b><span class="chip">3 of 5</span></div>
+      <div class="card" id="trail">${steps}</div>
+      <div class="hint">Click a finished step to open it. One opens at a time.</div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="tray">
+      <div class="tray-h"><b>acme-webapp</b><span class="chip">Production</span></div>
+      <div class="card" id="depbox">
+        <div class="dep">
+          <div class="msg"><b>Bump next to 16.2</b><span>main · 4f2a91c</span></div>
+          <button class="act" id="act" data-s="idle" data-axis="x"><span class="in">Deploy</span></button>
+        </div>
+        <div class="detail" id="detail"></div>
+      </div>
+    </div>
+    <div class="tray">
+      <div class="tray-h"><b>Usage</b><button class="btn-2" id="refresh">Refresh</button></div>
+      <div class="card" id="usebox"><div class="usage" id="usage"></div></div>
+    </div>
+  </div>`;
+}
+
+/* ---- trail: accordion ---- */
+function setupTrail() {
+  const trail = document.getElementById('trail');
+  trail.addEventListener('click', e => {
+    const btn = e.target.closest('.step[aria-expanded]'); if (!btn) return;
+    toggleStep(+btn.dataset.i);
+  });
+}
+function toggleStep(i) {
+  const trail = document.getElementById('trail');
+  const btn = trail.querySelector(`.step[data-i="${i}"]`);
+  const open = btn.getAttribute('aria-expanded') === 'true';
+  const prev = trail.querySelector('.step[aria-expanded="true"]');
+  const subsOf = b => trail.querySelector(`.subs[data-i="${b.dataset.i}"]`);
+  const mutate = () => {
+    if (prev) { prev.setAttribute('aria-expanded', 'false'); subsOf(prev).classList.remove('open'); }
+    if (!open) { btn.setAttribute('aria-expanded', 'true'); subsOf(btn).classList.add('open'); }
+  };
+  if (V.mode !== 'morph') { change(trail, mutate); return; }
+  // morph: the closing group shrinks while the opening group grows, rows below glide
+  if (prev) {
+    const ps = subsOf(prev);
+    prev.setAttribute('aria-expanded', 'false');
+    ps.getAnimations().forEach(a => a.cancel());
+    const h = ps.offsetHeight;
+    const a = anim(ps, [{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }]);
+    a.finished.then(() => { if (prev.getAttribute('aria-expanded') === 'false') ps.classList.remove('open'); a.cancel(); }).catch(() => {});
+  }
+  if (!open) {
+    const ns = subsOf(btn);
+    btn.setAttribute('aria-expanded', 'true');
+    ns.getAnimations().forEach(a => a.cancel());
+    ns.classList.add('open');
+    const h = ns.scrollHeight;
+    anim(ns, [{ height: '0px' }, { height: h + 'px' }], { fill: 'none' });
+    [...ns.children].forEach((el, k) => anim(el, [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { delay: 40 + k * V.stagger, fill: 'backwards' }));
+  }
+}
+
+/* ---- deploy: button morphs through states, detail grows in ---- */
+let depTimer = null, depClock = null;
+function setAct(state, label) {
+  const act = document.getElementById('act');
+  const inner = () => {
+    act.dataset.s = state;
+    act.innerHTML = `<span class="in">${label}</span>`;
+  };
+  change(act, inner);
+  if (V.mode === 'morph') anim(act.querySelector('.in'), [{ opacity: 0, filter: 'blur(2px)', transform: 'translateY(3px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { fill: 'backwards' });
+}
+function setupDeploy() {
+  document.getElementById('act').addEventListener('click', deploy);
+}
+function deploy() {
+  const act = document.getElementById('act'), detail = document.getElementById('detail'), box = document.getElementById('depbox');
+  clearTimeout(depTimer); clearInterval(depClock);
+  if (act.dataset.s === 'live') {
+    setAct('idle', 'Deploy');
+    change(box, () => { detail.innerHTML = ''; });
+    return;
+  }
+  if (act.dataset.s === 'pending') return;
+  let s = 0;
+  setAct('pending', `<span class="spin"></span>Deploying <span id="clk">0:00</span>`);
+  depClock = setInterval(() => { s++; const c = document.getElementById('clk'); if (c) c.textContent = `0:${String(s).padStart(2,'0')}`; }, 1000);
+  depTimer = setTimeout(() => {
+    clearInterval(depClock);
+    setAct('live', `<span style="color:var(--ok);display:inline-flex">${svgs.check.replace('width="10" height="10"','width="13" height="13"')}</span>Live`);
+    let row;
+    change(box, () => { detail.innerHTML = `<div class="d"><span>acme-webapp.vercel.app</span><b>Ready in 41s</b></div>`; row = detail.firstElementChild; }, { enter: [] });
+    if (V.mode === 'morph') anim(detail.firstElementChild, [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { fill: 'backwards', delay: 40 });
+  }, 2400);
+}
+
+/* ---- usage: skeleton cut to the text's shape → content ---- */
+const USAGE = [['Build minutes','1,840','/ 6,000',31],['Bandwidth','412 GB','/ 1 TB',41],['Functions','2.1M','/ 3M',70]];
+const usageReal = () => USAGE.map(u => `<div class="m"><div class="ml"><span>${u[0]}</span><b>${u[1]} <span class="dim">${u[2]}</span></b></div><div class="meter"><i style="width:${u[3]}%"></i></div></div>`).join('');
+const usageSkel = () => USAGE.map(u => `<div class="m"><div class="ml"><span class="bone" style="width:${u[0].length*6.2}px"></span><span class="bone" style="width:${(u[1].length+u[2].length)*6}px"></span></div><div class="meter"></div></div>`).join('');
+let useTimer = null;
+function setupUsage() {
+  document.getElementById('usage').innerHTML = usageReal();
+  document.getElementById('refresh').addEventListener('click', refresh);
+}
+// one skeleton layer per row, laid exactly over the real row
+const skelLayer = u => `<div class="sk" style="position:absolute;inset:0;background:var(--s2)"><div class="ml"><span class="bone" style="width:${u[0].length*6.2}px"></span><span class="bone" style="width:${(u[1].length+u[2].length)*6}px"></span></div><div class="meter"></div></div>`;
+function refresh() {
+  const usage = document.getElementById('usage'), box = document.getElementById('usebox');
+  clearTimeout(useTimer);
+  if (V.mode !== 'morph') {
+    change(box, () => { usage.innerHTML = usageSkel(); });
+    useTimer = setTimeout(() => change(box, () => { usage.innerHTML = usageReal(); }), 1300);
+    return;
+  }
+  // morph: skeleton settles over the content, then lifts off row by row as data lands
+  [...usage.children].forEach((row, k) => {
+    row.style.position = 'relative';
+    row.insertAdjacentHTML('beforeend', skelLayer(USAGE[k]));
+    anim(row.lastElementChild, [{ opacity: 0 }, { opacity: 1 }], { duration: Math.min(V.dur, 200), easing: 'ease' });
+  });
+  useTimer = setTimeout(() => {
+    usage.innerHTML = usageReal();
+    [...usage.children].forEach((row, k) => {
+      row.style.position = 'relative';
+      row.insertAdjacentHTML('beforeend', skelLayer(USAGE[k]));
+      const sk = row.lastElementChild;
+      anim(sk, [{ opacity: 1 }, { opacity: 0 }], { delay: k * V.stagger, easing: 'ease' }).finished.then(() => sk.remove()).catch(() => {});
+      anim(row.querySelector('.meter i'), [{ transform: 'scaleX(0)', transformOrigin: 'left' }, { transform: 'scaleX(1)', transformOrigin: 'left' }], { delay: k * V.stagger, duration: V.dur * 1.6, fill: 'backwards' });
+    });
+  }, 1300);
+}
+
+/* ---- demo sequence ---- */
+let demoTimers = [];
+function demo() {
+  demoTimers.forEach(clearTimeout); demoTimers = [];
+  const at = (ms, fn) => demoTimers.push(setTimeout(fn, ms));
+  at(500, () => toggleStep(1));
+  at(1700, () => toggleStep(2));
+  at(2600, deploy);
+  at(3400, refresh);
+  at(6400, () => toggleStep(2));
+}
+
+/* ================= harness ================= */
+const stage = document.getElementById('stage');
+const picker = document.getElementById('picker');
+picker.innerHTML = `<span class="proto-picker-highlight" aria-hidden="true"></span>` +
+  q.v.map(([n]) => `<button class="proto-picker-item">${n}</button>`).join('') +
+  `<span class="proto-picker-divider" aria-hidden="true"></span><button class="proto-picker-item proto-picker-replay" aria-label="Replay animation (R)">↻</button>`;
+const highlight = picker.querySelector('.proto-picker-highlight');
+const items = [...picker.querySelectorAll('.proto-picker-item:not(.proto-picker-replay)')];
+const replay = picker.querySelector('.proto-picker-replay');
+let current = 0;
+
+document.getElementById('qlabel').innerHTML =
+  `<b>${qn}. ${q.title}</b>${q.ask}<br><span style="opacity:.75">${q.note}</span>` +
+  `<nav>${Object.keys(Q).map(k => `<a href="?q=${k}" class="${k===qn?'on':''}">Q${k}</a>`).join('')}</nav>`;
+
+function moveHighlight() { const el = items[current]; highlight.style.width = el.offsetWidth + 'px'; highlight.style.transform = `translateX(${el.offsetLeft}px)`; }
+function mount(i) {
+  V = { ...BASE, ...q.v[i][1] };
+  clearTimeout(depTimer); clearInterval(depClock); clearTimeout(useTimer);
+  stage.innerHTML = '';
+  requestAnimationFrame(() => {
+    stage.innerHTML = scene();
+    setupTrail(); setupDeploy(); setupUsage();
+    demo();
+  });
+}
+function setActive(i) {
+  if (i < 0 || i >= q.v.length) return;
+  current = i;
+  items.forEach((el, j) => { el.toggleAttribute('data-active', j === i); if (j === i) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current'); });
+  moveHighlight();
+  const url = new URL(location); url.searchParams.set('q', qn); url.searchParams.set('v', i + 1); history.replaceState(null, '', url);
+  mount(i);
+}
+items.forEach((el, i) => el.addEventListener('click', () => setActive(i)));
+replay.addEventListener('click', () => mount(current));
+window.addEventListener('resize', moveHighlight);
+document.addEventListener('keydown', (e) => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const num = parseInt(e.key, 10);
+  if (num >= 1 && num <= q.v.length) setActive(num - 1);
+  else if (e.key === 'ArrowRight') setActive((current + 1) % q.v.length);
+  else if (e.key === 'ArrowLeft') setActive((current - 1 + q.v.length) % q.v.length);
+  else if (e.key === 'r' || e.key === 'R') mount(current);
+});
+const requested = parseInt(params.get('v'), 10);
+setActive(requested >= 1 && requested <= q.v.length ? requested - 1 : 0);
+requestAnimationFrame(() => requestAnimationFrame(() => picker.setAttribute('data-ready', '')));
+</script>
+</body>
+</html>

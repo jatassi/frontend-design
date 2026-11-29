@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion · long-running work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ground: oklch(.15 0 0); --s1: oklch(.182 0 0); --s2: oklch(.214 0 0); --s3: oklch(.246 0 0);
+    --hover: oklch(1 0 0 / .05); --line: oklch(1 0 0 / .07);
+    --hair: 0 0 0 1px oklch(1 0 0 / .06);
+    --text: oklch(.95 0 0); --muted: oklch(.72 0 0); --faint: oklch(.55 0 0);
+    --ok: #4cc38a; --bad: #e5615a; --run: #d9a24a;
+    --settle: cubic-bezier(.23, 1, .32, 1);
+    --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--text); font: 400 13px/1.5 Inter, -apple-system, system-ui, sans-serif; letter-spacing: -0.015em; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; min-height: 100vh; }
+  button { font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer; }
+
+  #stage { display: grid; place-items: start center; padding: 110px 20px 220px; }
+  .tray { width: min(460px, 100%); background: var(--s1); border-radius: 20px; padding: 5px; box-shadow: var(--hair); position: relative; isolation: isolate; }
+  .tray-h { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px 11px; gap: 10px; }
+  .title { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 13.5px; letter-spacing: -0.025em; min-width: 0; }
+  .title .mark { width: 16px; height: 16px; display: grid; place-items: center; flex: none; }
+  .chip { font-size: 11px; color: var(--muted); background: var(--hover); padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .card { background: var(--s2); border-radius: 15px; overflow: hidden; position: relative; }
+  .tray-f { display: flex; justify-content: space-between; align-items: center; padding: 9px 7px 5px 12px; color: var(--muted); font-size: 12px; min-height: 42px; gap: 10px; }
+  .b { height: 30px; padding: 0 12px; border: 0; border-radius: 9px; font-weight: 500; font-size: 12.5px; transition: transform 160ms var(--settle); }
+  .b:active { transform: scale(.97); }
+  .b.two { background: oklch(1 0 0 / .07); }
+  .b.ink { background: var(--text); color: var(--ground); }
+
+  .spin { width: 12px; height: 12px; border-radius: 99px; border: 1.5px solid oklch(1 0 0 / .18); border-top-color: var(--run); animation: sp .8s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .okm { width: 16px; height: 16px; border-radius: 99px; background: oklch(.72 .12 155 / .16); color: var(--ok); display: grid; place-items: center; }
+  .badm { width: 16px; height: 16px; border-radius: 99px; background: oklch(.65 .15 25 / .18); color: var(--bad); display: grid; place-items: center; }
+  .waitm { width: 14px; height: 14px; border-radius: 99px; box-shadow: inset 0 0 0 1.5px oklch(1 0 0 / .18); }
+
+  /* trail */
+  .step { display: grid; grid-template-columns: 16px 1fr auto; gap: 12px; align-items: center; padding: 0 14px; height: 42px; }
+  .step + .det + .step, .step + .step { box-shadow: 0 -1px 0 var(--line); }
+  .step .n { font-size: 12.5px; font-weight: 500; }
+  .step.wait .n { color: var(--faint); }
+  .step .r { font-size: 12px; color: var(--faint); }
+  .step.running .r { color: var(--muted); }
+  .det { overflow: hidden; }
+  .det .in { padding: 0 14px 12px 42px; font-size: 12px; color: var(--muted); display: grid; gap: 8px; }
+  .bar { height: 4px; border-radius: 9px; background: var(--hover); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--text); opacity: .8; border-radius: 9px; transition: width 240ms var(--settle); }
+  .dots { display: grid; grid-template-columns: repeat(36, 1fr); gap: 2px; max-width: 290px; }
+  .dots i { aspect-ratio: 1; border-radius: 1.5px; background: oklch(1 0 0 / .09); transition: background-color 160ms ease; }
+  .dots i.p { background: var(--ok); } .dots i.f { background: var(--bad); }
+  .err { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .err span { color: var(--bad); }
+
+  /* current-step */
+  .cur { display: grid; grid-template-columns: 16px 1fr auto; gap: 12px; align-items: center; padding: 14px; }
+  .cur .n { font-weight: 500; font-size: 12.5px; display: block; }
+  .cur .d { font-size: 12px; color: var(--muted); display: block; }
+  .cur .r { font-size: 12px; color: var(--faint); }
+
+  /* spinner-only */
+  .only { display: flex; align-items: center; gap: 10px; padding: 16px 14px; font-weight: 500; font-size: 12.5px; }
+
+  /* log */
+  .log { height: 220px; overflow: hidden; padding: 12px 14px; font: 11px/1.65 var(--mono); color: var(--muted); display: flex; flex-direction: column; justify-content: flex-end; }
+  .log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log .t { color: var(--faint); margin-right: 8px; }
+  .log .ok { color: var(--ok); } .log .bad { color: var(--bad); }
+
+  /* rolling digits */
+  .roll { display: inline-flex; overflow: hidden; height: 1.5em; vertical-align: top; }
+  .roll .col { display: flex; flex-direction: column; transition: transform 300ms var(--settle); }
+  .roll .col span { height: 1.5em; line-height: 1.5em; }
+
+  /* completion & failure effects */
+  .rim { position: absolute; inset: 0; border-radius: 20px; padding: 1.5px; pointer-events: none; z-index: 3;
+         background: conic-gradient(from var(--a), transparent 0deg, transparent 250deg, oklch(.8 .14 155 / .0) 270deg, oklch(.85 .13 155) 320deg, oklch(.98 .02 155) 345deg, transparent 360deg);
+         -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  .rim.glow { filter: blur(6px); opacity: .7; padding: 3px; }
+  .wash { position: absolute; inset: 0; border-radius: 20px; overflow: hidden; pointer-events: none; z-index: 3; mix-blend-mode: screen; }
+  .wash i { position: absolute; top: -30%; bottom: -30%; width: 55%; left: 0; filter: blur(22px);
+            background: linear-gradient(90deg, transparent, oklch(.7 .15 250 / .35) 25%, oklch(.95 .03 160 / .55) 50%, oklch(.75 .16 155 / .45) 70%, transparent); }
+  .confetti { position: absolute; width: 6px; height: 6px; border-radius: 1.5px; pointer-events: none; z-index: 4; }
+  .pulse { position: absolute; inset: 0; pointer-events: none; background: oklch(.65 .18 25 / .0); }
+  .alarm { box-shadow: 0 0 0 1px oklch(.65 .18 25 / .7) !important; }
+  .alarm .card { background: color-mix(in oklch, var(--s2), oklch(.6 .18 25) 10%); }
+
+  /* harness */
+  .qlabel { position: fixed; left: 16px; bottom: 16px; z-index: 2147483646; max-width: 360px; padding: 10px 12px; border-radius: 12px; background: rgba(10,10,10,.82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset; font: 12px/1.45 -apple-system, BlinkMacSystemFont, sans-serif; color: rgba(255,255,255,.62); letter-spacing: 0; }
+  .qlabel b { color: #fff; font-weight: 500; display: block; margin-bottom: 2px; }
+  .qlabel nav { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+  .qlabel nav a { color: rgba(255,255,255,.55); text-decoration: none; padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,.06); }
+  .qlabel nav a.on { color: #fff; background: rgba(255,255,255,.16); }
+  @media (max-width: 1000px) { .qlabel { position: static; margin: 0 20px 24px; max-width: none; } #stage { padding-bottom: 40px; } }
+
+  /* picker: verbatim from .claude/skills/prototype/PICKER.md */
+  .proto-picker { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2147483647; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(10, 10, 10, 0.82); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 8px 24px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.12); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 13px; line-height: 1; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+  .proto-picker-highlight { position: absolute; top: 4px; left: 0; height: 28px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
+  .proto-picker[data-ready] .proto-picker-highlight { transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1), width 250ms cubic-bezier(0.23, 1, 0.32, 1); }
+  @media (prefers-reduced-motion: reduce) { .proto-picker[data-ready] .proto-picker-highlight { transition: none; } }
+  .proto-picker-item { position: relative; display: flex; align-items: center; height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: rgba(255, 255, 255, 0.55); font: inherit; cursor: pointer; transition: color 150ms ease-out, transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+  @media (hover: hover) and (pointer: fine) { .proto-picker-item:hover { color: rgba(255, 255, 255, 0.85); } }
+  .proto-picker-item:active { transform: scale(0.97); }
+  .proto-picker-item:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.4); outline-offset: 2px; }
+  .proto-picker-item[data-active] { color: #fff; }
+  .proto-picker-divider { width: 1px; height: 16px; margin: 0 4px; background: rgba(255, 255, 255, 0.12); }
+  .proto-picker-replay { padding: 0 10px; font-size: 14px; }
+  .proto-picker[data-position="top"] { bottom: auto; top: 24px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="qlabel" id="qlabel"></div>
+<nav class="proto-picker" aria-label="Prototype variants" data-position="top" id="picker"></nav>
+
+<script>
+const CHECK = '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+const XM = '<svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>';
+
+/* ---------- the task ---------- */
+const SCALE = 9; // 1 real second shows as 9 seconds
+const STEPS = [
+  { n: 'Install dependencies', dur: 1300, total: 812, fmt: v => `${v} of 812 packages`, viz: 'bar',
+    log: ['Resolving packages…', 'added 812 packages in 12s'] },
+  { n: 'Run tests', dur: 2700, total: 214, fmt: v => `${v} of 214 passed`, viz: 'dots',
+    log: ['PASS src/cart/cart.test.ts (14 tests)', 'PASS src/checkout/form.test.tsx (22 tests)', 'PASS src/api/webhook.test.ts (9 tests)', 'PASS src/auth/session.test.ts (31 tests)', 'Tests: 214 passed, 214 total'] },
+  { n: 'Build', dur: 1700, total: 46, fmt: v => `${v} of 46 routes compiled`, viz: 'bar',
+    log: ['Creating an optimized production build…', 'Compiled 46 routes', 'First Load JS shared by all 102 kB'] },
+  { n: 'Upload', dur: 1500, total: 1284, fmt: v => `${v.toLocaleString()} of 1,284 files`, viz: 'bar',
+    log: ['Uploading build outputs…', 'Uploaded 1,284 files (18.2 MB)'] },
+  { n: 'Assign domain', dur: 600, total: 0, fmt: () => 'acme-webapp.vercel.app', viz: null,
+    log: ['Aliased acme-webapp.vercel.app'] },
+];
+const FAIL_AT = 140; // in failure runs, tests stop here with 3 failures
+const TOTAL = STEPS.reduce((a, s) => a + s.dur, 0);
+const USUAL = 86; // seconds
+
+/* ---------- variants ---------- */
+const BASE = { view: 'trail', numbers: 'snap', time: 'elapsed', finish: 'quiet', fail: null };
+const Q = {
+  1: { title: 'How much should it tell you while it works?', ask: 'Which one would you trust to run while you look away?', note: 'The same deploy, about 8 seconds. Only how much it shows changes.',
+       v: [ ['Spinner', { view: 'spinner' }], ['Current step', { view: 'current' }], ['Step trail', { view: 'trail' }], ['Full log', { view: 'log' }] ] },
+  2: { title: 'How do changing numbers move?', ask: 'Watch the counters ("142 of 214 passed"). Which feels alive without being busy?', note: 'Counters update in batches, like real progress. Only how each new number appears changes.',
+       v: [ ['Snap', { numbers: 'snap' }], ['Count up', { numbers: 'count' }], ['Roll', { numbers: 'roll' }] ] },
+  3: { title: 'What should it say about time?', ask: 'Look at the footer while it runs and after it finishes. Which tells you what you actually want to know?', note: 'Only the time line changes.',
+       v: [ ['Nothing', { time: 'none' }], ['Elapsed', { time: 'elapsed' }], ['Time left', { time: 'left' }], ['Versus usual', { time: 'usual' }] ] },
+  4: { title: 'How does it mark the moment it\'s done?', ask: 'This is a signature moment. Which one fits a deploy that went live?', note: 'Every version shows the same finished state. Only the moment of finishing changes. Press R to rerun.',
+       v: [ ['Nothing', { finish: 'none' }], ['Quiet', { finish: 'quiet' }], ['Rim light', { finish: 'rim' }], ['Light wash', { finish: 'wash' }], ['Celebrate', { finish: 'confetti' }] ] },
+  5: { title: 'How does it fail?', ask: 'Three tests fail. Which reaction gets your attention the right amount?', note: 'The same failure each time. Only the reaction changes.',
+       v: [ ['Quiet', { fail: 'quiet' }], ['Red pulse', { fail: 'pulse' }], ['Shake', { fail: 'shake' }], ['Alarm', { fail: 'alarm' }] ] },
+};
+
+const params = new URLSearchParams(location.search);
+const qn = Q[params.get('q')] ? params.get('q') : '1';
+const q = Q[qn];
+let V = { ...BASE };
+
+/* ---------- small motion helpers (settled: ~220ms quick settle, ripple) ---------- */
+const anim = (el, kf, o = {}) => el.animate(kf, { duration: 220, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'both', ...o });
+function grow(el) { el.style.display = ''; const h = el.scrollHeight; anim(el, [{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { fill: 'none' }); }
+function shrink(el) { const h = el.offsetHeight; const a = anim(el, [{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }]); a.finished.then(() => { el.style.display = 'none'; a.cancel(); }).catch(() => {}); }
+
+/* ---------- numbers ---------- */
+function setNum(el, v, fmt) {
+  if (V.numbers === 'snap' || el.dataset.v === undefined) { el.dataset.v = v; el.innerHTML = V.numbers === 'roll' ? rollHTML(fmt(v)) : fmt(v); return; }
+  const from = +el.dataset.v; el.dataset.v = v;
+  if (from === v) return;
+  if (V.numbers === 'count') {
+    const t0 = performance.now(); cancelAnimationFrame(el._raf);
+    const step = now => { const p = Math.min(1, (now - t0) / 240); const e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(Math.round(from + (v - from) * e)); if (p < 1) el._raf = requestAnimationFrame(step); };
+    el._raf = requestAnimationFrame(step);
+  } else rollTo(el, fmt(v));
+}
+function rollHTML(s) { return [...s].map(ch => /\d/.test(ch) ? `<span class="roll"><span class="col" style="transform:translateY(-${+ch * 1.5}em)">${[...'0123456789'].map(d => `<span>${d}</span>`).join('')}</span></span>` : `<span>${ch}</span>`).join(''); }
+function rollTo(el, s) {
+  const cols = el.querySelectorAll('.roll'); const digits = [...s].filter(c => /\d/.test(c));
+  if (cols.length !== digits.length || el.textContent.replace(/[0-9]/g, '').length !== s.replace(/[0-9]/g, '').length) { el.innerHTML = rollHTML(s); return; }
+  cols.forEach((c, i) => c.firstElementChild.style.transform = `translateY(-${+digits[i] * 1.5}em)`);
+}
+
+/* ---------- time line ---------- */
+const fmtS = s => s >= 60 ? `${Math.floor(s / 60)}m ${String(Math.round(s % 60)).padStart(2, '0')}s` : `${Math.round(s)}s`;
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function timeLine(elapsedS, done, failed) {
+  const total = TOTAL / 1000 * SCALE;
+  if (V.time === 'none') return '';
+  if (failed) return `Stopped after ${fmtS(elapsedS)}`;
+  if (done) {
+    if (V.time === 'usual') return `Live in ${fmtS(total)} · ${fmtS(USUAL - total)} faster than usual`;
+    return `Live in ${fmtS(total)}`;
+  }
+  if (V.time === 'elapsed') return clock(elapsedS);
+  if (V.time === 'left') { const left = Math.max(5, Math.ceil((total - elapsedS) / 5) * 5); return `${clock(elapsedS)} · about ${left}s left`; }
+  if (V.time === 'usual') return `${clock(elapsedS)} · usually ${fmtS(USUAL)}`;
+}
+
+/* ---------- scene ---------- */
+function scene() {
+  let body = '';
+  if (V.view === 'trail') body = STEPS.map((s, i) => `
+    <div class="step wait" data-i="${i}"><span class="mk"><span class="waitm"></span></span><span class="n">${s.n}</span><span class="r"></span></div>
+    <div class="det" data-i="${i}" style="display:none"><div class="in"><span class="c"></span>${s.viz === 'bar' ? '<div class="bar"><i></i></div>' : s.viz === 'dots' ? `<div class="dots">${'<i></i>'.repeat(214)}</div>` : ''}</div></div>`).join('');
+  if (V.view === 'current') body = `<div class="cur"><span class="mk"><span class="spin"></span></span><span><span class="n"></span><span class="d"></span></span><span class="r"></span></div>`;
+  if (V.view === 'spinner') body = `<div class="only"><span class="mk"><span class="spin"></span></span><span class="n">Deploying…</span></div>`;
+  if (V.view === 'log') body = `<div class="log" id="log"></div>`;
+  return `
+  <div class="tray" id="tray">
+    <div class="tray-h"><span class="title"><span class="mark" id="hmark"><span class="spin"></span></span><span id="htext">Deploying acme-webapp</span></span><span class="chip">main · 4f2a91c</span></div>
+    <div class="card" id="card">${body}</div>
+    <div class="tray-f"><span id="ftime"></span><button class="b two" id="fbtn">Cancel</button></div>
+  </div>`;
+}
+
+/* ---------- simulation ---------- */
+let raf = null, t0 = 0, cur = -1, finished = false, failed = false, logCount = 0, lastQ = -1;
+function start() {
+  cancelAnimationFrame(raf);
+  t0 = performance.now(); cur = -1; finished = false; failed = false; logCount = 0; lastQ = -1;
+  raf = requestAnimationFrame(tick);
+}
+function tick(now) {
+  const el = now - t0;
+  const qt = Math.floor(el / 260) * 260; // counters update in batches
+  let acc = 0, idx = STEPS.length, p = 1;
+  for (let i = 0; i < STEPS.length; i++) { if (el < acc + STEPS[i].dur) { idx = i; p = (el - acc) / STEPS[i].dur; break; } acc += STEPS[i].dur; }
+  const pq = idx < STEPS.length ? Math.max(0, Math.min(1, (qt - acc) / STEPS[idx].dur)) : 1;
+  const elapsedS = Math.min(el, TOTAL) / 1000 * SCALE;
+
+  // failure: stop in tests at FAIL_AT
+  if (V.fail && idx === 1 && Math.round(pq * 214) >= FAIL_AT) { render(1, FAIL_AT / 214, elapsedS); fail(elapsedS); return; }
+  if (idx !== cur) { enterStep(idx, cur); cur = idx; }
+  if (qt !== lastQ) { lastQ = qt; render(idx, pq, elapsedS); }
+  if (idx >= STEPS.length) { finish(elapsedS); return; }
+  raf = requestAnimationFrame(tick);
+}
+
+function enterStep(i, prev) {
+  if (V.view === 'trail') {
+    if (prev >= 0 && prev < STEPS.length) {
+      const row = document.querySelector(`.step[data-i="${prev}"]`); row.className = 'step done';
+      row.querySelector('.mk').innerHTML = `<span class="okm">${CHECK}</span>`; anim(row.querySelector('.okm'), [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }]);
+      row.querySelector('.r').textContent = fmtS(STEPS[prev].dur / 1000 * SCALE);
+      shrink(document.querySelector(`.det[data-i="${prev}"]`));
+    }
+    if (i < STEPS.length) {
+      const row = document.querySelector(`.step[data-i="${i}"]`); row.className = 'step running';
+      row.querySelector('.mk').innerHTML = '<span class="spin"></span>';
+      const det = document.querySelector(`.det[data-i="${i}"]`); grow(det);
+      [...det.querySelector('.in').children].forEach((c, k) => anim(c, [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { delay: 40 + k * 30, fill: 'backwards' }));
+    }
+  }
+  if (V.view === 'current' && i < STEPS.length) {
+    const n = document.querySelector('.cur .n'); n.textContent = STEPS[i].n;
+    anim(n, [{ opacity: 0, transform: 'translateY(4px)', filter: 'blur(2px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }]);
+    const d = document.querySelector('.cur .d'); delete d.dataset.v;
+  }
+}
+
+function render(i, p, elapsedS) {
+  document.getElementById('ftime').textContent = timeLine(elapsedS, false, false);
+  if (i >= STEPS.length) return;
+  const s = STEPS[i]; const v = Math.round(p * s.total);
+  if (V.view === 'trail') {
+    const det = document.querySelector(`.det[data-i="${i}"]`);
+    const c = det.querySelector('.c');
+    if (s.total) { setNum(c, v, s.fmt); } else c.textContent = s.fmt(0);
+    const bar = det.querySelector('.bar i'); if (bar) bar.style.width = (p * 100) + '%';
+    const dots = det.querySelectorAll('.dots i'); if (dots.length) dots.forEach((d, k) => d.className = k < v ? 'p' : '');
+    document.querySelector(`.step[data-i="${i}"] .r`).textContent = '';
+  }
+  if (V.view === 'current') {
+    const d = document.querySelector('.cur .d');
+    if (s.total) { setNum(d, v, s.fmt); } else d.textContent = s.fmt(0);
+    document.querySelector('.cur .r').textContent = `Step ${i + 1} of ${STEPS.length}`;
+  }
+  if (V.view === 'log') {
+    const lines = STEPS.slice(0, i).reduce((a, x) => a + x.log.length, 0) + Math.floor(p * s.log.length);
+    const log = document.getElementById('log');
+    while (logCount < lines) {
+      const all = STEPS.flatMap(x => x.log); const line = all[logCount];
+      const div = document.createElement('div');
+      div.innerHTML = `<span class="t">${clock(elapsedS)}</span><span class="${/PASS|added|Compiled|Uploaded|Aliased/.test(line) ? 'ok' : ''}">${line}</span>`;
+      log.appendChild(div); logCount++;
+      while (log.children.length > 12) log.firstElementChild.remove();
+    }
+  }
+}
+
+function setHeader(markHTML, text) {
+  const m = document.getElementById('hmark'), t = document.getElementById('htext');
+  m.innerHTML = markHTML; t.textContent = text;
+  if (V.finish !== 'none' || failed) {
+    anim(m.firstElementChild, [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }]);
+    anim(t, [{ opacity: 0, filter: 'blur(2px)', transform: 'translateY(3px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }]);
+  }
+}
+
+function finish(elapsedS) {
+  finished = true;
+  if (V.view === 'trail') enterStep(STEPS.length, STEPS.length - 1);
+  if (V.view === 'current') { document.querySelector('.cur .mk').innerHTML = `<span class="okm">${CHECK}</span>`; document.querySelector('.cur .n').textContent = 'All 5 steps done'; document.querySelector('.cur .d').textContent = 'acme-webapp.vercel.app'; document.querySelector('.cur .r').textContent = ''; }
+  if (V.view === 'spinner') { document.querySelector('.only .mk').innerHTML = `<span class="okm">${CHECK}</span>`; document.querySelector('.only .n').textContent = 'Deployed'; }
+  if (V.view === 'log') render(STEPS.length - 1, 1, elapsedS);
+  setHeader(`<span class="okm">${CHECK}</span>`, 'Deployed acme-webapp');
+  document.getElementById('ftime').textContent = timeLine(elapsedS, true, false);
+  const b = document.getElementById('fbtn'); b.className = 'b ink'; b.textContent = 'Visit';
+  if (V.finish !== 'none') anim(b, [{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }]);
+  effect(V.finish);
+}
+
+function fail(elapsedS) {
+  failed = true;
+  if (V.view === 'trail') {
+    const row = document.querySelector('.step[data-i="1"]'); row.className = 'step failed';
+    row.querySelector('.mk').innerHTML = `<span class="badm">${XM}</span>`;
+    row.querySelector('.r').textContent = fmtS(elapsedS - STEPS[0].dur / 1000 * SCALE);
+    const det = document.querySelector('.det[data-i="1"]');
+    const dots = det.querySelectorAll('.dots i'); [37, 81, 126].forEach(k => dots[k].className = 'f');
+    const c = det.querySelector('.c'); c.innerHTML = '137 passed · <span style="color:var(--bad)">3 failed</span>';
+    const err = document.createElement('div'); err.className = 'err';
+    err.innerHTML = `<span>cart.test.ts › empty cart total is 0</span><button class="b two" style="height:26px;font-size:12px">Retry</button>`;
+    det.querySelector('.in').appendChild(err);
+    anim(err, [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }]);
+    det.animate([{ height: (det.offsetHeight - err.offsetHeight - 8) + 'px' }, { height: det.offsetHeight + 'px' }], { duration: 220, easing: 'cubic-bezier(.23,1,.32,1)' });
+  }
+  setHeader(`<span class="badm">${XM}</span>`, 'Deploy failed');
+  document.getElementById('ftime').textContent = 'Stopped at Run tests · 3 failed';
+  const b = document.getElementById('fbtn'); b.className = 'b ink'; b.textContent = 'Retry';
+  const tray = document.getElementById('tray');
+  if (V.fail === 'pulse') {
+    const row = document.querySelector('.step[data-i="1"]'); const det = document.querySelector('.det[data-i="1"]');
+    [row, det].forEach(e => e.animate([{ backgroundColor: 'oklch(.65 .18 25 / 0)' }, { backgroundColor: 'oklch(.65 .18 25 / .16)', offset: .25 }, { backgroundColor: 'oklch(.65 .18 25 / 0)' }], { duration: 1100, easing: 'ease-out' }));
+    sweep('red');
+  }
+  if (V.fail === 'shake') tray.animate([{ transform: 'none' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(3px)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+  if (V.fail === 'alarm') tray.classList.add('alarm');
+}
+
+/* ---------- light effects ---------- */
+function sweep(color) {
+  const tray = document.getElementById('tray');
+  [false, true].forEach(glow => {
+    const r = document.createElement('div'); r.className = 'rim' + (glow ? ' glow' : '');
+    if (color === 'red') r.style.background = r.style.background; // keep the mask
+    if (color === 'red') r.style.setProperty('background', 'conic-gradient(from var(--a), transparent 0deg, transparent 250deg, oklch(.65 .18 25 / 0) 270deg, oklch(.68 .19 25) 320deg, oklch(.9 .06 25) 345deg, transparent 360deg)');
+    tray.appendChild(r);
+    const a = r.animate([{ '--a': '0deg', opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .75 }, { '--a': '360deg', opacity: 0 }], { duration: 1300, easing: 'cubic-bezier(.4,0,.2,1)' });
+    a.finished.then(() => r.remove());
+  });
+}
+function effect(kind) {
+  const tray = document.getElementById('tray');
+  if (kind === 'rim') sweep('green');
+  if (kind === 'wash') {
+    const w = document.createElement('div'); w.className = 'wash'; w.innerHTML = '<i></i>'; tray.appendChild(w);
+    w.firstElementChild.animate([{ transform: 'translateX(-110%)', opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .7 }, { transform: 'translateX(210%)', opacity: 0 }], { duration: 1500, easing: 'cubic-bezier(.22,1,.36,1)' }).finished.then(() => w.remove());
+  }
+  if (kind === 'confetti') {
+    const m = document.getElementById('hmark').getBoundingClientRect(), tr = tray.getBoundingClientRect();
+    const cx = m.left - tr.left + 8, cy = m.top - tr.top + 8;
+    const cols = ['#4cc38a', '#6f93f0', '#d9a24a', '#e5615a', '#b48cf2', '#ededee'];
+    for (let k = 0; k < 46; k++) {
+      const c = document.createElement('div'); c.className = 'confetti'; c.style.left = cx + 'px'; c.style.top = cy + 'px'; c.style.background = cols[k % cols.length];
+      tray.appendChild(c);
+      const ang = Math.random() * Math.PI * 2, sp = 80 + Math.random() * 160, dx = Math.cos(ang) * sp, dy = Math.sin(ang) * sp - 60;
+      c.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${dx}px, ${dy + 140}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }], { duration: 1200 + Math.random() * 400, easing: 'cubic-bezier(.2,.6,.4,1)' }).finished.then(() => c.remove());
+    }
+  }
+}
+
+/* ---------- harness ---------- */
+const stage = document.getElementById('stage');
+const picker = document.getElementById('picker');
+picker.innerHTML = `<span class="proto-picker-highlight" aria-hidden="true"></span>` +
+  q.v.map(([n]) => `<button class="proto-picker-item">${n}</button>`).join('') +
+  `<span class="proto-picker-divider" aria-hidden="true"></span><button class="proto-picker-item proto-picker-replay" aria-label="Replay animation (R)">↻</button>`;
+const highlight = picker.querySelector('.proto-picker-highlight');
+const items = [...picker.querySelectorAll('.proto-picker-item:not(.proto-picker-replay)')];
+const replay = picker.querySelector('.proto-picker-replay');
+let current = 0;
+document.getElementById('qlabel').innerHTML =
+  `<b>${qn}. ${q.title}</b>${q.ask}<br><span style="opacity:.75">${q.note}</span>` +
+  `<nav>${Object.keys(Q).map(k => `<a href="?q=${k}" class="${k===qn?'on':''}">Q${k}</a>`).join('')}</nav>`;
+function moveHighlight() { const el = items[current]; highlight.style.width = el.offsetWidth + 'px'; highlight.style.transform = `translateX(${el.offsetLeft}px)`; }
+function mount(i) {
+  V = { ...BASE, ...q.v[i][1] };
+  cancelAnimationFrame(raf);
+  stage.innerHTML = '';
+  requestAnimationFrame(() => {
+    stage.innerHTML = scene();
+    document.getElementById('fbtn').addEventListener('click', () => { if (finished || failed) mount(current); });
+    setTimeout(start, 350);
+  });
+}
+function setActive(i) {
+  if (i < 0 || i >= q.v.length) return;
+  current = i;
+  items.forEach((el, j) => { el.toggleAttribute('data-active', j === i); if (j === i) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current'); });
+  moveHighlight();
+  const url = new URL(location); url.searchParams.set('q', qn); url.searchParams.set('v', i + 1); history.replaceState(null, '', url);
+  mount(i);
+}
+items.forEach((el, i) => el.addEventListener('click', () => setActive(i)));
+replay.addEventListener('click', () => mount(current));
+window.addEventListener('resize', moveHighlight);
+document.addEventListener('keydown', (e) => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const num = parseInt(e.key, 10);
+  if (num >= 1 && num <= q.v.length) setActive(num - 1);
+  else if (e.key === 'ArrowRight') setActive((current + 1) % q.v.length);
+  else if (e.key === 'ArrowLeft') setActive((current - 1 + q.v.length) % q.v.length);
+  else if (e.key === 'r' || e.key === 'R') mount(current);
+});
+const requested = parseInt(params.get('v'), 10);
+setActive(requested >= 1 && requested <= q.v.length ? requested - 1 : 0);
+requestAnimationFrame(() => requestAnimationFrame(() => picker.setAttribute('data-ready', '')));
+</script>
+</body>
+</html>

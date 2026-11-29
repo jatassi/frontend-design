@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copy tone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* settled: surfaces, shape, type */
+  :root {
+    --ground: oklch(.15 0 0); --s1: oklch(.182 0 0); --s2: oklch(.214 0 0); --s3: oklch(.246 0 0); --well: oklch(.13 0 0);
+    --hover: oklch(1 0 0 / .05); --line: oklch(1 0 0 / .07); --hair: 0 0 0 1px oklch(1 0 0 / .06);
+    --float: 0 0 0 1px oklch(1 0 0 / .09), 0 16px 40px -12px oklch(0 0 0 / .75);
+    --text: oklch(.95 0 0); --muted: oklch(.72 0 0); --faint: oklch(.55 0 0);
+    --ok: #4cc38a; --bad: #e5615a; --run: #d9a24a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--text); font: 400 13px/1.5 Geist, -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+  button, input { font: inherit; color: inherit; }
+  main { max-width: 1080px; margin: 0 auto; padding: 96px 24px 200px; columns: 3 320px; column-gap: 16px; }
+  .m { break-inside: avoid; margin-bottom: 16px; }
+  .lbl { font-size: 11px; color: var(--faint); margin: 0 0 6px 6px; }
+  .tray { background: var(--s1); border-radius: 20px; padding: 5px; box-shadow: var(--hair); }
+  .card { background: var(--s2); border-radius: 15px; padding: 16px; }
+  .float { background: var(--s3); border-radius: 18px; box-shadow: var(--float); padding: 18px; }
+  .t { font-weight: 600; font-size: 13.5px; margin: 0 0 4px; }
+  .b { color: var(--muted); font-size: 12.5px; margin: 0; }
+  .pill { height: 30px; padding: 0 14px; border: 0; border-radius: 999px; font-weight: 500; font-size: 12.5px; cursor: pointer; white-space: nowrap; transition: transform 160ms cubic-bezier(.23,1,.32,1); }
+  .pill:active { transform: scale(.97); }
+  .ink { background: var(--text); color: var(--ground); }
+  .two { background: oklch(1 0 0 / .07); }
+  .acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  .empty { text-align: center; padding: 28px 18px 22px; }
+  .empty .ic { width: 36px; height: 36px; border-radius: 10px; background: var(--hover); display: grid; place-items: center; margin: 0 auto 12px; color: var(--muted); }
+  .empty .acts { justify-content: center; }
+  .row { display: flex; gap: 11px; align-items: flex-start; }
+  .mk { width: 18px; height: 18px; border-radius: 99px; display: grid; place-items: center; flex: none; margin-top: 1px; }
+  .mk.bad { background: oklch(.65 .15 25 / .18); color: var(--bad); }
+  .mk.ok { background: oklch(.72 .12 155 / .16); color: var(--ok); }
+  .grow { flex: 1; min-width: 0; }
+  .meter { height: 6px; border-radius: 9px; background: var(--hover); overflow: hidden; margin: 12px 0 0; }
+  .meter i { display: block; height: 100%; width: 90%; background: var(--run); border-radius: 9px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+  .field { height: 34px; border-radius: 999px; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); padding: 0 14px; display: flex; align-items: center; font-size: 12.5px; width: 100%; border: 0; outline: none; }
+  .field.err { box-shadow: inset 0 0 0 1px oklch(.65 .15 25 / .6); }
+  .hint { font-size: 12px; color: var(--bad); margin: 6px 0 0 14px; }
+  .gap { height: 14px; }
+  .spin { width: 12px; height: 12px; border-radius: 99px; border: 1.5px solid oklch(1 0 0 / .18); border-top-color: var(--run); animation: sp .8s linear infinite; flex: none; margin-top: 3px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+
+  .qlabel { position: fixed; left: 16px; bottom: 16px; z-index: 2147483646; max-width: 340px; padding: 10px 12px; border-radius: 12px; background: rgba(10,10,10,.82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset; font: 12px/1.45 -apple-system, BlinkMacSystemFont, sans-serif; color: rgba(255,255,255,.62); }
+  .qlabel b { color: #fff; font-weight: 500; display: block; margin-bottom: 2px; }
+  .qlabel nav { display: flex; gap: 4px; margin-top: 8px; }
+  .qlabel nav a { color: rgba(255,255,255,.55); text-decoration: none; padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,.06); }
+  .qlabel nav a.on { color: #fff; background: rgba(255,255,255,.16); }
+  @media (max-width: 1000px) { .qlabel { position: static; margin: 0 24px 24px; max-width: none; } main { padding-bottom: 40px; } }
+
+  /* picker: verbatim from .claude/skills/prototype/PICKER.md */
+  .proto-picker { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2147483647; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(10, 10, 10, 0.82); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 8px 24px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.12); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 13px; line-height: 1; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+  .proto-picker-highlight { position: absolute; top: 4px; left: 0; height: 28px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
+  .proto-picker[data-ready] .proto-picker-highlight { transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1), width 250ms cubic-bezier(0.23, 1, 0.32, 1); }
+  @media (prefers-reduced-motion: reduce) { .proto-picker[data-ready] .proto-picker-highlight { transition: none; } }
+  .proto-picker-item { position: relative; display: flex; align-items: center; height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: rgba(255, 255, 255, 0.55); font: inherit; cursor: pointer; transition: color 150ms ease-out, transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+  @media (hover: hover) and (pointer: fine) { .proto-picker-item:hover { color: rgba(255, 255, 255, 0.85); } }
+  .proto-picker-item:active { transform: scale(0.97); }
+  .proto-picker-item:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.4); outline-offset: 2px; }
+  .proto-picker-item[data-active] { color: #fff; }
+  .proto-picker-divider { width: 1px; height: 16px; margin: 0 4px; background: rgba(255, 255, 255, 0.12); }
+  .proto-picker-replay { padding: 0 10px; font-size: 14px; }
+  .proto-picker[data-position="top"] { bottom: auto; top: 24px; }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<div class="qlabel" id="qlabel"></div>
+<nav class="proto-picker" aria-label="Prototype variants" data-position="top" id="picker"></nav>
+<script>
+const X = '<svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>';
+const C = '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+const ROCKET = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M9.5 2.5c2 0 4 2 4 4L9 11 5 7l4.5-4.5zM5 7l-2 .5L2 9.5l3 .5M9 11l-.5 2-2 1-.5-3"/></svg>';
+
+/* ---------- the voices ---------- */
+const VOICES = {
+  plain: {
+    empty: ['No deployments yet', 'When you deploy acme-webapp, your deployments will appear here.', 'Deploy now'],
+    error: ['Deployment failed', 'The database migration timed out after 30 seconds.', 'Retry deployment'],
+    dialog: ['Remove Lena Brandt from this project?', 'Lena will lose access to acme-webapp immediately. Their deployments and comments will be kept.', 'Cancel', 'Remove member'],
+    toast: ['Deployment successful', 'acme-webapp was deployed in 2 minutes and 4 seconds.'],
+    limit: ['You\'re approaching your build limit', 'You have used 90% of your build minutes this month.', 'Upgrade plan'],
+    save: ['Save changes', 'Changes saved'],
+    progress: ['Running tests', 'Running test 142 of 214…'],
+    field: ['Invite by email', 'Please enter a valid email address.'],
+  },
+  terse: {
+    empty: ['No deploys yet', 'Push to main or run vercel deploy.', 'Deploy'],
+    error: ['Deploy failed', 'Migration timed out after 30s.', 'Retry'],
+    dialog: ['Remove Lena Brandt?', 'Access to acme-webapp ends now. Their deploys and comments stay.', 'Cancel', 'Remove'],
+    toast: ['Deploy live', 'acme-webapp · 2m 4s, usually 2m 40s'],
+    limit: ['Build minutes almost used', '5,400 of 6,000 · resets in 9 days', 'Raise limit'],
+    save: ['Save', 'Saved'],
+    progress: ['Running tests', '142 of 214 passed'],
+    field: ['Invite by email', 'Missing a domain, like @acme.com'],
+  },
+  warm: {
+    empty: ['Nothing deployed yet', 'Your first deploy will show up right here. It only takes a minute.', 'Deploy acme-webapp'],
+    error: ['That deploy didn\'t make it', 'The migration took longer than 30 seconds, so we stopped it. Your live site is untouched.', 'Try again'],
+    dialog: ['Remove Lena from acme-webapp?', 'They\'ll lose access straight away. Their deploys and comments will stay put.', 'Keep Lena', 'Remove'],
+    toast: ['You\'re live', 'acme-webapp is out in the world, 2m 4s start to finish.'],
+    limit: ['You\'re nearly out of build minutes', 'You\'ve used 5,400 of 6,000 this month. They refresh in 9 days.', 'See options'],
+    save: ['Save', 'All saved'],
+    progress: ['Running your tests', '142 of 214 so far, looking good'],
+    field: ['Invite by email', 'That email looks like it\'s missing a domain.'],
+  },
+  witty: {
+    empty: ['It\'s quiet in here 🦗', 'Ship something and we\'ll throw it a party.', 'Let\'s go'],
+    error: ['Well, that didn\'t work', 'The migration took a nap (30s timeout). Your site\'s fine, promise.', 'Give it another shot'],
+    dialog: ['Breaking up with Lena?', 'They\'ll be locked out instantly. Their deploys and comments stick around, like good memories.', 'Never mind', 'Do it'],
+    toast: ['Ship it! 🚀', 'acme-webapp is live. 2m 4s, not bad.'],
+    limit: ['Running on fumes ⛽', '5,400 of 6,000 build minutes gone. Fresh batch in 9 days.', 'Get more'],
+    save: ['Save', 'Nailed it'],
+    progress: ['Crunching tests', '142 down, 72 to go'],
+    field: ['Invite by email', 'Hmm, that email is missing its @something.'],
+  },
+};
+
+/* error depth and casing build on the terse voice */
+const DEPTH = {
+  what:     { error: ['Deploy failed', 'Something went wrong.', 'Retry'], field: ['Invite by email', 'Invalid email'] },
+  why:      { error: ['Deploy failed', 'Migration timed out after 30s.', 'Retry'], field: ['Invite by email', 'Missing a domain, like @acme.com'] },
+  whyNext:  { error: ['Deploy failed', 'Migration timed out after 30s. Retry, or raise the timeout in Settings → Functions.', 'Retry'], field: ['Invite by email', 'Missing a domain. Try something like jun@acme.com.'] },
+};
+const title = s => s.replace(/(^|\s)([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/ (A|An|The|Of|To|In|On|At|Or|And|By|For|With) /g, m => m.toLowerCase());
+function titleCase(v) {
+  const o = JSON.parse(JSON.stringify(v));
+  o.empty[0] = title(o.empty[0]); o.empty[2] = title(o.empty[2]); o.error[0] = title(o.error[0]); o.error[2] = title(o.error[2]);
+  o.dialog[0] = title(o.dialog[0]); o.dialog[2] = title(o.dialog[2]); o.dialog[3] = title(o.dialog[3]); o.toast[0] = title(o.toast[0]);
+  o.limit[0] = title(o.limit[0]); o.limit[2] = title(o.limit[2]); o.save = o.save.map(title); o.progress[0] = title(o.progress[0]); o.field[0] = title(o.field[0]);
+  return o;
+}
+
+const Q = {
+  1: { title: 'How should the product speak?', ask: 'Read every card. Which voice would you want talking to you all day?', note: 'The same seven moments in four voices. Everything else is your settled style. Click Save to see its done state.',
+       v: [ ['Plain', VOICES.plain], ['Terse', VOICES.terse], ['Warm', VOICES.warm], ['Witty', VOICES.witty] ] },
+  2: { title: 'How much should an error explain?', ask: 'Look at the failed deploy and the email field. How much do you want to be told?', note: 'Built on the terse voice. Only the error and field messages change.',
+       v: [ ['What', { ...VOICES.terse, ...DEPTH.what }], ['What and why', { ...VOICES.terse, ...DEPTH.why }], ['What, why, what next', { ...VOICES.terse, ...DEPTH.whyNext }] ] },
+  3: { title: 'Sentence case or Title Case?', ask: 'Look at titles and buttons.', note: 'Built on the terse voice. Only capitalisation changes.',
+       v: [ ['Sentence case', VOICES.terse], ['Title Case', titleCase(VOICES.terse)] ] },
+};
+
+function scene(T) {
+  return `
+  <div class="m"><div class="lbl">Empty state</div><div class="tray"><div class="card empty">
+    <div class="ic">${ROCKET}</div><p class="t">${T.empty[0]}</p><p class="b">${T.empty[1]}</p>
+    <div class="acts"><button class="pill ink">${T.empty[2]}</button></div></div></div></div>
+
+  <div class="m"><div class="lbl">Error</div><div class="tray"><div class="card"><div class="row">
+    <span class="mk bad">${X}</span><div class="grow"><p class="t">${T.error[0]}</p><p class="b">${T.error[1]}</p></div>
+    <button class="pill two">${T.error[2]}</button></div></div></div></div>
+
+  <div class="m"><div class="lbl">Success toast</div><div class="float" style="padding:12px 14px"><div class="row">
+    <span class="mk ok">${C}</span><div class="grow"><p class="t" style="margin:0">${T.toast[0]}</p><p class="b">${T.toast[1]}</p></div></div></div></div>
+
+  <div class="m"><div class="lbl">Destructive confirmation</div><div class="float">
+    <p class="t" style="font-size:15px;margin-bottom:6px">${T.dialog[0]}</p><p class="b">${T.dialog[1]}</p>
+    <div class="acts"><button class="pill two">${T.dialog[2]}</button><button class="pill ink">${T.dialog[3]}</button></div></div></div>
+
+  <div class="m"><div class="lbl">Limit warning</div><div class="tray"><div class="card">
+    <p class="t">${T.limit[0]}</p><p class="b">${T.limit[1]}</p><div class="meter"><i></i></div>
+    <div class="acts" style="margin-top:14px"><button class="pill two">${T.limit[2]}</button></div></div></div></div>
+
+  <div class="m"><div class="lbl">Progress</div><div class="tray"><div class="card"><div class="row">
+    <span class="spin"></span><div class="grow"><p class="t" style="margin:0">${T.progress[0]}</p><p class="b">${T.progress[1]}</p></div></div></div></div></div>
+
+  <div class="m"><div class="lbl">Form</div><div class="tray"><div class="card">
+    <label>Project name</label><input class="field" value="acme-webapp">
+    <div class="gap"></div>
+    <label>${T.field[0]}</label><input class="field err" value="jun@acme">
+    <p class="hint">${T.field[1]}</p>
+    <div class="acts"><button class="pill ink" id="save">${T.save[0]}</button></div></div></div></div>`;
+}
+
+/* ---------- harness ---------- */
+const params = new URLSearchParams(location.search);
+const qn = Q[params.get('q')] ? params.get('q') : '1';
+const q = Q[qn];
+const stage = document.getElementById('stage');
+const picker = document.getElementById('picker');
+picker.innerHTML = `<span class="proto-picker-highlight" aria-hidden="true"></span>` + q.v.map(([n]) => `<button class="proto-picker-item">${n}</button>`).join('');
+const highlight = picker.querySelector('.proto-picker-highlight');
+const items = [...picker.querySelectorAll('.proto-picker-item')];
+let current = 0;
+document.getElementById('qlabel').innerHTML = `<b>${qn}. ${q.title}</b>${q.ask}<br><span style="opacity:.75">${q.note}</span><nav>${Object.keys(Q).map(k => `<a href="?q=${k}" class="${k===qn?'on':''}">Q${k}</a>`).join('')}</nav>`;
+function moveHighlight() { const el = items[current]; highlight.style.width = el.offsetWidth + 'px'; highlight.style.transform = `translateX(${el.offsetLeft}px)`; }
+function setActive(i) {
+  if (i < 0 || i >= q.v.length) return;
+  current = i;
+  items.forEach((el, j) => { el.toggleAttribute('data-active', j === i); if (j === i) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current'); });
+  moveHighlight();
+  const url = new URL(location); url.searchParams.set('q', qn); url.searchParams.set('v', i + 1); history.replaceState(null, '', url);
+  const T = q.v[i][1];
+  stage.innerHTML = scene(T);
+  document.getElementById('save').addEventListener('click', e => {
+    const b = e.currentTarget; b.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px">${C}${T.save[1]}</span>`; b.className = 'pill two';
+    b.animate([{ opacity: 0, filter: 'blur(2px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 220, easing: 'cubic-bezier(.23,1,.32,1)' });
+  });
+}
+items.forEach((el, i) => el.addEventListener('click', () => setActive(i)));
+window.addEventListener('resize', moveHighlight);
+document.addEventListener('keydown', (e) => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const num = parseInt(e.key, 10);
+  if (num >= 1 && num <= q.v.length) setActive(num - 1);
+  else if (e.key === 'ArrowRight') setActive((current + 1) % q.v.length);
+  else if (e.key === 'ArrowLeft') setActive((current - 1 + q.v.length) % q.v.length);
+});
+const requested = parseInt(params.get('v'), 10);
+setActive(requested >= 1 && requested <= q.v.length ? requested - 1 : 0);
+requestAnimationFrame(() => requestAnimationFrame(() => picker.setAttribute('data-ready', '')));
+</script>
+</body>
+</html>

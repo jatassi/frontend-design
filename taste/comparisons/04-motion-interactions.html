@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion · everyday interactions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* settled dark surfaces (areas/depth.md) + settled motion basics (areas/motion.md) */
+  :root {
+    --ground: oklch(.15 0 0); --s1: oklch(.182 0 0); --s2: oklch(.214 0 0); --s3: oklch(.246 0 0);
+    --hover: oklch(1 0 0 / .05); --line: oklch(1 0 0 / .07);
+    --hair: 0 0 0 1px oklch(1 0 0 / .06);
+    --float: 0 0 0 1px oklch(1 0 0 / .09), 0 16px 40px -12px oklch(0 0 0 / .75);
+    --text: oklch(.95 0 0); --muted: oklch(.72 0 0); --faint: oklch(.55 0 0);
+    --ok: #4cc38a; --bad: #e5615a;
+    --settle: cubic-bezier(.23, 1, .32, 1);
+
+    /* variables under test (set from JS) */
+    --press-scale: .97; --press-opacity: 1; --press-dur: 160ms;
+    --hover-dur: 120ms;
+    --menu-from: scale(.96); --menu-open: 160ms; --menu-close: 110ms;
+    --dlg-from: scale(.96); --dlg-open: 220ms; --dlg-close: 150ms;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--text); font: 400 13px/1.5 Inter, -apple-system, system-ui, sans-serif; letter-spacing: -0.015em; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; min-height: 100vh; }
+  button { font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+  #stage { max-width: 760px; margin: 0 auto; padding: 100px 24px 200px; }
+  .crumb { color: var(--faint); font-size: 12px; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 22px; flex-wrap: wrap; }
+  h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.03em; margin: 0; }
+  .tools { display: flex; gap: 8px; }
+
+  /* pressables */
+  .b { height: 32px; padding: 0 13px; border: 0; border-radius: 9px; font-weight: 500; font-size: 12.5px; display: inline-flex; align-items: center; gap: 7px;
+       transition: transform var(--press-dur) var(--settle), opacity var(--press-dur) var(--settle), background-color var(--hover-dur) ease; }
+  .b:active { transform: scale(var(--press-scale)); opacity: var(--press-opacity); }
+  .b.ink { background: var(--text); color: var(--ground); }
+  .b.two { background: oklch(1 0 0 / .07); }
+  @media (hover: hover) { .b.two:hover { background: oklch(1 0 0 / .11); } .b.ink:hover { background: oklch(.86 0 0); } }
+
+  .tray { background: var(--s1); border-radius: 20px; padding: 5px; box-shadow: var(--hair); }
+  .tray-h { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px 10px; }
+  .tray-h b { font-weight: 600; font-size: 13px; letter-spacing: -0.025em; }
+  .chip { font-size: 11px; color: var(--muted); background: var(--hover); padding: 2px 8px; border-radius: 99px; }
+  .card { background: var(--s2); border-radius: 15px; position: relative; }
+
+  .row { display: grid; grid-template-columns: 28px 1fr 90px 32px; gap: 12px; align-items: center; padding: 0 10px 0 14px; height: 54px; transition: background-color var(--hover-dur) ease; }
+  .row + .row { box-shadow: 0 -1px 0 var(--line); }
+  .row:first-child { border-radius: 15px 15px 0 0; } .row:last-child { border-radius: 0 0 15px 15px; }
+  @media (hover: hover) { .row:hover { background: var(--hover); } }
+  .av { width: 28px; height: 28px; border-radius: 99px; display: grid; place-items: center; font-size: 11px; font-weight: 600; color: #fff; }
+  .who b { display: block; font-weight: 500; font-size: 12.5px; }
+  .who span { font-size: 12px; color: var(--faint); }
+  .role { color: var(--muted); font-size: 12px; }
+  .more { width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); display: grid; place-items: center;
+          transition: transform var(--press-dur) var(--settle), opacity var(--press-dur) var(--settle), background-color var(--hover-dur) ease, color var(--hover-dur) ease; }
+  .more:active { transform: scale(var(--press-scale)); opacity: var(--press-opacity); }
+  @media (hover: hover) { .more:hover { background: var(--hover); color: var(--text); } }
+  .more[aria-expanded="true"] { background: var(--hover); color: var(--text); }
+
+  /* menu */
+  .menu { position: absolute; right: 10px; width: 216px; background: var(--s3); border-radius: 12px; padding: 4px; box-shadow: var(--float); z-index: 20;
+          transform-origin: top right; opacity: 0; transform: var(--menu-from); visibility: hidden; pointer-events: none;
+          transition: opacity var(--menu-close) ease, transform var(--menu-close) var(--settle), visibility 0s linear var(--menu-close); }
+  .menu[data-open] { opacity: 1; transform: none; visibility: visible; pointer-events: auto;
+          transition: opacity var(--menu-open) ease, transform var(--menu-open) var(--settle), visibility 0s; }
+  .mi { display: flex; justify-content: space-between; width: 100%; border: 0; background: transparent; text-align: left; padding: 7px 9px; border-radius: 8px; font-size: 12.5px; }
+  @media (hover: hover) { .mi:hover { background: var(--hover); } }
+  .mi kbd { font: inherit; font-size: 11px; color: var(--faint); }
+  .mi.danger { color: var(--bad); }
+  .sep { height: 1px; background: var(--line); margin: 4px 6px; }
+
+  /* dialog */
+  .scrim { position: fixed; inset: 0; background: oklch(0 0 0 / .55); z-index: 50; opacity: 0; visibility: hidden; transition: opacity var(--dlg-close) ease, visibility 0s linear var(--dlg-close); }
+  .scrim[data-open] { opacity: 1; visibility: visible; transition: opacity var(--dlg-open) ease, visibility 0s; }
+  .dlg { position: fixed; left: 50%; top: 50%; width: min(400px, calc(100% - 32px)); translate: -50% -50%; z-index: 51; background: var(--s3); border-radius: 18px; box-shadow: var(--float); padding: 20px;
+         opacity: 0; transform: var(--dlg-from); visibility: hidden; transition: opacity var(--dlg-close) ease, transform var(--dlg-close) var(--settle), visibility 0s linear var(--dlg-close); }
+  .dlg[data-open] { opacity: 1; transform: none; visibility: visible; transition: opacity var(--dlg-open) ease, transform var(--dlg-open) var(--settle), visibility 0s; }
+  .dlg h2 { font-size: 15px; font-weight: 600; letter-spacing: -0.025em; margin: 0 0 6px; }
+  .dlg p { margin: 0 0 18px; color: var(--muted); font-size: 12.5px; }
+  .dlg .acts { display: flex; justify-content: flex-end; gap: 8px; }
+
+  /* toasts */
+  .toasts { position: fixed; right: 24px; bottom: 24px; width: 340px; z-index: 40; }
+  .toast { position: absolute; right: 0; bottom: 0; width: 100%; background: var(--s3); border-radius: 14px; box-shadow: var(--float); padding: 11px 10px 11px 12px; display: flex; align-items: center; gap: 11px;
+           transition: transform 340ms var(--settle), opacity 240ms ease; will-change: transform; }
+  .toast .ic { width: 28px; height: 28px; border-radius: 8px; background: var(--hover); display: grid; place-items: center; flex: none; }
+  .toast .t { flex: 1; min-width: 0; }
+  .toast .t b { display: block; font-weight: 600; font-size: 12.5px; }
+  .toast .t span { font-size: 12px; color: var(--muted); }
+  .toast .x { width: 24px; height: 24px; border: 0; border-radius: 7px; background: transparent; color: var(--faint); display: grid; place-items: center; }
+
+  /* harness */
+  .qlabel { position: fixed; left: 16px; bottom: 16px; z-index: 2147483646; max-width: 360px; padding: 10px 12px; border-radius: 12px; background: rgba(10,10,10,.82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset; font: 12px/1.45 -apple-system, BlinkMacSystemFont, sans-serif; color: rgba(255,255,255,.62); letter-spacing: 0; }
+  .qlabel b { color: #fff; font-weight: 500; display: block; margin-bottom: 2px; }
+  .qlabel nav { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+  .qlabel nav a { color: rgba(255,255,255,.55); text-decoration: none; padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,.06); }
+  .qlabel nav a.on { color: #fff; background: rgba(255,255,255,.16); }
+  @media (max-width: 1000px) { .qlabel { position: static; margin: 0 24px 24px; max-width: none; } .toasts { left: 16px; right: 16px; width: auto; } }
+
+  /* picker: verbatim from .claude/skills/prototype/PICKER.md */
+  .proto-picker { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2147483647; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(10, 10, 10, 0.82); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 8px 24px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.12); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 13px; line-height: 1; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+  .proto-picker-highlight { position: absolute; top: 4px; left: 0; height: 28px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
+  .proto-picker[data-ready] .proto-picker-highlight { transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1), width 250ms cubic-bezier(0.23, 1, 0.32, 1); }
+  @media (prefers-reduced-motion: reduce) { .proto-picker[data-ready] .proto-picker-highlight { transition: none; } }
+  .proto-picker-item { position: relative; display: flex; align-items: center; height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: rgba(255, 255, 255, 0.55); font: inherit; cursor: pointer; transition: color 150ms ease-out, transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+  @media (hover: hover) and (pointer: fine) { .proto-picker-item:hover { color: rgba(255, 255, 255, 0.85); } }
+  .proto-picker-item:active { transform: scale(0.97); }
+  .proto-picker-item:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.4); outline-offset: 2px; }
+  .proto-picker-item[data-active] { color: #fff; }
+  .proto-picker-divider { width: 1px; height: 16px; margin: 0 4px; background: rgba(255, 255, 255, 0.12); }
+  .proto-picker-replay { padding: 0 10px; font-size: 14px; }
+  .proto-picker[data-position="top"] { bottom: auto; top: 24px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="qlabel" id="qlabel"></div>
+<nav class="proto-picker" aria-label="Prototype variants" data-position="top" id="picker"></nav>
+
+<script>
+const ic = {
+  check: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>',
+  link:  '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 9a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.6.6M9 7a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.6-.6"/></svg>',
+  mail:  '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="3.5" width="12" height="9" rx="2"/><path d="m2.5 4.5 5.5 4 5.5-4"/></svg>',
+  dots:  '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="3.5" cy="8" r="1.1" fill="currentColor"/><circle cx="8" cy="8" r="1.1" fill="currentColor"/><circle cx="12.5" cy="8" r="1.1" fill="currentColor"/></svg>',
+  x:     '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>',
+};
+
+/* ---------- variables under test ---------- */
+const BASE = { pressScale: .97, pressOpacity: 1, hover: 120, menuFrom: 'scale(.96)', menuOpen: 160, dlgFrom: 'scale(.96)', dlgOpen: 220, toast: 'pile' };
+const Q = {
+  1: { title: 'What happens when you press?', ask: 'Press and hold the buttons and the ⋯ icons. Which one feels like it heard you?', note: 'Only the press reaction changes.',
+       v: [ ['Nothing', { pressScale: 1 }], ['Subtle give', { pressScale: .97 }], ['Deep give', { pressScale: .92 }], ['Dim', { pressScale: 1, pressOpacity: .7 }] ] },
+  2: { title: 'How do hover highlights arrive?', ask: 'Run the mouse up and down the member rows. Which feels right for something you sweep over all day?', note: 'Only the hover fade speed changes.',
+       v: [ ['Instant', { hover: 0 }], ['Quick', { hover: 120 }], ['Slow', { hover: 320 }] ] },
+  3: { title: 'How does a menu open?', ask: 'Open and close the ⋯ menus a few times. Which one feels quickest to use?', note: 'Opens in 160ms and closes faster (110ms), with your quick-settle curve. Only the opening movement changes.',
+       v: [ ['Instant', { menuFrom: 'none', menuOpen: 0 }], ['Fade', { menuFrom: 'none' }], ['Grow from button', { menuFrom: 'scale(.96)' }], ['Drop down', { menuFrom: 'translateY(-6px)' }] ] },
+  4: { title: 'How does a dialog open?', ask: 'Open "Remove from project" from any ⋯ menu. Which entrance feels right for a serious question?', note: 'Opens in 220ms (your state-change speed) and closes faster. Only the entrance changes.',
+       v: [ ['Fade', { dlgFrom: 'none' }], ['Grow', { dlgFrom: 'scale(.96)' }], ['Rise', { dlgFrom: 'translateY(12px)' }], ['Big zoom', { dlgFrom: 'scale(.8)' }] ] },
+  5: { title: 'How do several toasts behave?', ask: 'Fire a few with Copy link, Invite and Deploy. Hover the stack. Which one feels calm with three going at once?', note: 'Each one rises in with your quick-settle curve. Only how they stack changes. "Pile" is the Sonner and agentic-toasts behaviour from your bookmarks.',
+       v: [ ['Pile, fans out on hover', { toast: 'pile' }], ['List', { toast: 'list' }], ['One at a time', { toast: 'single' }] ] },
+};
+
+const params = new URLSearchParams(location.search);
+const qn = Q[params.get('q')] ? params.get('q') : '1';
+const q = Q[qn];
+let V = { ...BASE };
+
+function applyVars() {
+  const r = document.documentElement.style;
+  r.setProperty('--press-scale', V.pressScale);
+  r.setProperty('--press-opacity', V.pressOpacity);
+  r.setProperty('--hover-dur', V.hover + 'ms');
+  r.setProperty('--menu-from', V.menuFrom);
+  r.setProperty('--menu-open', V.menuOpen + 'ms');
+  r.setProperty('--menu-close', (V.menuOpen ? 110 : 0) + 'ms');
+  r.setProperty('--dlg-from', V.dlgFrom);
+  r.setProperty('--dlg-open', V.dlgOpen + 'ms');
+}
+
+/* ---------- scene ---------- */
+const MEMBERS = [
+  ['Maya Chen', 'maya@acme.com', 'Owner', 'oklch(.62 .09 250)'],
+  ['Omar Haddad', 'omar@acme.com', 'Admin', 'oklch(.62 .09 150)'],
+  ['Lena Brandt', 'lena@acme.com', 'Member', 'oklch(.62 .09 30)'],
+  ['Priya Shah', 'priya@acme.com', 'Member', 'oklch(.62 .09 300)'],
+  ['Jun Park', 'Invited · 2 days ago', 'Member', 'oklch(.5 0 0)'],
+];
+function scene() {
+  return `
+  <div class="crumb">acme / acme-webapp</div>
+  <div class="head">
+    <h1>Members</h1>
+    <div class="tools">
+      <button class="b two" data-toast="link">${ic.link}Copy link</button>
+      <button class="b two" data-toast="invite">${ic.mail}Invite</button>
+      <button class="b ink" data-toast="deploy">Deploy</button>
+    </div>
+  </div>
+  <div class="tray">
+    <div class="tray-h"><b>Team</b><span class="chip">5 people</span></div>
+    <div class="card" id="list">
+      ${MEMBERS.map((m, i) => `
+      <div class="row">
+        <span class="av" style="background:${m[3]}">${m[0].split(' ').map(s=>s[0]).join('')}</span>
+        <div class="who"><b>${m[0]}</b><span>${m[1]}</span></div>
+        <span class="role">${m[2]}</span>
+        <button class="more" aria-haspopup="menu" aria-expanded="false" data-i="${i}">${ic.dots}</button>
+      </div>`).join('')}
+      <div class="menu" id="menu" role="menu">
+        <button class="mi">Change role <kbd>R</kbd></button>
+        <button class="mi">Resend invite</button>
+        <button class="mi">Copy email</button>
+        <div class="sep"></div>
+        <button class="mi danger" id="remove">Remove from project</button>
+      </div>
+    </div>
+  </div>
+  <div class="scrim" id="scrim"></div>
+  <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt">
+    <h2 id="dlgt">Remove <span id="dlgname">Lena Brandt</span>?</h2>
+    <p>They'll lose access to acme-webapp right away. Their deploys and comments stay.</p>
+    <div class="acts"><button class="b two" id="cancel">Cancel</button><button class="b ink" id="confirm">Remove</button></div>
+  </div>
+  <div class="toasts" id="toasts"></div>`;
+}
+
+/* ---------- menu ---------- */
+let menuFor = null;
+function openMenu(btn) {
+  const menu = document.getElementById('menu');
+  if (menuFor === btn) return closeMenu();
+  if (menuFor) menuFor.setAttribute('aria-expanded', 'false');
+  menuFor = btn; btn.setAttribute('aria-expanded', 'true');
+  const row = btn.closest('.row');
+  menu.style.top = (row.offsetTop + row.offsetHeight - 6) + 'px';
+  if (menu.hasAttribute('data-open')) { // retarget without replaying
+    menu.removeAttribute('data-open'); void menu.offsetWidth;
+  }
+  menu.setAttribute('data-open', '');
+}
+function closeMenu() {
+  const menu = document.getElementById('menu');
+  if (menu) menu.removeAttribute('data-open');
+  if (menuFor) menuFor.setAttribute('aria-expanded', 'false');
+  menuFor = null;
+}
+
+/* ---------- dialog ---------- */
+function openDialog() {
+  const name = menuFor ? MEMBERS[+menuFor.dataset.i][0] : 'Lena Brandt';
+  closeMenu();
+  document.getElementById('dlgname').textContent = name;
+  document.getElementById('scrim').setAttribute('data-open', '');
+  document.getElementById('dlg').setAttribute('data-open', '');
+}
+function closeDialog() {
+  document.getElementById('scrim')?.removeAttribute('data-open');
+  document.getElementById('dlg')?.removeAttribute('data-open');
+}
+
+/* ---------- toasts ---------- */
+const TOASTS = {
+  link:   [ic.link, 'Link copied', 'acme-webapp.vercel.app'],
+  invite: [ic.mail, 'Invite sent', 'jun@acme.com · expires in 7 days'],
+  deploy: [`<span style="color:var(--ok);display:grid">${ic.check}</span>`, 'Deploy live', 'acme-webapp · 2m 4s'],
+};
+let toasts = [], hovering = false;
+function addToast(kind) {
+  const box = document.getElementById('toasts');
+  const [i, t, s] = TOASTS[kind];
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = `<span class="ic">${i}</span><div class="t"><b>${t}</b><span>${s}</span></div><button class="x" aria-label="Dismiss">${ic.x}</button>`;
+  el.style.transform = 'translateY(calc(100% + 24px))'; el.style.opacity = '0';
+  box.appendChild(el);
+  el.querySelector('.x').addEventListener('click', () => removeToast(el));
+  toasts.unshift(el);
+  if (V.toast === 'single') toasts.slice(1).forEach(old => removeToast(old));
+  requestAnimationFrame(() => requestAnimationFrame(layout));
+  if (toasts.length > 6) removeToast(toasts[toasts.length - 1]);
+}
+function removeToast(el) {
+  toasts = toasts.filter(t => t !== el);
+  el.style.opacity = '0';
+  el.style.transform = (V.toast === 'single') ? 'translateY(-8px) scale(.98)' : el.style.transform + ' scale(.96)';
+  el.style.pointerEvents = 'none';
+  setTimeout(() => el.remove(), 260);
+  layout();
+}
+function layout() {
+  const gap = 8;
+  const expanded = V.toast === 'list' || (V.toast === 'pile' && hovering);
+  let y = 0;
+  toasts.forEach((el, i) => {
+    el.style.zIndex = 100 - i;
+    if (V.toast === 'single') { el.style.transform = 'none'; el.style.opacity = i === 0 ? '1' : '0'; return; }
+    if (expanded) {
+      el.style.transform = `translateY(${-y}px)`; el.style.opacity = '1';
+      y += el.offsetHeight + gap;
+    } else {
+      el.style.transform = `translateY(${-i * 10}px) scale(${1 - i * 0.05})`;
+      el.style.opacity = i < 3 ? '1' : '0';
+    }
+  });
+  // hover area covers the expanded stack
+  const box = document.getElementById('toasts');
+  box.style.height = expanded ? y + 'px' : (toasts[0]?.offsetHeight || 0) + 20 + 'px';
+}
+
+/* ---------- wiring ---------- */
+function wire() {
+  document.querySelectorAll('.more').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openMenu(b); }));
+  document.getElementById('remove').addEventListener('click', openDialog);
+  document.getElementById('cancel').addEventListener('click', closeDialog);
+  document.getElementById('confirm').addEventListener('click', closeDialog);
+  document.getElementById('scrim').addEventListener('click', closeDialog);
+  document.querySelectorAll('[data-toast]').forEach(b => b.addEventListener('click', () => addToast(b.dataset.toast)));
+  const box = document.getElementById('toasts');
+  box.addEventListener('mouseenter', () => { hovering = true; layout(); });
+  box.addEventListener('mouseleave', () => { hovering = false; layout(); });
+}
+
+let demoTimers = [];
+function demo() {
+  demoTimers.forEach(clearTimeout); demoTimers = [];
+  const at = (ms, fn) => demoTimers.push(setTimeout(fn, ms));
+  if (qn === '3') { at(500, () => openMenu(document.querySelectorAll('.more')[2])); at(1700, closeMenu); at(2300, () => openMenu(document.querySelectorAll('.more')[0])); at(3500, closeMenu); }
+  if (qn === '4') { at(500, () => openMenu(document.querySelectorAll('.more')[2])); at(1200, openDialog); at(3000, closeDialog); }
+  if (qn === '5') { at(400, () => addToast('deploy')); at(1000, () => addToast('link')); at(1600, () => addToast('invite')); }
+}
+
+document.addEventListener('click', e => { if (!e.target.closest('.menu')) closeMenu(); });
+
+/* ---------- harness ---------- */
+const stage = document.getElementById('stage');
+const picker = document.getElementById('picker');
+const hasDemo = ['3','4','5'].includes(qn);
+picker.innerHTML = `<span class="proto-picker-highlight" aria-hidden="true"></span>` +
+  q.v.map(([n]) => `<button class="proto-picker-item">${n}</button>`).join('') +
+  (hasDemo ? `<span class="proto-picker-divider" aria-hidden="true"></span><button class="proto-picker-item proto-picker-replay" aria-label="Replay animation (R)">↻</button>` : '');
+const highlight = picker.querySelector('.proto-picker-highlight');
+const items = [...picker.querySelectorAll('.proto-picker-item:not(.proto-picker-replay)')];
+const replay = picker.querySelector('.proto-picker-replay');
+let current = 0;
+document.getElementById('qlabel').innerHTML =
+  `<b>${qn}. ${q.title}</b>${q.ask}<br><span style="opacity:.75">${q.note}</span>` +
+  `<nav>${Object.keys(Q).map(k => `<a href="?q=${k}" class="${k===qn?'on':''}">Q${k}</a>`).join('')}</nav>`;
+
+function moveHighlight() { const el = items[current]; highlight.style.width = el.offsetWidth + 'px'; highlight.style.transform = `translateX(${el.offsetLeft}px)`; }
+function mount(i) {
+  V = { ...BASE, ...q.v[i][1] };
+  applyVars();
+  toasts = []; hovering = false; menuFor = null;
+  stage.innerHTML = '';
+  requestAnimationFrame(() => { stage.innerHTML = scene(); wire(); demo(); });
+}
+function setActive(i) {
+  if (i < 0 || i >= q.v.length) return;
+  current = i;
+  items.forEach((el, j) => { el.toggleAttribute('data-active', j === i); if (j === i) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current'); });
+  moveHighlight();
+  const url = new URL(location); url.searchParams.set('q', qn); url.searchParams.set('v', i + 1); history.replaceState(null, '', url);
+  mount(i);
+}
+items.forEach((el, i) => el.addEventListener('click', () => setActive(i)));
+replay?.addEventListener('click', () => mount(current));
+window.addEventListener('resize', moveHighlight);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closeMenu(); closeDialog(); return; }
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const num = parseInt(e.key, 10);
+  if (num >= 1 && num <= q.v.length) setActive(num - 1);
+  else if (e.key === 'ArrowRight') setActive((current + 1) % q.v.length);
+  else if (e.key === 'ArrowLeft') setActive((current - 1 + q.v.length) % q.v.length);
+  else if ((e.key === 'r' || e.key === 'R') && hasDemo) mount(current);
+});
+const requested = parseInt(params.get('v'), 10);
+setActive(requested >= 1 && requested <= q.v.length ? requested - 1 : 0);
+requestAnimationFrame(() => requestAnimationFrame(() => picker.setAttribute('data-ready', '')));
+</script>
+</body>
+</html>

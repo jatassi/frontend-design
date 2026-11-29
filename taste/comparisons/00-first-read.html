@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First read — your collection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0f;
+    --tray: #161618;
+    --card: #1c1c1f;
+    --line: rgba(255,255,255,.06);
+    --text: #ededee;
+    --muted: #9a9aa0;
+    --faint: #66666c;
+    --accent: #7aa2ff;
+    --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 400 14px/1.55 Inter, -apple-system, system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
+  main { max-width: 1180px; margin: 0 auto; padding: 72px 32px 160px; }
+  h1 { font-size: 32px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; margin: 0 0 16px; max-width: 760px; }
+  h2 { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin: 96px 0 20px; text-transform: none; }
+  h2 .n { font-family: var(--mono); color: var(--faint); margin-right: 10px; }
+  h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 8px; line-height: 1.3; }
+  p { margin: 0 0 12px; color: var(--muted); max-width: 680px; }
+  p.lede { font-size: 17px; color: #c9c9cd; line-height: 1.6; max-width: 720px; }
+  strong { color: var(--text); font-weight: 500; }
+  .term { font-family: var(--mono); font-size: 11.5px; color: var(--accent); background: rgba(122,162,255,.08); padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
+  .meta { font-family: var(--mono); font-size: 11.5px; color: var(--faint); }
+
+  /* claims */
+  .claim { display: grid; grid-template-columns: 340px 1fr; gap: 40px; padding: 40px 0; border-top: 1px solid var(--line); }
+  .claim:first-of-type { border-top: 0; }
+  .claim .num { font-family: var(--mono); font-size: 12px; color: var(--faint); margin-bottom: 10px; display: block; }
+  .claim .why { color: #b4b4b9; }
+  .claim .terms { margin-top: 14px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .strip { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); align-content: start; }
+  .tile { background: var(--tray); border-radius: 14px; padding: 6px; box-shadow: 0 0 0 1px var(--line); }
+  .tile video, .tile img { display: block; width: 100%; border-radius: 9px; background: #000; aspect-ratio: 4/3; object-fit: cover; }
+  .tile.contain video, .tile.contain img { object-fit: contain; background: #0a0a0a; }
+  .tile figcaption { font-size: 12px; color: var(--muted); padding: 8px 6px 4px; line-height: 1.4; }
+  .tile figcaption b { color: var(--text); font-weight: 500; }
+
+  /* split */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pane { background: var(--tray); border-radius: 20px; padding: 6px; box-shadow: 0 0 0 1px var(--line); }
+  .pane > div { background: var(--card); border-radius: 15px; padding: 24px 26px; height: 100%; }
+  .pane h3 { font-size: 15px; }
+  .pane ul { margin: 12px 0 0; padding: 0; list-style: none; }
+  .pane li { padding: 9px 0; border-top: 1px solid var(--line); color: #c4c4c8; font-size: 13.5px; }
+  .pane li:first-child { border-top: 0; }
+  .pane li span { color: var(--faint); font-family: var(--mono); font-size: 11.5px; margin-left: 6px; }
+
+  /* tension */
+  .tension { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+  .tension .side { background: var(--tray); border-radius: 14px; padding: 6px; box-shadow: 0 0 0 1px var(--line); }
+  .tension .side .lbl { font-size: 12px; color: var(--muted); padding: 8px 8px 6px; }
+  .tension .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .tension video, .tension img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 9px; display: block; }
+  .q { margin: 22px 0 56px; padding: 16px 18px; border-radius: 12px; background: rgba(122,162,255,.06); color: #c9d6ff; max-width: 760px; font-size: 14px; }
+  .q b { font-weight: 500; color: #e3eaff; }
+
+  /* palette */
+  .palette { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .sw-row { display: flex; gap: 0; border-radius: 12px; overflow: hidden; height: 64px; box-shadow: 0 0 0 1px var(--line); }
+  .sw-row div { flex: 1; position: relative; }
+  .sw-row div span { position: absolute; bottom: 6px; left: 8px; font-family: var(--mono); font-size: 10px; opacity: .7; }
+  .accents { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); padding: 6px 10px 6px 6px; border-radius: 999px; background: var(--tray); box-shadow: 0 0 0 1px var(--line); }
+  .chip i { width: 14px; height: 14px; border-radius: 99px; display: block; }
+
+  /* type specimen */
+  .spec { background: var(--tray); border-radius: 20px; padding: 6px; box-shadow: 0 0 0 1px var(--line); }
+  .spec .inner { background: #fff; color: #18181b; border-radius: 15px; padding: 22px 24px; display: grid; grid-template-columns: 1fr 260px; gap: 28px; }
+  .spec .s1 { font: 600 15px/1.5 Inter; letter-spacing: -0.025em; }
+  .spec .s2 { font: 600 12.5px/1.5 Inter; letter-spacing: -0.025em; color: #6b6b73; margin-top: 14px; }
+  .spec .s3 { font: 400 12px/1.33 Inter; letter-spacing: -0.025em; color: #6b6b73; }
+  .spec .m { font: 400 11px/1.5 var(--mono); color: #3f3f46; }
+  .spec .m b { font-weight: 400; color: #2563eb; }
+  .spec .note { font-size: 12px; color: #71717a; line-height: 1.5; }
+
+  /* collection */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .piece { background: var(--tray); border-radius: 16px; padding: 6px; box-shadow: 0 0 0 1px var(--line); display: flex; flex-direction: column; }
+  .piece video, .piece img { width: 100%; aspect-ratio: 16/11; object-fit: cover; border-radius: 11px; display: block; background: #000; }
+  .piece .body { padding: 12px 10px 10px; }
+  .piece .t { font-weight: 500; font-size: 13.5px; display: flex; justify-content: space-between; gap: 8px; }
+  .piece .yours { font-size: 12.5px; color: var(--faint); margin: 6px 0 8px; font-style: italic; }
+  .piece .mine { font-size: 12.5px; color: #b9b9be; line-height: 1.5; margin: 0; }
+  .tag { font-family: var(--mono); font-size: 10.5px; color: var(--faint); font-weight: 400; }
+  .tag.sig { color: #e0b86a; }
+
+  .asks li { color: #c4c4c8; margin-bottom: 10px; max-width: 720px; }
+  @media (max-width: 900px) { .claim, .split, .tension, .palette, .spec .inner { grid-template-columns: 1fr; } .grid { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+
+<span class="meta">Session 1 · first read of 18 pieces</span>
+<h1 style="margin-top:14px">You like interfaces that show their work and stay calm while they do it.</h1>
+<p class="lede">Most of what you saved isn't really "pretty UI". Eight of the eighteen pieces are status displays for a running process: a pipeline, a plan, a test run, a deploy, a trip itinerary. The common thread is a single quiet card that reports what's happening right now, in specific numbers, and changes shape smoothly as the work moves along. Around that core sits a smaller set of showpieces where <strong>light</strong> is the effect: glows, shader waves, particles. Those almost always fire at the moment something changes state.</p>
+<p>Six claims follow, each with the clips that made me think it. Tell me where I'm right, where I'm wrong, and where it's "yes, but…". Every clip loops, so watch the motion and not only the frames.</p>
+
+<h2><span class="n">01</span>What I think your taste is</h2>
+
+<section class="claim">
+  <div>
+    <span class="num">1</span>
+    <h3>Interfaces that narrate a process</h3>
+    <p class="why">Your favourite everyday pieces are a machine explaining itself step by step: <em>Embed → Retrieve → Assemble</em>, <em>Read the bug report → Patch → Open PR</em>. The interface isn't a form waiting for you. It shows you something working. I think you trust software more when you can watch it.</p>
+    <div class="terms"><span class="term">observable state</span><span class="term">progressive disclosure</span></div>
+  </div>
+  <div class="strip">
+    <figure class="tile contain" style="margin:0"><video src="../sources/clips/rag.mp4" autoplay muted loop playsinline></video><figcaption><b>RAG pipeline.</b> Each stage lights up, reports its timing, then settles.</figcaption></figure>
+    <figure class="tile contain" style="margin:0"><video src="../sources/clips/trail.mp4" autoplay muted loop playsinline></video><figcaption><b>Agent trail.</b> The step that's running opens to show detail, then folds away when it's done.</figcaption></figure>
+    <figure class="tile contain" style="margin:0"><video src="../sources/clips/tests.mp4" autoplay muted loop playsinline></video><figcaption><b>Tests visualised.</b> A live run you can read at a glance.</figcaption></figure>
+  </div>
+</section>
+
+<section class="claim">
+  <div>
+    <span class="num">2</span>
+    <h3>One object, many states. Never a hard cut.</h3>
+    <p class="why">This is the strongest thread, and you named it twice yourself ("seamless transition between loading and loaded", "smooth motion… expand/collapse"). The OTP boxes <em>become</em> the Verified button. The skeleton <em>becomes</em> the text. The toast pile <em>becomes</em> a list. Nothing gets swapped out. The same object changes shape, so your eye never loses its place.</p>
+    <div class="terms"><span class="term">state continuity</span><span class="term">morphing</span><span class="term">shared-element transition</span></div>
+  </div>
+  <div class="strip">
+    <figure class="tile contain" style="margin:0"><video src="../sources/clips/otp.mp4" autoplay muted loop playsinline></video><figcaption><b>OTP.</b> Six cells merge into one button.</figcaption></figure>
+    <figure class="tile contain" style="margin:0"><video src="../sources/clips/skullet.mp4" autoplay muted loop playsinline></video><figcaption><b>Skullet.</b> The skeleton is cut to the real text's shape, so the swap barely registers.</figcaption></figure>
+    <figure class="tile contain" style="margin:0"><video src="../sources/clips/toasts.mp4" autoplay muted loop playsinline></video><figcaption><b>Agentic toasts.</b> A compact stack fans out into a list and folds back.</figcaption></figure>
+  </div>
+</section>
+
+<section class="claim">
+  <div>
+    <span class="num">3</span>
+    <h3>A quiet frame, loud facts</h3>
+    <p class="why">The surfaces are nearly colourless. Color shows up only where it <em>means</em> something (passed, failed, risky, running), and when it does it's fully saturated, not muted. Numbers, paths and timings are set in monospace, so they read as facts and not as prose. The little status pictures (dot grids, mini commit graphs, step dots) do the job icons usually do.</p>
+    <div class="terms"><span class="term">semantic color</span><span class="term">tabular figures</span><span class="term">data glyphs</span></div>
+  </div>
+  <div class="strip">
+    <figure class="tile" style="margin:0"><img src="../sources/board/toasts.jpg" alt=""><figcaption><b>Toasts.</b> A dot grid stands in for an icon. Mono for the branch name.</figcaption></figure>
+    <figure class="tile" style="margin:0"><img src="../sources/board/access.jpg" alt=""><figcaption><b>Access map.</b> One red path is the only colour on the screen, because it's the only risk.</figcaption></figure>
+    <figure class="tile contain" style="margin:0"><img src="../sources/board/japan2.jpg" alt=""><figcaption><b>Japan trip.</b> Tinted category pills, mono amounts, one red bar for the outlier day.</figcaption></figure>
+  </div>
+</section>
+
+<section class="claim">
+  <div>
+    <span class="num">4</span>
+    <h3>Small, tight type with room around it</h3>
+    <p class="why">I measured the RAG demo. Body text is 12px, labels 12.5px semibold, the title 15px, all tracked slightly tight. Data is 10.5–11px mono. That's dense. Yet the card sits on a large empty field with generous padding. You like a lot of information in a small, precise package that's given space to breathe. Precision inside, calm outside.</p>
+    <div class="terms"><span class="term">information density</span><span class="term">negative tracking</span><span class="term">whitespace as framing</span></div>
+  </div>
+  <div class="spec">
+    <div class="inner">
+      <div>
+        <div class="s1">RAG Pipeline</div>
+        <div class="s2">Retrieve</div>
+        <div class="s3">Nearest neighbours from the index</div>
+        <div class="m" style="margin-top:8px">security/api-keys.md &nbsp; <b>0.92</b></div>
+        <div class="m">guides/key-rotation.md &nbsp; <b style="color:#7c3aed">0.87</b></div>
+        <div class="s2">Generate <span class="m" style="float:right">890 ms</span></div>
+        <div class="s3">Stream the answer with citations</div>
+      </div>
+      <div class="note">Measured from the live demo: Inter at 15 / 12.5 / 12px with about −0.025em tracking, Geist Mono at 11 / 10.5px for data. The outer tray has a 28px radius and the white card inside it 16px. The shadow is six faint stacked layers plus a 1px ring and a hairline highlight on top. That's very fine work.</div>
+    </div>
+  </div>
+</section>
+
+<section class="claim">
+  <div>
+    <span class="num">5</span>
+    <h3>Things that feel like objects</h3>
+    <p class="why">Cards sit inside trays: a grey rim holds a white card, with the radii nested so the curves stay parallel. Shadows are soft and layered, never one hard drop. The voice box tilts and the particles slide inside it. The green button's glow spills onto its neighbour. You like UI that has weight and a surface, without going skeuomorphic.</p>
+    <div class="terms"><span class="term">materiality</span><span class="term">nested / concentric radii</span><span class="term">layered elevation</span></div>
+  </div>
+  <div class="strip">
+    <figure class="tile contain" style="margin:0"><video src="../sources/clips/plan.mp4" autoplay muted loop playsinline></video><figcaption><b>Agent plan.</b> A grey tray holds a white card, and the footer lives on the tray.</figcaption></figure>
+    <figure class="tile contain" style="margin:0"><video src="../sources/clips/voice.mp4" autoplay muted loop playsinline></video><figcaption><b>Voice.</b> The container and the particles act like real things.</figcaption></figure>
+    <figure class="tile contain" style="margin:0"><img src="../sources/board/greenbutton.jpg" alt=""><figcaption><b>Green button.</b> Light from one object reaches the next.</figcaption></figure>
+  </div>
+</section>
+
+<section class="claim">
+  <div>
+    <span class="num">6</span>
+    <h3>Light is your special effect, and it marks a change</h3>
+    <p class="why">Every showpiece you saved is made of light: a shader wave, a glow, glowing particles. Look at <em>when</em> each one fires. The wave runs over the card the moment a payment succeeds. The dictation glow appears while it's listening. The red beam lights the path that's dangerous. The light doesn't sit there as decoration. It announces that something changed.</p>
+    <div class="terms"><span class="term">signature moment</span><span class="term">light as feedback</span></div>
+  </div>
+  <div class="strip">
+    <figure class="tile contain" style="margin:0"><video src="../sources/clips/waves.mp4" autoplay muted loop playsinline></video><figcaption><b>Distortion waves.</b> Fires on "Sent" and "Credits added".</figcaption></figure>
+    <figure class="tile contain" style="margin:0"><video src="../sources/clips/dictation.mp4" autoplay muted loop playsinline></video><figcaption><b>Dictation glow.</b> Fires when a generate or upgrade runs.</figcaption></figure>
+    <figure class="tile contain" style="margin:0"><video src="../sources/clips/access.mp4" autoplay muted loop playsinline></video><figcaption><b>Access map.</b> Beams travel along the live paths.</figcaption></figure>
+  </div>
+</section>
+
+<h2><span class="n">02</span>First draft of everyday vs signature</h2>
+<div class="split">
+  <div class="pane"><div>
+    <h3>Everyday · every screen</h3>
+    <p style="font-size:13px">Calm, precise, informative. You shouldn't notice it.</p>
+    <ul>
+      <li>Neutral surfaces, separated by tone and soft shadow <span>claim 3, 5</span></li>
+      <li>Small, tight type with mono for data <span>claim 4</span></li>
+      <li>Colour only where it means something <span>claim 3</span></li>
+      <li>State changes that morph, expand and collapse <span>claim 2</span></li>
+      <li>Status shown as live, specific numbers <span>claim 1</span></li>
+      <li>Fast, quiet motion, under ~250ms on things you use often</li>
+    </ul>
+  </div></div>
+  <div class="pane"><div>
+    <h3>Signature · a few times per product</h3>
+    <p style="font-size:13px">Earned by a real event. Rare enough to stay special.</p>
+    <ul>
+      <li>Light passing over a surface on success <span>waves</span></li>
+      <li>A glow while the system listens or thinks <span>dictation, voice</span></li>
+      <li>A glowing beam to point out risk or flow <span>access map</span></li>
+      <li>Particles that respond physically <span>voice, funnel</span></li>
+      <li>Glow that spills between two objects <span>green button</span></li>
+      <li>A diagram that explains a system <span>anatomy</span></li>
+    </ul>
+  </div></div>
+</div>
+
+<h2><span class="n">03</span>Where I think you're inconsistent</h2>
+
+<h3>You asked for dark by default, but most of your calm pieces are light.</h3>
+<p>Sort your collection by mood. The quiet, everyday pieces (RAG, agent plan, toasts, Japan, OTP, notifications, wallet) are almost all <strong>light</strong>. The dark pieces (waves, voice, funnel, tests, access, dictation) are mostly the <strong>effect-heavy</strong> ones. Glow needs a dark background to show. My guess is that "dark" pulls you because of the showpieces, while the feel you actually want every day comes from the light ones.</p>
+<div class="tension">
+  <div class="side"><div class="lbl">Light, calm, everyday</div><div class="row">
+    <img src="../sources/board/rag.jpg" alt=""><img src="../sources/board/japan.jpg" alt=""><img src="../sources/board/plan.jpg" alt="">
+  </div></div>
+  <div class="side"><div class="lbl">Dark, glowing, showpiece</div><div class="row">
+    <img src="../sources/board/funnel.jpg" alt=""><img src="../sources/board/waves.jpg" alt=""><img src="../sources/board/voice.jpg" alt="">
+  </div></div>
+</div>
+<div class="q"><b>What this means for us:</b> I don't think the answer is to switch to light. I think the job is a dark mode that <em>feels like the light pieces</em>: soft greys and not pure black, tonal steps and not glowing edges, so glow stays a rare treat. The agent trail (it ships both themes) is the closest thing in your collection. Look at its dark half above.</div>
+
+<h3>Your line on "playful" is about scope, not about colour.</h3>
+<p>You called the funnel "a bit too playful" and the voice visualiser "about as playful as I'd go". Both use rainbow particles. The difference, I think, is that the voice particles live in a small strip <em>inside</em> a tool and react to you. The funnel makes the whole chart the show. Delight is fine when it's small, contained and responding to something real. It's too much once it takes over the surface.</p>
+<div class="q"><b>Check me:</b> if the funnel's particles appeared only on hover, inside the one stage you're pointing at, would it still feel too playful?</div>
+
+<h3>One serif in a room full of sans.</h3>
+<p>Anatomy uses an editorial serif for its titles ("Turbofan <em>ground run</em>"). Nothing else you saved does. You only mentioned the isometric diagrams. So either the serif is noise, or you like a display face for big moments, which could become a per-project dial.</p>
+
+<h2><span class="n">04</span>Colours I pulled from your pieces</h2>
+<div class="palette">
+  <div>
+    <div class="sw-row">
+      <div style="background:#ffffff;color:#000"><span>card</span></div>
+      <div style="background:#f4f4f5;color:#000"><span>tray</span></div>
+      <div style="background:#ebeff2;color:#000"><span>field</span></div>
+      <div style="background:#e4e4e7;color:#000"><span>rim</span></div>
+      <div style="background:#71717a;color:#fff"><span>muted</span></div>
+      <div style="background:#18181b;color:#fff"><span>ink</span></div>
+    </div>
+    <p class="meta" style="margin-top:8px">Light pieces: RAG, plan, toasts, Japan. Cool greys with a hint of blue.</p>
+  </div>
+  <div>
+    <div class="sw-row">
+      <div style="background:#0a0a0a;color:#fff"><span>void</span></div>
+      <div style="background:#111111;color:#fff"><span>field</span></div>
+      <div style="background:#1a1a1c;color:#fff"><span>tray</span></div>
+      <div style="background:#1f1f1f;color:#fff"><span>card</span></div>
+      <div style="background:#444549;color:#fff"><span>line</span></div>
+      <div style="background:#9a9aa0;color:#000"><span>muted</span></div>
+    </div>
+    <p class="meta" style="margin-top:8px">Dark pieces: trail, access, tests, journal. Neutral near-blacks.</p>
+  </div>
+</div>
+<div class="accents">
+  <span class="chip"><i style="background:#30d158"></i>pass / live</span>
+  <span class="chip"><i style="background:#e5484d"></i>fail / risk</span>
+  <span class="chip"><i style="background:#f5a524"></i>warning / running</span>
+  <span class="chip"><i style="background:#3b6cf6"></i>action / verified</span>
+  <span class="chip"><i style="background:#8b5cf6"></i>merge / secondary</span>
+</div>
+<p style="margin-top:14px">Your accents are <strong>saturated system colours</strong>, close to Apple's: a true green, a true red, an amber. None of the pieces has a brand colour. Every colour is a status. That's unusual, and it's why the surfaces can stay so plain.</p>
+
+<h2><span class="n">05</span>All eighteen, with what I think each one gives us</h2>
+<div class="grid">
+  <div class="piece"><video src="../sources/clips/rag.mp4" autoplay muted loop playsinline></video><div class="body"><div class="t">RAG pipeline <span class="tag">everyday</span></div><div class="yours">"composition and spacing"</div><p class="mine">The reference for card anatomy: tray, card, footer bar, measured type. Probably your single most useful bookmark.</p></div></div>
+  <div class="piece"><video src="../sources/clips/plan.mp4" autoplay muted loop playsinline></video><div class="body"><div class="t">Agent plan <span class="tag">everyday</span></div><div class="yours">"nice mini-wizard"</div><p class="mine">Inline decisions (Approve / Skip) right in the row, with no modal. One row expands at a time.</p></div></div>
+  <div class="piece"><video src="../sources/clips/trail.mp4" autoplay muted loop playsinline></video><div class="body"><div class="t">Agent trail <span class="tag">everyday</span></div><div class="yours">"smooth motion… density with expand/collapse"</div><p class="mine">Density handled by disclosure: summary rows that open into detail. Shows light and dark done equally well.</p></div></div>
+  <div class="piece"><video src="../sources/clips/toasts.mp4" autoplay muted loop playsinline></video><div class="body"><div class="t">Agentic toasts <span class="tag">everyday</span></div><div class="yours">"motion and composition… clean and simple"</div><p class="mine">The model for toasts: a glyph on the left, a title, a fact line, one optional action. Stack, then fan out.</p></div></div>
+  <div class="piece"><video src="../sources/clips/otp.mp4" autoplay muted loop playsinline></video><div class="body"><div class="t">OTP input <span class="tag">everyday</span></div><div class="yours">"really like the OTP input"</div><p class="mine">Cells that only appear as you reach them, and an ending where the input <em>becomes</em> the confirmation.</p></div></div>
+  <div class="piece"><video src="../sources/clips/skullet.mp4" autoplay muted loop playsinline></video><div class="body"><div class="t">Skullet <span class="tag">everyday</span></div><div class="yours">"seamless loading → loaded"</div><p class="mine">Skeletons cut to the exact text shape. Loading is one state of the content, not a placeholder that gets swapped out.</p></div></div>
+  <div class="piece"><video src="../sources/clips/japan.mp4" autoplay muted loop playsinline></video><div class="body"><div class="t">Japan trip <span class="tag">everyday</span></div><div class="yours">"like this look and feel a lot"</div><p class="mine">A soft, rounded, cool-grey world. The active card grows while its neighbours shrink to summary pills.</p></div></div>
+  <div class="piece"><video src="../sources/clips/tests.mp4" autoplay muted loop playsinline></video><div class="body"><div class="t">Tests visualised <span class="tag">everyday</span></div><div class="yours">"cool component"</div><p class="mine">A dense, live data row. Failures are the only red, and when fixing starts everything else dims.</p></div></div>
+  <div class="piece"><video src="../sources/clips/access.mp4" autoplay muted loop playsinline></video><div class="body"><div class="t">Access settings <span class="tag">both</span></div><div class="yours">"overall look and feel, plus the node flow"</div><p class="mine">The best dark everyday UI in the set: soft panels, dotted canvas. The beam is the signature part.</p></div></div>
+  <div class="piece"><video src="../sources/clips/wallet.mp4" autoplay muted loop playsinline></video><div class="body"><div class="t">Wallet onboarding <span class="tag">both</span></div><div class="yours">"really nice onboarding"</div><p class="mine">Each step shrinks into a checklist line as you finish it, so progress is something you can see. The gradient washes are the signature part.</p></div></div>
+  <div class="piece"><video src="../sources/clips/notif.mp4" autoplay muted loop playsinline></video><div class="body"><div class="t">Notifications (same pack) <span class="tag">everyday</span></div><div class="yours">no note</div><p class="mine">Turning Focus on folds the notifications into a counter. The same continuity idea again.</p></div></div>
+  <div class="piece"><video src="../sources/clips/waves.mp4" autoplay muted loop playsinline></video><div class="body"><div class="t">Distortion waves <span class="tag sig">signature</span></div><div class="yours">"use sparingly"</div><p class="mine">Agreed. It's a success moment for money or big commits. Never ambient.</p></div></div>
+  <div class="piece"><video src="../sources/clips/dictation.mp4" autoplay muted loop playsinline></video><div class="body"><div class="t">Dictation glow <span class="tag sig">signature</span></div><div class="yours">"use sparingly"</div><p class="mine">Glow means "the system is working on your behalf". It's a good candidate for the AI-thinking state.</p></div></div>
+  <div class="piece"><video src="../sources/clips/voice.mp4" autoplay muted loop playsinline></video><div class="body"><div class="t">Voice visualiser <span class="tag sig">signature</span></div><div class="yours">"as playful as I'd go"</div><p class="mine">Sets your ceiling for play: physical and contained, and responding to real input.</p></div></div>
+  <div class="piece"><video src="../sources/clips/funnel.mp4" autoplay muted loop playsinline></video><div class="body"><div class="t">Patient funnel <span class="tag sig">signature</span></div><div class="yours">"too playful, but reactivity, colors, spacing"</div><p class="mine">Keep the header layout (big stat, small labels, tabs) and the reactivity. Drop the full-surface glow.</p></div></div>
+  <div class="piece"><img src="../sources/board/greenbutton.jpg" alt=""><div class="body"><div class="t">Green dotted button <span class="tag sig">signature</span></div><div class="yours">"glow between two components, contrast"</div><p class="mine">Light that one object casts onto another. A single, sharp, saturated accent on near-black.</p></div></div>
+  <div class="piece"><video src="../sources/clips/anatomy.mp4" autoplay muted loop playsinline></video><div class="body"><div class="t">Anatomy <span class="tag sig">signature</span></div><div class="yours">"cool isometric diagrams"</div><p class="mine">Diagrams as a way to explain things. Probably a separate capability, not part of the component system.</p></div></div>
+  <div class="piece"><video src="../sources/clips/safari.mp4" autoplay muted loop playsinline></video><div class="body"><div class="t">Seamless Safari <span class="tag">infrastructure</span></div><div class="yours">"bake in hacks like this"</div><p class="mine">Not a look. It's craft plumbing: the page's colour runs into the browser's own chrome. It goes in the system as a requirement.</p></div></div>
+</div>
+
+<h2><span class="n">06</span>What's missing, and what I'd like from you</h2>
+<ul class="asks">
+  <li><strong>Whole apps.</strong> Apart from the running journal, every piece is a single component floating on a blank field. I don't yet know how you like a full screen to be built: sidebars, headers, page titles. <em>Name two or three apps you use every day and like the feel of.</em> Any kind of app is fine.</li>
+  <li><strong>Boring screens.</strong> There are no settings pages, forms, tables, menus or dialogs in the set, and those make up most of a real product. One example of a dense table or settings page you like would help a lot.</li>
+  <li><strong>How things speak.</strong> Your pieces share a voice: "52s, usually 1m 26s", "Context almost full", "Needs you". It's terse, specific and comparative. I'll test that later, but tell me if any app's writing has ever stuck with you.</li>
+</ul>
+
+</main>
+</body>
+</html>

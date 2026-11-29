@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dark surfaces</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ---------- scene tokens (set per variant from JS) ---------- */
+  :root {
+    --ground: oklch(.18 0 0);
+    --s1: oklch(.21 0 0);   /* sidebar, tray */
+    --s2: oklch(.24 0 0);   /* card inside tray */
+    --s3: oklch(.27 0 0);   /* overlays: menu, toast */
+    --well: oklch(.16 0 0); /* input */
+    --hover: oklch(1 0 0 / .05);
+    --line: oklch(1 0 0 / .07);
+    --text: oklch(.95 0 0);
+    --muted: oklch(.72 0 0);
+    --faint: oklch(.55 0 0);
+    --ring: 0 0 0 1px oklch(1 0 0 / .06);
+    --card-sep: none;
+    --overlay-sep: 0 0 0 1px oklch(1 0 0 / .08), 0 12px 32px -8px oklch(0 0 0 / .6);
+    --ok: #4cc38a; --bad: #e5615a; --run: #d9a24a;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--ground); color: var(--text); font: 400 13px/1.5 Inter, -apple-system, system-ui, sans-serif; letter-spacing: -0.015em; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; overflow: hidden; }
+  button { font: inherit; color: inherit; letter-spacing: inherit; }
+
+  .app { display: grid; grid-template-columns: 220px 1fr; height: 100vh; }
+  .side { background: var(--s1); box-shadow: var(--ring); padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .brand { display: flex; align-items: center; gap: 9px; padding: 6px 8px 14px; font-weight: 600; letter-spacing: -0.025em; }
+  .brand i { width: 20px; height: 20px; border-radius: 6px; background: var(--text); display: block; }
+  .nav { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; color: var(--muted); font-size: 12.5px; }
+  .nav svg { opacity: .8; }
+  .nav.on { background: var(--hover); color: var(--text); }
+  .side .sp { flex: 1; }
+  .me { display: flex; align-items: center; gap: 9px; padding: 8px; color: var(--muted); font-size: 12px; }
+  .av { width: 22px; height: 22px; border-radius: 99px; background: oklch(.6 .08 250); display: grid; place-items: center; font-size: 10px; font-weight: 600; color: #fff; flex: none; }
+
+  main { overflow: auto; padding: 28px 40px 80px; }
+  .crumb { color: var(--faint); font-size: 12px; }
+  .head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 4px 0 22px; flex-wrap: wrap; }
+  h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.03em; margin: 0; }
+  .tools { display: flex; gap: 8px; }
+  .input { display: flex; align-items: center; gap: 8px; height: 32px; width: 220px; padding: 0 10px; border-radius: 9px; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); color: var(--faint); font-size: 12.5px; }
+  .btn-ink { height: 32px; padding: 0 14px; border: 0; border-radius: 9px; background: var(--text); color: var(--ground); font-weight: 500; font-size: 12.5px; }
+  .btn-2 { height: 32px; padding: 0 12px; border: 0; border-radius: 9px; background: var(--hover); color: var(--text); font-weight: 500; font-size: 12.5px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: start; }
+  .tray { background: var(--s1); border-radius: 20px; padding: 5px; box-shadow: var(--ring); }
+  .tray-h { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px 10px; }
+  .tray-h b { font-weight: 600; font-size: 13px; letter-spacing: -0.025em; }
+  .chip { font-size: 11px; color: var(--muted); background: var(--hover); padding: 2px 8px; border-radius: 99px; }
+  .card { background: var(--s2); border-radius: 15px; box-shadow: var(--card-sep); position: relative; }
+  .tray-f { display: flex; justify-content: space-between; align-items: center; padding: 9px 8px 5px 12px; color: var(--muted); font-size: 12px; }
+
+  .row { display: grid; grid-template-columns: 14px 1fr auto 52px 64px 28px; align-items: center; gap: 12px; padding: 0 14px; height: 52px; }
+  .row + .row { box-shadow: 0 -1px 0 var(--line); }
+  .row.hl { background: var(--hover); }
+  .row:first-child { border-radius: 15px 15px 0 0; }
+  .dot { width: 8px; height: 8px; border-radius: 9px; }
+  .msg b { font-weight: 500; font-size: 12.5px; display: block; letter-spacing: -0.02em; }
+  .msg span { font-size: 12px; color: var(--faint); }
+  .by { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+  .by .av { width: 18px; height: 18px; font-size: 9px; }
+  .num { text-align: right; color: var(--muted); font-size: 12px; }
+  .dim { color: var(--faint); }
+  .more { width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); display: grid; place-items: center; }
+  .row.hl .more { background: var(--hover); color: var(--text); }
+
+  .usage .card { padding: 14px; }
+  .meter-l { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .meter-l b { color: var(--text); font-weight: 500; }
+  .meter { height: 6px; border-radius: 9px; background: var(--hover); overflow: hidden; margin-bottom: 18px; }
+  .meter i { display: block; height: 100%; border-radius: 9px; background: var(--text); opacity: .85; }
+  .meter:last-child { margin-bottom: 2px; }
+
+  /* overlays */
+  .menu { position: absolute; right: 14px; top: 98px; width: 210px; background: var(--s3); border-radius: 12px; padding: 4px; box-shadow: var(--overlay-sep); z-index: 5; }
+  .mi { display: flex; align-items: center; justify-content: space-between; padding: 7px 9px; border-radius: 8px; font-size: 12.5px; color: var(--text); }
+  .mi kbd { font: inherit; font-size: 11px; color: var(--faint); }
+  .mi.on { background: var(--hover); }
+  .mi.danger { color: var(--bad); }
+  .sep { height: 1px; background: var(--line); margin: 4px 6px; }
+
+  .toast { position: fixed; right: 24px; bottom: 24px; width: 320px; background: var(--s3); border-radius: 14px; box-shadow: var(--overlay-sep); padding: 12px 12px 12px 14px; display: flex; align-items: center; gap: 12px; z-index: 6; }
+  .toast .t b { display: block; font-weight: 600; font-size: 12.5px; }
+  .toast .t span { font-size: 12px; color: var(--muted); }
+  .toast .t { flex: 1; }
+  .toast .ic { width: 28px; height: 28px; border-radius: 8px; background: var(--hover); display: grid; place-items: center; }
+
+  .qlabel { position: fixed; left: 16px; bottom: 16px; z-index: 2147483646; max-width: 340px; padding: 10px 12px; border-radius: 12px; background: rgba(10,10,10,.82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset; font: 12px/1.45 -apple-system, BlinkMacSystemFont, sans-serif; color: rgba(255,255,255,.62); letter-spacing: 0; }
+  .qlabel b { color: #fff; font-weight: 500; display: block; margin-bottom: 2px; }
+  .qlabel nav { display: flex; gap: 4px; margin-top: 8px; }
+  .qlabel nav a { color: rgba(255,255,255,.55); text-decoration: none; padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,.06); }
+  .qlabel nav a.on { color: #fff; background: rgba(255,255,255,.16); }
+  .qlabel .vn { color: #fff; }
+
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .app { grid-template-columns: 1fr; } .side { display: none; } main { padding: 72px 18px 140px; } .row { grid-template-columns: 14px 1fr 52px 28px; } .row .by, .row .t2 { display: none; } .input { width: 150px; } .toast { width: calc(100% - 32px); right: 16px; bottom: 110px; } .qlabel { right: 16px; max-width: none; } }
+
+  /* ---------- picker: verbatim from .claude/skills/prototype/PICKER.md ---------- */
+  .proto-picker { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2147483647; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(10, 10, 10, 0.82); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 8px 24px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.12); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 13px; line-height: 1; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+  .proto-picker-highlight { position: absolute; top: 4px; left: 0; height: 28px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
+  .proto-picker[data-ready] .proto-picker-highlight { transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1), width 250ms cubic-bezier(0.23, 1, 0.32, 1); }
+  @media (prefers-reduced-motion: reduce) { .proto-picker[data-ready] .proto-picker-highlight { transition: none; } }
+  .proto-picker-item { position: relative; display: flex; align-items: center; height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: rgba(255, 255, 255, 0.55); font: inherit; cursor: pointer; transition: color 150ms ease-out, transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+  @media (hover: hover) and (pointer: fine) { .proto-picker-item:hover { color: rgba(255, 255, 255, 0.85); } }
+  .proto-picker-item:active { transform: scale(0.97); }
+  .proto-picker-item:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.4); outline-offset: 2px; }
+  .proto-picker-item[data-active] { color: #fff; }
+  .proto-picker-divider { width: 1px; height: 16px; margin: 0 4px; background: rgba(255, 255, 255, 0.12); }
+  .proto-picker-replay { padding: 0 10px; font-size: 14px; }
+  .proto-picker[data-position="top"] { bottom: auto; top: 24px; }
+</style>
+</head>
+<body>
+
+<div id="stage"></div>
+
+<div class="qlabel" id="qlabel"></div>
+<nav class="proto-picker" aria-label="Prototype variants" data-position="top" id="picker"></nav>
+
+<script>
+/* ---------- the scene: identical for every variant ---------- */
+const I = {
+  grid: '<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>',
+  rocket: '<path d="M9.5 2.5c2 0 4 2 4 4L9 11 5 7l4.5-4.5zM5 7l-2 .5L2 9.5l3 .5M9 11l-.5 2-2 1-.5-3"/>',
+  logs: '<path d="M3 4h10M3 8h10M3 12h6"/>',
+  chart: '<path d="M3 13V8M8 13V3M13 13V6"/>',
+  gear: '<circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M3.6 12.4 5 11M11 5l1.4-1.4"/>',
+  search: '<circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/>',
+  dots: '<circle cx="3.5" cy="8" r=".9" fill="currentColor"/><circle cx="8" cy="8" r=".9" fill="currentColor"/><circle cx="12.5" cy="8" r=".9" fill="currentColor"/>',
+  check: '<path d="M3.5 8.5l3 3 6-7"/>',
+};
+const ic = (k, s=16) => `<svg width="${s}" height="${s}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+
+const ROWS = [
+  ['ok',  'Fix empty cart crash', 'fix/checkout-flake', 'JA', '52s', '2m ago'],
+  ['run', 'Add retry to webhook sender', 'feat/webhook-retry', 'MS', '0:41', 'now'],
+  ['ok',  'Bump next to 16.2', 'main', 'PR', '1m 08s', '1h ago'],
+  ['bad', 'Migrate sessions table', 'chore/sessions', 'LB', '30s', '3h ago'],
+  ['ok',  'Copy tweaks on pricing', 'main', 'JA', '47s', 'Yesterday'],
+];
+const AVC = { JA:'oklch(.62 .09 250)', MS:'oklch(.62 .09 150)', PR:'oklch(.62 .09 30)', LB:'oklch(.62 .09 300)' };
+
+function scene() {
+  const rows = ROWS.map((r, i) => `
+    <div class="row ${i===1?'hl':''}">
+      <span class="dot" style="background:var(--${r[0]})"></span>
+      <div class="msg"><b>${r[1]}</b><span>${r[2]}</span></div>
+      <div class="by t2"><span class="av" style="background:${AVC[r[3]]}">${r[3]}</span></div>
+      <div class="num">${r[4]}</div>
+      <div class="num dim t2">${r[5]}</div>
+      <button class="more">${ic('dots')}</button>
+    </div>`).join('');
+  return `
+  <div class="app">
+    <aside class="side">
+      <div class="brand"><i></i>acme</div>
+      <div class="nav">${ic('grid')}Overview</div>
+      <div class="nav on">${ic('rocket')}Deployments</div>
+      <div class="nav">${ic('logs')}Logs</div>
+      <div class="nav">${ic('chart')}Usage</div>
+      <div class="nav">${ic('gear')}Settings</div>
+      <div class="sp"></div>
+      <div class="me"><span class="av">JA</span>Jackson</div>
+    </aside>
+    <main>
+      <div class="crumb">acme / webapp</div>
+      <div class="head">
+        <h1>Deployments</h1>
+        <div class="tools">
+          <div class="input">${ic('search',14)}Filter by branch</div>
+          <button class="btn-ink">Deploy</button>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="tray">
+          <div class="tray-h"><b>Production</b><span class="chip">24 this week</span></div>
+          <div class="card">${rows}
+            <div class="menu">
+              <div class="mi on">View logs <kbd>L</kbd></div>
+              <div class="mi">Redeploy <kbd>R</kbd></div>
+              <div class="mi">Copy commit hash</div>
+              <div class="sep"></div>
+              <div class="mi danger">Cancel deploy</div>
+            </div>
+          </div>
+          <div class="tray-f"><span>Showing 5 of 24</span><button class="btn-2">View all</button></div>
+        </div>
+        <div class="tray usage">
+          <div class="tray-h"><b>Usage</b><span class="chip">Resets in 9 days</span></div>
+          <div class="card">
+            <div class="meter-l"><span>Build minutes</span><b>1,840 <span class="dim">/ 6,000</span></b></div>
+            <div class="meter"><i style="width:31%"></i></div>
+            <div class="meter-l"><span>Bandwidth</span><b>412 GB <span class="dim">/ 1 TB</span></b></div>
+            <div class="meter"><i style="width:41%"></i></div>
+            <div class="meter-l"><span>Functions</span><b>2.1M <span class="dim">/ 3M</span></b></div>
+            <div class="meter"><i style="width:70%"></i></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div class="toast">
+    <span class="ic" style="color:var(--ok)">${ic('check')}</span>
+    <div class="t"><b>Deploy live</b><span>acme-webapp · 2m 4s</span></div>
+    <button class="btn-2" style="height:28px">View</button>
+  </div>`;
+}
+
+/* ---------- palette builder ---------- */
+// L = ground lightness, step = lightness added per layer, C/H = tint
+function pal({ L=.18, step=.03, C=0, H=0, sep='ring' } = {}) {
+  const c = (l, cc=C) => `oklch(${l.toFixed(3)} ${cc.toFixed(4)} ${H})`;
+  const ring = 'inset 0 0 0 1px oklch(1 0 0 / .07)';
+  const seps = {
+    tonal:   { ring: 'none', card: 'none', overlay: `0 16px 40px -12px oklch(0 0 0 / .7)` },
+    ring:    { ring: '0 0 0 1px oklch(1 0 0 / .06)', card: 'none', overlay: `0 0 0 1px oklch(1 0 0 / .09), 0 16px 40px -12px oklch(0 0 0 / .7)` },
+    layered: { ring: '0 0 0 1px oklch(1 0 0 / .05), 0 1px 2px oklch(0 0 0 / .3)', card: 'inset 0 1px 0 oklch(1 0 0 / .05), 0 0 0 1px oklch(0 0 0 / .35), 0 1px 2px oklch(0 0 0 / .35), 0 4px 10px -2px oklch(0 0 0 / .3)', overlay: 'inset 0 1px 0 oklch(1 0 0 / .07), 0 0 0 1px oklch(0 0 0 / .45), 0 0 0 1px oklch(1 0 0 / .06), 0 4px 8px -2px oklch(0 0 0 / .4), 0 18px 44px -10px oklch(0 0 0 / .7)' },
+    byHeight:{ ring: '0 0 0 1px oklch(1 0 0 / .06)', card: 'none', overlay: 'inset 0 1px 0 oklch(1 0 0 / .07), 0 0 0 1px oklch(0 0 0 / .45), 0 0 0 1px oklch(1 0 0 / .06), 0 4px 8px -2px oklch(0 0 0 / .4), 0 18px 44px -10px oklch(0 0 0 / .7)' },
+    mix:     { ring: '0 0 0 1px oklch(1 0 0 / .06)', card: 'none', overlay: '0 0 0 1px oklch(1 0 0 / .09)' },
+    mixAmb:  { ring: '0 0 0 1px oklch(1 0 0 / .06)', card: 'none', overlay: '0 0 0 1px oklch(1 0 0 / .09), 0 16px 40px -12px oklch(0 0 0 / .75)' },
+    hard:    { ring: `0 0 0 1px ${c(L+.16)}`, card: `0 0 0 1px ${c(L+.16)}`, overlay: `0 0 0 1px ${c(L+.2)}` },
+  }[sep];
+  return {
+    '--ground': c(L), '--s1': c(L+step), '--s2': c(L+step*2), '--s3': c(L+step*3),
+    '--well': c(Math.max(L-.02, 0)),
+    '--ring': seps.ring, '--card-sep': seps.card, '--overlay-sep': seps.overlay,
+    '--text': c(.95, C*.4), '--muted': c(.72, C*.6), '--faint': c(.55, C*.6),
+  };
+}
+
+const COOL = { C:.012, H:262 }, WARM = { C:.009, H:70 };
+const Q = {
+  1: { title: 'How dark is the ground?', ask: 'Which feels like home for a tool you\'d use all day?', note: 'Neutral grey, ring separation, steps held fixed. Only the base darkness changes.',
+       v: [ ['Pure black', { L:0, step:.045 }], ['Near-black', { L:.15 }], ['Charcoal', { L:.2 }], ['Graphite', { L:.26 }] ] },
+  2: { title: 'Warm or cool greys?', ask: 'Which temperature feels most like you?', note: 'Same darkness (charcoal) and separation. Only the hint of colour in the greys changes.',
+       v: [ ['Blue-tinted', { L:.19, C:.028, H:262 }], ['Cool', { L:.19, ...COOL }], ['Neutral', { L:.19 }], ['Warm', { L:.19, ...WARM }] ] },
+  3: { title: 'How does a surface separate from what\'s behind it?', ask: 'Which one makes the layers clear without drawing lines on everything?', note: 'Same greys. Look at the tray against the page, the card inside the tray, and the menu and toast floating on top.',
+       v: [ ['Tone only', { L:.18, sep:'tonal' }], ['Hairline', { L:.18, sep:'ring' }], ['Layered', { L:.18, sep:'layered' }], ['Hard border', { L:.18, sep:'hard' }] ] },
+  4: { title: 'How big is each step between layers?', ask: 'Where do layers read clearly but still feel like one calm surface?', note: 'Same base and separation. Only the lightness gap between page → tray → card → menu changes.',
+       v: [ ['Whisper', { L:.17, step:.012 }], ['Gentle', { L:.17, step:.025 }], ['Clear', { L:.17, step:.04 }], ['Strong', { L:.17, step:.065 }] ] },
+  5: { title: 'Follow-up: separation by height', ask: 'You liked three of the four. Is the answer "it depends on how high the thing sits"?', note: 'On your picks: near-black, neutral, step between gentle and clear. "By height" is my idea: trays get a hairline, the card inside a tray is tone only, and only floating things (menu, toast) get a shadow.',
+       v: [ ['All tone', { L:.15, step:.032, sep:'tonal' }], ['All hairline', { L:.15, step:.032, sep:'ring' }], ['All layered', { L:.15, step:.032, sep:'layered' }], ['By height', { L:.15, step:.032, sep:'byHeight' }] ] },
+  6: { title: 'Follow-up: gentle or clear, on your base', ask: 'Now that the base is near-black, which step size feels right?', note: 'Near-black, neutral, separation by height. Only the step size changes. Darker bases make steps look bigger.',
+       v: [ ['Gentle', { L:.15, step:.025, sep:'byHeight' }], ['Between', { L:.15, step:.032, sep:'byHeight' }], ['Clear', { L:.15, step:.04, sep:'byHeight' }] ] },
+  7: { title: 'Follow-up: do floating things need any shadow?', ask: 'Does the menu sit above the rows clearly enough with tone and a hairline alone?', note: 'Your base and your mix: trays get a hairline, the card inside a tray is tone only. Only the menu and toast change: a hairline alone, or a hairline plus one soft, dark halo underneath (no stacking, no highlight).',
+       v: [ ['Hairline only', { L:.15, step:.032, sep:'mix' }], ['Hairline + halo', { L:.15, step:.032, sep:'mixAmb' }] ] },
+};
+
+/* ---------- harness ---------- */
+const params = new URLSearchParams(location.search);
+const qn = Q[params.get('q')] ? params.get('q') : '1';
+const q = Q[qn];
+const picker = document.getElementById('picker');
+picker.innerHTML = `<span class="proto-picker-highlight" aria-hidden="true"></span>` +
+  q.v.map(([n]) => `<button class="proto-picker-item">${n}</button>`).join('');
+
+const stage = document.getElementById('stage');
+const highlight = picker.querySelector('.proto-picker-highlight');
+const items = [...picker.querySelectorAll('.proto-picker-item:not(.proto-picker-replay)')];
+let current = 0;
+
+function renderLabel() {
+  document.getElementById('qlabel').innerHTML =
+    `<b>${qn}. ${q.title}</b>${q.ask}<br><span style="opacity:.75">${q.note}</span>` +
+    `<nav>${Object.keys(Q).map(k => `<a href="?q=${k}" class="${k===qn?'on':''}">Q${k}</a>`).join('')}</nav>`;
+}
+function moveHighlight() {
+  const el = items[current];
+  highlight.style.width = el.offsetWidth + 'px';
+  highlight.style.transform = `translateX(${el.offsetLeft}px)`;
+}
+function mount(i) {
+  const vars = pal(q.v[i][1]);
+  for (const [k, val] of Object.entries(vars)) document.documentElement.style.setProperty(k, val);
+  if (!stage.innerHTML) stage.innerHTML = scene();
+}
+function setActive(i) {
+  if (i < 0 || i >= q.v.length) return;
+  current = i;
+  items.forEach((el, j) => { el.toggleAttribute('data-active', j === i); if (j === i) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current'); });
+  moveHighlight();
+  const url = new URL(location); url.searchParams.set('q', qn); url.searchParams.set('v', i + 1); history.replaceState(null, '', url);
+  mount(i);
+}
+items.forEach((el, i) => el.addEventListener('click', () => setActive(i)));
+window.addEventListener('resize', moveHighlight);
+document.addEventListener('keydown', (e) => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const num = parseInt(e.key, 10);
+  if (num >= 1 && num <= q.v.length) setActive(num - 1);
+  else if (e.key === 'ArrowRight') setActive((current + 1) % q.v.length);
+  else if (e.key === 'ArrowLeft') setActive((current - 1 + q.v.length) % q.v.length);
+});
+renderLabel();
+const requested = parseInt(params.get('v'), 10);
+setActive(requested >= 1 && requested <= q.v.length ? requested - 1 : 0);
+requestAnimationFrame(() => requestAnimationFrame(() => picker.setAttribute('data-ready', '')));
+</script>
+</body>
+</html>
