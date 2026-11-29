@@ -82,9 +82,9 @@
       repeating-linear-gradient(135deg, var(--s1) 0 10px, var(--s2) 10px 20px);
   }
   .fd-field-word { position: absolute; left: 14px; bottom: 2px; font-size: 64px; font-weight: var(--fw-title); line-height: 1; color: var(--text); opacity: .8; }
-  .fd-glass { position: relative; width: 74%; display: grid; gap: 2px; padding: 12px 14px; border-radius: var(--r-menu); }
-  .fd-glass b { font-weight: var(--fw-title); font-size: var(--fs-label); }
-  .fd-glass span { color: var(--muted); font-size: var(--fs-small); }
+  .fd-float { position: relative; width: 74%; display: grid; gap: 2px; padding: 12px 14px; border-radius: var(--r-menu); }
+  .fd-float b { font-weight: var(--fw-title); font-size: var(--fs-label); }
+  .fd-float span { color: var(--muted); font-size: var(--fs-small); }
 
   .fd-table { font-size: var(--fs-small); }
   .fd-tr { display: grid; grid-template-columns: minmax(96px, 1fr) minmax(64px, .7fr) minmax(0, 2.4fr); gap: 12px; align-items: center; height: 34px; padding: 0 16px; }

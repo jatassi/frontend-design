@@ -9,8 +9,6 @@
     background: var(--ground);
   }
 
-  [data-slot="light"] { position: relative; }
-
   :root,
   [data-tint="faint"] { --tint: .12; }
   [data-tint="off"] { --tint: 0; }

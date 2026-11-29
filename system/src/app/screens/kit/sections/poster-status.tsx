@@ -1,6 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Button, Poster } from "../../../../kit";
-import { posterStatuses, type PosterStatus } from "../../../../kit/features/work/Poster";
+import { Button, Poster, posterStatuses, type PosterStatus } from "../../../../kit";
 import { posterView } from "../../../map/work";
 import { worldAt } from "../../../world";
 import type { KitSection } from "../section";
@@ -71,7 +70,7 @@ function PosterStatusSpecimen(): ReactNode {
 export const section: KitSection = {
   id: "poster-status",
   title: "Poster status",
-  description: "Four ways to say what a Work needs, and nothing when it needs nothing.",
-  order: 41,
+  description: "Four ways to say what a Work needs, and nothing when it needs nothing. The Posters dial in the picker picks one for the Library.",
+  order: 45,
   Component: PosterStatusSpecimen,
 };

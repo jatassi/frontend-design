@@ -45,15 +45,6 @@
   .d-scroll { height: 100%; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
   .d-content { flex: 1 0 auto; display: flex; flex-direction: column; width: 100%; max-width: var(--content-max); margin: 0 auto; padding: var(--page-pad-y) var(--page-pad-x) 64px; }
 
-  .tip {
-    padding: 5px 8px; border-radius: var(--r-tooltip);
-    font-size: var(--fs-small); white-space: nowrap; color: var(--text);
-    transform-origin: var(--transform-origin);
-    transition: opacity 125ms var(--ease-fade), scale 125ms var(--ease);
-  }
-  .tip:is([data-starting-style], [data-ending-style]) { opacity: 0; scale: .97; }
-  .tip[data-instant] { transition: none; }
-
   .pg { flex: 1 0 auto; display: flex; flex-direction: column; }
   .pg[data-width="narrow"] { width: 100%; max-width: var(--content-narrow); margin: 0 auto; }
   .pg-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "../icons";
-import { Spinner } from "./button";
+import { Spinner } from "./spinner";
 import "./marks.css";
 
 export type Status = "ok" | "bad" | "run" | "warn" | "info" | "wait";

@@ -6,8 +6,6 @@ import { cx } from "./cx";
 import { Spinner } from "./spinner";
 import "./button.css";
 
-export { Spinner, spinnerVariants, type SpinnerProps, type SpinnerVariant } from "./spinner";
-
 type BaseProps = ComponentProps<typeof Base>;
 type Press = NonNullable<BaseProps["onClick"]>;
 

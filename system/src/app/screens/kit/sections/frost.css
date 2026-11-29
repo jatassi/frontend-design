@@ -25,7 +25,7 @@
   .fs-item b { font-weight: 400; color: var(--text); }
   .fs-item span { color: var(--muted); font-family: var(--mono); font-size: var(--fs-small); }
 
-  .fs-room { background: var(--ground); }
+  .fs-ground { background: var(--ground); }
   .fs-field { position: absolute; inset: 0; overflow: hidden; }
   .fs-panel {
     position: absolute; inset: 12px 12px 0 22%;

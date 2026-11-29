@@ -117,7 +117,7 @@ function MaterialPane({ name, role, note }: { name: string; role: "float" | "too
     <figure className="fd-pane">
       <div className="fd-field" aria-hidden="true">
         <span className="fd-field-word">Aa</span>
-        <div className="fd-glass" data-role={role}>
+        <div className="fd-float" data-role={role}>
           <b>{name}</b>
           <span>{note}</span>
         </div>

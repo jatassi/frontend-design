@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { begin, perimeter, release, resume, rimPoint, sample, timing, type Box, type Run, type Shape } from "./source";
+import { begin, perimeter, release, resume, rimPoint, sample, timing, type Box, type Emitter, type Run, type Shape } from "./source";
 
 interface Host {
   name: string;
@@ -102,6 +102,18 @@ describe("alive", () => {
     const before = total(off, 2.15);
     const on = off.kind === "alive" ? resume(off, 2.15) : off;
     expect(Math.abs(total(on, 2.15) - before)).toBeLessThan(1e-9);
+  });
+
+  const sheet: Box = { left: 0, top: 120, width: 390, height: 724 };
+  it.each([
+    { edge: "side", top: false, on: (e: Emitter) => e.x === sheet.left },
+    { edge: "top", top: true, on: (e: Emitter) => e.y === sheet.top },
+  ])("rides the host's $edge edge while it follows a row", ({ top, on }) => {
+    for (const reduced of [false, true]) {
+      const follow = { y: 500, top, row: null, landed: 9 };
+      const lead = sample(begin("alive", 0, reduced), { host: sheet, radius: 14, scale: 0.72, follow }, 2)?.frame.emitters[0];
+      expect(lead && on(lead)).toBe(true);
+    }
   });
 
   it("holds a still frame under reduced motion once it has faded in", () => {

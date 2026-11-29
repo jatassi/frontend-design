@@ -87,6 +87,6 @@ export const section: KitSection = {
   id: "search-plan",
   title: "Search plan",
   description: "Manual search for a Work, with the reason behind every pick.",
-  order: 45,
+  order: 55,
   Component: SearchPlanSpecimen,
 };

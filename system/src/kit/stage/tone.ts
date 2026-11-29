@@ -64,7 +64,7 @@ export const mutedInk: Readonly<Record<Theme, number>> = { dark: 0.72, light: 0.
 
 export const tintShare: Readonly<Record<Tint, number>> = { off: 0, faint: 0.12, soft: 0.25 };
 
-export interface FrostSpec {
+interface FrostSpec {
   alpha: number;
   blur: number;
   saturate: number;
@@ -76,7 +76,7 @@ export const frostSpecs: Readonly<Record<Frost, FrostSpec>> = {
   clearer: { alpha: 0.7, blur: 12, saturate: 2 },
 };
 
-export interface Veil {
+interface Veil {
   contrast: number;
   brightness: number;
 }
@@ -94,12 +94,12 @@ export const veils: Readonly<Record<Theme, Readonly<Record<Frost, Veil>>>> = {
   },
 };
 
-export const veiled = (v: number, { contrast, brightness }: Veil): number => clamp01(clamp01((v - 0.5) * contrast + 0.5) * brightness);
+const veiled = (v: number, { contrast, brightness }: Veil): number => clamp01(clamp01((v - 0.5) * contrast + 0.5) * brightness);
 
 const grey = (l: number): number => toGamma(l ** 3);
 const over = (top: number, alpha: number, under: number): number => alpha * top + (1 - alpha) * under;
 
-export interface Lift {
+interface Lift {
   ink: 0 | 1;
   alpha: number;
 }
@@ -113,7 +113,7 @@ export function liftFor(theme: Theme, tone: ToneName): Lift {
 
 export const lifted = (lift: Lift, under: number): number => over(lift.ink, lift.alpha, under);
 
-export type TextSurface = "panel" | "tray head" | "tray body" | "phone tray head" | "phone tray body" | "float" | "phone bar" | "tooltip";
+type TextSurface = "panel" | "tray head" | "tray body" | "phone tray head" | "phone tray body" | "float" | "phone bar" | "tooltip";
 
 type Layer = { kind: "tinted" | "lift" | "frost" | "solid"; tone: ToneName };
 

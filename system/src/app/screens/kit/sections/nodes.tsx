@@ -175,6 +175,6 @@ export const section: KitSection = {
   id: "nodes",
   title: "Nodes",
   description: "Roster, exposure route and pairing card. Pairing is the one place precious light plays.",
-  order: 60,
+  order: 70,
   Component: NodesSection,
 };

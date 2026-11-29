@@ -5,11 +5,9 @@ import { cx } from "../primitives/cx";
 import { attachLight, type LightHandle, type LightOptions } from "./controller";
 import "./light.css";
 
-export type Receiver = "ground" | "card" | "row" | "raised" | "chip" | "text";
-
 const colourKey = (c: Oklch | undefined): string => (c ? `${c.l} ${c.c} ${c.h}` : "");
 
-export function useLight(ref: RefObject<HTMLElement | null>, { kind, active, colour, follow }: LightOptions): void {
+function useLight(ref: RefObject<HTMLElement | null>, { kind, active, colour, follow }: LightOptions): void {
   const handle = useRef<LightHandle | null>(null);
   const latest = useRef(colour);
   latest.current = colour;

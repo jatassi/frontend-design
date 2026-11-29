@@ -1,4 +1,4 @@
-import { Bone, Button, MorphText, Skeleton, Spinner, StatusMark, StepTrail, Tray, TrayRow, useFlipList, type Step, type StepStatus } from "../../../../kit";
+import { Button, MorphText, Spinner, StatusMark, StepTrail, Tray, TrayRow, useFlipList, type Step, type StepStatus } from "../../../../kit";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { KitSection } from "../section";
 import "./primitives.css";
@@ -167,57 +167,6 @@ function Lists(): ReactNode {
   );
 }
 
-const releases = [
-  { title: "The.Copper.Coast.S02E04.1080p.WEB-DL", meta: "2.9 GB · 140 peers" },
-  { title: "The.Copper.Coast.S02E04.720p.HDTV", meta: "1.1 GB · 61 peers" },
-  { title: "The.Copper.Coast.S02E04.2160p.WEB", meta: "7.4 GB · 22 peers" },
-];
-
-function Handover(): ReactNode {
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    if (!loading) return;
-    const t = setTimeout(() => setLoading(false), 1400);
-    return () => clearTimeout(t);
-  }, [loading]);
-  return (
-    <Tray
-      title="Releases"
-      count={loading ? "Searching" : `${releases.length} found`}
-      actions={
-        <Button size="sm" variant="ghost" icon="retry" onClick={() => setLoading(true)} disabled={loading}>
-          Refresh
-        </Button>
-      }
-    >
-      <Skeleton
-        loading={loading}
-        bones={releases.map((r) => (
-          <TrayRow key={r.title}>
-            <span className="kp-row-main">
-              <b>
-                <Bone text={r.title} />
-              </b>
-              <span className="kp-sub">
-                <Bone text={r.meta} />
-              </span>
-            </span>
-          </TrayRow>
-        ))}
-      >
-        {releases.map((r) => (
-          <TrayRow key={r.title}>
-            <span className="kp-row-main">
-              <b>{r.title}</b>
-              <span className="kp-sub">{r.meta}</span>
-            </span>
-          </TrayRow>
-        ))}
-      </Skeleton>
-    </Tray>
-  );
-}
-
 const plan = [
   { id: "search", label: "Search 4 Indexers", meta: "8s" },
   { id: "grab", label: "Grab 1 release", meta: "WEBDL-1080p" },
@@ -303,11 +252,6 @@ function Motion(): ReactNode {
         <Lists />
       </div>
       <div className="fd-block">
-        <h3>Skeleton handover</h3>
-        <p>Nothing shows for the first 150ms. Then bones, then each row replaces its bone in turn.</p>
-        <Handover />
-      </div>
-      <div className="fd-block">
         <h3>Step trail</h3>
         <p>Each step settles as it finishes. A failure opens its reason underneath.</p>
         <RunningTrail />
@@ -319,7 +263,7 @@ function Motion(): ReactNode {
 export const section: KitSection = {
   id: "motion",
   title: "Motion",
-  description: "Morph, reorder, handover and progress.",
-  order: 20,
+  description: "Morph, reorder and the step trail.",
+  order: 30,
   Component: Motion,
 };

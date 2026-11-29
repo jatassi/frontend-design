@@ -4,14 +4,15 @@ A component library on [UI SDK](https://github.com/vercel-labs/ui) with a WebGL 
 
 The colour of the Work in view drifts into the field behind the page. The page panel lets a trace of that field through, and floats (menus, popovers, selects, toasts, dialogs, sheets, the command palette and the phone bars) are frost over whatever passes under them. Everything else is solid.
 
-Two dials in the picker tune what is still open:
+Three dials in the picker tune what is still open:
 
 | Dial | Levels | Default | What it sets |
 |---|---|---|---|
 | Tint | off, faint, soft | faint | how much of the field shows through the page panel (0, 12%, 25%) |
 | Frost | dense, clear, clearer | clear | how opaque floats are (90%, 80%, 70%) |
+| Posters | line, mark, edge, fade | line | how a Library poster says what its Work needs |
 
-They live on `:root[data-tint]` and `:root[data-frost]`, and the picker keeps them between visits.
+Tint and Frost live on `:root[data-tint]` and `:root[data-frost]`. Posters is the `status` prop of `Poster`. The picker keeps all three between visits.
 
 ## Run
 
@@ -29,7 +30,7 @@ Keys: `t` theme, `h` `l` `w` `n` `k` screen, space plays or pauses the story, `r
 - `src/kit` is the library. It imports UI SDK and never the app (a test checks this).
   - `look.ts` themes, tint and frost levels, and the colour of light
   - `css` tokens, reset and materials: each surface names a `data-role`, and the role sets its material
-  - `primitives` and `motion` the components and shared motion helpers
+  - `primitives`, `motion` and `icons` the components, shared motion helpers and the icon set
   - `stage` the colour field and the tone map that keeps text readable over it, with a CSS fallback
   - `light` precious and alive light: a source moves along its host's rim, and each receiver (`data-rx`) paints its own response in CSS
   - `palette`, `artwork`, `ambient` colour sampling, poster painting and which Work tints the field

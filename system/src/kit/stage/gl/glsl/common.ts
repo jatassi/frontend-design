@@ -44,13 +44,6 @@ vec3 fromOklab(vec3 lab) {
 }
 `;
 
-const sdf = /* glsl */ `
-float sdRoundRect(vec2 p, vec2 halfSize, float r) {
-  vec2 q = abs(p) - halfSize + r;
-  return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r;
-}
-`;
-
 const dither = /* glsl */ `
 float ign(vec2 px) { return fract(52.9829189 * fract(dot(px, vec2(.06711056, .00583715)))); }
 float hash12(vec2 px) {
@@ -132,4 +125,4 @@ vec3 load(vec4 t) { return srgbToLinear(t.rgb); }
 `;
 }
 
-export const prelude = (floatTargets: boolean): string => `${header}${colour}${sdf}${dither}${bicubic}${tone}${storage(floatTargets)}`;
+export const prelude = (floatTargets: boolean): string => `${header}${colour}${dither}${bicubic}${tone}${storage(floatTargets)}`;

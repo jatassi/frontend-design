@@ -6,7 +6,7 @@ import { load, save } from "./storage";
 
 type PickerState = "open" | "collapsed" | "hidden";
 
-export interface Dials {
+interface Dials {
   tint: Tint;
   frost: Frost;
   poster: PosterStatus;

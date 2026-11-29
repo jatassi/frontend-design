@@ -21,7 +21,7 @@ export interface WorkChip {
   tone?: ChipTone;
 }
 
-export type PosterTone = "failed" | "downloading" | "importing" | "converting" | "missing" | "complete";
+type PosterTone = "failed" | "downloading" | "importing" | "converting" | "missing" | "complete";
 
 export interface PosterView {
   id: string;

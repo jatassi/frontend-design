@@ -1,11 +1,8 @@
 @layer kit {
   .wk-strip { display: flex; align-items: center; width: 100%; min-width: 0; gap: 6px; }
   .wk-strip-group { display: flex; align-items: center; flex-basis: 0; min-width: 0; gap: 2px; }
-  .wk-strip[data-size="sm"] { gap: 3px; height: 4px; }
-  .wk-strip[data-size="sm"] .wk-strip-group { gap: 1.5px; height: 100%; }
 
   .wk-hit { display: flex; align-items: center; flex-basis: 0; min-width: 2px; height: 22px; cursor: default; }
-  .wk-strip[data-size="sm"] .wk-hit { height: 100%; min-width: 1px; }
 
   :is(.wk-cell, .wk-dot)[data-status] {
     --cell: color-mix(in oklch, var(--text) 78%, transparent);
@@ -29,7 +26,6 @@
     box-shadow: inset 0 0 0 1px var(--cell-ring);
     transition: background-color var(--t-state) var(--ease) var(--d, 0ms), box-shadow var(--t-state) var(--ease) var(--d, 0ms);
   }
-  .wk-strip[data-size="sm"] .wk-cell { height: 100%; border-radius: 1px; }
   .wk-cell:is([data-status="downloading"], [data-status="converting"]) { background: var(--cell-track); }
   .wk-cell[data-status="unreleased"] {
     background-image: radial-gradient(circle, color-mix(in oklch, var(--text) 30%, transparent) .9px, transparent 1.4px);
@@ -38,7 +34,6 @@
     background-repeat: repeat-x;
     box-shadow: none;
   }
-  .wk-strip[data-size="sm"] .wk-cell[data-status="unreleased"] { background-size: 3px 100%; background-image: radial-gradient(circle, color-mix(in oklch, var(--text) 30%, transparent) .6px, transparent 1px); }
   .wk-cell[data-off] { opacity: .35; }
 
   .wk-cell-fill {
@@ -60,12 +55,11 @@
     background: var(--info);
     box-shadow: 0 0 0 1.5px var(--panel);
   }
-  .wk-strip[data-size="sm"] .wk-cell-dot { width: 2px; height: 2px; margin: -1px 0 0 -1px; box-shadow: none; }
 
   @media (hover: hover) and (pointer: fine) {
-    .wk-strip[data-size="lg"] .wk-hit:hover .wk-cell { transform: scaleY(1.5); }
+    .wk-hit:hover .wk-cell { transform: scaleY(1.5); }
   }
-  .wk-strip[data-size="lg"] .wk-hit[data-popup-open] .wk-cell { transform: scaleY(1.5); }
+  .wk-hit[data-popup-open] .wk-cell { transform: scaleY(1.5); }
 
   .wk-tip { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
   .wk-tip b { font-weight: var(--fw-strong); }

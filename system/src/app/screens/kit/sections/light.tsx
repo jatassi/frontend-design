@@ -24,13 +24,13 @@ import type { KitSection } from "../section";
 import "./light.css";
 
 const picks = ["cobalt-hours", "sodium-nights", "north-of-ember"] as const;
-const rooms = [
+const tones = [
   { value: "neutral", label: "Neutral" },
   ...picks.map((id) => ({ value: id, label: artEntries.find((e) => e.id === id)?.title ?? id })),
 ] as const;
-type Room = (typeof rooms)[number]["value"];
+type Tone = (typeof tones)[number]["value"];
 
-const sourceOf = (room: Room): AmbientSource => (room === "neutral" ? { kind: "neutral" } : { kind: "artwork", id: artworkId(room) });
+const sourceOf = (tone: Tone): AmbientSource => (tone === "neutral" ? { kind: "neutral" } : { kind: "artwork", id: artworkId(tone) });
 const useTheme = () => useSyncExternalStore(subscribeStageConfig, getStageConfig, getStageConfig).theme;
 
 function Swatch(): ReactNode {
@@ -183,12 +183,12 @@ function SearchScene(): ReactNode {
 }
 
 function LightGallery(): ReactNode {
-  const [room, setRoom] = useState<Room>("neutral");
-  useAmbient(sourceOf(room));
+  const [tone, setTone] = useState<Tone>("neutral");
+  useAmbient(sourceOf(tone));
   return (
     <div className="kl">
       <div className="kl-bar">
-        <Segmented options={rooms} value={room} onValueChange={setRoom} size="sm" aria-label="Light colour" />
+        <Segmented options={tones} value={tone} onValueChange={setTone} size="sm" aria-label="Light colour" />
         <Swatch />
       </div>
       <PairingScene />
@@ -201,6 +201,6 @@ export const section: KitSection = {
   id: "light",
   title: "Signature light",
   description: "Two kinds, both rare. Precious plays once when something consequential completes. Alive lasts while the system works for you. Light falls on the surfaces around its source.",
-  order: 30,
+  order: 35,
   Component: LightGallery,
 };

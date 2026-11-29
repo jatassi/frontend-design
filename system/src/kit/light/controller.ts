@@ -42,9 +42,16 @@ interface Source {
   colour: Oklch | null;
   follow: string | null;
   glide: Glide | null;
+  placed: Placed | null;
+  still: number;
   radius: number;
   surface: Surface | null;
   order: number;
+}
+
+interface Placed {
+  host: Box;
+  target: { el: Element; rect: Box } | null;
 }
 
 interface Contribution {
@@ -74,6 +81,7 @@ let listening = false;
 let shown: LightColour | null = null;
 let blend: { from: LightColour; to: LightColour; at: number } | null = null;
 let rootWritten = "";
+const settled = 8;
 
 const now = (): number => frozen ?? performance.now() / 1000;
 const clamp = (x: number, a: number, b: number): number => Math.min(b, Math.max(a, x));
@@ -107,12 +115,42 @@ const wake = (): void => {
   if (!raf) schedule();
 };
 
+const unsettle = (): void => {
+  for (const s of sources) s.still = 0;
+  wake();
+};
+
+const relayout = (): void => {
+  receivers = null;
+  for (const s of sources) s.still = Math.min(s.still, settled - 1);
+  wake();
+};
+
+const dragged = (e: Event): void => {
+  if (e instanceof MouseEvent && e.buttons !== 0) unsettle();
+};
+
+const shifting = ({ target }: Event): void => {
+  if (target instanceof Node && [...sources].some((s) => target.contains(s.host))) unsettle();
+};
+
 function listen(on: boolean): void {
   if (on === listening) return;
   listening = on;
   const method = on ? "addEventListener" : "removeEventListener";
-  window[method]("scroll", wake, { capture: true, passive: true } as AddEventListenerOptions);
-  window[method]("resize", wake);
+  window[method]("scroll", relayout, { capture: true, passive: true } as AddEventListenerOptions);
+  window[method]("resize", relayout);
+  window[method]("pointermove", dragged, { capture: true, passive: true } as AddEventListenerOptions);
+  window[method]("transitionrun", shifting, true);
+  window[method]("animationstart", shifting, true);
+  const { resized, mutated } = watch();
+  if (on) mutated.observe(document.body, { childList: true, subtree: true });
+  else {
+    mutated.disconnect();
+    resized.disconnect();
+    observed.clear();
+    receivers = null;
+  }
 }
 
 let subscribed = false;
@@ -163,18 +201,33 @@ function clearRoot(): void {
   for (const p of rootProps) document.documentElement.style.removeProperty(p);
 }
 
-function followOf(s: Source, host: Box, t: number, scale: number, reduced: boolean): { follow: Follow | null; moving: boolean } {
+const unmoved = (a: Box, b: Box): boolean =>
+  Math.abs(a.left - b.left) < 0.01 && Math.abs(a.top - b.top) < 0.01 && Math.abs(a.width - b.width) < 0.01 && Math.abs(a.height - b.height) < 0.01;
+
+function placeOf(s: Source): Placed {
+  if (s.placed && s.still >= settled) return s.placed;
+  const host = boxOf(s.host.getBoundingClientRect());
+  const el = s.follow ? (s.host.closest("[data-role]") ?? document).querySelector(s.follow) : null;
+  const r = el?.getBoundingClientRect();
+  const placed: Placed = { host, target: el && r && r.height > 0 ? { el, rect: boxOf(r) } : null };
+  const was = s.placed;
+  const still = was !== null && unmoved(was.host, host) && was.target?.el === placed.target?.el && (!was.target || !placed.target || unmoved(was.target.rect, placed.target.rect));
+  s.still = still ? s.still + 1 : 0;
+  s.placed = placed;
+  return placed;
+}
+
+function followOf(s: Source, { host, target: aim }: Placed, t: number, scale: number, reduced: boolean): { follow: Follow | null; moving: boolean } {
   if (!s.follow) {
     s.glide = null;
     return { follow: null, moving: false };
   }
-  const scope = s.host.closest("[data-role]") ?? document;
-  const el = scope.querySelector(s.follow);
-  const r = el?.getBoundingClientRect();
-  if (!el || !r || r.height === 0) {
+  const top = host.left <= 1;
+  if (!aim) {
     if (!s.glide) return { follow: null, moving: false };
-    return { follow: { y: host.top + s.glide.to, row: null, landed: 9 }, moving: false };
+    return { follow: { y: host.top + s.glide.to, top, row: null, landed: 9 }, moving: false };
   }
+  const { el, rect: r } = aim;
   const target = r.top + r.height / 2 - host.top;
   const at = (g: Glide): number => g.from + (g.to - g.from) * easeOut((t - g.at) / timing.glide);
   if (!s.glide) s.glide = { from: target, to: target, at: t, el };
@@ -182,7 +235,7 @@ function followOf(s: Source, host: Box, t: number, scale: number, reduced: boole
   else s.glide.to = target;
   const since = t - s.glide.at;
   return {
-    follow: { y: host.top + (reduced ? target : at(s.glide)), row: { x: r.left + 60 * scale, y: r.top + r.height / 2 }, landed: since },
+    follow: { y: host.top + (reduced ? target : at(s.glide)), top, row: { x: r.left + 60 * scale, y: r.top + r.height / 2 }, landed: since },
     moving: !reduced && since < 1.6,
   };
 }
@@ -231,27 +284,78 @@ function waveAt(w: Wave, r: Box, scale: number): Contribution | null {
   return f <= 0.002 ? null : { x: w.x, y: w.y, f };
 }
 
+interface Receiver {
+  el: HTMLElement;
+  box: Box;
+  frame: Box;
+  kind: string | undefined;
+}
+
+let receivers: Receiver[] | null = null;
+let measuredFor: Box[] = [];
+const observed = new Set<HTMLElement>();
+const touchesReceiver = (n: Node): boolean => n instanceof Element && (n.hasAttribute("data-rx") || n.querySelector("[data-rx]") !== null);
+interface Watchers {
+  resized: ResizeObserver;
+  mutated: MutationObserver;
+}
+let watchers: Watchers | null = null;
+const watch = (): Watchers =>
+  (watchers ??= {
+    resized: new ResizeObserver(() => relayout()),
+    mutated: new MutationObserver((records) => {
+      if (records.some((r) => [...r.addedNodes, ...r.removedNodes].some(touchesReceiver))) relayout();
+    }),
+  });
+
 function groundFrame(el: HTMLElement): Box {
   const own = getComputedStyle(el).position !== "static";
   const at = own ? el : (el.offsetParent ?? document.documentElement);
   return boxOf(at.getBoundingClientRect());
 }
 
-function lightReceivers({ emitters, waves, hosts }: Lit, scale: number): void {
+const gap = (a: Box, b: Box): number =>
+  Math.hypot(Math.max(0, a.left - (b.left + b.width), b.left - (a.left + a.width)), Math.max(0, a.top - (b.top + b.height), b.top - (a.top + a.height)));
+
+function measure(hosts: Box[], scale: number): Receiver[] {
+  const reach = 1400 * scale;
+  const view: Box = { left: -120, top: -120, width: innerWidth + 240, height: innerHeight + 240 };
   const nodes = document.querySelectorAll<HTMLElement>("[data-rx]");
-  const rects: DOMRect[] = [];
-  for (const el of nodes) rects.push(el.getBoundingClientRect());
+  const near: Receiver[] = [];
+  for (const el of nodes) {
+    const box = boxOf(el.getBoundingClientRect());
+    if (box.width === 0 && box.height === 0) continue;
+    if (gap(box, view) > 0 || !hosts.some((h) => gap(box, h) <= reach)) continue;
+    near.push({ el, box, frame: box, kind: el.dataset.rx });
+  }
+  for (const r of near) if (r.kind === "ground") r.frame = groundFrame(r.el);
+  const inReach = new Set(near.map((r) => r.el));
+  const { resized } = watch();
+  for (const el of observed) if (!inReach.has(el)) resized.unobserve(el);
+  for (const el of inReach) if (!observed.has(el)) resized.observe(el);
+  observed.clear();
+  for (const el of inReach) observed.add(el);
+  measuredFor = hosts;
+  return near;
+}
+
+function receiversFor(hosts: Box[], scale: number): Receiver[] {
+  const shifted = hosts.length !== measuredFor.length || hosts.some((h, i) => {
+    const m = measuredFor[i];
+    return !m || Math.abs(h.left - m.left) > 0.5 || Math.abs(h.top - m.top) > 0.5 || Math.abs(h.width - m.width) > 0.5 || Math.abs(h.height - m.height) > 0.5;
+  });
+  if (!receivers || shifted) receivers = measure(hosts, scale);
+  return receivers;
+}
+
+function lightReceivers({ emitters, waves, hosts }: Lit, scale: number): void {
   const far = 520 * scale;
   const seen = new Set<HTMLElement>();
   const values: string[] = [];
-  nodes.forEach((el, n) => {
-    const rect = rects[n];
-    if (!rect || (rect.width === 0 && rect.height === 0)) return;
-    const r = boxOf(rect);
+  for (const { el, box: r, frame, kind } of receiversFor(hosts, scale)) {
+    if (!el.isConnected) continue;
     const right = r.left + r.width;
     const bottom = r.top + r.height;
-    const kind = el.dataset.rx;
-    const frame = kind === "ground" ? groundFrame(el) : r;
     const parts: Contribution[] = [];
     for (const e of emitters) {
       const qx = clamp(e.x, r.left, right);
@@ -265,10 +369,10 @@ function lightReceivers({ emitters, waves, hosts }: Lit, scale: number): void {
       const hit = waveAt(wave, r, scale);
       if (hit) parts.push(hit);
     }
-    if (parts.length === 0) return;
+    if (parts.length === 0) continue;
     parts.sort((a, b) => b.f - a.f);
     const lead = parts[0];
-    if (!lead) return;
+    if (!lead) continue;
     const A: Slot = { x: 0, y: 0, f: 0 };
     const B: Slot = { x: 0, y: 0, f: 0 };
     for (const c of parts) {
@@ -278,7 +382,7 @@ function lightReceivers({ emitters, waves, hosts }: Lit, scale: number): void {
       s.f += c.f;
     }
     const liA = Math.min(1, 1 - Math.exp(-A.f * 1.35));
-    if (liA < 0.004) return;
+    if (liA < 0.004) continue;
     values.length = 0;
     let nx = 0;
     let ny = 0;
@@ -318,7 +422,7 @@ function lightReceivers({ emitters, waves, hosts }: Lit, scale: number): void {
     values.push(nx.toFixed(2), ny.toFixed(2), `${(-nx * 4 * liA).toFixed(1)}px`, `${(-ny * 4 * liA + 1).toFixed(1)}px`);
     write(el, values, hosts.some((h) => same(h, r)) ? "host" : "");
     seen.add(el);
-  });
+  }
   for (const el of lights) if (!seen.has(el)) unlight(el);
   lights.clear();
   for (const el of seen) lights.add(el);
@@ -357,12 +461,13 @@ function frame(): void {
       s.surface = null;
       continue;
     }
-    const host = boxOf(s.host.getBoundingClientRect());
+    const placed = placeOf(s);
+    const { host } = placed;
     if (!inView(host, scale)) {
       parked = true;
       continue;
     }
-    const { follow, moving } = followOf(s, host, t, scale, env.reduceMotion);
+    const { follow, moving } = followOf(s, placed, t, scale, env.reduceMotion);
     if (moving) wait = 0;
     const shape = { host, radius: s.radius, scale, follow };
     const own: Emitter[] = [];
@@ -395,8 +500,8 @@ function frame(): void {
   listen(true);
   const { colour, moving } = colourAt(t, env.reduceMotion);
   if (moving) wait = 0;
-  writeRoot(colour);
   lightReceivers(scene, scale);
+  writeRoot(colour);
   const wash = srgb(colour.wash);
   const hot = srgb(colour.hot);
   const seed = frozen !== null || env.reduceMotion ? 0 : (t * 60) % 97;
@@ -415,7 +520,7 @@ function frame(): void {
 
 export function attachLight(host: HTMLElement): LightHandle {
   subscribe();
-  const s: Source = { host, kind: null, active: false, runs: [], colour: null, follow: null, glide: null, radius: 0, surface: null, order: 0 };
+  const s: Source = { host, kind: null, active: false, runs: [], colour: null, follow: null, glide: null, placed: null, still: 0, radius: 0, surface: null, order: 0 };
   sources.add(s);
   const start = (kind: LightKind, t: number): void => {
     s.radius = radiusOf(host);
@@ -440,6 +545,7 @@ export function attachLight(host: HTMLElement): LightHandle {
       s.active = active;
       s.colour = colour ?? null;
       s.follow = follow ?? null;
+      s.still = 0;
       schedule();
     },
     dispose() {

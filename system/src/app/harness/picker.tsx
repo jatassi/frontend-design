@@ -13,7 +13,7 @@ interface Option<T extends string> {
   hint?: string;
 }
 
-function Row<T extends string>({ label, options, value, onPick }: { label: string; options: readonly Option<T>[]; value: T | ""; onPick: (id: T) => void }): ReactNode {
+function Row<T extends string>({ label, options, value, onPick }: { label: string; options: readonly Option<T>[]; value: T; onPick: (id: T) => void }): ReactNode {
   return (
     <div className="pk-row" role="group" aria-label={label}>
       <span className="pk-label">{label}</span>

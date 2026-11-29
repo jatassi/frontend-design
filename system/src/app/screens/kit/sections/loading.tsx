@@ -355,7 +355,7 @@ function Loading(): ReactNode {
       <Block title="Spinners" note="Each one reads at 12px. Under reduced motion they stop moving and breathe.">
         <SpinnerCandidates />
       </Block>
-      <Block title="Skeleton" note="One band of light crosses the whole group, so every row is lit by the same pass.">
+      <Block title="Skeleton" note="Nothing shows for the first 150ms. Then one band of light crosses the whole group, and each row replaces its bone in turn.">
         <SkeletonGroup />
       </Block>
     </div>
@@ -366,6 +366,6 @@ export const section: KitSection = {
   id: "loading",
   title: "Loading",
   description: "Progress, spinners and skeletons, with candidates side by side.",
-  order: 12,
+  order: 25,
   Component: Loading,
 };

@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Button, EpisodeStrip, Poster, SeasonSection, Tray, WorkHero, type CellStatus, type StripCell } from "../../../../kit";
-import { heroView, posterView, seasonViews, type Monitoring } from "../../../map/work";
+import { Button, EpisodeStrip, SeasonSection, Tray, WorkHero, type CellStatus, type StripCell } from "../../../../kit";
+import { heroView, seasonViews, type Monitoring } from "../../../map/work";
 import { worldAt, type Work } from "../../../world";
 import type { KitSection } from "../section";
 import "./work.css";
@@ -86,27 +86,8 @@ function Strips(): ReactNode {
           <span>60 episodes</span>
           <EpisodeStrip groups={[longSeason]} label="A long season, folded" />
         </div>
-        <div className="wks-spec">
-          <span>Poster, 4px</span>
-          <div className="wks-small">
-            <EpisodeStrip size="sm" groups={[specimen.slice(0, 4), specimen.slice(4)]} label="Every cell state, small" />
-          </div>
-        </div>
       </div>
     </Tray>
-  );
-}
-
-const posterIds = ["low-tide-country", "north-of-ember", "glasswater", "cobalt-hours", "quiet-arithmetic", "winter-relay"] as const;
-
-function Posters(): ReactNode {
-  const world = useMemo(() => worldAt(42, []), []);
-  return (
-    <div className="wks-posters">
-      {posterIds.map((id) => (
-        <Poster key={id} view={posterView(byId(world, id))} href="#kit" />
-      ))}
-    </div>
   );
 }
 
@@ -165,9 +146,6 @@ function WorkSpecimen(): ReactNode {
       <Block title="Episode strip" note="One cell per episode, coloured by status. Met is ink so a finished season stays calm. Hover any cell.">
         <Strips />
       </Block>
-      <Block title="Poster" note="The Library tile. Its 4px strip mirrors every season; it paints on idle, skeleton first.">
-        <Posters />
-      </Block>
       <Block title="Season section" note="Tally, Monitor switch and Search in the band. The strip stays when the episodes fold away.">
         <Seasons />
       </Block>
@@ -180,8 +158,8 @@ function WorkSpecimen(): ReactNode {
 
 export const section: KitSection = {
   id: "work",
-  title: "Library and Work",
-  description: "Posters, the hero, seasons and the episode strip.",
+  title: "Work",
+  description: "The episode strip, seasons and the hero.",
   order: 40,
   Component: WorkSpecimen,
 };

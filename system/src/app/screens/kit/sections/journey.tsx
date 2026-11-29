@@ -164,6 +164,6 @@ export const section: KitSection = {
   id: "journey",
   title: "Journey",
   description: "A Grab's whole life in one row: it narrates, fails in place and hands off to Recent.",
-  order: 40,
+  order: 50,
   Component: Journey,
 };

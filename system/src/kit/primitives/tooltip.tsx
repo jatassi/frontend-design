@@ -4,7 +4,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import "./tooltip.css";
 
-export type TooltipSide = "top" | "right" | "bottom" | "left";
+type TooltipSide = "top" | "right" | "bottom" | "left";
 
 export interface TooltipProps {
   content: ReactNode;

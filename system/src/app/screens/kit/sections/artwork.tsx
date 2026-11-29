@@ -179,6 +179,6 @@ export const section: KitSection = {
   id: "artwork",
   title: "Artwork",
   description: "Procedural posters and backdrops, and the palettes read from them.",
-  order: 20,
+  order: 15,
   Component: ArtworkSection,
 };

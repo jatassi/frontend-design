@@ -6,7 +6,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
   Avatar,
-  Bone,
   Button,
   Checkbox,
   Chip,
@@ -44,7 +43,6 @@ import {
   PopoverDescription,
   PopoverTitle,
   PopoverTrigger,
-  Progress,
   Radio,
   RadioGroup,
   ScrollArea,
@@ -54,7 +52,6 @@ import {
   SheetClose,
   SheetContent,
   SheetTrigger,
-  Skeleton,
   StandaloneCard,
   Stats,
   StatusMark,
@@ -544,22 +541,10 @@ function ToastsDemo(): ReactNode {
   );
 }
 
-function Readings(): ReactNode {
-  const [value, setValue] = useState(41);
+function Meters(): ReactNode {
   return (
-    <Tray
-      title="Progress and meters"
-      actions={
-        <Button size="sm" variant="ghost" onClick={() => setValue((v) => (v >= 100 ? 8 : Math.min(100, v + 23)))}>
-          Advance
-        </Button>
-      }
-    >
+    <Tray title="Meters">
       <div className="kp-pad kp-stack kp-readings">
-        <Progress value={value} label="Downloading" reading={`${value}% · 8.4 MB/s`} />
-        <Progress value={null} label="Waiting for seedbox" />
-        <Progress value={72} label="Stalled" reading="72% · no peers" tone="warn" />
-        <Progress value={18} label="Failed at Import" reading="18%" tone="bad" />
         <Meter value={1.42} max={2} label="Disk" reading="1.42 TB of 2 TB" />
         <Meter value={1.86} max={2} label="Disk, near full" reading="1.86 TB of 2 TB" />
       </div>
@@ -715,32 +700,12 @@ const failedTrail: readonly Step[] = [
   { id: "import", label: "Import", status: "failed", detail: "Disk full on /media/movie. Free 2.9 GB and retry." },
 ];
 
-function Loading(): ReactNode {
+function Steps(): ReactNode {
   return (
-    <div className="kp-grid2">
-      <Tray title="Step trail">
-        <StepTrail steps={trail} />
-        <StepTrail steps={failedTrail} />
-      </Tray>
-      <Tray title="Skeleton" count="Cut to the text">
-        <Skeleton
-          loading
-          bones={[0, 1, 2].map((i) => (
-            <TrayRow key={i}>
-              <Bone width="18px" />
-              <span className="kp-row-main">
-                <b>
-                  <Bone text="The Copper Coast" />
-                </b>
-                <span className="kp-sub">
-                  <Bone text="WEBDL-1080p · 2.1 GB" />
-                </span>
-              </span>
-            </TrayRow>
-          ))}
-        />
-      </Tray>
-    </div>
+    <Tray title="Step trail">
+      <StepTrail steps={trail} />
+      <StepTrail steps={failedTrail} />
+    </Tray>
   );
 }
 
@@ -771,10 +736,10 @@ function Primitives(): ReactNode {
       <Block title="Toasts" note="They slide in from the right edge and leave the same way, by timer, close or a swipe. Older ones tuck behind the newest. Hover fans them out.">
         <ToastsDemo />
       </Block>
-      <Block title="Readings" note="Progress glides between reports. A meter turns amber near its limit.">
-        <Readings />
+      <Block title="Meters" note="A meter turns amber near its limit.">
+        <Meters />
       </Block>
-      <Block title="Marks" note="Colour means status. On glass, marks keep a ring of the surface tone.">
+      <Block title="Marks" note="Colour means status. On frost, marks keep a ring of the surface tone.">
         <Marks />
       </Block>
       <Block title="Containers" note="Trays hold rows under a band. Stats sit flush, cards keep a rim.">
@@ -783,8 +748,8 @@ function Primitives(): ReactNode {
       <Block title="Disclosure" note="Long lists fade at the edge. Panels open to their height.">
         <Disclosure />
       </Block>
-      <Block title="Loading" note="Bones appear after 150ms in the shape of the text they stand for.">
-        <Loading />
+      <Block title="Steps" note="A failed step opens to say why.">
+        <Steps />
       </Block>
     </div>
   );
@@ -794,6 +759,6 @@ export const section: KitSection = {
   id: "primitives",
   title: "Components",
   description: "Every primitive in every state.",
-  order: 10,
+  order: 20,
   Component: Primitives,
 };

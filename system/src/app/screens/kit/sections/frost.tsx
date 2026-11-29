@@ -116,7 +116,7 @@ function TintPane({ level, backdrop }: { level: Tint; backdrop: Backdrop | null 
 
   return (
     <figure className="fs-pane">
-      <div ref={box} className="fs-view fs-room">
+      <div ref={box} className="fs-view fs-ground">
         <div ref={host} className="fs-field" />
         <div className="fs-panel" data-role="panel" data-tint={level}>
           <b className="fs-title">North of Ember</b>
@@ -165,7 +165,7 @@ function FrostSpecimens(): ReactNode {
 export const section: KitSection = {
   id: "frost",
   title: "Frost and tint",
-  description: "Floats blur what passes under them. The page lets a trace of the field through.",
-  order: 15,
+  description: "Floats blur what passes under them, and the page lets a trace of the field through. The Frost and Tint dials in the picker set both.",
+  order: 5,
   Component: FrostSpecimens,
 };

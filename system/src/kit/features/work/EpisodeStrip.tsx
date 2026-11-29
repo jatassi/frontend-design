@@ -8,7 +8,6 @@ import "./strip.css";
 
 export interface EpisodeStripProps {
   groups: readonly StripGroup[];
-  size?: "lg" | "sm";
   label: string;
   className?: string;
 }
@@ -60,29 +59,13 @@ function useRipple(groups: readonly Segment[][]): Map<string, number> {
   return delays;
 }
 
-export function EpisodeStrip({ groups, size = "lg", label, className }: EpisodeStripProps): ReactNode {
+export function EpisodeStrip({ groups, label, className }: EpisodeStripProps): ReactNode {
   const segs = groups.map((g) => fold(g));
   const delays = useRipple(segs);
-  const cls = cx("wk-strip", className);
   const span = (seg: Segment): CSSProperties => ({ flexGrow: seg.cells.length });
 
-  if (size === "sm")
-    return (
-      <span className={cls} data-size="sm" role="img" aria-label={label}>
-        {segs.map((g, i) => (
-          <span key={i} className="wk-strip-group" style={{ flexGrow: g.reduce((n, s) => n + s.cells.length, 0) }}>
-            {g.map((seg) => (
-              <span key={seg.key} className="wk-hit" style={span(seg)}>
-                <Bar seg={seg} delay={delays.get(seg.key) ?? 0} />
-              </span>
-            ))}
-          </span>
-        ))}
-      </span>
-    );
-
   return (
-    <div className={cls} data-size="lg" role="group" aria-label={label}>
+    <div className={cx("wk-strip", className)} role="group" aria-label={label}>
       {segs.map((g, i) => (
         <span key={i} className="wk-strip-group" style={{ flexGrow: g.reduce((n, s) => n + s.cells.length, 0) }}>
           {g.map((seg) => (

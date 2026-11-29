@@ -9,7 +9,7 @@ import {
 } from "@ui-sdk/react/toast";
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "../icons";
-import { Spinner } from "./button";
+import { Spinner } from "./spinner";
 import { StatusMark } from "./status-mark";
 import "./button.css";
 import "./toast.css";

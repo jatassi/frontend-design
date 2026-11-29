@@ -36,7 +36,7 @@ function CommandSpecimen(): ReactNode {
     <div className="fd">
       <div className="fd-block">
         <h3>Palette</h3>
-        <p>A float near the top third on desktop, a full-height sheet on a phone.. It grows from the search pill in 160ms and closes in 110ms.</p>
+        <p>A float near the top third on desktop, a full-height sheet on a phone. It grows from the search pill in 160ms and closes in 110ms.</p>
         <Tray title="Try it" count={ran ? `Ran ${label(ran)}` : "Nothing run yet"}>
           <TrayRow>
             <span className="kc-spec-main">
@@ -113,6 +113,6 @@ export const section: KitSection = {
   id: "command",
   title: "Command palette",
   description: "The fastest way around the sample. Frost on a floating surface.",
-  order: 50,
+  order: 60,
   Component: CommandSpecimen,
 };

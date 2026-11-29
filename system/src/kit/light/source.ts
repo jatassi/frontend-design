@@ -30,6 +30,7 @@ export interface Frame {
 
 export interface Follow {
   y: number;
+  top: boolean;
   row: { x: number; y: number } | null;
   landed: number;
 }
@@ -141,12 +142,17 @@ function topRight(b: Box, radius: number): number {
   return (b.width - 2 * r + (Math.PI * r) / 4) / perimeter(b, radius);
 }
 
+function edgeAt(host: Box, radius: number, f: Follow, y: number): { x: number; y: number } {
+  if (!f.top) return { x: host.left, y };
+  const k = Math.min(1, Math.max(0, (y - host.top) / host.height));
+  return { x: host.left + radius + (host.width - 2 * radius) * k, y: host.top };
+}
+
 function alive(p: Shape, u: number, level: number, reduced: boolean): Emitter[] {
   const { host, radius, scale } = p;
   const at = (s: number, i: number, r: number, reach: number): Emitter => ({ ...rimPoint(host, radius, s), i: i * level, r: r * scale, reach: reach * scale });
   if (reduced) {
-    const y = p.follow ? p.follow.y : null;
-    const lead = y === null ? [at(0.05, 0.5, 90, 170)] : [{ x: host.left, y, i: 0.55 * level, r: 80 * scale, reach: 170 * scale }];
+    const lead = p.follow ? [{ ...edgeAt(host, radius, p.follow, p.follow.y), i: 0.55 * level, r: 80 * scale, reach: 170 * scale }] : [at(0.05, 0.5, 90, 170)];
     return [...lead, at(0.13, 0.32, 70, 150), at(0.6, 0.26, 120, 170)];
   }
   const L = perimeter(host, radius) / scale;
@@ -155,8 +161,8 @@ function alive(p: Shape, u: number, level: number, reduced: boolean): Emitter[] 
     const f = p.follow;
     const trail = Math.min(host.top + host.height - radius, Math.max(host.top + radius, f.y - (60 + 30 * Math.sin(0.7 * u)) * scale));
     const out: Emitter[] = [
-      { x: host.left, y: f.y, i: 0.62 * breath * level, r: 70 * scale, reach: 170 * scale },
-      { x: host.left, y: trail, i: 0.22 * breath * level, r: 90 * scale, reach: 150 * scale },
+      { ...edgeAt(host, radius, f, f.y), i: 0.62 * breath * level, r: 70 * scale, reach: 170 * scale },
+      { ...edgeAt(host, radius, f, trail), i: 0.22 * breath * level, r: 90 * scale, reach: 150 * scale },
     ];
     if (f.row) {
       const flash = 0.8 * Math.exp(-f.landed / 0.4) * (1 - Math.exp(-f.landed / 0.05));

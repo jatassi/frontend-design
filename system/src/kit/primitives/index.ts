@@ -1,4 +1,5 @@
-export { Button, IconButton, Spinner, spinnerVariants, type SpinnerProps, type SpinnerVariant, type ButtonProps, type ButtonSize, type ButtonVariant, type IconButtonProps } from "./button";
+export { Button, IconButton, type ButtonProps, type ButtonSize, type ButtonVariant, type IconButtonProps } from "./button";
+export { Spinner, spinnerVariants, type SpinnerProps, type SpinnerVariant } from "./spinner";
 export { Field, Input, Textarea, type FieldProps, type InputProps } from "./field";
 export { Checkbox, type CheckboxProps } from "./checkbox";
 export { Radio, RadioGroup, type RadioProps } from "./radio";
@@ -19,7 +20,7 @@ export {
 } from "./menu";
 export { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "./popover";
 export { Select, type SelectOption, type SelectProps } from "./select";
-export { Tooltip, type TooltipProps, type TooltipSide } from "./tooltip";
+export { Tooltip, type TooltipProps } from "./tooltip";
 export {
   Dialog,
   DialogActions,
