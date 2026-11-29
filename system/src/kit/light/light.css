@@ -40,9 +40,9 @@
   .k-light-emitter { position: absolute; z-index: 3; pointer-events: none; mix-blend-mode: screen; }
   :root[data-theme="light"] .k-light-emitter { mix-blend-mode: normal; }
 
-  [data-rx="card"] { --rr: calc(220px * var(--rx-scale)); --ra: .95; --wr: calc(300px * var(--rx-scale)); --wa: .1; }
+  [data-rx="card"] { --rr: calc(220px * var(--rx-scale)); --ra: .95; --wr: calc(300px * var(--rx-scale)); --wa: .13; }
   [data-rx="card"][data-role="sheet"] { --rr: calc(260px * var(--rx-scale)); --wa: .07; }
-  [data-rx="row"] { position: relative; --rr: calc(230px * var(--rx-scale)); --ra: .7; --wr: calc(240px * var(--rx-scale)); --wa: .07; }
+  [data-rx="row"] { position: relative; --rr: calc(230px * var(--rx-scale)); --ra: .7; --wr: calc(240px * var(--rx-scale)); --wa: .1; }
   [data-rx="raised"] { --ra: 1; --sr: calc(30px * var(--rx-scale)); --sa: .42; }
   [data-rx="chip"] { --ra: .9; --sr: calc(28px * var(--rx-scale)); --sa: .5; }
   [data-rx="ground"] { --wr: calc(300px * var(--rx-scale)); --wa: .11; }

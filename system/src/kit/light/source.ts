@@ -151,13 +151,12 @@ function alive(p: Shape, u: number, level: number, reduced: boolean): Emitter[] 
   }
   const L = perimeter(host, radius) / scale;
   const breath = 0.84 + 0.16 * (0.6 * Math.sin(1.05 * u) + 0.4 * Math.sin(1.71 * u + 1));
-  const drift = at(0.3 + (14 * u + 90 * Math.sin(0.17 * u + 2.3)) / L, breath * 0.22, 150, 200);
   if (p.follow) {
     const f = p.follow;
+    const trail = Math.min(host.top + host.height - radius, Math.max(host.top + radius, f.y - (60 + 30 * Math.sin(0.7 * u)) * scale));
     const out: Emitter[] = [
       { x: host.left, y: f.y, i: 0.62 * breath * level, r: 70 * scale, reach: 170 * scale },
-      at(0.03 + (18 * u + 40 * Math.sin(0.3 * u)) / L, 0.3 * breath, 80, 160),
-      drift,
+      { x: host.left, y: trail, i: 0.22 * breath * level, r: 90 * scale, reach: 150 * scale },
     ];
     if (f.row) {
       const flash = 0.8 * Math.exp(-f.landed / 0.4) * (1 - Math.exp(-f.landed / 0.05));

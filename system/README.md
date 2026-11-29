@@ -27,11 +27,11 @@ Keys: `t` theme, `h` `l` `w` `n` `k` screen, space plays or pauses the story, `r
 ## Layout
 
 - `src/kit` is the library. It imports UI SDK and never the app (a test checks this).
-  - `look.ts` themes, tint and frost levels, and the status hues of light
+  - `look.ts` themes, tint and frost levels, and the colour of light
   - `css` tokens, reset and materials: each surface names a `data-role`, and the role sets its material
   - `primitives` and `motion` the components and shared motion helpers
   - `stage` the colour field and the tone map that keeps text readable over it, with a CSS fallback
-  - `stage/light` precious, alive and dangerous light
+  - `light` precious and alive light: a source moves along its host's rim, and each receiver (`data-rx`) paints its own response in CSS
   - `palette`, `artwork`, `ambient` colour sampling, poster painting and which Work tints the field
   - `features` components for Slipstream features: journey, request, work, search-plan, nodes, command
 - `src/app` is the sample: shells for desktop and phone, five screens, a mock world that is a pure function of time and actions, and the picker.
