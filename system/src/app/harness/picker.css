@@ -1,0 +1,57 @@
+@layer app {
+  .pk {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 2147483646;
+    width: 344px;
+    padding: 10px 12px 12px;
+    border-radius: 12px;
+    background: rgba(10, 10, 10, .88);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    backdrop-filter: blur(12px) saturate(1.4);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .1) inset, 0 8px 24px rgba(0, 0, 0, .24);
+    font: 12px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: rgba(255, 255, 255, .62);
+    -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+    color-scheme: dark;
+  }
+  .pk-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .pk-head b { color: #fff; font-weight: 500; }
+  .pk-link { color: rgba(255, 255, 255, .45); font-size: 12px; cursor: pointer; }
+  .pk-row { display: flex; align-items: center; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+  .pk-label { width: 50px; flex: none; color: rgba(255, 255, 255, .4); }
+  .pk-opt {
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .06);
+    color: rgba(255, 255, 255, .55);
+    transition: transform 160ms cubic-bezier(.23, 1, .32, 1);
+  }
+  .pk-opt:active { transform: scale(.97); }
+  .pk-opt[aria-pressed="true"] { color: #fff; background: rgba(255, 255, 255, .16); }
+  .pk-time { min-width: 34px; padding: 0 4px; color: #fff; font-variant-numeric: tabular-nums; text-align: center; }
+  .pk :focus-visible { outline: 2px solid rgba(255, 255, 255, .4); outline-offset: 2px; box-shadow: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .pk-opt:hover, .pk-link:hover { color: rgba(255, 255, 255, .85); }
+  }
+
+  .pk-min { width: auto; padding: 0; }
+  .pk-show { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 12px; }
+  .pk-show b { color: #fff; font-weight: 500; }
+
+  @media (max-width: 720px) {
+    .pk {
+      left: 8px;
+      right: 8px;
+      width: auto;
+      bottom: calc(var(--safe-bottom) + var(--m-tabbar-h) + 12px);
+    }
+    :root[data-glass="all"] .pk { bottom: calc(var(--safe-bottom) + var(--m-tabbar-h) + 28px); }
+    .pk-min { left: auto; right: 12px; }
+    :root[data-screen="work"] .pk { bottom: calc(var(--safe-bottom) + 12px); }
+  }
+}
