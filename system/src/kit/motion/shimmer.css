@@ -1,7 +1,7 @@
 @layer kit {
   :root,
-  :root[data-theme="dark"] { --k-shine: var(--text); --k-shine-a: 88%; --k-bone-shine: color-mix(in oklab, var(--text) 11%, transparent); }
-  :root[data-theme="light"] { --k-shine: var(--panel); --k-shine-a: 34%; --k-bone-shine: color-mix(in oklab, var(--panel) 80%, transparent); }
+  :root[data-theme="dark"] { --k-shine: var(--text); --k-shine-a: 88%; }
+  :root[data-theme="light"] { --k-shine: var(--panel); --k-shine-a: 34%; }
 
   .k-shimmer {
     --shimmer-band: clamp(10px, 44cqi, 180px);

@@ -1,5 +1,5 @@
 export { Button, IconButton, type ButtonProps, type ButtonSize, type ButtonVariant, type IconButtonProps } from "./button";
-export { Spinner, spinnerVariants, type SpinnerProps, type SpinnerVariant } from "./spinner";
+export { Spinner, type SpinnerProps } from "./spinner";
 export { Field, Input, Textarea, type FieldProps, type InputProps } from "./field";
 export { Checkbox, type CheckboxProps } from "./checkbox";
 export { Radio, RadioGroup, type RadioProps } from "./radio";
@@ -42,7 +42,7 @@ export {
 } from "./alert-dialog";
 export { Sheet, SheetClose, SheetContent, SheetTrigger, type SheetContentProps, type SheetProps } from "./sheet";
 export { toast, Toasts, type ToastSpec, type ToastStatus } from "./toast";
-export { Progress, progressVariants, type ProgressProps, type ProgressVariant } from "./progress";
+export { Progress, type ProgressProps } from "./progress";
 export { Meter, type MeterProps } from "./meter";
 export { ScrollArea, type ScrollAreaProps } from "./scroll-area";
 export { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "./collapsible";
@@ -51,5 +51,5 @@ export { StatusMark, type Status, type StatusMarkProps } from "./status-mark";
 export { Chip, Kbd, type ChipProps } from "./chip";
 export { Tray, TrayRow, type TrayProps } from "./tray";
 export { EmptyState, LiveNumber, StandaloneCard, Stats, type EmptyStateProps, type LiveNumberProps, type Stat, type StandaloneCardProps } from "./blocks";
-export { Bone, Skeleton, type SkeletonProps } from "./skeleton";
+export { Skeleton, type SkeletonProps } from "./skeleton";
 export { StepTrail, type Step, type StepStatus } from "./step-trail";

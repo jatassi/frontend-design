@@ -4,15 +4,9 @@ A component library on [UI SDK](https://github.com/vercel-labs/ui) with a WebGL 
 
 The colour of the Work in view drifts into the field behind the page. The page panel lets a trace of that field through, and floats (menus, popovers, selects, toasts, dialogs, sheets, the command palette and the phone bars) are frost over whatever passes under them. Everything else is solid.
 
-Three dials in the picker tune what is still open:
+A quarter of the field shows through the page panel. Floats are frost at 70% overlay, blur 12 and saturate 2. The spinner is the comet, progress is the bar with its shimmer, and a Library poster says what its Work needs with a mark on the art. The mark sits on the edge of the art clear of its title (`markEdge`), shows the percent while a download runs and the failure when one failed, and reads out in full on hover or focus.
 
-| Dial | Levels | Default | What it sets |
-|---|---|---|---|
-| Tint | off, faint, soft | faint | how much of the field shows through the page panel (0, 12%, 25%) |
-| Frost | dense, clear, clearer | clear | how opaque floats are (90%, 80%, 70%) |
-| Posters | line, mark, edge, fade | line | how a Library poster says what its Work needs |
-
-Tint and Frost live on `:root[data-tint]` and `:root[data-frost]`. Posters is the `status` prop of `Poster`. The picker keeps all three between visits.
+The picker sets the theme, the screen and the story.
 
 ## Run
 
@@ -28,9 +22,10 @@ Keys: `t` theme, `h` `l` `w` `n` `k` screen, space plays or pauses the story, `r
 ## Layout
 
 - `src/kit` is the library. It imports UI SDK and never the app (a test checks this).
-  - `look.ts` themes, tint and frost levels, and the colour of light
+  - `look.ts` themes and the colour of light
   - `css` tokens, reset and materials: each surface names a `data-role`, and the role sets its material
   - `primitives`, `motion` and `icons` the components, shared motion helpers and the icon set
+  - `Skeleton` is [Skullet](https://skullet.lochie.me): it measures the real content into bones, themed from the kit's tokens in `primitives/skeleton.css`
   - `stage` the colour field and the tone map that keeps text readable over it, with a CSS fallback
   - `light` precious and alive light: a source moves along its host's rim, and each receiver (`data-rx`) paints its own response in CSS
   - `palette`, `artwork`, `ambient` colour sampling, poster painting and which Work tints the field
@@ -39,7 +34,7 @@ Keys: `t` theme, `h` `l` `w` `n` `k` screen, space plays or pauses the story, `r
 
 ## Frost and tint
 
-Frost is `backdrop-filter` blur and saturation under the overlay tone at the Frost level's opacity, with a hairline and a halo. A lower opacity would let bright or dark content behind a menu fight its muted text, so the same filter also compresses what passes under it: in dark it dims highlights, in light it lifts shadows. `src/kit/stage/tone.ts` holds the numbers and a test checks muted text keeps 4.5:1 against any content behind every frost level, tint level and theme, and that the CSS matches them.
+Frost is `backdrop-filter` blur and saturation under the overlay tone at 70% opacity, with a hairline and a halo. A lower opacity would let bright or dark content behind a menu fight its muted text, so the same filter also compresses what passes under it: in dark it dims highlights, in light it lifts shadows. `src/kit/stage/tone.ts` holds the numbers and a test checks muted text keeps 4.5:1 against any content behind the frost and the tint in both themes, and that the CSS matches them.
 
 The tint makes the page panel partly transparent over the fixed field. Trays on the panel lift it with a white or black overlay rather than painting their own tone, so they carry the same tint and keep the surface steps.
 

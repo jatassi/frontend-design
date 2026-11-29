@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { Poster, Segmented, useAmbient, useEnv, useFlipList } from "../../kit";
+import { Poster, Segmented, useAmbient, useEnv, useFlipList, type ArtworkId } from "../../kit";
+import { artEntries } from "../art";
 import { openWork, workHref } from "../map/open";
 import { inFilter, posterView, type LibraryFilter } from "../map/work";
-import { useHarness } from "../harness/store";
 import { Page } from "../shell";
 import { format, useWorks } from "../world";
 import "./library.css";
+
+export function markEdge(art: ArtworkId | null): "top" | "bottom" {
+  const place = artEntries.find((e) => e.id === art)?.recipe.type.place ?? "top";
+  return place === "top" ? "bottom" : "top";
+}
 
 const dwellMs = 90;
 const returnMs = 450;
@@ -75,7 +80,6 @@ export function Library(): ReactNode {
   const [filter, setFilter] = useState<LibraryFilter>("all");
   const grid = useRef<HTMLDivElement>(null);
   const { device } = useEnv();
-  const { poster } = useHarness();
   useFlipList(grid);
   const hot = useHotCell(grid, device === "phone");
   const lit = works.find((w) => w.id === hot);
@@ -107,7 +111,7 @@ export function Library(): ReactNode {
       <div ref={grid} className="lib-grid">
         {shown.map((w) => (
           <div key={w.id} data-flip-key={w.id} className="lib-cell">
-            <Poster view={posterView(w)} status={poster} href={workHref()} onOpen={() => openWork(w.id)} />
+            <Poster view={posterView(w)} markEdge={markEdge(w.art)} href={workHref()} onOpen={() => openWork(w.id)} />
           </div>
         ))}
       </div>

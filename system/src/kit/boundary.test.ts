@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 const sources = import.meta.glob<string>("/src/kit/**/*.{ts,tsx}", { query: "?raw", import: "default", eager: true });
 
-const allowedBare = [/^react(\/|$)/, /^react-dom(\/|$)/, /^@ui-sdk\//];
+const allowedBare = [/^react(\/|$)/, /^react-dom(\/|$)/, /^@ui-sdk\//, /^skullet(\/|$)/];
 const allowedInTests = [/^vitest$/];
 
 function specifiers(source: string): string[] {

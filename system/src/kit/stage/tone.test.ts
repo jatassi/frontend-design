@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { mulberry32 } from "../artwork/noise";
-import { frosts, themes, tints } from "../look";
+import { themes } from "../look";
 import { linearToLab, toGamma } from "../palette/oklab";
-import { boundFor, frostSpecs, lifted, liftFor, mutedInk, surfaceTones, textSurfaces, tintShare, toneMap, veils, worstContrast } from "./tone";
+import { boundFor, frostSpec, lifted, liftFor, mutedInk, surfaceTones, textSurfaces, tintShare, toneMap, veils, worstContrast } from "./tone";
 
 describe("toneMap", () => {
   it("always lands inside the bound, the chroma cap and the sRGB gamut", () => {
@@ -33,16 +33,12 @@ describe("toneMap", () => {
 });
 
 describe("worstContrast", () => {
-  it("keeps muted text at 4.5:1 on every surface, theme, tint and frost, with transparency full or reduced", () => {
+  it("keeps muted text at 4.5:1 on every surface and theme, with transparency full or reduced", () => {
     const low = themes.flatMap((theme) =>
-      tints.flatMap((tint) =>
-        frosts.flatMap((frost) =>
-          [false, true].flatMap((reduceTransparency) =>
-            textSurfaces
-              .filter((surface) => worstContrast(surface, theme, { tint, frost, reduceTransparency }) < 4.5)
-              .map((surface) => `${theme}/${tint}/${frost}/${reduceTransparency ? "reduced" : "full"}/${surface}`),
-          ),
-        ),
+      [false, true].flatMap((reduceTransparency) =>
+        textSurfaces
+          .filter((surface) => worstContrast(surface, theme, reduceTransparency) < 4.5)
+          .map((surface) => `${theme}/${reduceTransparency ? "reduced" : "full"}/${surface}`),
       ),
     );
     expect(low).toEqual([]);
@@ -98,30 +94,14 @@ describe("the CSS mirror", () => {
       }
   });
 
-  it("matches the tint shares", () => {
-    for (const tint of tints) {
-      const selector = tint === "faint" ? ':root,\n  [data-tint="faint"]' : `[data-tint="${tint}"]`;
-      expect([tint, number(block(materialsCss, selector), "--tint")]).toEqual([tint, tintShare[tint]]);
-    }
-  });
-
-  it("matches the frost levels and their veils", () => {
-    const selectors: Readonly<Record<string, string>> = {
-      "dark/clear": ':root,\n  [data-frost="clear"]',
-      "dark/dense": '[data-frost="dense"]',
-      "dark/clearer": '[data-frost="clearer"]',
-      "light/clear": ':root[data-theme="light"],\n  :root[data-theme="light"] [data-frost="clear"]',
-      "light/dense": ':root[data-theme="light"][data-frost="dense"],\n  :root[data-theme="light"] [data-frost="dense"]',
-      "light/clearer": ':root[data-theme="light"][data-frost="clearer"],\n  :root[data-theme="light"] [data-frost="clearer"]',
-    };
-    for (const frost of frosts) {
-      const src = block(materialsCss, selectors[`dark/${frost}`] ?? "");
-      const spec = frostSpecs[frost];
-      expect([frost, number(src, "--frost-alpha"), number(src, "--frost-blur"), number(src, "--frost-saturate")]).toEqual([frost, spec.alpha, spec.blur, spec.saturate]);
-      for (const theme of themes) {
-        const veil = block(materialsCss, selectors[`${theme}/${frost}`] ?? "");
-        expect([theme, frost, number(veil, "--veil-contrast"), number(veil, "--veil-brightness")]).toEqual([theme, frost, veils[theme][frost].contrast, veils[theme][frost].brightness]);
-      }
+  it("matches the tint, the frost and its veils", () => {
+    const root = block(materialsCss, ":root");
+    expect(number(root, "--tint")).toBe(tintShare);
+    expect([number(root, "--frost-alpha"), number(root, "--frost-blur"), number(root, "--frost-saturate")]).toEqual([frostSpec.alpha, frostSpec.blur, frostSpec.saturate]);
+    const veilBlocks: Readonly<Record<string, string>> = { dark: root, light: block(materialsCss, ':root[data-theme="light"]') };
+    for (const theme of themes) {
+      const src = veilBlocks[theme] ?? "";
+      expect([theme, number(src, "--veil-contrast"), number(src, "--veil-brightness")]).toEqual([theme, veils[theme].contrast, veils[theme].brightness]);
     }
   });
 });

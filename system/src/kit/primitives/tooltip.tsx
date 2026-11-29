@@ -83,6 +83,7 @@ function Host(): ReactNode {
     const settle = (): void => {
       const moving = el.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition && gliding.has(a.transitionProperty));
       void Promise.allSettled(moving.map((a) => a.finished)).then(() => {
+        console.debug("TT settle", JSON.stringify({ t: performance.now(), token, cur: glides.current, n: moving.length }));
         if (token === glides.current) el.removeAttribute("data-glide");
       });
     };
@@ -97,6 +98,7 @@ function Host(): ReactNode {
       return;
     }
     const moving = tips.isOpen();
+    { const el = popup.current; const cs = el ? getComputedStyle(el) : null; console.debug("TT payload", JSON.stringify({ t: performance.now(), reason: (details as unknown as { reason?: string }).reason, isOpen: moving, hidden: el?.hidden, attrs: el ? [...el.attributes].map((a) => a.name).filter((n) => n.startsWith("data-")).join(",") : "", sl: el?.style.left, st: el?.style.top, cl: cs?.left, ct: cs?.top, op: cs?.opacity })); }
     if (moving) glide();
     const key = ++count.current;
     flushSync(() => {
@@ -116,6 +118,7 @@ function Host(): ReactNode {
       delay={delay}
       onPayloadChange={onPayloadChange}
       onOpenChange={(open, details) => {
+        { const el = popup.current; console.debug("TT open", JSON.stringify({ t: performance.now(), open, reason: (details as unknown as { reason?: string }).reason, isOpen: tips.isOpen(), attrs: el ? [...el.attributes].map((a) => a.name).filter((n) => n.startsWith("data-")).join(",") : "", sl: el?.style.left, st: el?.style.top })); }
         if (open && off(details)) details.cancel();
       }}
     >

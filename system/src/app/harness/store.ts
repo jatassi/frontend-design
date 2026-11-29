@@ -1,18 +1,12 @@
 import { useSyncExternalStore } from "react";
-import { configureStage, frosts, posterStatuses, themes, tints, type EnvOverrides, type Frost, type PosterStatus, type Tint } from "../../kit";
+import { configureStage, themes, type EnvOverrides } from "../../kit";
 import { screenIds } from "../screens/meta";
 import { encodeHash, parseHash, type Place } from "./hash";
 import { load, save } from "./storage";
 
 type PickerState = "open" | "collapsed" | "hidden";
 
-interface Dials {
-  tint: Tint;
-  frost: Frost;
-  poster: PosterStatus;
-}
-
-export interface HarnessState extends Place, Dials {
+export interface HarnessState extends Place {
   picker: PickerState;
   overrides: EnvOverrides;
 }
@@ -22,9 +16,6 @@ const pickers: readonly PickerState[] = ["open", "collapsed", "hidden"];
 const defaults: HarnessState = {
   theme: "dark",
   screen: "home",
-  tint: "faint",
-  frost: "clear",
-  poster: "line",
   picker: "open",
   overrides: {},
 };
@@ -39,9 +30,6 @@ function fromStorage(raw: unknown, phone: boolean): HarnessState {
     ...base,
     theme: pick(themes, r.theme, base.theme),
     screen: pick(screenIds, r.screen, base.screen),
-    tint: pick(tints, r.tint, base.tint),
-    frost: pick(frosts, r.frost, base.frost),
-    poster: pick(posterStatuses, r.poster, base.poster),
     picker: phone ? base.picker : picker === "hidden" ? "open" : picker,
   };
 }
@@ -61,13 +49,11 @@ function writeHash(hash: string): void {
 function apply(s: HarnessState): void {
   const root = document.documentElement.dataset;
   root.theme = s.theme;
-  root.tint = s.tint;
-  root.frost = s.frost;
   root.screen = s.screen;
   root.picker = s.picker;
   configureStage({ theme: s.theme, overrides: s.overrides });
   writeHash(encodeHash(s));
-  save({ theme: s.theme, screen: s.screen, tint: s.tint, frost: s.frost, poster: s.poster, picker: s.picker });
+  save({ theme: s.theme, screen: s.screen, picker: s.picker });
 }
 
 export const getHarness = (): HarnessState => state;

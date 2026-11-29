@@ -1,7 +1,8 @@
-import { useMemo, useState, type ReactNode } from "react";
-import { Button, EpisodeStrip, SeasonSection, Tray, WorkHero, type CellStatus, type StripCell } from "../../../../kit";
-import { heroView, seasonViews, type Monitoring } from "../../../map/work";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Button, EpisodeStrip, Poster, SeasonSection, Tray, WorkHero, type CellStatus, type StripCell } from "../../../../kit";
+import { heroView, posterView, seasonViews, type Monitoring } from "../../../map/work";
 import { worldAt, type Work } from "../../../world";
+import { markEdge } from "../../library";
 import type { KitSection } from "../section";
 import "./work.css";
 
@@ -118,6 +119,48 @@ function Seasons(): ReactNode {
   );
 }
 
+const cast: readonly { id: string; t: number }[] = [
+  { id: "fieldnotes", t: 42 },
+  { id: "sodium-nights", t: 42 },
+  { id: "paper-lanterns", t: 42 },
+  { id: "low-tide-country", t: 0 },
+  { id: "the-long-orbit", t: 0 },
+  { id: "north-of-ember", t: 42 },
+];
+
+const storyEnd = 60;
+
+function useStory(playing: boolean): number {
+  const [offset, setOffset] = useState(0);
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setInterval(() => setOffset((o) => (o >= storyEnd ? 0 : o + 1)), 160);
+    return () => window.clearInterval(id);
+  }, [playing]);
+  return offset;
+}
+
+function Posters(): ReactNode {
+  const [playing, setPlaying] = useState(false);
+  const offset = useStory(playing);
+  return (
+    <div className="wks-posters">
+      <div className="wks-bar">
+        <span>Complete, partly met, missing, a pack downloading, a pack importing, one failed episode.</span>
+        <Button size="sm" variant="ghost" icon={playing ? "pause" : "play"} onClick={() => setPlaying((p) => !p)}>
+          {playing ? `Story ${offset} s` : "Play the story"}
+        </Button>
+      </div>
+      <div className="wks-row">
+        {cast.map(({ id, t }) => {
+          const work = byId(worldAt(t + offset, []), id);
+          return <Poster key={id} view={posterView(work)} markEdge={markEdge(work.art)} href="#kit" />;
+        })}
+      </div>
+    </div>
+  );
+}
+
 function Heroes(): ReactNode {
   const world = useMemo(() => worldAt(12, []), []);
   return (
@@ -143,6 +186,9 @@ function Heroes(): ReactNode {
 function WorkSpecimen(): ReactNode {
   return (
     <div className="fd">
+      <Block title="Poster" note="Only the title below. A mark on the art for anything not complete, and nothing when the Work needs nothing. It reads out on hover or focus.">
+        <Posters />
+      </Block>
       <Block title="Episode strip" note="One cell per episode, coloured by status. Met is ink so a finished season stays calm. Hover any cell.">
         <Strips />
       </Block>
@@ -159,7 +205,7 @@ function WorkSpecimen(): ReactNode {
 export const section: KitSection = {
   id: "work",
   title: "Work",
-  description: "The episode strip, seasons and the hero.",
+  description: "The poster, the episode strip, seasons and the hero.",
   order: 40,
   Component: WorkSpecimen,
 };

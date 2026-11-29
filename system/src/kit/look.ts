@@ -1,13 +1,9 @@
 import type { Oklch, Palette } from "./palette/palette";
 
 export type Theme = "dark" | "light";
-export type Tint = "off" | "faint" | "soft";
-export type Frost = "dense" | "clear" | "clearer";
 export type LightKind = "precious" | "alive";
 
 export const themes = ["dark", "light"] as const satisfies readonly Theme[];
-export const tints = ["off", "faint", "soft"] as const satisfies readonly Tint[];
-export const frosts = ["dense", "clear", "clearer"] as const satisfies readonly Frost[];
 
 export interface LightColour {
   wash: Oklch;

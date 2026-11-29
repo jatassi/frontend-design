@@ -6,6 +6,11 @@
   .wks-legend li { display: inline-flex; align-items: center; gap: 7px; }
   .wks-legend .wk-dot[data-off] { opacity: .35; }
 
+  .wks-posters { display: grid; gap: 16px; }
+  .wks-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--muted); font-size: var(--fs-label); }
+  .wks-bar .k-btn { flex: none; font-variant-numeric: tabular-nums; }
+  .wks-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 20px; max-width: 980px; }
+
   .wks-stack { display: grid; gap: var(--gap); }
   .wks-heroes { gap: 36px; }
 
@@ -13,5 +18,7 @@
     .wks-pad { padding: 14px 12px; }
     .wks-spec { grid-template-columns: minmax(0, 1fr); gap: 6px; }
     .wks-legend { margin-left: 0; }
+    .wks-bar { align-items: flex-start; flex-direction: column; gap: 10px; }
+    .wks-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; }
   }
 }

@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
-import { frosts, posterStatuses, themes, tints } from "../../kit";
+import { themes } from "../../kit";
 import { screens, screenIds } from "../screens/meta";
 import { replay, setSpeed, toggle, useClock, useStoryTime } from "./clock";
 import { setHarness, useHarness } from "./store";
 import "./picker.css";
-
-const word = (s: string): string => `${s[0]?.toUpperCase() ?? ""}${s.slice(1)}`;
 
 interface Option<T extends string> {
   id: T;
@@ -92,9 +90,6 @@ export function Picker(): ReactNode {
         options={screenIds.map((id) => ({ id, label: screens[id].title, hint: screens[id].key.toUpperCase() }))}
         onPick={(screen) => setHarness({ screen })}
       />
-      <Row label="Tint" value={s.tint} options={tints.map((id) => ({ id, label: word(id) }))} onPick={(tint) => setHarness({ tint })} />
-      <Row label="Frost" value={s.frost} options={frosts.map((id) => ({ id, label: word(id) }))} onPick={(frost) => setHarness({ frost })} />
-      <Row label="Posters" value={s.poster} options={posterStatuses.map((id) => ({ id, label: word(id) }))} onPick={(poster) => setHarness({ poster })} />
       <Story />
     </div>
   );

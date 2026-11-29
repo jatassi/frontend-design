@@ -1,42 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
-import {
-  Bone,
-  Button,
-  Chip,
-  Progress,
-  progressVariants,
-  Skeleton,
-  Spinner,
-  spinnerVariants,
-  StageTrack,
-  Tray,
-  TrayRow,
-  type ProgressVariant,
-  type Segment,
-  type SpinnerVariant,
-} from "../../../../kit";
+import { Button, Progress, Skeleton, Spinner, StageTrack, StatusMark, Tray, TrayRow, type Segment } from "../../../../kit";
 import type { KitSection } from "../section";
 import "./primitives.css";
 import "./loading.css";
-
-const progressNames: Record<ProgressVariant, { name: string; note: string }> = {
-  bar: { name: "Bar", note: "Light passes along the fill" },
-  ticks: { name: "Ticks", note: "Lights one tick at a time" },
-  narrate: { name: "Narrated", note: "The reading rides the head" },
-  ring: { name: "Ring", note: "The number sits inside" },
-};
-
-const spinnerNames: Record<SpinnerVariant, { name: string; note: string }> = {
-  orbit: { name: "Orbit", note: "A short pill laps a hairline ring" },
-  comet: { name: "Comet", note: "An arc with a tapered tail" },
-  ticks: { name: "Dial", note: "Eight hairlines step round" },
-  step: { name: "Step", note: "A square turns into a circle, one quarter at a time" },
-  wave: { name: "Wave", note: "Three dots brighten in turn" },
-  ring: { name: "Ring", note: "Round one, for comparison" },
-};
-
-const defaultBar: ProgressVariant = "bar";
-const defaultSpinner: SpinnerVariant = "orbit";
 
 const steps = [7, 12, 5, 14, 9, 11, 6, 13, 8, 15] as const;
 const rates = [8.4, 9.1, 7.6, 10.2, 8.8, 9.6, 6.9, 11.4, 8.1, 9.9] as const;
@@ -69,88 +35,6 @@ function useRun(): Run {
   return run;
 }
 
-const left = (r: Run): string => {
-  const s = Math.round(((100 - r.value) / 100) * sizeGb * 1024 / r.rate);
-  return s >= 60 ? `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s left` : `${s}s left`;
-};
-
-function running(variant: ProgressVariant, r: Run): ReactNode {
-  const done = r.value >= 100;
-  if (variant === "narrate")
-    return (
-      <Progress
-        key={r.lap}
-        variant={variant}
-        value={r.value}
-        label={done ? "Downloaded" : "Downloading"}
-        reading={
-          done ? (
-            <>
-              <b>{sizeGb} GB</b> · done
-            </>
-          ) : (
-            <>
-              <b>{r.value}%</b> · {r.rate.toFixed(1)} MB/s · {left(r)}
-            </>
-          )
-        }
-        glide={report}
-      />
-    );
-  if (variant === "ring")
-    return (
-      <Progress
-        key={r.lap}
-        variant={variant}
-        value={r.value}
-        label={done ? "Downloaded" : "Downloading"}
-        reading={done ? `${sizeGb} GB` : `${r.rate.toFixed(1)} MB/s · ${left(r)}`}
-        glide={report}
-      />
-    );
-  return (
-    <Progress
-      key={r.lap}
-      variant={variant}
-      value={r.value}
-      label={done ? "Downloaded" : "Downloading"}
-      reading={
-        done ? (
-          `${sizeGb} GB`
-        ) : (
-          <>
-            {r.value}% <span>· {r.rate.toFixed(1)} MB/s</span>
-          </>
-        )
-      }
-      glide={report}
-    />
-  );
-}
-
-function still(variant: ProgressVariant, state: "stalled" | "failed" | "waiting"): ReactNode {
-  if (state === "waiting") return <Progress variant={variant} value={null} label="Waiting for seedbox" reading={variant === "narrate" ? "Queued 2 of 3" : undefined} />;
-  if (state === "stalled")
-    return (
-      <Progress
-        variant={variant}
-        value={72}
-        tone="warn"
-        label="Stalled"
-        reading={variant === "narrate" ? <><b>72%</b> · no peers for 4m</> : variant === "ring" ? "No peers for 4m" : <>72% <span>· no peers</span></>}
-      />
-    );
-  return (
-    <Progress
-      variant={variant}
-      value={18}
-      tone="bad"
-      label="Failed at Import"
-      reading={variant === "narrate" ? <><b>18%</b> · disk full</> : variant === "ring" ? "Disk full" : <>18% <span>· disk full</span></>}
-    />
-  );
-}
-
 const stops = ["Search", "Grab", "Download", "Import"] as const;
 
 function staged(r: Run): Segment[] {
@@ -161,50 +45,53 @@ function staged(r: Run): Segment[] {
   });
 }
 
-function Name({ name, note, pick }: { name: string; note: string; pick: boolean }): ReactNode {
+function Cell({ label, children }: { label: string; children: ReactNode }): ReactNode {
   return (
-    <span className="ld-name">
-      <b>
-        {name}
-        {pick ? <Chip variant="count">Default</Chip> : null}
-      </b>
-      <span>{note}</span>
-    </span>
+    <figure className="ld-cell">
+      <figcaption>{label}</figcaption>
+      {children}
+    </figure>
   );
 }
 
-function ProgressCandidates(): ReactNode {
+function Bars(): ReactNode {
   const r = useRun();
+  const done = r.value >= 100;
   return (
-    <Tray title="Progress" count={`${progressVariants.length} candidates`}>
-      <div className="ld-grid ld-progress" role="table" aria-label="Progress candidates">
-        <div className="ld-head" role="row">
-          <span role="columnheader">Candidate</span>
-          <span role="columnheader">Running, then done</span>
-          <span role="columnheader">Stalled</span>
-          <span role="columnheader">Failed</span>
-          <span role="columnheader">Unknown length</span>
-        </div>
-        {progressVariants.map((v) => (
-          <div key={v} className="ld-row" role="row" data-variant={v}>
-            <span role="rowheader">
-              <Name name={progressNames[v].name} note={progressNames[v].note} pick={v === defaultBar} />
-            </span>
-            <span role="cell">{running(v, r)}</span>
-            <span role="cell">{still(v, "stalled")}</span>
-            <span role="cell">{still(v, "failed")}</span>
-            <span role="cell">{still(v, "waiting")}</span>
-          </div>
-        ))}
-        <div className="ld-row" role="row">
-          <span role="rowheader">
-            <Name name="Staged" note="The stage track shares the same light" pick={false} />
-          </span>
-          <span role="cell" className="ld-staged">
-            <StageTrack segments={staged(r)} />
-            <span className="ld-staged-line">{r.value >= 100 ? "Importing" : `Downloading · ${r.value}%`}</span>
-          </span>
-        </div>
+    <Tray title="Progress">
+      <div className="ld-bars">
+        <Cell label="Running, then done">
+          <Progress
+            key={r.lap}
+            value={r.value}
+            label={done ? "Downloaded" : "Downloading"}
+            reading={
+              done ? (
+                `${sizeGb} GB`
+              ) : (
+                <>
+                  {r.value}% <span>· {r.rate.toFixed(1)} MB/s</span>
+                </>
+              )
+            }
+            glide={report}
+          />
+        </Cell>
+        <Cell label="Stalled">
+          <Progress value={72} tone="warn" label="Stalled" reading={<>72% <span>· no peers</span></>} />
+        </Cell>
+        <Cell label="Failed">
+          <Progress value={18} tone="bad" label="Failed at Import" reading={<>18% <span>· disk full</span></>} />
+        </Cell>
+        <Cell label="Unknown length">
+          <Progress value={null} label="Waiting for seedbox" />
+        </Cell>
+      </div>
+      <div className="ld-job">
+        <Cell label="Job">
+          <StageTrack segments={staged(r)} />
+          <span className="ld-staged-line">{done ? "Importing" : `Downloading · ${r.value}%`}</span>
+        </Cell>
       </div>
     </Tray>
   );
@@ -212,56 +99,41 @@ function ProgressCandidates(): ReactNode {
 
 const sizes = [12, 14, 16] as const;
 
-function SpinnerCandidates(): ReactNode {
+function Spinners(): ReactNode {
   return (
-    <Tray title="Spinners" count={`${spinnerVariants.length - 1} candidates`}>
-      <div className="ld-grid ld-spinners" role="table" aria-label="Spinner candidates">
-        <div className="ld-head" role="row">
-          <span role="columnheader">Candidate</span>
-          {sizes.map((s) => (
-            <span key={s} role="columnheader" className="ld-c">
-              {s}px
-            </span>
-          ))}
-          <span role="columnheader">In a button</span>
-          <span role="columnheader">Toast</span>
-          <span role="columnheader">Status mark</span>
-        </div>
-        {spinnerVariants.map((v) => (
-          <div key={v} className="ld-row" role="row" data-variant={v}>
-            <span role="rowheader">
-              <Name name={spinnerNames[v].name} note={spinnerNames[v].note} pick={v === defaultSpinner} />
-            </span>
+    <Tray title="Spinner">
+      <div className="ld-spins">
+        <Cell label="12, 14 and 16px">
+          <span className="ld-sizes">
             {sizes.map((s) => (
-              <span key={s} role="cell" className="ld-c ld-size">
-                <Spinner variant={v} size={s} />
-              </span>
+              <Spinner key={s} size={s} />
             ))}
-            <span role="cell">
-              <Button size="sm" lead={<Spinner variant={v} />}>
-                Searching 2 of 4
-              </Button>
+          </span>
+        </Cell>
+        <Cell label="In a button">
+          <Button size="sm" lead={<Spinner />}>
+            Searching 2 of 4
+          </Button>
+        </Cell>
+        <Cell label="In a toast">
+          <span className="ld-toast">
+            <span className="k-toast-lead" data-tile="">
+              <Spinner className="k-toast-spin" />
             </span>
-            <span role="cell">
-              <span className="ld-toast">
-                <span className="k-toast-lead" data-tile="">
-                  <Spinner variant={v} className="k-toast-spin" />
-                </span>
-                <span className="ld-toast-text">
-                  <b>Grabbing release</b>
-                  <span>WEBDL-1080p · 2.1 GB</span>
-                </span>
-              </span>
+            <span className="ld-toast-text">
+              <b>Grabbing release</b>
+              <span>WEBDL-1080p · 2.1 GB</span>
             </span>
-            <span role="cell" className="ld-markword">
-              <span className="k-mark" data-status="run" style={{ width: 18, height: 18 }}>
-                <Spinner variant={v} />
-              </span>
-              Transferring
-            </span>
-          </div>
-        ))}
+          </span>
+        </Cell>
       </div>
+      <TrayRow>
+        <StatusMark status="run" />
+        <span className="kp-row-main">
+          <b>Sodium Nights</b>
+          <span className="kp-sub">Importing S1E04 · WEBDL-1080p</span>
+        </span>
+      </TrayRow>
     </Tray>
   );
 }
@@ -275,62 +147,38 @@ const releases = [
 
 const hold = 2600;
 
+type Release = (typeof releases)[number];
+
 function SkeletonGroup(): ReactNode {
-  const [loading, setLoading] = useState(true);
-  const [lap, setLap] = useState(0);
+  const [found, setFound] = useState<readonly Release[] | null>(null);
   useEffect(() => {
-    if (!loading) return;
-    const t = setTimeout(() => setLoading(false), hold);
+    if (found) return;
+    const t = setTimeout(() => setFound(releases), hold);
     return () => clearTimeout(t);
-  }, [loading, lap]);
+  }, [found]);
   return (
     <Tray
       title="Releases"
-      count={loading ? "Searching" : `${releases.length} found`}
+      count={found ? `${found.length} found` : "Searching"}
       actions={
-        <Button
-          size="sm"
-          variant="ghost"
-          icon="retry"
-          onClick={() => {
-            setLoading(true);
-            setLap((n) => n + 1);
-          }}
-        >
-          Replay
+        <Button size="sm" variant="ghost" icon="retry" disabled={!found} onClick={() => setFound(null)}>
+          Load again
         </Button>
       }
     >
-      <Skeleton
-        key={lap}
-        loading={loading}
-        bones={releases.map((r) => (
-          <TrayRow key={r.title}>
-            <Bone width="28px" />
-            <span className="kp-row-main">
-              <b>
-                <Bone text={r.title} />
-              </b>
-              <span className="kp-sub">
-                <Bone text={r.meta} />
+      <Skeleton data={found} sample={releases} label="Searching for releases">
+        {(rows) =>
+          rows.map((r) => (
+            <TrayRow key={r.title}>
+              <span className="ld-art" aria-hidden="true" />
+              <span className="kp-row-main">
+                <b>{r.title}</b>
+                <span className="kp-sub">{r.meta}</span>
               </span>
-            </span>
-            <span className="ld-size-col">
-              <Bone text={r.size} />
-            </span>
-          </TrayRow>
-        ))}
-      >
-        {releases.map((r) => (
-          <TrayRow key={r.title}>
-            <span className="ld-art" aria-hidden="true" />
-            <span className="kp-row-main">
-              <b>{r.title}</b>
-              <span className="kp-sub">{r.meta}</span>
-            </span>
-            <span className="ld-size-col">{r.size}</span>
-          </TrayRow>
-        ))}
+              <span className="ld-size-col">{r.size}</span>
+            </TrayRow>
+          ))
+        }
       </Skeleton>
     </Tray>
   );
@@ -349,13 +197,13 @@ function Block({ title, note, children }: { title: string; note: string; childre
 function Loading(): ReactNode {
   return (
     <div className="fd ld">
-      <Block title="Progress" note="Light passes along the filled part while work runs, makes one last pass when it finishes, and holds still when the work stalls or fails.">
-        <ProgressCandidates />
+      <Block title="Progress" note="Light passes along the filled part while work runs, makes one last pass when it finishes, and holds still when the work stalls or fails. A job shows the same bar inside its stage track.">
+        <Bars />
       </Block>
-      <Block title="Spinners" note="Each one reads at 12px. Under reduced motion they stop moving and breathe.">
-        <SpinnerCandidates />
+      <Block title="Spinner" note="An arc with a tapered tail. It reads at 12px, and under reduced motion it stops turning and breathes.">
+        <Spinners />
       </Block>
-      <Block title="Skeleton" note="Nothing shows for the first 150ms. Then one band of light crosses the whole group, and each row replaces its bone in turn.">
+      <Block title="Skeleton" note="The bones are measured from the rows they stand in for. Nothing shows for the first 150ms, then light crosses the group, and the rows crossfade in from the top, one after another.">
         <SkeletonGroup />
       </Block>
     </div>
@@ -365,7 +213,7 @@ function Loading(): ReactNode {
 export const section: KitSection = {
   id: "loading",
   title: "Loading",
-  description: "Progress, spinners and skeletons, with candidates side by side.",
+  description: "Progress, the spinner and the skeleton.",
   order: 25,
   Component: Loading,
 };

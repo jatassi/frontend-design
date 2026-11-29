@@ -1,4 +1,4 @@
-import type { Frost, Theme, Tint } from "../look";
+import type { Theme } from "../look";
 import { clamp01, labToLinear, linearToLab, toGamma, toLinear, type Rgb } from "../palette/oklab";
 
 export interface Bound {
@@ -62,36 +62,18 @@ export const surfaceTones: Readonly<Record<Theme, Readonly<Record<ToneName, numb
 
 export const mutedInk: Readonly<Record<Theme, number>> = { dark: 0.72, light: 0.45 };
 
-export const tintShare: Readonly<Record<Tint, number>> = { off: 0, faint: 0.12, soft: 0.25 };
+export const tintShare = 0.25;
 
-interface FrostSpec {
-  alpha: number;
-  blur: number;
-  saturate: number;
-}
-
-export const frostSpecs: Readonly<Record<Frost, FrostSpec>> = {
-  dense: { alpha: 0.9, blur: 20, saturate: 1.2 },
-  clear: { alpha: 0.8, blur: 16, saturate: 1.6 },
-  clearer: { alpha: 0.7, blur: 12, saturate: 2 },
-};
+export const frostSpec = { alpha: 0.7, blur: 12, saturate: 2 } as const;
 
 interface Veil {
   contrast: number;
   brightness: number;
 }
 
-export const veils: Readonly<Record<Theme, Readonly<Record<Frost, Veil>>>> = {
-  dark: {
-    dense: { contrast: 1, brightness: 0.88 },
-    clear: { contrast: 1.25, brightness: 0.52 },
-    clearer: { contrast: 0.9, brightness: 0.42 },
-  },
-  light: {
-    dense: { contrast: 1, brightness: 1 },
-    clear: { contrast: 0.7, brightness: 1.28 },
-    clearer: { contrast: 0.45, brightness: 1.6 },
-  },
+export const veils: Readonly<Record<Theme, Veil>> = {
+  dark: { contrast: 0.9, brightness: 0.42 },
+  light: { contrast: 0.45, brightness: 1.6 },
 };
 
 const veiled = (v: number, { contrast, brightness }: Veil): number => clamp01(clamp01((v - 0.5) * contrast + 0.5) * brightness);
@@ -144,29 +126,21 @@ function fieldValues(theme: Theme): number[] {
 
 const contentValues = Array.from({ length: 21 }, (_, i) => i / 20);
 
-export interface Dials {
-  tint: Tint;
-  frost: Frost;
-  reduceTransparency: boolean;
-}
-
-function behind(surface: TextSurface, theme: Theme, dials: Dials): number[] {
+function behind(surface: TextSurface, theme: Theme, reduceTransparency: boolean): number[] {
   const { kind, tone } = layers[surface];
   const top = grey(surfaceTones[theme][tone]);
-  const share = dials.reduceTransparency ? 0 : tintShare[dials.tint];
+  const share = reduceTransparency ? 0 : tintShare;
   const tinted = (t: number): number[] => fieldValues(theme).map((f) => over(t, 1 - share, f));
   if (kind === "solid") return [top];
   if (kind === "tinted") return tinted(top);
   if (kind === "lift") return tinted(grey(surfaceTones[theme].panel)).map((p) => lifted(liftFor(theme, tone), p));
-  if (dials.reduceTransparency) return [top];
-  const { alpha } = frostSpecs[dials.frost];
-  const veil = veils[theme][dials.frost];
-  return contentValues.map((c) => over(top, alpha, veiled(c, veil)));
+  if (reduceTransparency) return [top];
+  return contentValues.map((c) => over(top, frostSpec.alpha, veiled(c, veils[theme])));
 }
 
 const contrast = (y1: number, y2: number): number => (Math.max(y1, y2) + 0.05) / (Math.min(y1, y2) + 0.05);
 
-export function worstContrast(surface: TextSurface, theme: Theme, dials: Dials): number {
+export function worstContrast(surface: TextSurface, theme: Theme, reduceTransparency: boolean): number {
   const ink = mutedInk[theme] ** 3;
-  return Math.min(...behind(surface, theme, dials).map((v) => contrast(ink, toLinear(v))));
+  return Math.min(...behind(surface, theme, reduceTransparency).map((v) => contrast(ink, toLinear(v))));
 }
