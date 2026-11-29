@@ -84,40 +84,17 @@ void main() {
 `;
 
 interface Gl {
-  canvas: HTMLCanvasElement;
   gl: WebGL2RenderingContext;
   program: Program;
   vao: WebGLVertexArrayObject;
-  lost: boolean;
 }
 
-let shared: Gl | null = null;
-let failed = false;
-
-function context(): Gl | null {
-  if (getEnv().mode !== "gl" || failed) return null;
-  if (shared) return shared.lost ? null : shared;
-  const canvas = document.createElement("canvas");
+function glOf(canvas: HTMLCanvasElement): Gl | null {
   const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
-  if (!gl) {
-    failed = true;
-    return null;
-  }
+  if (!gl) return null;
   try {
-    const g: Gl = { canvas, gl, program: createProgramCache(gl).get(fragment), vao: gl.createVertexArray(), lost: false };
-    canvas.addEventListener("webglcontextlost", (e) => {
-      e.preventDefault();
-      g.lost = true;
-    });
-    canvas.addEventListener("webglcontextrestored", () => {
-      g.program = createProgramCache(gl).get(fragment);
-      g.vao = gl.createVertexArray();
-      g.lost = false;
-    });
-    shared = g;
-    return g;
+    return { gl, program: createProgramCache(gl).get(fragment), vao: gl.createVertexArray() };
   } catch {
-    failed = true;
     return null;
   }
 }
@@ -126,8 +103,6 @@ const buffer = new Float32Array(maxPoints * 4);
 
 function drawGl(g: Gl, p: Paint, w: number, h: number, dpr: number, m: number): void {
   const { gl, program } = g;
-  if (g.canvas.width < w) g.canvas.width = w;
-  if (g.canvas.height < h) g.canvas.height = h;
   const u = (name: string): WebGLUniformLocation | null => program.uniform(name);
   gl.viewport(0, 0, w, h);
   gl.disable(gl.BLEND);
@@ -178,23 +153,49 @@ function drawCss(ctx: CanvasRenderingContext2D, p: Paint, dpr: number, m: number
   ctx.restore();
 }
 
-export function createSurface(wrapper: HTMLElement): Surface {
+interface Target {
+  el: HTMLCanvasElement;
+  gl: Gl | null;
+  ctx: CanvasRenderingContext2D | null;
+}
+
+function canvasIn(wrapper: HTMLElement): HTMLCanvasElement {
   const el = document.createElement("canvas");
   el.className = "k-light-emitter";
   el.setAttribute("aria-hidden", "true");
-  const ctx = el.getContext("2d");
   wrapper.append(el);
+  return el;
+}
+
+function targetIn(wrapper: HTMLElement, gl: boolean): Target {
+  if (gl) {
+    const el = canvasIn(wrapper);
+    const g = glOf(el);
+    if (g) return { el, gl: g, ctx: null };
+    el.remove();
+  }
+  const el = canvasIn(wrapper);
+  return { el, gl: null, ctx: el.getContext("2d") };
+}
+
+export function createSurface(wrapper: HTMLElement): Surface {
+  let target = targetIn(wrapper, getEnv().mode === "gl");
   let size = "";
+  const lost = (e: Event): void => {
+    e.preventDefault();
+    target.el.remove();
+    target = targetIn(wrapper, false);
+    size = "";
+  };
+  target.el.addEventListener("webglcontextlost", lost, { once: true });
   return {
     paint(p) {
-      if (!ctx) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const m = marginPx * p.scale;
-      const cw = p.host.width + 2 * m;
-      const ch = p.host.height + 2 * m;
-      const w = Math.max(1, Math.ceil(cw * dpr));
-      const h = Math.max(1, Math.ceil(ch * dpr));
+      const w = Math.max(1, Math.ceil((p.host.width + 2 * m) * dpr));
+      const h = Math.max(1, Math.ceil((p.host.height + 2 * m) * dpr));
       const key = `${w}x${h}x${m}`;
+      const { el, gl, ctx } = target;
       if (key !== size) {
         size = key;
         el.width = w;
@@ -204,15 +205,16 @@ export function createSurface(wrapper: HTMLElement): Surface {
         el.style.width = `${w / dpr}px`;
         el.style.height = `${h / dpr}px`;
       }
-      ctx.clearRect(0, 0, w, h);
-      const g = context();
-      if (g) {
-        drawGl(g, p, w, h, dpr, m);
-        ctx.drawImage(g.canvas, 0, g.canvas.height - h, w, h, 0, 0, w, h);
-      } else drawCss(ctx, p, dpr, m);
+      if (gl) drawGl(gl, p, w, h, dpr, m);
+      else if (ctx) {
+        ctx.clearRect(0, 0, w, h);
+        drawCss(ctx, p, dpr, m);
+      }
     },
     dispose() {
-      el.remove();
+      target.el.removeEventListener("webglcontextlost", lost);
+      target.gl?.gl.getExtension("WEBGL_lose_context")?.loseContext();
+      target.el.remove();
     },
   };
 }

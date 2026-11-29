@@ -66,10 +66,45 @@ interface Slot {
   f: number;
 }
 
+interface Spot {
+  x: number;
+  y: number;
+  li: number;
+}
+
+type GlowName = "wash" | "ring" | "spec";
+type Var = "--liA" | "--nx" | "--ny" | "--sx" | "--sy";
+
+interface Mark {
+  el: HTMLElement;
+  transform: string;
+  opacity: string;
+}
+
+interface Glow {
+  box: HTMLElement;
+  marks: readonly [Mark, Mark];
+}
+
+interface Recipe {
+  glows: readonly GlowName[];
+  vars: readonly Var[];
+}
+
+const recipes: Partial<Record<string, Recipe>> = {
+  card: { glows: ["wash", "ring"], vars: [] },
+  row: { glows: ["wash", "ring"], vars: [] },
+  ground: { glows: ["wash"], vars: [] },
+  raised: { glows: ["spec"], vars: ["--liA", "--nx", "--ny", "--sx", "--sy"] },
+  chip: { glows: ["spec"], vars: ["--liA", "--nx", "--ny"] },
+  text: { glows: [], vars: ["--liA"] },
+};
+
 const sources = new Set<Source>();
 const lights = new Set<HTMLElement>();
 const written = new WeakMap<HTMLElement, Map<string, string>>();
-const props = ["--lxA", "--lyA", "--liA", "--lxB", "--lyB", "--liB", "--nx", "--ny", "--sx", "--sy"] as const;
+const glowing = new WeakMap<HTMLElement, Glow[]>();
+const allVars: readonly Var[] = ["--liA", "--nx", "--ny", "--sx", "--sy"];
 const rootProps = ["--light-wash", "--light-rim", "--light-hot"] as const;
 const stats = { frames: 0, scriptMs: [] as number[], paintMs: [] as number[] };
 
@@ -243,26 +278,74 @@ function followOf(s: Source, { host, target: aim }: Placed, t: number, scale: nu
 const contains = (a: Box, b: Box): boolean =>
   a.left <= b.left + 0.5 && a.top <= b.top + 0.5 && a.left + a.width >= b.left + b.width - 0.5 && a.top + a.height >= b.top + b.height - 0.5;
 
-function write(el: HTMLElement, values: readonly string[], role: string): void {
+const step = (x: number, n: number): number => Math.round(x * n) / n;
+
+function varOf(v: Var, nx: number, ny: number, liA: number): string {
+  switch (v) {
+    case "--liA":
+      return liA.toFixed(2);
+    case "--nx":
+      return nx.toFixed(2);
+    case "--ny":
+      return ny.toFixed(2);
+    case "--sx":
+      return `${(-nx * 4 * liA).toFixed(1)}px`;
+    case "--sy":
+      return `${(-ny * 4 * liA + 1).toFixed(1)}px`;
+  }
+}
+
+function write(el: HTMLElement, vars: readonly Var[], nx: number, ny: number, liA: number): void {
   let cache = written.get(el);
   if (!cache) {
     cache = new Map();
     written.set(el, cache);
   }
-  for (let i = 0; i < props.length; i++) {
-    const p = props[i];
-    const v = values[i];
-    if (p === undefined || v === undefined || cache.get(p) === v) continue;
-    cache.set(p, v);
-    el.style.setProperty(p, v);
+  for (const v of vars) {
+    const value = varOf(v, step(nx, 20), step(ny, 20), step(liA, 50));
+    if (cache.get(v) === value) continue;
+    cache.set(v, value);
+    el.style.setProperty(v, value);
   }
-  if (el.getAttribute("data-lit") !== role) el.setAttribute("data-lit", role);
+}
+
+function makeGlow(el: HTMLElement, name: GlowName): Glow {
+  const box = document.createElement("span");
+  box.className = "k-rx-glow";
+  box.dataset.glow = name;
+  box.setAttribute("aria-hidden", "true");
+  const mark = (): Mark => ({ el: document.createElement("i"), transform: "", opacity: "" });
+  const marks = [mark(), mark()] as const;
+  box.append(marks[1].el, marks[0].el);
+  if (name === "ring" && el.dataset.role === "sheet") el.prepend(box);
+  else el.append(box);
+  return { box, marks };
+}
+
+function glowsOf(el: HTMLElement, names: readonly GlowName[]): Glow[] {
+  const have = glowing.get(el);
+  if (have?.every((g) => g.box.parentNode === el)) return have;
+  for (const g of have ?? []) g.box.remove();
+  const made = names.map((n) => makeGlow(el, n));
+  glowing.set(el, made);
+  return made;
+}
+
+function show(m: Mark, { x, y, li }: Spot): void {
+  const opacity = li.toFixed(3);
+  if (li > 0) {
+    const transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
+    if (m.transform !== transform) m.el.style.transform = m.transform = transform;
+  }
+  if (m.opacity !== opacity) m.el.style.opacity = m.opacity = opacity;
 }
 
 function unlight(el: HTMLElement): void {
   el.removeAttribute("data-lit");
-  for (const p of props) el.style.removeProperty(p);
+  for (const v of allVars) el.style.removeProperty(v);
   written.delete(el);
+  for (const g of glowing.get(el) ?? []) g.box.remove();
+  glowing.delete(el);
 }
 
 interface Lit {
@@ -348,12 +431,40 @@ function receiversFor(hosts: Box[], scale: number): Receiver[] {
   return receivers;
 }
 
-function lightReceivers({ emitters, waves, hosts }: Lit, scale: number): void {
+function spotOf(s: Slot, li: number, r: Box, frame: Box, edge: boolean, scale: number): { spot: Spot; nx: number; ny: number } {
+  if (s.f <= 0) return { spot: { x: 0, y: 0, li: 0 }, nx: 0, ny: 0 };
+  let lx = s.x / s.f;
+  let ly = s.y / s.f;
+  let nx = 0;
+  let ny = 0;
+  if (edge) {
+    const qx = clamp(lx, r.left, r.left + r.width);
+    const qy = clamp(ly, r.top, r.top + r.height);
+    const dx = lx - qx;
+    const dy = ly - qy;
+    const d = Math.hypot(dx, dy);
+    if (d > 0) {
+      nx = dx / d;
+      ny = dy / d;
+      lx = qx + nx * Math.min(d, 26 * scale);
+      ly = qy + ny * Math.min(d, 26 * scale);
+    } else {
+      const cx = lx - (r.left + r.width / 2);
+      const cy = ly - (r.top + r.height / 2);
+      const c = Math.hypot(cx, cy) || 1;
+      nx = cx / c;
+      ny = cy / c;
+    }
+  }
+  return { spot: { x: lx - frame.left, y: ly - frame.top, li }, nx, ny };
+}
+
+function lightReceivers({ emitters, waves, hosts }: Lit, scale: number, light: boolean): void {
   const far = 520 * scale;
   const seen = new Set<HTMLElement>();
-  const values: string[] = [];
   for (const { el, box: r, frame, kind } of receiversFor(hosts, scale)) {
-    if (!el.isConnected) continue;
+    const recipe = kind ? recipes[kind] : undefined;
+    if (!recipe || !el.isConnected || (light && kind === "text")) continue;
     const right = r.left + r.width;
     const bottom = r.top + r.height;
     const parts: Contribution[] = [];
@@ -383,44 +494,16 @@ function lightReceivers({ emitters, waves, hosts }: Lit, scale: number): void {
     }
     const liA = Math.min(1, 1 - Math.exp(-A.f * 1.35));
     if (liA < 0.004) continue;
-    values.length = 0;
-    let nx = 0;
-    let ny = 0;
-    for (const s of [A, B]) {
-      if (s.f <= 0) {
-        values.push("-9999px", "-9999px", "0");
-        continue;
-      }
-      let lx = s.x / s.f;
-      let ly = s.y / s.f;
-      if (kind !== "ground") {
-        const qx = clamp(lx, r.left, right);
-        const qy = clamp(ly, r.top, bottom);
-        const dx = lx - qx;
-        const dy = ly - qy;
-        const d = Math.hypot(dx, dy);
-        if (d > 0) {
-          const ux = dx / d;
-          const uy = dy / d;
-          if (s === A) {
-            nx = ux;
-            ny = uy;
-          }
-          lx = qx + ux * Math.min(d, 26 * scale);
-          ly = qy + uy * Math.min(d, 26 * scale);
-        } else if (s === A) {
-          const cx = lx - (r.left + r.width / 2);
-          const cy = ly - (r.top + r.height / 2);
-          const c = Math.hypot(cx, cy) || 1;
-          nx = cx / c;
-          ny = cy / c;
-        }
-      }
-      const li = s === A ? liA : Math.min(1, 1 - Math.exp(-s.f * 1.35));
-      values.push(`${Math.round(lx - frame.left)}px`, `${Math.round(ly - frame.top)}px`, li.toFixed(2));
+    const edge = kind !== "ground";
+    const first = spotOf(A, liA, r, frame, edge, scale);
+    const second = spotOf(B, Math.min(1, 1 - Math.exp(-B.f * 1.35)), r, frame, edge, scale);
+    const role = hosts.some((h) => same(h, r)) ? "host" : "";
+    if (el.getAttribute("data-lit") !== role) el.setAttribute("data-lit", role);
+    for (const g of glowsOf(el, recipe.glows)) {
+      show(g.marks[0], first.spot);
+      show(g.marks[1], second.spot);
     }
-    values.push(nx.toFixed(2), ny.toFixed(2), `${(-nx * 4 * liA).toFixed(1)}px`, `${(-ny * 4 * liA + 1).toFixed(1)}px`);
-    write(el, values, hosts.some((h) => same(h, r)) ? "host" : "");
+    write(el, recipe.vars, first.nx, first.ny, liA);
     seen.add(el);
   }
   for (const el of lights) if (!seen.has(el)) unlight(el);
@@ -493,14 +576,14 @@ function frame(): void {
       clearAll();
       return;
     }
-    lightReceivers(scene, scale);
+    lightReceivers(scene, scale, light);
     listen(true);
     return;
   }
   listen(true);
   const { colour, moving } = colourAt(t, env.reduceMotion);
   if (moving) wait = 0;
-  lightReceivers(scene, scale);
+  lightReceivers(scene, scale, light);
   writeRoot(colour);
   const wash = srgb(colour.wash);
   const hot = srgb(colour.hot);

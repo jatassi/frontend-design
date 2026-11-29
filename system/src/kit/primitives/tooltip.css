@@ -11,7 +11,6 @@
     transition: opacity 125ms var(--ease-fade), scale 125ms var(--ease);
   }
   .k-tip:is([data-starting-style], [data-ending-style]) { opacity: 0; scale: .97; }
-  .k-tip[data-instant] { transition: none; }
   .k-tip[data-glide] {
     transition: opacity 125ms var(--ease-fade), scale 125ms var(--ease), left var(--t-state) var(--ease), top var(--t-state) var(--ease);
   }

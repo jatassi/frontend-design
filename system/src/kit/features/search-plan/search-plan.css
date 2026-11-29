@@ -16,7 +16,7 @@
   .sp-plan-line { font-size: var(--fs-body); font-weight: var(--fw-title); }
 
   .sp-list { position: relative; display: grid; border-radius: var(--r-card); background: color-mix(in oklch, var(--content) 70%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
-  .sp-list:empty { display: none; }
+  .sp-list:not(:has(> :not(.k-rx-glow))) { display: none; }
   .sp-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; }
   .sp-row + .sp-row { box-shadow: 0 -1px 0 var(--line); }
   .sp-row .k-check { margin-top: 2px; }
