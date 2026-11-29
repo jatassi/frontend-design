@@ -1,0 +1,10 @@
+@layer app {
+  .hm { display: grid; gap: var(--section-gap); }
+  .hm-list { position: relative; }
+  .hm-today { color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (max-width: 720px) {
+    .hm { gap: 20px; }
+    .hm a.jr-title::after { content: ""; position: absolute; inset: 0; }
+    .hm :is(.jr-side, .jr-more) { position: relative; z-index: 1; }
+  }
+}

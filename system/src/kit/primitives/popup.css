@@ -1,0 +1,69 @@
+@layer kit {
+  .k-float {
+    min-width: 0;
+    outline: none;
+    transform-origin: var(--transform-origin);
+    transition: opacity var(--t-menu-in) var(--ease-fade), scale var(--t-menu-in) var(--ease);
+  }
+  .k-float:is([data-starting-style], [data-ending-style]) { opacity: 0; scale: .96; }
+  .k-float[data-ending-style] { transition-duration: var(--t-menu-out); }
+  .k-float[data-presentation="sheet"] { transform-origin: 50% 100%; transition: none; scale: none; }
+
+  :root[data-motion="reduce"] .k-float {
+    scale: none !important;
+    transition: opacity 120ms var(--ease-fade) !important;
+  }
+
+  .k-list {
+    min-width: 184px;
+    max-height: min(calc(var(--available-height, 440px) - 12px), 420px);
+    overflow-y: auto;
+    padding: 4px;
+    border-radius: var(--r-menu);
+    font-size: var(--fs-label);
+  }
+  .k-list[data-presentation="sheet"] {
+    width: 100%;
+    max-height: none;
+    padding: 6px 8px calc(10px + var(--safe-bottom));
+    border-radius: var(--r-dialog) var(--r-dialog) 0 0;
+    font-size: var(--fs-body);
+    --sheet-backdrop: var(--scrim);
+  }
+
+  .k-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 30px;
+    padding: 0 10px;
+    border-radius: var(--r-pill);
+    color: var(--text);
+    cursor: default;
+    -webkit-user-select: none;
+    user-select: none;
+    outline: none;
+  }
+  .k-list[data-presentation="sheet"] .k-item { min-height: 44px; padding: 0 12px; }
+  .k-item[data-highlighted] { background: var(--hover); }
+  .k-item[data-disabled] { opacity: .45; }
+  .k-item[data-destructive] { color: var(--bad); }
+  .k-item[data-pending] { cursor: progress; }
+  .k-item-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .k-item-icon { display: grid; place-items: center; color: var(--muted); }
+  .k-item[data-destructive] .k-item-icon { color: inherit; }
+  .k-item-check { width: 14px; display: grid; place-items: center; color: var(--text); }
+  .k-item :is([data-slot$="-shortcut"], kbd) {
+    margin-left: auto;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--hover);
+    color: var(--faint);
+    font: var(--fw-strong) var(--fs-chip) / 1.45 var(--font);
+  }
+  .k-sep { height: 1px; margin: 4px 8px; background: var(--line); }
+  .k-group-label { padding: 6px 10px 4px; color: var(--faint); font-size: var(--fs-chip); font-weight: var(--fw-strong); }
+
+  .k-context { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .k-context[data-open] { background: var(--hover); }
+}

@@ -1,0 +1,68 @@
+@layer kit {
+  .kit-art {
+    position: relative;
+    display: block;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: var(--art-radius, var(--r-field));
+    background: var(--band);
+  }
+  .kit-art[data-kind="backdrop"] { aspect-ratio: 16 / 9; }
+  .kit-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--line);
+    pointer-events: none;
+  }
+
+  .kit-art-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity var(--t-state) var(--ease-fade);
+  }
+  .kit-art[data-state="ready"] .kit-art-canvas { opacity: 1; }
+
+  .kit-art-skeleton,
+  .kit-art-tile {
+    position: absolute;
+    inset: 0;
+    container-type: size;
+  }
+  .kit-art-skeleton { transition: opacity var(--t-state) var(--ease-fade); }
+  .kit-art-skeleton > span,
+  .kit-art-tile > span {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3.5cqi;
+    padding: 0 9cqi 10cqi;
+  }
+  .kit-art-skeleton > span > span {
+    height: 5cqi;
+    border-radius: var(--r-pill);
+    background: var(--hover);
+  }
+  .kit-art-skeleton > span > span:first-child { width: 72%; height: 7.5cqi; }
+  .kit-art-skeleton > span > span:last-child { width: 30%; }
+  .kit-art[data-kind="backdrop"] .kit-art-skeleton > span { display: none; }
+  .kit-art[data-state="ready"] .kit-art-skeleton { opacity: 0; }
+
+  .kit-art-title {
+    color: var(--muted);
+    font-size: clamp(11px, 10cqi, 30px);
+    font-weight: var(--fw-title);
+    line-height: 1.1;
+    letter-spacing: var(--track-title);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+}

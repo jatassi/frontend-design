@@ -1,0 +1,23 @@
+import type { ReactNode } from "react";
+import type { Status } from "./status-mark";
+import "./marks.css";
+
+export interface ChipProps {
+  status?: Exclude<Status, "wait">;
+  dot?: boolean;
+  variant?: "chip" | "count";
+  children: ReactNode;
+}
+
+export function Chip({ status, dot, variant = "chip", children }: ChipProps): ReactNode {
+  return (
+    <span className="k-chip" data-variant={variant} data-status={status}>
+      {dot ? <span className="k-chip-dot" aria-hidden="true" /> : null}
+      {children}
+    </span>
+  );
+}
+
+export function Kbd({ children }: { children: ReactNode }): ReactNode {
+  return <kbd className="k-kbd">{children}</kbd>;
+}

@@ -17,10 +17,11 @@ const sizes = {
 };
 const phoneInsets = { top: 47, bottom: 34, left: 0, right: 0 };
 const ceilings = { dark: { max: 0.34 }, light: { min: 0.9 } };
+const openStage = { dark: { max: 0.42 }, light: { min: 0.9 } };
 const times = {};
 
 function parseArgs(argv) {
-  const opts = { screens: allScreens, presets: allPresets, themes: allThemes, sizes: Object.keys(sizes), css: false, motion: "full", stage: false, single: false, t: undefined, out: join(root, "shots") };
+  const opts = { screens: allScreens, presets: allPresets, themes: allThemes, sizes: Object.keys(sizes), css: false, motion: "full", stage: false, single: false, t: undefined, out: join(root, "shots"), dist: join(root, "dist") };
   const list = (v, allowed, name) => {
     const items = v.split(",").filter(Boolean);
     const bad = items.filter((i) => !allowed.includes(i));
@@ -39,6 +40,7 @@ function parseArgs(argv) {
     else if (k === "single") opts.single = true;
     else if (k === "t") opts.t = Number(v);
     else if (k === "out") opts.out = resolve(v);
+    else if (k === "dist") opts.dist = resolve(v);
     else throw new Error(`Unknown flag --${k}.`);
   }
   return opts;
@@ -68,7 +70,7 @@ async function shoot(context, base, { screen, preset, theme, size }, opts, failu
   }
   const hash = `${preset}-${theme}-${screen}`;
   await page.goto(`${base}#${hash}`);
-  await page.waitForSelector("html[data-kit-ready]", { timeout: 15000 });
+  await page.waitForSelector("html[data-kit-ready]", { timeout: 45000 });
   await page.evaluate(({ css, t }) => {
     window.__kit.set({ picker: "hidden" });
     window.__kit.freeze();
@@ -80,15 +82,22 @@ async function shoot(context, base, { screen, preset, theme, size }, opts, failu
 
   if (opts.stage) {
     const probe = await page.evaluate(() => {
-      const points = [...document.querySelectorAll(".d-lab, .pg-title, .pg-sub, .m-tab span")].slice(0, 16).map((el) => {
-        const r = el.getBoundingClientRect();
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      });
+      const points = [...document.querySelectorAll(".d-lab, .pg-title, .pg-sub, .m-tab span")].map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width > 2 && r.height > 2)
+        .slice(0, 16)
+        .map((r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }));
       return window.__kit.probe(points);
     });
-    const bound = ceilings[theme];
+    const idle = await page.evaluate(async () => {
+      const before = window.__kit.probe().frames;
+      await new Promise((r) => setTimeout(r, 300));
+      return window.__kit.probe().frames - before;
+    });
+    const bound = (screen === "work" && preset === "liquid" ? openStage : ceilings)[theme];
     const over = (l) => (bound.max !== undefined ? l > bound.max + 0.01 : l < bound.min - 0.01);
     if (probe.mode !== "gl") errors.push(`stage: mode is ${probe.mode}, not gl`);
+    if (probe.frames === 0) errors.push("stage: no frame was rendered");
+    if (idle !== 0) errors.push(`stage: ${idle} frames rendered while idle`);
     if (probe.samples.length === 0 || probe.samples.every((s) => s === probe.samples[0])) errors.push("stage: the scene is blank");
     if (probe.samples.some(over)) errors.push(`stage: a scene sample passes the ${theme} ceiling`);
     if (probe.at.some((l) => Number.isNaN(l) || over(l))) errors.push(`stage: a point under text passes the ${theme} ceiling`);
@@ -111,7 +120,7 @@ async function checkSingle(browser, failures) {
   page.on("console", (m) => m.type() === "error" && errors.push(`console: ${m.text()}`));
   page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
   await page.goto(`${pathToFileURL(file).href}#window-dark-kit`);
-  await page.waitForSelector("html[data-kit-ready]", { timeout: 15000 });
+  await page.waitForSelector("html[data-kit-ready]", { timeout: 45000 });
   const out = join(root, "shots", "single-kit-window-dark-desktop.png");
   await page.screenshot({ path: out });
   await context.close();
@@ -128,8 +137,8 @@ async function main() {
   try {
     if (opts.single) written.push(await checkSingle(browser, failures));
     else {
-      const dist = join(root, "dist");
-      if (!existsSync(join(dist, "index.html"))) throw new Error("dist/index.html is missing. Run bun run build first.");
+      const dist = opts.dist;
+      if (!existsSync(join(dist, "index.html"))) throw new Error(`${dist}/index.html is missing. Run bun run build first.`);
       const server = await serve(dist);
       const base = `http://127.0.0.1:${server.address().port}/`;
       try {

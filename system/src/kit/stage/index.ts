@@ -1,0 +1,15 @@
+export { artFromSource, type ArtSource } from "./art";
+export { getStageConfig, subscribeStageConfig } from "./config";
+export { createField, type Backend, type Field, type FieldLook } from "./field";
+export { artHeight, artWidth, paletteMs, reducedMs, type Art } from "./field-state";
+export { createCssStage, paintField, type CssStage } from "./css-stage";
+export { prelude as glslPrelude } from "./gl/glsl/common";
+export { srgbBytesToL, type PlaneSpec, type LayerFrame, type Pyramid, type Rect, type Regions, type ScreenLayer } from "./gl/renderer";
+export type { Program, ProgramCache } from "./gl/programs";
+export { probeStage } from "./probe";
+export { artFor, createStage, lookFromConfig, type Stage } from "./stage";
+export { boundFor, compressL, toneMap, worstContrast, worstField, type Bound, type Region } from "./tone";
+export { ArtPlane, useSurface, type ArtPlaneProps, type ScrollDim } from "./react";
+export { opticsFor, type Optics } from "./glass/optics";
+export { createGlassLayer, lightDir, type GlassPane, type GlassScene, type Hero } from "./glass/layer";
+export type { Surfaces } from "./surfaces";

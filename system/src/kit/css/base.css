@@ -77,7 +77,9 @@
     [data-hover="fill"]:hover { background: var(--hover); color: var(--text); }
     [data-hover="text"]:hover { color: var(--text); }
   }
+}
 
+@layer reduce {
   :root[data-motion="reduce"] *,
   :root[data-motion="reduce"] *::before,
   :root[data-motion="reduce"] *::after {

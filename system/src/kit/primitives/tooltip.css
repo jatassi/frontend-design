@@ -1,0 +1,16 @@
+@layer kit {
+  .k-tip {
+    max-width: min(280px, var(--available-width, 280px));
+    padding: 5px 8px;
+    border-radius: var(--r-tooltip);
+    color: var(--text);
+    font-size: var(--fs-small);
+    line-height: 1.4;
+    pointer-events: none;
+    transform-origin: var(--transform-origin);
+    transition: opacity 125ms var(--ease-fade), scale 125ms var(--ease);
+  }
+  .k-tip:is([data-starting-style], [data-ending-style]) { opacity: 0; scale: .97; }
+  .k-tip[data-instant] { transition: none; }
+  :root[data-motion="reduce"] .k-tip { scale: none !important; }
+}

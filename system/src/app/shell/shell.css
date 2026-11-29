@@ -39,6 +39,7 @@
   .d-shell[data-collapsed] .d-lab { opacity: 0; }
 
   :root[data-glass="all"] .d-side { margin: 0 var(--panel-inset) var(--panel-inset); padding: 6px; border-radius: var(--r-slab); }
+  :root[data-glass="all"] .d-search { border-radius: var(--r-pill); }
   :root[data-glass="all"] .d-shell[data-collapsed] .d-body { grid-template-columns: calc(var(--rail-w) + 8px) minmax(0, 1fr); }
 
   .d-panel { position: relative; min-height: 0; margin: 0 var(--panel-inset) var(--panel-inset) 0; border-radius: var(--r-surface); overflow: hidden; }
@@ -134,7 +135,7 @@
   }
 
   :root[data-glass="all"] .m-tabs {
-    left: calc(12px + var(--safe-left)); right: calc(12px + var(--safe-right)); bottom: max(12px, calc(var(--safe-bottom) - 4px));
+    left: calc(12px + var(--safe-left)); right: calc(12px + var(--safe-right)); bottom: max(12px, var(--safe-bottom));
     height: 60px; padding: 0 4px; border-radius: var(--r-pill);
     --hairline: inset 0 0 0 1px var(--line-float), var(--halo);
   }

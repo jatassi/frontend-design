@@ -1,0 +1,21 @@
+@layer kit {
+  .k-scroll {
+    position: relative;
+    min-height: 0;
+    --fade-top: min(var(--scroll-area-overflow-y-start, 0px), 20px);
+    --fade-end: min(var(--scroll-area-overflow-y-end, 0px), 20px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, var(--ink) var(--fade-top), var(--ink) calc(100% - var(--fade-end)), transparent);
+    mask-image: linear-gradient(to bottom, transparent, var(--ink) var(--fade-top), var(--ink) calc(100% - var(--fade-end)), transparent);
+  }
+  .k-scroll-view { max-height: var(--k-scroll-max, 100%); overscroll-behavior: contain; outline: none; }
+  .k-scroll-view:focus-visible { box-shadow: inset 0 0 0 1px var(--focus); border-radius: 6px; }
+  .k-scroll-bar {
+    width: 10px;
+    padding: 2px;
+    opacity: 0;
+    transition: opacity var(--t-label) var(--ease-fade);
+  }
+  .k-scroll-bar[data-visible]:is([data-hovering], [data-scrolling], [data-dragging]) { opacity: 1; }
+  .k-scroll-thumb { width: 100%; border-radius: var(--r-pill); background: color-mix(in oklch, var(--text) 24%, transparent); }
+  .k-scroll-thumb[data-dragging] { background: color-mix(in oklch, var(--text) 40%, transparent); }
+}

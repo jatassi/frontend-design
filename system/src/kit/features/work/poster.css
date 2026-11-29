@@ -1,0 +1,19 @@
+@layer kit {
+  .wk-poster { display: flex; flex-direction: column; min-width: 0; border-radius: 8px; outline: none; }
+  .wk-poster-art { display: block; --art-radius: 8px; }
+  .wk-poster-art > .kit-art { width: 100%; }
+  .wk-poster-strip { margin-top: 8px; }
+  .wk-poster-text { display: grid; margin-top: 7px; min-width: 0; }
+  .wk-poster-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-label); font-weight: var(--fw-strong); line-height: 1.35; }
+  .wk-poster-meta { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--faint); font-size: var(--fs-small); line-height: 1.4; white-space: nowrap; }
+  .wk-poster-meta > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  .wk-poster-meta .wk-dot { width: 6px; height: 6px; }
+
+  .wk-poster:focus-visible { box-shadow: none; }
+  .wk-poster:focus-visible .wk-poster-art .kit-art { box-shadow: 0 0 0 1px var(--focus), 0 0 0 4px var(--focus-ring); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .wk-poster:hover .wk-poster-art .kit-art::after { box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--text) 26%, transparent); }
+    .wk-poster:hover .wk-poster-meta { color: var(--muted); }
+  }
+}

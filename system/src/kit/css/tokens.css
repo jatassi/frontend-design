@@ -27,6 +27,7 @@
 
     --ok: #4cc38a;
     --bad: #e5615a;
+    --on-bad: oklch(.99 0 0);
     --run: #d9a24a;
     --info: #6f93f0;
     --ok-t: oklch(.72 .12 155 / .16);
@@ -69,6 +70,7 @@
 
     --ok: oklch(.6 .14 155);
     --bad: oklch(.58 .19 25);
+    --on-bad: oklch(.99 0 0);
     --run: oklch(.68 .15 70);
     --info: oklch(.55 .15 260);
     --ok-t: oklch(.6 .14 155 / .12);

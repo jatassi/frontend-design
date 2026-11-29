@@ -1,0 +1,33 @@
+@layer app {
+  .pg:has(.wkp) > .pg-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .wkp { display: flex; flex-direction: column; gap: var(--section-gap); }
+  .wkp[data-layout="stage"] { width: 100%; max-width: var(--content-narrow); margin: 0 auto; }
+  .wkp-body { display: flex; flex-direction: column; gap: var(--gap); }
+
+  .wkp-grab { gap: 12px; }
+  .wkp-grab-main { display: grid; flex: 1; min-width: 0; }
+  .wkp-grab-main b { font-weight: var(--fw-strong); }
+  .wkp-grab-main span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: var(--fs-small); }
+
+  .wkp-history { gap: 14px; min-height: 44px; font-size: var(--fs-label); }
+  .wkp-when { flex: none; width: 76px; color: var(--faint); font-size: var(--fs-small); }
+  .wkp-what { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .pg-phone:has(.wkp) > .m-panel { margin-top: calc(var(--safe-top) + var(--m-bar-h) + 8px); }
+  .pg-phone:has(.wk-hero[data-plane]) > .m-panel { margin-top: 50lvh; }
+
+  @media (max-width: 720px) {
+    .wkp { gap: 22px; }
+    .wkp-body { gap: 12px; }
+    .wkp-when { width: 64px; }
+  }
+}

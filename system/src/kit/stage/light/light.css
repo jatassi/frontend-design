@@ -1,0 +1,100 @@
+@property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+@layer kit {
+  [data-slot="light"] { position: relative; }
+
+  .k-light-canvas {
+    position: absolute;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+  :root[data-theme="light"] .k-light-canvas { mix-blend-mode: normal; }
+
+  .k-light-css {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+  :root[data-theme="light"] .k-light-css { mix-blend-mode: normal; }
+
+  .k-light-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: var(--light-1);
+    -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+    mask-composite: exclude;
+  }
+  .k-light-ring.is-glow { filter: blur(6px); opacity: .7; padding: 3px; }
+  .k-light-css[data-kind="alive"] .k-light-ring:not(.is-glow) { opacity: .55; }
+  .k-light-css[data-kind="alive"]:not([data-reduced]) .k-light-ring.is-glow { animation: k-light-breathe 2.6s ease-in-out infinite; }
+  .k-light-sweep {
+    background: conic-gradient(
+      from var(--a),
+      transparent 0deg 250deg,
+      color-mix(in oklch, var(--light-1) 0%, transparent) 270deg,
+      var(--light-1) 320deg,
+      var(--light-hot) 345deg,
+      transparent 360deg
+    );
+  }
+
+  .k-light-wash { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+  .k-light-wash-band {
+    position: absolute;
+    top: -40%;
+    bottom: -40%;
+    left: 0;
+    width: 60%;
+    filter: blur(22px);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklch, var(--light-2, var(--light-1)) 40%, transparent) 25%,
+      color-mix(in oklch, var(--light-hot) 55%, transparent) 50%,
+      color-mix(in oklch, var(--light-1) 45%, transparent) 72%,
+      transparent
+    );
+  }
+
+  .k-light-edge {
+    position: absolute;
+    left: -15%;
+    right: -15%;
+    top: -48px;
+    height: 80px;
+    filter: blur(24px);
+    opacity: .6;
+    background: linear-gradient(90deg, var(--light-1), var(--light-2, var(--light-1)), var(--light-3, var(--light-1)), var(--light-1));
+    background-size: 200% 100%;
+  }
+  .k-light-css[data-edge="bottom"] .k-light-edge { top: auto; bottom: -48px; }
+  .k-light-css[data-edge="start"] .k-light-edge {
+    inset: -15% auto -15% -48px;
+    width: 80px;
+    height: auto;
+    background-image: linear-gradient(180deg, var(--light-1), var(--light-2, var(--light-1)), var(--light-3, var(--light-1)), var(--light-1));
+    background-size: 100% 200%;
+  }
+  .k-light-css:not([data-reduced]) .k-light-edge { animation: k-light-drift 7s linear infinite; }
+
+  .k-light-beam { position: absolute; overflow: visible; }
+  .k-light-beam-base,
+  .k-light-beam-pulse { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .k-light-beam-base { stroke: color-mix(in oklch, var(--light-1) 55%, transparent); stroke-width: 1.5px; }
+  .k-light-beam-pulse {
+    stroke: var(--light-1);
+    stroke-width: 2px;
+    stroke-dasharray: 14 86;
+    filter: drop-shadow(0 0 4px var(--light-1));
+    animation: k-light-pulse 2.4s linear infinite;
+  }
+
+  @keyframes k-light-breathe { 50% { opacity: .45; } }
+  @keyframes k-light-drift { to { background-position: 200% 200%; } }
+  @keyframes k-light-pulse { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+}

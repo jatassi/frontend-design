@@ -1,0 +1,22 @@
+@layer kit {
+  .rq-cell { display: grid; gap: 1px; min-width: 0; }
+  .rq-cell[data-kind="approved"] { gap: 6px; }
+  .rq-line { overflow: hidden; height: 18px; color: var(--muted); font-size: var(--fs-label); line-height: 18px; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+  .rq-strong { color: var(--text); font-weight: var(--fw-strong); }
+  .rq-note { overflow: hidden; color: var(--faint); font-size: var(--fs-small); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+  .rq-side { justify-items: end; }
+  .rq-decide { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+
+  .rq-pop { width: min(300px, var(--available-width, 300px)); }
+  .rq-form { display: grid; gap: 12px; }
+  .rq-form-actions { display: flex; justify-content: flex-end; gap: 6px; }
+
+  @media (max-width: 720px) {
+    .rq .jr-facts { display: block; }
+    .rq .jr-top { grid-template-columns: 32px minmax(0, 1fr); grid-template-areas: "art main" "art journey" "art side"; }
+    .rq .jr-top .jr-side { display: flex; justify-content: flex-start; min-height: 30px; margin-top: 8px; }
+    .rq-side { justify-items: start; }
+    .rq-decide { flex-direction: row-reverse; gap: 8px; }
+    .rq-decide .k-btn::after { content: ""; position: absolute; inset: -7px -2px; }
+  }
+}

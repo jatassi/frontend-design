@@ -1,0 +1,3 @@
+import { registerAllArtwork } from ".";
+
+registerAllArtwork();

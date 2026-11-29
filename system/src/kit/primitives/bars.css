@@ -1,0 +1,33 @@
+@layer kit {
+  .k-bar { display: grid; gap: 7px; min-width: 0; --fill: var(--text); --glide: var(--t-state); }
+  .k-bar[data-tone="warn"] { --fill: var(--run); }
+  .k-bar[data-tone="bad"] { --fill: var(--bad); }
+  .k-bar-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; font-size: var(--fs-small); color: var(--muted); }
+  .k-bar-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .k-bar-reading { flex: none; color: var(--text); font-weight: var(--fw-strong); white-space: nowrap; }
+  .k-bar-reading :where(span) { color: var(--faint); font-weight: var(--fw-body); }
+  .k-bar-track { position: relative; height: 6px; overflow: hidden; border-radius: var(--r-pill); background: var(--hover); }
+  .k-bar-fill {
+    height: 100%;
+    border-radius: var(--r-pill);
+    background: var(--fill);
+    opacity: .85;
+    transition: width var(--glide) linear, background-color var(--t-state) var(--ease-fade);
+  }
+  .k-bar[data-tone="warn"] .k-bar-fill,
+  .k-bar[data-tone="bad"] .k-bar-fill { opacity: 1; }
+  .k-bar-fill[data-indeterminate] {
+    width: 32%;
+    animation: k-bar-sweep 1.4s ease-in-out infinite;
+  }
+  @keyframes k-bar-sweep {
+    from { translate: -100% 0; }
+    to { translate: 312.5% 0; }
+  }
+  :root[data-motion="reduce"] .k-bar-fill[data-indeterminate] {
+    width: 100%;
+    translate: none;
+    animation: k-breathe-bar 1.6s ease-in-out infinite !important;
+  }
+  @keyframes k-breathe-bar { 50% { opacity: .35; } }
+}

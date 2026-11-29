@@ -2,6 +2,7 @@ import "./kit/css/index.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { phoneQuery } from "./kit";
+import "./app/art/register";
 import { App } from "./app/App";
 import { installHooks } from "./app/harness/hooks";
 import { onHarnessKey } from "./app/harness/keys";

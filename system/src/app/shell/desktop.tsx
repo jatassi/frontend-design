@@ -45,7 +45,7 @@ function Crumb({ children, href }: { children: ReactNode; href?: string }): Reac
 }
 
 function Search(): ReactNode {
-  const [ref, attrs] = useRole<HTMLDivElement>({ role: "capsule", radius: 6 });
+  const [ref, attrs] = useRole<HTMLDivElement>({ role: "capsule" });
   return (
     <div ref={ref} className="d-search" {...attrs}>
       <Icon name="search" size={13} />
@@ -56,7 +56,7 @@ function Search(): ReactNode {
 }
 
 function Account(): ReactNode {
-  const [ref, attrs] = useRole<HTMLSpanElement>({ role: "capsule", radius: 999 });
+  const [ref, attrs] = useRole<HTMLSpanElement>({ role: "capsule" });
   return (
     <span ref={ref} className="d-account" role="img" aria-label="Signed in as the admin" {...attrs}>
       <Icon name="user" size={13} />
@@ -112,9 +112,11 @@ function Sidebar({ screen, collapsed, onToggle }: { screen: ScreenId; collapsed:
 }
 
 function Panel({ screen, children }: { screen: ScreenId; children: ReactNode }): ReactNode {
-  const [ref, attrs] = useRole<HTMLElement>({ role: "panel" });
+  const [ref, attrs] = useRole<HTMLElement>({ role: "panel", stage: screen === "work" });
   const scroller = useRef<HTMLDivElement>(null);
-  useEffect(() => scroller.current?.scrollTo(0, 0), [screen]);
+  useEffect(() => {
+    scroller.current?.scrollTo(0, 0);
+  }, [screen]);
   return (
     <main ref={ref} className="d-panel" {...attrs}>
       <div ref={scroller} className="d-scroll">

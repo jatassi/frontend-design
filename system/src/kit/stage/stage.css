@@ -1,0 +1,41 @@
+@layer kit {
+  .kit-stage-css {
+    position: fixed;
+    inset: 0;
+    height: 100lvh;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--ground);
+  }
+  :root[data-stage="gl"] .kit-stage-css { display: none; }
+  :root:not([data-stage="gl"]) .kit-stage { visibility: hidden; }
+
+  .kit-css-layer {
+    position: absolute;
+    inset: -64px;
+    width: calc(100% + 128px);
+    height: calc(100% + 128px);
+    filter: blur(28px);
+  }
+
+  .kit-art-plane { overflow: hidden; pointer-events: none; }
+  .kit-art-plane-dom {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    min-width: 100%;
+    min-height: 100%;
+    aspect-ratio: 16 / 9;
+    translate: -50% -50%;
+    border-radius: 0;
+  }
+  .kit-art-plane-dom::after {
+    box-shadow: none;
+    background: oklch(0 0 0 / var(--art-dim, 0));
+  }
+  .kit-art-plane[style*="--art-fade"] {
+    -webkit-mask: linear-gradient(to top, transparent, black var(--art-fade));
+    mask: linear-gradient(to top, transparent, black var(--art-fade));
+  }
+}

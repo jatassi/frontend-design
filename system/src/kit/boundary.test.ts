@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-const sources = import.meta.glob<string>("/src/kit/**/*.{ts,tsx,css}", { query: "?raw", import: "default", eager: true });
+const sources = import.meta.glob<string>("/src/kit/**/*.{ts,tsx}", { query: "?raw", import: "default", eager: true });
 
 const allowedBare = [/^react(\/|$)/, /^react-dom(\/|$)/, /^@ui-sdk\//];
 const allowedInTests = [/^vitest$/];

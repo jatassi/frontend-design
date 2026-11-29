@@ -1,0 +1,39 @@
+@layer app {
+  .kl { display: grid; gap: 36px; }
+  .kl-block h3 { font-size: var(--fs-body); font-weight: var(--fw-title); }
+  .kl-block > p { margin: 2px 0 16px; color: var(--muted); font-size: var(--fs-label); }
+
+  .kl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .kl-tints { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; color: var(--muted); font-size: var(--fs-small); }
+  .kl-tint { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .kl-tint i { width: 8px; height: 8px; border-radius: var(--r-pill); box-shadow: inset 0 0 0 1px var(--line); }
+  .kl-tint i + i { margin-left: -4px; }
+  .kl-tint-note { color: var(--faint); }
+
+  .kl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px; align-items: start; }
+  .kl-stack { display: grid; gap: 28px; padding: 12px; }
+
+  .kl-body { display: grid; gap: 2px; padding: 14px 14px 4px; min-height: 58px; }
+  .kl-body b { font-weight: var(--fw-strong); }
+  .kl-body span { color: var(--muted); font-size: var(--fs-label); }
+  .kl-actions { display: flex; gap: 8px; padding: 10px 14px 14px; }
+  .kl-note { color: var(--muted); font-size: var(--fs-chip); }
+
+  .kl-route-host { margin: 10px 14px 0; }
+  .kl-route { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: start; }
+  .kl-stop { display: grid; gap: 7px; justify-items: start; font-family: var(--mono); font-size: var(--fs-chip); color: var(--muted); }
+  .kl-stop:nth-child(2) { justify-items: center; color: var(--faint); font-family: var(--font); }
+  .kl-stop:last-child { justify-items: end; }
+  .kl-stop i { width: 7px; height: 7px; border-radius: var(--r-pill); background: var(--content); box-shadow: inset 0 0 0 1.5px var(--muted); }
+
+  .kl-plate { position: relative; padding: 32px; border-radius: var(--r-surface); overflow: hidden; }
+  .kl-plate-art.kit-art { position: absolute; inset: 0; aspect-ratio: auto; border-radius: inherit; }
+  .kl-plate > .kl-grid { position: relative; }
+  .kl-frost { --alpha: .55; }
+  .kl-frost .k-card-inner { background: color-mix(in oklch, var(--content) 62%, transparent); }
+
+  @media (max-width: 720px) {
+    .kl-plate { padding: 24px 16px; }
+    .kl-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+}

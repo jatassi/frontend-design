@@ -1,0 +1,88 @@
+@layer kit {
+  .wk-strip { display: flex; align-items: center; width: 100%; min-width: 0; gap: 6px; }
+  .wk-strip-group { display: flex; align-items: center; flex-basis: 0; min-width: 0; gap: 2px; }
+  .wk-strip[data-size="sm"] { gap: 3px; height: 4px; }
+  .wk-strip[data-size="sm"] .wk-strip-group { gap: 1.5px; height: 100%; }
+
+  .wk-hit { display: flex; align-items: center; flex-basis: 0; min-width: 2px; height: 22px; cursor: default; }
+  .wk-strip[data-size="sm"] .wk-hit { height: 100%; min-width: 1px; }
+
+  :is(.wk-cell, .wk-dot)[data-status] {
+    --cell: color-mix(in oklch, var(--text) 78%, transparent);
+    --cell-ring: transparent;
+    --cell-track: transparent;
+  }
+  :is(.wk-cell, .wk-dot)[data-status="failed"] { --cell: var(--bad); }
+  :is(.wk-cell, .wk-dot)[data-status="downloading"] { --cell: var(--run); --cell-track: color-mix(in oklch, var(--run) 26%, transparent); }
+  :is(.wk-cell, .wk-dot)[data-status="converting"] { --cell: var(--info); --cell-track: color-mix(in oklch, var(--info) 26%, transparent); }
+  :is(.wk-cell, .wk-dot)[data-status="missing"] { --cell: transparent; --cell-ring: color-mix(in oklch, var(--text) 34%, transparent); }
+  :is(.wk-cell, .wk-dot)[data-status="unreleased"] { --cell: transparent; --cell-ring: color-mix(in oklch, var(--text) 14%, transparent); }
+
+  .wk-cell {
+    position: relative;
+    flex: 1;
+    height: 8px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: var(--cell);
+    box-shadow: inset 0 0 0 1px var(--cell-ring);
+    transition: background-color var(--t-state) var(--ease) var(--d, 0ms), box-shadow var(--t-state) var(--ease) var(--d, 0ms);
+  }
+  .wk-strip[data-size="sm"] .wk-cell { height: 100%; border-radius: 1px; }
+  .wk-cell:is([data-status="downloading"], [data-status="converting"]) { background: var(--cell-track); }
+  .wk-cell[data-status="unreleased"] {
+    background-image: radial-gradient(circle, color-mix(in oklch, var(--text) 30%, transparent) .9px, transparent 1.4px);
+    background-size: 4px 100%;
+    background-position: 1px center;
+    background-repeat: repeat-x;
+    box-shadow: none;
+  }
+  .wk-strip[data-size="sm"] .wk-cell[data-status="unreleased"] { background-size: 3px 100%; background-image: radial-gradient(circle, color-mix(in oklch, var(--text) 30%, transparent) .6px, transparent 1px); }
+  .wk-cell[data-off] { opacity: .35; }
+
+  .wk-cell-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--cell);
+    transform: scaleX(var(--p, 0));
+    transform-origin: left center;
+    transition: transform var(--glide, 250ms) linear;
+  }
+  .wk-cell-dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    margin: -2px 0 0 -2px;
+    border-radius: var(--r-pill);
+    background: var(--info);
+    box-shadow: 0 0 0 1.5px var(--panel);
+  }
+  .wk-strip[data-size="sm"] .wk-cell-dot { width: 2px; height: 2px; margin: -1px 0 0 -1px; box-shadow: none; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .wk-strip[data-size="lg"] .wk-hit:hover .wk-cell { transform: scaleY(1.5); }
+  }
+  .wk-strip[data-size="lg"] .wk-hit[data-popup-open] .wk-cell { transform: scaleY(1.5); }
+
+  .wk-tip { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .wk-tip b { font-weight: var(--fw-strong); }
+  .wk-tip > span:last-child { color: var(--muted); }
+  .wk-tip-dot, .wk-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--r-pill);
+    background: var(--cell);
+    box-shadow: inset 0 0 0 1px var(--cell-ring);
+  }
+  .wk-tip-dot[data-status] { --cell: color-mix(in oklch, var(--text) 78%, transparent); --cell-ring: transparent; }
+  .wk-tip-dot[data-status="failed"] { --cell: var(--bad); }
+  .wk-tip-dot[data-status="downloading"] { --cell: var(--run); }
+  .wk-tip-dot[data-status="converting"] { --cell: var(--info); }
+  .wk-tip-dot[data-status="upgradable"] { --cell: var(--info); }
+  .wk-tip-dot:is([data-status="missing"], [data-status="unreleased"]) { --cell: transparent; --cell-ring: color-mix(in oklch, var(--text) 40%, transparent); }
+  .wk-dot[data-status="upgradable"] { --cell: var(--info); }
+  .wk-dot[data-status="unreleased"] { --cell-ring: color-mix(in oklch, var(--text) 26%, transparent); }
+}

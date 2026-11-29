@@ -48,6 +48,7 @@ export interface SurfaceSpec {
   motion?: "static" | "scrolls";
   stage?: boolean;
   art?: ArtworkId;
+  fade?: number;
 }
 
 export type Material = "none" | "solid" | "frost" | "frost-lens" | "canvas";

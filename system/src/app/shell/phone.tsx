@@ -19,7 +19,7 @@ function useScrolledPast(px: number): boolean {
 }
 
 function Back({ to }: { to: ScreenId }): ReactNode {
-  const [ref, attrs] = useRole<HTMLAnchorElement>({ role: "capsule", radius: 999 });
+  const [ref, attrs] = useRole<HTMLAnchorElement>({ role: "capsule" });
   return (
     <a ref={ref} href={hrefFor({ screen: to })} className="m-back" data-press="" {...attrs}>
       <Icon name="chevron-left" size={18} />
@@ -54,7 +54,7 @@ function Tab({ id, active }: { id: ScreenId; active: boolean }): ReactNode {
 
 function TabBar({ current, hidden }: { current: ScreenId; hidden: boolean }): ReactNode {
   const [ref, attrs] = useRole<HTMLElement>({ role: "m-tabbar" });
-  const [pillRef, pillAttrs] = useRole<HTMLSpanElement>({ role: "capsule", radius: 999 });
+  const [pillRef, pillAttrs] = useRole<HTMLSpanElement>({ role: "capsule" });
   const index = Math.max(0, navScreens.indexOf(current));
   return (
     <>
@@ -75,7 +75,9 @@ export function PhoneShell({ screen, children }: { screen: ScreenId; children: R
   const compact = useScrolledPast(compactAfter);
   const meta = screens[screen];
   const parent = "parent" in meta ? meta.parent : undefined;
-  useEffect(() => window.scrollTo(0, 0), [screen]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screen]);
 
   return (
     <ShellTitle.Provider value={setTitle}>

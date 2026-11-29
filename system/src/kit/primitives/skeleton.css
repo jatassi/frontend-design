@@ -1,0 +1,23 @@
+@layer kit {
+  .k-skel { position: relative; min-width: 0; }
+  .k-skel-bones { transition: opacity 180ms var(--ease-fade); }
+  .k-skel[data-phase="waiting"] .k-skel-bones { opacity: 0; }
+  .k-skel-over { position: absolute; inset: 0; pointer-events: none; }
+
+  .k-bone {
+    display: inline-block;
+    justify-self: start;
+    align-self: center;
+    max-width: 100%;
+    height: .78em;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--skel);
+    color: transparent;
+    line-height: .78em;
+    white-space: nowrap;
+    vertical-align: -.04em;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}

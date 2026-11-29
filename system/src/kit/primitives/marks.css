@@ -1,0 +1,47 @@
+@layer kit {
+  :is(.k-dot, .k-mark, .k-chip) { --c: var(--faint); --t: var(--hover); }
+  :is(.k-dot, .k-mark, .k-chip)[data-status="ok"] { --c: var(--ok); --t: var(--ok-t); }
+  :is(.k-dot, .k-mark, .k-chip)[data-status="bad"] { --c: var(--bad); --t: var(--bad-t); }
+  :is(.k-dot, .k-mark, .k-chip)[data-status="run"],
+  :is(.k-dot, .k-mark, .k-chip)[data-status="warn"] { --c: var(--run); --t: var(--run-t); }
+  :is(.k-dot, .k-mark, .k-chip)[data-status="info"] { --c: var(--info); --t: var(--info-t); }
+
+  .k-dot { flex: none; display: inline-block; width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--c); }
+
+  .k-mark { flex: none; display: inline-grid; place-items: center; border-radius: var(--r-pill); background: var(--t); color: var(--c); }
+  .k-mark .kit-icon { stroke-width: 2.2; }
+  .k-mark[data-status="run"] { background: none; }
+  .k-mark[data-status="wait"] { background: none; box-shadow: inset 0 0 0 1.5px var(--line-float); scale: .8; }
+
+  :is([data-material="frost"], [data-material="frost-lens"], [data-material="canvas"]) :is(.k-dot, .k-mark:not([data-status="run"], [data-status="wait"])) {
+    box-shadow: 0 0 0 1.5px var(--tone);
+  }
+
+  .k-chip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: var(--r-pill);
+    background: var(--t);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: var(--fw-strong);
+    white-space: nowrap;
+  }
+  .k-chip[data-status] { color: var(--c); }
+  .k-chip-dot { width: 6px; height: 6px; border-radius: var(--r-pill); background: var(--c); }
+  .k-chip[data-variant="count"] { height: auto; padding: 2px 8px; background: var(--hover); color: var(--muted); font-size: var(--fs-chip); font-weight: var(--fw-body); }
+
+  .k-kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--hover);
+    color: var(--faint);
+    font: var(--fw-strong) var(--fs-chip) / 1.45 var(--font);
+    white-space: nowrap;
+  }
+}

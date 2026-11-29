@@ -1,0 +1,38 @@
+@layer app {
+  .kp-pad { padding: 14px 16px; }
+  .kp-stack { display: grid; gap: 12px; justify-items: start; }
+  .kp-stack-lg { display: grid; gap: var(--gap); }
+  .kp-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+  .kp-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+
+  .kp-spec { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center; min-height: 44px; }
+  .kp-spec + .kp-spec { margin-top: 6px; }
+  .kp-spec-label { color: var(--faint); font-size: var(--fs-small); }
+  .kp-spec-body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+
+  .kp-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+  .kp-readings { justify-items: stretch; }
+  .kp-tab-body { padding: 14px 2px 2px; color: var(--muted); font-size: var(--fs-label); }
+  .kp-toolbar { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--r-pill); background: var(--btn2); }
+
+  .kp-context { display: grid; place-items: center; min-height: 72px; flex: 1; padding: 12px 16px; border-radius: var(--r-card); background: var(--hover); color: var(--muted); font-size: var(--fs-label); text-align: center; }
+  .kp-spec-body > .k-select { width: 200px; }
+
+  .kp-row-main { display: grid; flex: 1; min-width: 0; }
+  .kp-row-main b { font-weight: var(--fw-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kp-sub { color: var(--muted); font-size: var(--fs-small); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kp-faint { color: var(--faint); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+  .kp-keys { display: inline-flex; gap: 3px; }
+  .kp-collapse-body { padding: 0 16px 14px; color: var(--muted); font-size: var(--fs-label); }
+  .kp-sheet-foot { display: flex; justify-content: flex-end; padding: 16px 0 4px; }
+
+  .mo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .mo-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+  .mo-list { position: relative; display: grid; min-height: 52px; }
+  .mo-big { font-size: var(--fs-title); font-weight: var(--fw-title); letter-spacing: var(--track-title); }
+
+  :root[data-device="phone"] {
+    .kp-grid2, .kp-grid3, .kp-fields, .mo-lists { grid-template-columns: minmax(0, 1fr); }
+    .kp-spec { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 6px 0; }
+  }
+}

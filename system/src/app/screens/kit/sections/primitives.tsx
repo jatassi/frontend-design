@@ -1,3 +1,742 @@
+import { useState, type ReactNode } from "react";
+import { Icon } from "../../../../kit/icons";
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+  Avatar,
+  Bone,
+  Button,
+  Checkbox,
+  Chip,
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+  createTooltipController,
+  Dialog,
+  DialogActions,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+  EmptyState,
+  Field,
+  IconButton,
+  Input,
+  Kbd,
+  LiveNumber,
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuContextTrigger,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+  Meter,
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+  Progress,
+  Radio,
+  RadioGroup,
+  ScrollArea,
+  Segmented,
+  Select,
+  SharedTooltip,
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTrigger,
+  Skeleton,
+  StandaloneCard,
+  Stats,
+  StatusMark,
+  StepTrail,
+  Switch,
+  Tab,
+  Tabs,
+  TabsList,
+  TabsPanel,
+  Textarea,
+  toast,
+  Tooltip,
+  TooltipTrigger,
+  Tray,
+  TrayRow,
+  type ButtonVariant,
+  type Status,
+  type Step,
+  type ToastSpec,
+} from "../../../../kit/primitives";
 import type { KitSection } from "../section";
+import "./primitives.css";
 
-export const section: KitSection | null = null;
+const variants: readonly ButtonVariant[] = ["ink", "secondary", "ghost", "danger", "danger-solid"];
+const variantLabel: Record<ButtonVariant, string> = {
+  ink: "Grab",
+  secondary: "Search",
+  ghost: "Details",
+  danger: "Blocklist",
+  "danger-solid": "Delete files",
+};
+
+const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
+
+function Block({ title, note, children }: { title: string; note: string; children: ReactNode }): ReactNode {
+  return (
+    <div className="fd-block">
+      <h3>{title}</h3>
+      <p>{note}</p>
+      {children}
+    </div>
+  );
+}
+
+function Spec({ label, children }: { label: string; children: ReactNode }): ReactNode {
+  return (
+    <div className="kp-spec">
+      <span className="kp-spec-label">{label}</span>
+      <div className="kp-spec-body">{children}</div>
+    </div>
+  );
+}
+
+function Buttons(): ReactNode {
+  const [grabbed, setGrabbed] = useState(false);
+  return (
+    <Tray title="Buttons" count="5 variants">
+      <div className="kp-pad">
+        <Spec label="Medium">
+          {variants.map((v) => (
+            <Button key={v} variant={v}>
+              {variantLabel[v]}
+            </Button>
+          ))}
+        </Spec>
+        <Spec label="Small">
+          {variants.map((v) => (
+            <Button key={v} variant={v} size="sm">
+              {variantLabel[v]}
+            </Button>
+          ))}
+        </Spec>
+        <Spec label="Icon">
+          <Button variant="ink" icon="download">
+            Grab 2
+          </Button>
+          <Button icon="search">Search</Button>
+          <Button variant="ghost" icon="retry">
+            Retry
+          </Button>
+          <Button variant="danger" icon="trash" size="sm">
+            Remove
+          </Button>
+        </Spec>
+        <Spec label="Disabled">
+          <Button variant="ink" disabled>
+            Grab
+          </Button>
+          <Button disabled>Search</Button>
+          <Button variant="danger-solid" disabled>
+            Delete files
+          </Button>
+        </Spec>
+        <Spec label="Pending">
+          <Button
+            variant={grabbed ? "secondary" : "ink"}
+            icon={grabbed ? "check" : undefined}
+            pendingLabel="Grabbing"
+            onClick={async () => {
+              if (grabbed) {
+                setGrabbed(false);
+                return;
+              }
+              await wait(1400);
+              setGrabbed(true);
+            }}
+          >
+            {grabbed ? "Grabbed" : "Grab"}
+          </Button>
+        </Spec>
+        <Spec label="Round">
+          <IconButton icon="more" label="More" />
+          <IconButton icon="filter" label="Filter" />
+          <IconButton icon="sort" label="Sort" />
+          <IconButton icon="close" label="Close" size="sm" />
+          <IconButton icon="trash" label="Delete" disabled />
+        </Spec>
+      </div>
+    </Tray>
+  );
+}
+
+function Fields(): ReactNode {
+  const [path, setPath] = useState("/media/movie");
+  const invalid = !path.startsWith("/");
+  return (
+    <Tray title="Fields" count="Rounded wells">
+      <div className="kp-pad kp-fields">
+        <Field label="Search" help="Titles, Releases and Indexers.">
+          <Input icon="search" placeholder="Search the Library" end={<Kbd>/</Kbd>} />
+        </Field>
+        <Field label="Root folder" error={invalid ? "Paths start with a slash." : undefined}>
+          <Input value={path} onChange={(e) => setPath(e.currentTarget.value)} />
+        </Field>
+        <Field label="API key" disabled>
+          <Input value="4f1c··········a90e" readOnly />
+        </Field>
+        <Field label="Notes">
+          <Textarea placeholder="Why this Release was blocklisted" rows={3} />
+        </Field>
+      </div>
+    </Tray>
+  );
+}
+
+function Choices(): ReactNode {
+  return (
+    <div className="kp-grid3">
+      <Tray title="Checkbox">
+        <div className="kp-pad kp-stack">
+          <Checkbox defaultChecked>Monitor new episodes</Checkbox>
+          <Checkbox>Search on add</Checkbox>
+          <Checkbox defaultChecked="indeterminate">Seasons 1 to 4</Checkbox>
+          <Checkbox disabled>Specials</Checkbox>
+        </div>
+      </Tray>
+      <Tray title="Radio">
+        <div className="kp-pad">
+          <RadioGroup defaultValue="upgrade" aria-label="When a better Release appears" className="kp-stack">
+            <Radio value="upgrade">Upgrade until cutoff</Radio>
+            <Radio value="keep">Keep the first import</Radio>
+            <Radio value="never" disabled>
+              Never replace
+            </Radio>
+          </RadioGroup>
+        </div>
+      </Tray>
+      <Tray title="Switch">
+        <div className="kp-pad kp-stack">
+          <Switch defaultChecked>Automatic search</Switch>
+          <Switch>Prefer usenet</Switch>
+          <Switch disabled>Seed after import</Switch>
+        </div>
+      </Tray>
+    </div>
+  );
+}
+
+function Navigation(): ReactNode {
+  const [view, setView] = useState<"all" | "missing" | "wanted">("all");
+  return (
+    <Tray title="Segmented and tabs" count={view === "all" ? "1,284 Works" : view === "missing" ? "37 missing" : "12 wanted"}>
+      <div className="kp-pad kp-stack">
+        <Spec label="Segmented">
+          <Segmented
+            options={[
+              { value: "all", label: "All" },
+              { value: "missing", label: "Missing" },
+              { value: "wanted", label: "Wanted" },
+            ]}
+            value={view}
+            onValueChange={setView}
+            aria-label="Filter Works"
+          />
+          <Segmented
+            size="sm"
+            defaultValue="grid"
+            options={[
+              { value: "grid", label: <Icon name="library" size={14} label="Grid" /> },
+              { value: "list", label: <Icon name="sidebar" size={14} label="List" /> },
+            ]}
+            aria-label="Layout"
+          />
+        </Spec>
+        <Tabs defaultValue="overview">
+          <TabsList aria-label="Work">
+            <Tab value="overview">Overview</Tab>
+            <Tab value="releases">Releases</Tab>
+            <Tab value="history">History</Tab>
+            <Tab value="files" disabled>
+              Files
+            </Tab>
+          </TabsList>
+          <TabsPanel value="overview" className="kp-tab-body">
+            Low Tide Country · 2023 · 1h 52m
+          </TabsPanel>
+          <TabsPanel value="releases" className="kp-tab-body">
+            Found 2 Releases on 3 Indexers.
+          </TabsPanel>
+          <TabsPanel value="history" className="kp-tab-body">
+            Grabbed 1 release · 2 days ago
+          </TabsPanel>
+        </Tabs>
+      </div>
+    </Tray>
+  );
+}
+
+const qualities = [
+  { value: "any", label: "Any" },
+  { value: "hd", label: "HD 1080p" },
+  { value: "uhd", label: "Ultra HD" },
+  { value: "remux", label: "Remux", disabled: true },
+] as const;
+
+function Popups(): ReactNode {
+  const [monitored, setMonitored] = useState(true);
+  return (
+    <Tray title="Menus, popovers and select" count="Grow from the trigger">
+      <div className="kp-pad">
+        <Spec label="Menu">
+          <Menu>
+            <MenuTrigger render={<Button icon="more">Actions</Button>} />
+            <MenuContent>
+              <MenuItem value="search" icon="search" shortcut="mod+s">
+                Search
+              </MenuItem>
+              <MenuItem value="refresh" icon="retry" shortcut="mod+r">
+                Refresh
+              </MenuItem>
+              <MenuCheckboxItem value="monitored" checked={monitored} onCheckedChange={setMonitored}>
+                Monitored
+              </MenuCheckboxItem>
+              <MenuSeparator />
+              <MenuGroup>
+                <MenuGroupLabel>Files</MenuGroupLabel>
+                <MenuItem value="rename" icon="swap">
+                  Rename
+                </MenuItem>
+                <MenuItem value="copy" icon="copy" disabled>
+                  Copy path
+                </MenuItem>
+              </MenuGroup>
+              <MenuSeparator />
+              <MenuItem value="delete" icon="trash" destructive>
+                Delete
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+          <Menu>
+            <MenuTrigger render={<IconButton icon="sliders" label="View options" />} />
+            <MenuContent>
+              <MenuItem value="poster">Posters</MenuItem>
+              <MenuItem value="table">Table</MenuItem>
+              <MenuItem value="overview">Overview</MenuItem>
+            </MenuContent>
+          </Menu>
+        </Spec>
+        <Spec label="Popover">
+          <Popover>
+            <PopoverTrigger render={<Button variant="ghost" icon="info">Why skipped</Button>} />
+            <PopoverContent>
+              <PopoverTitle>Skipped 4 Releases</PopoverTitle>
+              <PopoverDescription>Below the cutoff for HD 1080p, or from an Indexer that failed twice today.</PopoverDescription>
+            </PopoverContent>
+          </Popover>
+        </Spec>
+        <Spec label="Select">
+          <Select options={qualities} defaultValue="hd" aria-label="Quality profile" />
+          <Select options={qualities} placeholder="Quality" aria-label="Quality, empty" />
+        </Spec>
+        <Spec label="Context">
+          <Menu>
+            <MenuContextTrigger tabIndex={0} className="kp-context">
+              Right-click or long-press The Long Orbit
+            </MenuContextTrigger>
+            <MenuContent>
+              <MenuItem value="open">Open</MenuItem>
+              <MenuItem value="search">Search</MenuItem>
+              <MenuSeparator />
+              <MenuItem value="unmonitor" destructive>
+                Stop monitoring
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+        </Spec>
+      </div>
+    </Tray>
+  );
+}
+
+const tips = createTooltipController<string>();
+const toolbar = [
+  { icon: "play", label: "Resume" },
+  { icon: "pause", label: "Pause" },
+  { icon: "retry", label: "Retry" },
+  { icon: "trash", label: "Remove" },
+] as const;
+
+function Tooltips(): ReactNode {
+  return (
+    <Tray title="Tooltips" count="450ms, then instant">
+      <div className="kp-pad">
+        <Spec label="Own">
+          <Tooltip content="Search all Indexers">
+            <IconButton icon="search" label="Search" />
+          </Tooltip>
+          <Tooltip content="Open on TMDB" side="bottom">
+            <IconButton icon="external" label="Open on TMDB" />
+          </Tooltip>
+        </Spec>
+        <Spec label="Shared">
+          <div className="kp-toolbar" role="toolbar" aria-label="Grab">
+            {toolbar.map((t) => (
+              <TooltipTrigger key={t.icon} controller={tips} payload={t.label} render={<IconButton icon={t.icon} label={t.label} size="sm" />} />
+            ))}
+          </div>
+          <SharedTooltip controller={tips}>{(label) => label}</SharedTooltip>
+        </Spec>
+      </div>
+    </Tray>
+  );
+}
+
+function Overlays(): ReactNode {
+  return (
+    <Tray title="Dialogs and sheets" count="Scrim, no box">
+      <div className="kp-pad">
+        <Spec label="Open">
+          <Dialog>
+            <DialogTrigger render={<Button>Edit Work</Button>} />
+            <DialogContent>
+              <DialogTitle>Edit Low Tide Country</DialogTitle>
+              <DialogDescription>Changes apply to the next search.</DialogDescription>
+              <DialogBody>
+                <Field label="Quality profile">
+                  <Select options={qualities} defaultValue="hd" />
+                </Field>
+                <Switch defaultChecked>Monitored</Switch>
+              </DialogBody>
+              <DialogActions>
+                <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+                <DialogClose render={<Button variant="ink">Save</Button>} />
+              </DialogActions>
+            </DialogContent>
+          </Dialog>
+          <AlertDialog>
+            <AlertDialogTrigger render={<Button variant="danger">Blocklist Release</Button>} />
+            <AlertDialogContent>
+              <AlertDialogTitle>Blocklist this Release?</AlertDialogTitle>
+              <AlertDialogDescription>The.Long.Orbit.2024.1080p won't be grabbed again. SlipStream searches for another.</AlertDialogDescription>
+              <DialogActions>
+                <AlertDialogClose render={<Button variant="ghost">Cancel</Button>} />
+                <AlertDialogClose render={<Button variant="danger-solid">Blocklist</Button>} />
+              </DialogActions>
+            </AlertDialogContent>
+          </AlertDialog>
+          <Sheet>
+            <SheetTrigger render={<Button icon="sidebar">Release details</Button>} />
+            <SheetContent
+              title="The.Copper.Coast.S02E04.1080p"
+              description="From 2 Indexers · 2.9 GB"
+              actions={<SheetClose render={<IconButton icon="close" label="Close" size="sm" />} />}
+            >
+              <StepTrail steps={sheetSteps} />
+              <div className="kp-sheet-foot">
+                <Button variant="ink" icon="download">
+                  Grab
+                </Button>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </Spec>
+      </div>
+    </Tray>
+  );
+}
+
+const sheetSteps: readonly Step[] = [
+  { id: "found", label: "Found on 2 Indexers", status: "done", meta: "12s" },
+  { id: "match", label: "Matches HD 1080p", status: "done" },
+  { id: "size", label: "Size within limits", status: "done", meta: "2.9 GB" },
+];
+
+const toastKinds: readonly ToastSpec[] = [
+  { title: "Grabbed 1 release", description: "The Long Orbit · WEBDL-1080p", status: "ok" },
+  { title: "Searching 4 Indexers", description: "3 have responded.", status: "run", duration: 6000 },
+  { title: "Import failed", description: "Low Tide Country · disk full", status: "bad", action: { label: "Retry", onAction: () => undefined } },
+  { title: "Upgrade available", description: "The Copper Coast · Ultra HD", status: "info" },
+];
+
+function ToastsDemo(): ReactNode {
+  return (
+    <Tray title="Toasts" count="Pile of three">
+      <div className="kp-pad">
+        <Spec label="Fire">
+          {toastKinds.map((t) => (
+            <Button key={t.title} size="sm" onClick={() => toast(t)}>
+              {t.status === "ok" ? "Success" : t.status === "run" ? "Running" : t.status === "bad" ? "Failure" : "Info"}
+            </Button>
+          ))}
+          <Button size="sm" variant="ink" onClick={() => toastKinds.forEach((t, i) => setTimeout(() => toast(t), i * 120))}>
+            Fire four
+          </Button>
+        </Spec>
+      </div>
+    </Tray>
+  );
+}
+
+function Readings(): ReactNode {
+  const [value, setValue] = useState(41);
+  return (
+    <Tray
+      title="Progress and meters"
+      actions={
+        <Button size="sm" variant="ghost" onClick={() => setValue((v) => (v >= 100 ? 8 : Math.min(100, v + 23)))}>
+          Advance
+        </Button>
+      }
+    >
+      <div className="kp-pad kp-stack kp-readings">
+        <Progress value={value} label="Downloading" reading={`${value}% · 8.4 MB/s`} />
+        <Progress value={null} label="Waiting for seedbox" />
+        <Progress value={72} label="Stalled" reading="72% · no peers" tone="warn" />
+        <Progress value={18} label="Failed at Import" reading="18%" tone="bad" />
+        <Meter value={1.42} max={2} label="Disk" reading="1.42 TB of 2 TB" />
+        <Meter value={1.86} max={2} label="Disk, near full" reading="1.86 TB of 2 TB" />
+      </div>
+    </Tray>
+  );
+}
+
+const marks: readonly { status: Status; word: string }[] = [
+  { status: "ok", word: "Imported" },
+  { status: "bad", word: "Failed at Import" },
+  { status: "run", word: "Downloading" },
+  { status: "warn", word: "Waiting for seedbox" },
+  { status: "info", word: "Upgrade available" },
+  { status: "wait", word: "Queued" },
+];
+
+function Marks(): ReactNode {
+  return (
+    <Tray title="Marks, chips and keys" count={`${marks.length} states`}>
+      {marks.map((m) => (
+        <TrayRow key={m.status}>
+          <StatusMark status={m.status} label={m.word} />
+          <span className="kp-row-main">{m.word}</span>
+          <StatusMark status={m.status} shape="dot" />
+          <Chip status={m.status === "wait" ? undefined : m.status} dot={m.status === "warn" || m.status === "wait"}>
+            {m.word}
+          </Chip>
+        </TrayRow>
+      ))}
+      <TrayRow>
+        <Avatar name="Maya Chen" />
+        <Avatar name="Omar al Haddad" size={30} />
+        <Avatar name="lena" size={36} />
+        <span className="kp-row-main">Requests from 3 people</span>
+        <Chip variant="count">12</Chip>
+        <span className="kp-keys">
+          <Kbd>⌘</Kbd>
+          <Kbd>K</Kbd>
+        </span>
+      </TrayRow>
+    </Tray>
+  );
+}
+
+const grabs = [
+  { title: "The Long Orbit", meta: "WEBDL-1080p · 2.1 GB", status: "ok" as const, word: "Imported" },
+  { title: "Low Tide Country", meta: "Bluray-2160p · 41%", status: "run" as const, word: "Downloading" },
+  { title: "The Copper Coast S02E04", meta: "HDTV-720p · disk full", status: "bad" as const, word: "Failed" },
+];
+
+function Containers(): ReactNode {
+  const [count, setCount] = useState(1284);
+  return (
+    <div className="kp-stack-lg">
+      <Tray
+        title="Recent grabs"
+        count={grabs.length}
+        actions={<IconButton icon="more" label="More" size="sm" />}
+        footer={
+          <Button size="sm" variant="ghost" icon="arrow-right">
+            All activity
+          </Button>
+        }
+      >
+        {grabs.map((g) => (
+          <TrayRow key={g.title}>
+            <StatusMark status={g.status} label={g.word} />
+            <span className="kp-row-main">
+              <b>{g.title}</b>
+              <span className="kp-sub">{g.meta}</span>
+            </span>
+            <Chip status={g.status}>{g.word}</Chip>
+          </TrayRow>
+        ))}
+      </Tray>
+      <Stats
+        items={[
+          { label: "Works", value: <LiveNumber value={count} />, fact: "3 imported today" },
+          { label: "Missing", value: 37, fact: "12 wanted" },
+          { label: "Indexers", value: 4, fact: "1 failing" },
+          { label: "Free space", value: "1.4 TB" },
+        ]}
+      />
+      <div className="kp-grid2">
+        <StandaloneCard title="Nodes" count={2}>
+          <TrayRow>
+            <StatusMark status="ok" shape="dot" />
+            <span className="kp-row-main">Seedbox · Amsterdam</span>
+          </TrayRow>
+          <TrayRow>
+            <StatusMark status="warn" shape="dot" />
+            <span className="kp-row-main">Home server · sleeping</span>
+          </TrayRow>
+        </StandaloneCard>
+        <Tray title="Requests">
+          <EmptyState icon="user" title="No requests" action={<Button size="sm">Invite someone</Button>}>
+            Requests from people you invite show up here.
+          </EmptyState>
+        </Tray>
+      </div>
+      <Spec label="Live number">
+        <Button size="sm" onClick={() => setCount((c) => c + 1)}>
+          Import one
+        </Button>
+      </Spec>
+    </div>
+  );
+}
+
+const indexers = ["Northwind", "Harbour", "Lantern", "Quarry", "Meridian", "Saltmarsh", "Cinder", "Ferryman", "Orchard", "Tollgate", "Wicket", "Bramble"];
+
+function Disclosure(): ReactNode {
+  return (
+    <div className="kp-grid2">
+      <Tray title="Scroll area" count={`${indexers.length} Indexers`}>
+        <ScrollArea maxHeight={208} aria-label="Indexers">
+          {indexers.map((name, i) => (
+            <TrayRow key={name}>
+              <StatusMark status={i === 3 ? "bad" : "ok"} shape="dot" />
+              <span className="kp-row-main">{name}</span>
+              <span className="kp-faint">{120 + i * 37}ms</span>
+            </TrayRow>
+          ))}
+        </ScrollArea>
+      </Tray>
+      <Tray title="Collapsible">
+        <Collapsible defaultOpen>
+          <CollapsibleTrigger>Why this Release</CollapsibleTrigger>
+          <CollapsiblePanel>
+            <p className="kp-collapse-body">Best score among 2 matches. Seeded by 140 peers, within the size limit for HD 1080p.</p>
+          </CollapsiblePanel>
+        </Collapsible>
+        <Collapsible>
+          <CollapsibleTrigger>Skipped Releases</CollapsibleTrigger>
+          <CollapsiblePanel>
+            <p className="kp-collapse-body">4 below the cutoff, 1 from a failing Indexer.</p>
+          </CollapsiblePanel>
+        </Collapsible>
+      </Tray>
+    </div>
+  );
+}
+
+const trail: readonly Step[] = [
+  { id: "search", label: "Searched 4 Indexers", status: "done", meta: "8s" },
+  { id: "grab", label: "Grabbed 1 release", status: "done", meta: "WEBDL-1080p" },
+  { id: "dl", label: "Transferring from seedbox", status: "running", meta: "41%" },
+  { id: "import", label: "Import", status: "waiting" },
+];
+
+const failedTrail: readonly Step[] = [
+  { id: "search", label: "Searched 4 Indexers", status: "done" },
+  { id: "import", label: "Import", status: "failed", detail: "Disk full on /media/movie. Free 2.9 GB and retry." },
+];
+
+function Loading(): ReactNode {
+  return (
+    <div className="kp-grid2">
+      <Tray title="Step trail">
+        <StepTrail steps={trail} />
+        <StepTrail steps={failedTrail} />
+      </Tray>
+      <Tray title="Skeleton" count="Cut to the text">
+        <Skeleton
+          loading
+          bones={[0, 1, 2].map((i) => (
+            <TrayRow key={i}>
+              <Bone width="18px" />
+              <span className="kp-row-main">
+                <b>
+                  <Bone text="The Copper Coast" />
+                </b>
+                <span className="kp-sub">
+                  <Bone text="WEBDL-1080p · 2.1 GB" />
+                </span>
+              </span>
+            </TrayRow>
+          ))}
+        />
+      </Tray>
+    </div>
+  );
+}
+
+function Primitives(): ReactNode {
+  return (
+    <div className="fd kp">
+      <Block title="Buttons" note="Ink is the primary. Everything you press is a pill and gives a little.">
+        <Buttons />
+      </Block>
+      <Block title="Fields" note="Rounded rectangles, recessed into the page. Focus brightens the edge.">
+        <Fields />
+      </Block>
+      <Block title="Choices" note="Ink when on. The label is part of the target.">
+        <Choices />
+      </Block>
+      <Block title="Navigation" note="The indicator slides between options and never jumps.">
+        <Navigation />
+      </Block>
+      <Block title="Popups" note="Menus, popovers and selects float. On a phone they become sheets.">
+        <Popups />
+      </Block>
+      <Block title="Tooltips" note="The first waits 450ms. Its neighbours show at once.">
+        <Tooltips />
+      </Block>
+      <Block title="Overlays" note="Dialogs settle in from the centre. The sheet is a side panel on desktop and a drawer on a phone.">
+        <Overlays />
+      </Block>
+      <Block title="Toasts" note="Three show in a pile. Hover fans them out.">
+        <ToastsDemo />
+      </Block>
+      <Block title="Readings" note="Progress glides between reports. A meter turns amber near its limit.">
+        <Readings />
+      </Block>
+      <Block title="Marks" note="Colour means status. On glass, marks keep a ring of the surface tone.">
+        <Marks />
+      </Block>
+      <Block title="Containers" note="Trays hold rows under a band. Stats sit flush, cards keep a rim.">
+        <Containers />
+      </Block>
+      <Block title="Disclosure" note="Long lists fade at the edge. Panels open to their height.">
+        <Disclosure />
+      </Block>
+      <Block title="Loading" note="Bones appear after 150ms in the shape of the text they stand for.">
+        <Loading />
+      </Block>
+    </div>
+  );
+}
+
+export const section: KitSection = {
+  id: "primitives",
+  title: "Components",
+  description: "Every primitive in every state.",
+  order: 10,
+  Component: Primitives,
+};
