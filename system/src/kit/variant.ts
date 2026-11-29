@@ -33,10 +33,12 @@ export interface ToneBounds {
   glass: number;
   stage: number;
   scrim: number;
+  art: number;
 }
 
 export interface FieldSpec {
   chroma: number;
+  gain: number;
   glows: 0 | 2 | 3;
   tone: ToneBounds;
 }
@@ -46,14 +48,19 @@ const chromaCap: Record<Theme, Record<ColourReach, number>> = {
   light: { light: 0, ground: 0.035, glass: 0.05, spill: 0.07 },
 };
 
+const fieldGain: Record<ColourReach, number> = { light: 1, ground: 0.8, glass: 1.5, spill: 2.6 };
+
 const toneBounds: Record<Theme, ToneBounds> = {
-  dark: { bound: "ceiling", ground: 0.34, glass: 0.27, stage: 0.42, scrim: 0.34 },
-  light: { bound: "floor", ground: 0.9, glass: 0.93, stage: 0.9, scrim: 0.9 },
+  dark: { bound: "ceiling", ground: 0.34, glass: 0.27, stage: 0.42, scrim: 0.34, art: 0.8 },
+  light: { bound: "floor", ground: 0.9, glass: 0.93, stage: 0.9, scrim: 0.9, art: 0.3 },
 };
+
+export const artChroma = 0.22;
 
 export function fieldSpec(colour: ColourReach, theme: Theme): FieldSpec {
   return {
     chroma: chromaCap[theme][colour],
+    gain: fieldGain[colour],
     glows: colour === "light" ? 0 : colour === "spill" ? 3 : 2,
     tone: toneBounds[theme],
   };
@@ -76,13 +83,13 @@ export interface GlassDials {
 const dials: Record<GlassReach, GlassDials> = {
   floats: { panel: null, capsule: null, specular: 0, specularBezelOnly: true },
   chrome: {
-    panel: { tint: 0.62, bezel: 14, refract: 10, lod: 3, heroLod: 1 },
+    panel: { tint: 0.56, bezel: 12, refract: 9, lod: 3, heroLod: 0 },
     capsule: null,
-    specular: 0.2,
+    specular: 0.11,
     specularBezelOnly: true,
   },
   all: {
-    panel: { tint: 0.48, bezel: 18, refract: 14, lod: 3, heroLod: 3 },
+    panel: { tint: 0.36, bezel: 18, refract: 14, lod: 3, heroLod: 3 },
     capsule: { bezel: 8, refract: 8 },
     specular: 0.5,
     specularBezelOnly: false,
@@ -106,9 +113,9 @@ const statusLight: Record<Theme, Record<LightKind, Oklch>> = {
     dangerous: { l: 0.66, c: 0.17, h: 25 },
   },
   light: {
-    precious: { l: 0.62, c: 0.14, h: 155 },
-    alive: { l: 0.62, c: 0.03, h: 250 },
-    dangerous: { l: 0.58, c: 0.19, h: 25 },
+    precious: { l: 0.66, c: 0.16, h: 155 },
+    alive: { l: 0.64, c: 0.12, h: 250 },
+    dangerous: { l: 0.6, c: 0.2, h: 25 },
   },
 };
 
@@ -119,8 +126,9 @@ const hueGap = (a: number, b: number): number => {
 };
 
 function artLight(color: Oklch, theme: Theme): Oklch {
-  if (hueGap(color.h, dangerHue) <= 25) return { l: theme === "dark" ? 0.9 : 0.62, c: 0.02, h: 70 };
-  return { l: theme === "dark" ? 0.75 : 0.62, c: Math.min(Math.max(color.c, 0.08), 0.16), h: color.h };
+  if (hueGap(color.h, dangerHue) <= 25) return theme === "dark" ? { l: 0.9, c: 0.02, h: 70 } : { l: 0.72, c: 0.1, h: 75 };
+  if (theme === "dark") return { l: 0.75, c: Math.min(Math.max(color.c, 0.08), 0.16), h: color.h };
+  return { l: 0.66, c: Math.min(Math.max(color.c, 0.12), 0.17), h: color.h };
 }
 
 export function lightTint(kind: LightKind, colour: ColourReach, palette: Palette, theme: Theme): readonly Oklch[] {

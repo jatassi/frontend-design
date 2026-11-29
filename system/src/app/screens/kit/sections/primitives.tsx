@@ -123,14 +123,14 @@ function Buttons(): ReactNode {
           ))}
         </Spec>
         <Spec label="Small">
-          {variants.map((v) => (
+          {variants.filter((v) => v !== "ink").map((v) => (
             <Button key={v} variant={v} size="sm">
               {variantLabel[v]}
             </Button>
           ))}
         </Spec>
         <Spec label="Icon">
-          <Button variant="ink" icon="download">
+          <Button icon="download">
             Grab 2
           </Button>
           <Button icon="search">Search</Button>
@@ -142,17 +142,16 @@ function Buttons(): ReactNode {
           </Button>
         </Spec>
         <Spec label="Disabled">
-          <Button variant="ink" disabled>
+          <Button disabled>
             Grab
           </Button>
-          <Button disabled>Search</Button>
+          <Button variant="ghost" disabled>Details</Button>
           <Button variant="danger-solid" disabled>
             Delete files
           </Button>
         </Spec>
         <Spec label="Pending">
           <Button
-            variant={grabbed ? "secondary" : "ink"}
             icon={grabbed ? "check" : undefined}
             pendingLabel="Grabbing"
             onClick={async () => {
@@ -478,7 +477,7 @@ function ToastsDemo(): ReactNode {
               {t.status === "ok" ? "Success" : t.status === "run" ? "Running" : t.status === "bad" ? "Failure" : "Info"}
             </Button>
           ))}
-          <Button size="sm" variant="ink" onClick={() => toastKinds.forEach((t, i) => setTimeout(() => toast(t), i * 120))}>
+          <Button size="sm" onClick={() => toastKinds.forEach((t, i) => setTimeout(() => toast(t), i * 120))}>
             Fire four
           </Button>
         </Spec>

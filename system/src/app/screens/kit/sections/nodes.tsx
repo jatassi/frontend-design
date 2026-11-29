@@ -85,6 +85,7 @@ function LiveRoute(): ReactNode {
         {route ? (
           <ExposureRoute
             route={{ ...route, id: "live" }}
+            primary
             onFix={() => {
               const t = performance.now();
               setNow(t);

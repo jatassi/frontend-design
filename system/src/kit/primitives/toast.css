@@ -55,6 +55,7 @@
   .k-toast-desc { color: var(--muted); font-size: var(--fs-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   :root[data-motion="reduce"] .k-toast { transition: opacity 240ms var(--ease-fade) !important; }
+  :root[data-motion="reduce"] .k-toast:is([data-starting-style], [data-ending-style]:not([data-swipe-direction])) { --y: calc(var(--toast-index) * -10px); opacity: 0; }
 
   @media (max-width: 720px) {
     .k-toasts {

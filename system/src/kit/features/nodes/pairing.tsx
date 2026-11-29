@@ -78,7 +78,7 @@ function Picker({ view, onChoose }: { view: Extract<PairingView, { stage: "choos
       <p className="pc-summary" aria-live="polite">
         <MorphText>{roleSummary(view.node, view.groups, chosen)}</MorphText>
       </p>
-      <Button variant="ink" className="pc-action" disabled={chosen.length === 0} onClick={() => onChoose(chosen)}>
+      <Button className="pc-action" disabled={chosen.length === 0} onClick={() => onChoose(chosen)}>
         {`Add ${view.node}`}
       </Button>
     </div>

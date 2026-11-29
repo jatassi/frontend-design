@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { artwork, peekArtwork } from "./store";
+import { outgrown, paintSize, type ArtSize } from "./paint";
+import { artwork, peekAnyArtwork, peekArtwork, titleCardArtwork } from "./store";
 import type { ArtKind, ArtworkId } from "./types";
 import "./artwork.css";
 
@@ -10,68 +11,96 @@ export interface ArtworkProps {
   className?: string;
 }
 
-type State = { id: ArtworkId | null; kind: ArtKind; status: "painting" | "missing" } | { id: ArtworkId; kind: ArtKind; status: "ready"; bitmap: ImageBitmap };
+type Status = "painting" | "ready" | "missing";
+
+interface Shown {
+  name: string;
+  bitmap: ImageBitmap;
+}
+
+const nameOf = (id: ArtworkId | null, title: string): string => id ?? `title:${title}`;
+
+function useArtSize(el: HTMLElement | null): { size: ArtSize | null; near: boolean } {
+  const [size, setSize] = useState<ArtSize | null>(null);
+  const [near, setNear] = useState(false);
+  useLayoutEffect(() => {
+    if (!el) return;
+    const take = (w: number, h: number): void => {
+      if (w < 1 || h < 1) return;
+      const want = paintSize(w, h, window.devicePixelRatio);
+      setSize((have) => (outgrown(have, want) ? want : have));
+    };
+    const box = el.getBoundingClientRect();
+    take(box.width, box.height);
+    const ro = new ResizeObserver(([entry]) => entry && take(entry.contentRect.width, entry.contentRect.height));
+    ro.observe(el);
+    const io = new IntersectionObserver(([entry]) => entry && setNear(entry.isIntersecting), { rootMargin: "320px" });
+    io.observe(el);
+    return () => {
+      ro.disconnect();
+      io.disconnect();
+    };
+  }, [el]);
+  return { size, near };
+}
 
 export function Artwork({ id, title, kind = "poster", className }: ArtworkProps): ReactNode {
-  const [state, setState] = useState<State>(() => initial(id, kind));
-  const current = state.id === id && state.kind === kind ? state : initial(id, kind);
+  const [el, setEl] = useState<HTMLDivElement | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const { size, near } = useArtSize(el);
+  const name = nameOf(id, title);
+  const titled = id === null && kind === "poster";
+  const [shown, setShown] = useState<Shown | null>(() => {
+    const bitmap = peekAnyArtwork(name, kind);
+    return bitmap ? { name, bitmap } : null;
+  });
+  const [missing, setMissing] = useState<string | null>(null);
+  const current = shown?.name === name ? shown.bitmap : null;
+  const w = size?.w ?? 0;
+  const h = size?.h ?? 0;
 
   useEffect(() => {
-    if (!id) return;
+    if (!near || w < 1 || (id === null && !titled)) return;
+    const want = { w, h };
+    const hit = id ? peekArtwork(id, kind, want) : undefined;
+    if (hit) {
+      setShown({ name, bitmap: hit });
+      return;
+    }
     let live = true;
-    artwork(id, kind).then(
-      (bitmap) => live && setState({ id, kind, status: "ready", bitmap }),
-      () => live && setState({ id, kind, status: "missing" }),
+    const job = id ? artwork(id, kind, want) : titleCardArtwork(title, want);
+    job.then(
+      (bitmap) => live && setShown({ name, bitmap }),
+      () => {
+        if (!live) return;
+        if (kind === "poster" && id) titleCardArtwork(title, want).then((bitmap) => live && setShown({ name, bitmap }), () => live && setMissing(name));
+        else setMissing(name);
+      },
     );
     return () => {
       live = false;
     };
-  }, [id, kind]);
+  }, [id, kind, title, name, titled, near, w, h]);
 
-  const bitmap = current.status === "ready" ? current.bitmap : null;
   useLayoutEffect(() => {
-    const el = canvas.current;
-    if (!el || !bitmap) return;
-    const render = (w: number, h: number): void => {
-      if (w < 1 || h < 1) return;
-      if (el.width !== w || el.height !== h) {
-        el.width = w;
-        el.height = h;
-      }
-      const ctx = el.getContext("2d");
-      if (!ctx) return;
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(bitmap, 0, 0, w, h);
-    };
-    const ro = new ResizeObserver(([entry]) => {
-      if (!entry) return;
-      const box = entry.devicePixelContentBoxSize?.[0];
-      if (box) render(box.inlineSize, box.blockSize);
-      else {
-        const dpr = window.devicePixelRatio || 1;
-        render(Math.round(entry.contentRect.width * dpr), Math.round(entry.contentRect.height * dpr));
-      }
-    });
-    try {
-      ro.observe(el, { box: "device-pixel-content-box" });
-    } catch {
-      ro.observe(el);
+    const c = canvas.current;
+    if (!c || !current || w < 1) return;
+    if (c.width !== w || c.height !== h) {
+      c.width = w;
+      c.height = h;
     }
-    return () => ro.disconnect();
-  }, [bitmap]);
+    const ctx = c.getContext("2d");
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(current, 0, 0, w, h);
+  }, [current, w, h]);
 
+  const status: Status = current ? "ready" : missing === name || (id === null && !titled) ? "missing" : "painting";
   const classes = ["kit-art", className].filter(Boolean).join(" ");
   return (
-    <div className={classes} data-kind={kind} data-state={current.status} role="img" aria-label={title}>
-      {current.status === "missing" ? (
-        kind === "poster" ? (
-          <span className="kit-art-tile" aria-hidden="true">
-            <span className="kit-art-title">{title}</span>
-          </span>
-        ) : null
-      ) : (
+    <div ref={setEl} className={classes} data-kind={kind} data-state={status} role="img" aria-label={title}>
+      {status === "missing" ? null : (
         <>
           <span className="kit-art-skeleton" aria-hidden="true">
             <span>
@@ -84,12 +113,6 @@ export function Artwork({ id, title, kind = "poster", className }: ArtworkProps)
       )}
     </div>
   );
-}
-
-function initial(id: ArtworkId | null, kind: ArtKind): State {
-  if (!id) return { id, kind, status: "missing" };
-  const bitmap = peekArtwork(id, kind);
-  return bitmap ? { id, kind, status: "ready", bitmap } : { id, kind, status: "painting" };
 }
 
 export function ArtworkSkeleton({ kind = "poster", className }: { kind?: ArtKind; className?: string }): ReactNode {

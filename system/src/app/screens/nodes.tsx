@@ -13,6 +13,7 @@ const chooseRoles = (groups: readonly string[]): void => void dispatch({ type: "
 export function Nodes(): ReactNode {
   const view = useWorld(nodesView);
   const open = view.routes.filter((r) => r.state !== "safe").length;
+  const primary = view.routes.find((r) => r.state !== "safe")?.id;
   return (
     <Page title="Nodes" status={view.status}>
       <div className="nodes">
@@ -20,7 +21,7 @@ export function Nodes(): ReactNode {
           <NodeRoster nodes={view.roster} />
           <Tray title="Remote access" count={open > 0 ? `${open} without TLS` : `${view.routes.length} routes`}>
             {view.routes.map((r) => (
-              <ExposureRoute key={r.id} route={r} onFix={() => void dispatch({ type: "fixTls", route: r.id as RouteId })} />
+              <ExposureRoute key={r.id} route={r} primary={r.id === primary} onFix={() => void dispatch({ type: "fixTls", route: r.id as RouteId })} />
             ))}
           </Tray>
         </div>

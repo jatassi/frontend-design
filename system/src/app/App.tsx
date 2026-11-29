@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { StageCanvas, Toasts } from "../kit";
 import { EdgeStrips } from "../kit/ambient";
+import { Command } from "./command";
 import { Picker } from "./harness/picker";
 import { markReadyWhenSettled } from "./harness/ready";
 import { useHarness } from "./harness/store";
@@ -22,6 +23,7 @@ export function App(): ReactNode {
       <Picker />
       <EdgeStrips />
       <Toasts />
+      <Command />
     </div>
   );
 }

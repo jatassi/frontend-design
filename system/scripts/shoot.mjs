@@ -59,6 +59,14 @@ function serve(dir) {
   return new Promise((ok) => server.listen(0, "127.0.0.1", () => ok(server)));
 }
 
+async function waitForArtwork(page) {
+  const settled = await page
+    .evaluate(() => Promise.race([window.__kit.artSettled().then(() => true), new Promise((r) => setTimeout(() => r(false), 12000))]))
+    .catch(() => false);
+  if (!settled) console.warn(`${page.url()}: artwork still painting after 12 s.`);
+  await page.waitForFunction(() => window.__kit.probe().settled !== false, null, { timeout: 8000, polling: 100 }).catch(() => {});
+}
+
 async function shoot(context, base, { screen, preset, theme, size }, opts, failures) {
   const page = await context.newPage();
   const errors = [];
@@ -78,6 +86,7 @@ async function shoot(context, base, { screen, preset, theme, size }, opts, failu
     if (t !== undefined) window.__kit.seek(t);
   }, { css: opts.css, t: opts.t ?? times[screen] });
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await waitForArtwork(page);
   await page.waitForTimeout(400);
 
   if (opts.stage) {
@@ -99,7 +108,8 @@ async function shoot(context, base, { screen, preset, theme, size }, opts, failu
     if (probe.frames === 0) errors.push("stage: no frame was rendered");
     if (idle !== 0) errors.push(`stage: ${idle} frames rendered while idle`);
     if (probe.samples.length === 0 || probe.samples.every((s) => s === probe.samples[0])) errors.push("stage: the scene is blank");
-    if (probe.samples.some(over)) errors.push(`stage: a scene sample passes the ${theme} ceiling`);
+    const artPlane = screen === "work" && preset !== "room";
+    if (!artPlane && probe.samples.some(over)) errors.push(`stage: a scene sample passes the ${theme} ceiling`);
     if (probe.at.some((l) => Number.isNaN(l) || over(l))) errors.push(`stage: a point under text passes the ${theme} ceiling`);
   }
 

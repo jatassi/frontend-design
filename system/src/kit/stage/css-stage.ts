@@ -41,7 +41,8 @@ export function paintField(state: FieldState, look: CssLook, viewW: number, view
   const fullH = viewH + offset * 2;
   const [sx, sy, ox, oy] = cover(viewW, viewH, artAspect);
   const m = Math.max(viewW, viewH);
-  const gain = fieldGains[look.theme];
+  const base = fieldGains[look.theme];
+  const gain = { art: base.art * state.gain, glow: base.glow * state.gain };
   const ground = surfaceTones[look.theme].ground ** 3;
   const cap = look.theme === "dark" ? state.chroma.dark : state.chroma.light;
   const glows = state.glows

@@ -4,7 +4,7 @@ import { artFromSource, type ArtSource } from "./art";
 import { getStageConfig, subscribeStageConfig, configureStage } from "./config";
 import { getEnv, setStageMode, subscribeEnv } from "./env";
 import type { Art } from "./field-state";
-import { createField, type Field } from "./field";
+import { createField, type Field, type FieldEdges } from "./field";
 import type { PlaneSpec, Pyramid, Regions, ScreenLayer } from "./gl/renderer";
 import { createGlassLayer } from "./glass/layer";
 import type { Point, Scene, StageConfig, StageMode, StageProbe } from "./model";
@@ -23,6 +23,8 @@ export interface Stage {
   renderNow(): void;
   mode(): StageMode;
   probe(points?: readonly Point[]): StageProbe;
+  edges(): FieldEdges | null;
+  subscribePlanes(fn: () => void): () => void;
   surfaces: Surfaces;
 }
 
@@ -87,6 +89,8 @@ function build(): Stage {
     renderNow: field.renderNow,
     mode: field.mode,
     probe: field.probe,
+    edges: field.edges,
+    subscribePlanes: field.subscribePlanes,
     surfaces,
   };
 }

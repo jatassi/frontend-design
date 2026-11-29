@@ -3,22 +3,46 @@ import { paintLayer } from "./layers";
 import { hash2, mulberry32 } from "./noise";
 import type { ArtKind, ArtRecipe, ArtTitle } from "./types";
 
-export const artSize: Record<ArtKind, { w: number; h: number }> = {
+export interface ArtSize {
+  w: number;
+  h: number;
+}
+
+export const artSize: Record<ArtKind, ArtSize> = {
   poster: { w: 640, h: 960 },
-  backdrop: { w: 1600, h: 900 },
+  backdrop: { w: 640, h: 360 },
 };
+
+const maxDpr = 2;
+const regrow = 1.1;
+
+export const paintSize = (cssW: number, cssH: number, dpr: number): ArtSize => {
+  const k = Math.min(dpr || 1, maxDpr);
+  return { w: Math.max(1, Math.round(cssW * k)), h: Math.max(1, Math.round(cssH * k)) };
+};
+
+export const outgrown = (have: ArtSize | null, want: ArtSize): boolean =>
+  !have || want.w > have.w * regrow || want.h > have.h * regrow || want.w * regrow < have.w || want.h * regrow < have.h;
+
+const posterSpan = 2 / 3;
+const wideSpan = 16 / 9;
+
+export function frameCentre(span: number, wideCentre = -0.3): number {
+  const k = Math.min(1, Math.max(0, (span - posterSpan) / (wideSpan - posterSpan)));
+  return (wideCentre / wideSpan) * span * k;
+}
 
 export const FONT_STACK = 'Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
 
-export function paint(recipe: ArtRecipe, kind: ArtKind): HTMLCanvasElement {
-  const { w, h } = artSize[kind];
+export function paint(recipe: ArtRecipe, kind: ArtKind, size: ArtSize = artSize[kind]): HTMLCanvasElement {
+  const { w, h } = size;
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("This browser has no 2D canvas to paint artwork with.");
-  const centre = kind === "poster" ? 0 : (recipe.wideCentre ?? -0.3);
   const span = w / h;
+  const centre = kind === "poster" ? 0 : frameCentre(span, recipe.wideCentre);
   const f: Frame = { ctx, w, h, left: centre - span / 2, right: centre + span / 2, seed: recipe.seed };
   recipe.layers.forEach((layer, i) => {
     ctx.save();
@@ -81,7 +105,8 @@ function title(f: Frame, text: string, t: ArtTitle): void {
   const shown = t.upper ? text.toUpperCase() : text;
   const lines = t.lines ? t.lines.map((l) => (t.upper ? l.toUpperCase() : l)) : balance(shown.split(" "), w - margin * 2, measure);
   const lead = px * (t.upper ? 1.18 : 1.04);
-  const credit = t.credit ? { px: Math.max(10, Math.round(w * 0.024)), gap: px * 0.55 } : null;
+  const creditPx = w * 0.024;
+  const credit = t.credit && creditPx >= 6 ? { px: Math.round(creditPx), gap: px * 0.55 } : null;
   const block = lead * (lines.length - 1) + (credit ? credit.gap + credit.px : 0);
   const cap = px * 0.71;
   const first =

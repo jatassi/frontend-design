@@ -23,5 +23,6 @@
     transition: height var(--t-state) var(--ease), opacity var(--t-label) var(--ease-fade);
   }
   .k-collapse-panel:is([data-starting-style], [data-ending-style]) { height: 0; opacity: 0; }
-  :root[data-motion="reduce"] .k-collapse-panel { transition: opacity 200ms var(--ease-fade) !important; }
+  :root[data-motion="reduce"] .k-collapse-panel { transition: opacity 200ms var(--ease-fade), height 0s !important; }
+  :root[data-motion="reduce"] .k-collapse-panel[data-ending-style] { transition: opacity 200ms var(--ease-fade), height 0s 200ms !important; }
 }

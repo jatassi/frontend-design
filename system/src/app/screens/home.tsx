@@ -73,14 +73,15 @@ function usePointedRow(box: RefObject<HTMLElement | null>, device: Device, rows:
   return pointed;
 }
 
-function tintOf(home: HomeView, pointed: string | null): AmbientSource {
+function tintOf(home: HomeView, pointed: string | null, device: Device): AmbientSource {
   const views: JourneyView[] = [
     ...home.needs.flatMap((n) => (n.kind === "journey" ? [n.view] : [])),
     ...home.jobs.map((j) => j.view),
     ...home.recent.map((r) => r.view),
   ];
   const hovered = pointed === null ? undefined : views.find((v) => v.key === pointed);
-  if (hovered?.art) return { kind: "artwork", id: hovered.art, failed: hovered.tone === "failed" };
+  const failed = hovered?.tone === "failed";
+  if (hovered?.art && !(failed && device === "phone")) return { kind: "artwork", id: hovered.art, failed };
   return home.tint ? { kind: "artwork", id: home.tint.id, failed: home.tint.failed } : { kind: "neutral" };
 }
 
@@ -136,7 +137,7 @@ export function Home(): ReactNode {
   const box = useRef<HTMLDivElement>(null);
   const rows = [...home.needs, ...home.jobs, ...home.recent].map((i) => i.view.key).join(" ");
   const pointed = usePointedRow(box, device, rows);
-  useAmbient(tintOf(home, pointed));
+  useAmbient(tintOf(home, pointed, device));
 
   return (
     <Page title="Home" status={home.status}>

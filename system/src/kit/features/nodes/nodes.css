@@ -62,6 +62,7 @@
   .er-risk { display: flex; align-items: flex-start; gap: 8px; max-width: 66ch; font-size: var(--fs-label); text-wrap: pretty; }
   .er-risk .k-mark { margin-top: 1px; }
   :root[data-motion="reduce"] .er-reveal { transition: opacity var(--t-reduced) var(--ease-fade) !important; }
+  :root[data-motion="reduce"] .er-reveal:not([data-open]) { transition: opacity var(--t-reduced) var(--ease-fade), grid-template-rows 0s var(--t-reduced) !important; }
 
   .pc-light, .pc-light-in { display: block; border-radius: 14px; }
   .pc { width: 100%; }

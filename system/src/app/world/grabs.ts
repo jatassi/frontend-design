@@ -153,7 +153,14 @@ function lineOf(def: GrabDef, stage: GrabStage, t: number): string {
   }
 }
 
-function nodeOf(def: GrabDef, stage: GrabStage): NodeId {
+function downloadNode(def: GrabDef, index: number): NodeId {
+  const after = def.phases.slice(index).find((p) => p.kind === "downloading");
+  const before = def.phases.slice(0, index).findLast((p) => p.kind === "downloading");
+  const download = after ?? before;
+  return download?.kind === "downloading" ? download.node : def.storage;
+}
+
+function nodeOf(def: GrabDef, index: number, stage: GrabStage): NodeId {
   switch (stage.stage) {
     case "downloading":
     case "converting":
@@ -161,10 +168,8 @@ function nodeOf(def: GrabDef, stage: GrabStage): NodeId {
     case "transferring":
       return stage.from;
     case "searching":
-    case "waiting": {
-      const download = def.phases.find((p) => p.kind === "downloading");
-      return download?.kind === "downloading" ? download.node : def.storage;
-    }
+    case "waiting":
+      return downloadNode(def, index);
     default:
       return def.storage;
   }
@@ -186,7 +191,7 @@ export function grabAt(def: GrabDef, t: number): Grab | null {
     origin: def.origin,
     needs: def.needs,
     covers: def.covers,
-    node: nodeOf(def, stage),
+    node: nodeOf(def, i, stage),
     stage,
     stop: stopOf(stage),
     line: lineOf(def, stage, t),

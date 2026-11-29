@@ -18,5 +18,6 @@
   .k-step-detail-in { min-height: 0; overflow: hidden; }
   .k-step-detail-body { padding: 0 16px 12px 46px; color: var(--muted); font-size: var(--fs-small); }
   :root[data-motion="reduce"] .k-step-detail { transition: opacity 200ms var(--ease-fade) !important; }
+  :root[data-motion="reduce"] .k-step-detail:not([data-open]) { transition: opacity 200ms var(--ease-fade), grid-template-rows 0s 200ms !important; }
 
 }

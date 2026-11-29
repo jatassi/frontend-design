@@ -8,7 +8,7 @@ export interface Bound {
   at: number;
 }
 
-export type Region = "ground" | "glass" | "stage" | "scrim";
+export type Region = "ground" | "glass" | "stage" | "scrim" | "art";
 
 export const knee = 0.8;
 

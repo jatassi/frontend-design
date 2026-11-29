@@ -106,7 +106,7 @@ function Specimen({ backend, tiles, backdrop, className }: { backend: Backend; t
         panes.push({ rect: { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }, radius, optics: tile.optics });
       }
       scene.current = { panes, heroes: [] };
-      f.setPlanes(backdrop && backend === "gl" ? [{ rect: { x: 0, y: 0, w: base.width, h: base.height }, source: backdrop.bitmap, radius: 0, dim: 0, fade: 0 }] : []);
+      f.setPlanes(backdrop && backend === "gl" ? [{ rect: { x: 0, y: 0, w: base.width, h: base.height }, source: backdrop.bitmap, radius: 0, fade: 0, text: null }] : []);
       f.renderNow();
     };
     remeasure.current = measure;

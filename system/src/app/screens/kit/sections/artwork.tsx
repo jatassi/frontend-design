@@ -4,6 +4,7 @@ import { Artwork, ArtworkSkeleton } from "../../../../kit/artwork";
 import { artworkPalette, peekPalette } from "../../../../kit/palette";
 import { artEntries, type ArtEntry } from "../../../art";
 import "../../../art/specimen.css";
+import "./artwork.css";
 import type { KitSection } from "../section";
 
 const num = (v: number, digits: number): string => v.toFixed(digits).replace(/^0(?=\.)/, "");
@@ -76,12 +77,12 @@ function Detail({ entry }: { entry: ArtEntry }): ReactNode {
     <div className="aw-pair">
       <figure className="aw-large">
         <Artwork id={entry.id} title={entry.title} />
-        <figcaption>Poster · 2:3 · 640 × 960</figcaption>
+        <figcaption>Poster · 2:3 · painted at its size</figcaption>
       </figure>
       <div className="aw-wide">
         <figure>
           <Artwork id={entry.id} title={`${entry.title} backdrop`} kind="backdrop" />
-          <figcaption>Backdrop · 16:9 · 1600 × 900</figcaption>
+          <figcaption>Backdrop · 16:9 · untitled</figcaption>
         </figure>
         <div className="aw-table" role="table" aria-label={`Palette sampled from ${entry.title}`}>
           <div className="aw-tr aw-th" role="row">
@@ -112,6 +113,13 @@ function Detail({ entry }: { entry: ArtEntry }): ReactNode {
   );
 }
 
+const frames = [
+  { label: "2:3", ratio: "2 / 3" },
+  { label: "1:1", ratio: "1 / 1" },
+  { label: "16:9", ratio: "16 / 9" },
+  { label: "3:1", ratio: "3 / 1" },
+] as const;
+
 function ArtworkSection(): ReactNode {
   const [selected, setSelected] = useState(artEntries[0]!.id);
   const entry = artEntries.find((e) => e.id === selected) ?? artEntries[0]!;
@@ -134,8 +142,23 @@ function ArtworkSection(): ReactNode {
       </div>
 
       <div className="fd-block">
+        <h3>Any frame</h3>
+        <p>A scene is painted for the frame it fills, at device pixels up to 2x. Tall frames keep the poster's centre, wide ones move the focal point right of the text.</p>
+        <div className="aw-frames">
+          {frames.map((f) => (
+            <figure key={f.label}>
+              <div className="aw-frame" style={{ aspectRatio: f.ratio }}>
+                <Artwork id={entry.id} title={`${entry.title}, ${f.label}`} kind="backdrop" />
+              </div>
+              <figcaption>{f.label}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+
+      <div className="fd-block">
         <h3>States</h3>
-        <p>Without art the title is set in type. A poster-shaped skeleton holds the place while it paints.</p>
+        <p>Without art the poster is a title card set in type. A poster-shaped skeleton holds the place while it paints, and posters fill in reading order.</p>
         <div className="aw-states">
           <figure>
             <Artwork id={null} title="The Drowned Choir" />

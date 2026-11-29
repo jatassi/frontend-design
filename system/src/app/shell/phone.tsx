@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "../../kit";
+import { openCommand } from "../command";
 import { hrefFor } from "../harness/store";
 import { navScreens, screens, type ScreenId } from "../screens/meta";
-import { ShellTitle } from "./page";
+import { ShellPushed, ShellTitle } from "./page";
 import { useRole } from "./surface";
 
 const compactAfter = 40;
@@ -28,6 +29,15 @@ function Back({ to }: { to: ScreenId }): ReactNode {
   );
 }
 
+function Search(): ReactNode {
+  const [ref, attrs] = useRole<HTMLButtonElement>({ role: "capsule" });
+  return (
+    <button ref={ref} type="button" className="m-search" aria-label="Search" data-command-trigger="" data-press="" onClick={() => openCommand()} {...attrs}>
+      <Icon name="search" size={18} />
+    </button>
+  );
+}
+
 function Bar({ title, compact, back }: { title: string; compact: boolean; back?: ScreenId }): ReactNode {
   const [ref, attrs] = useRole<HTMLDivElement>({ role: "m-topbar" });
   return (
@@ -38,6 +48,7 @@ function Bar({ title, compact, back }: { title: string; compact: boolean; back?:
       <span className="m-bar-title" aria-hidden={!compact}>
         {title}
       </span>
+      <Search />
     </div>
   );
 }
@@ -81,11 +92,13 @@ export function PhoneShell({ screen, children }: { screen: ScreenId; children: R
 
   return (
     <ShellTitle.Provider value={setTitle}>
-      <div className="m-shell" data-pushed={parent ? "" : undefined}>
-        <Bar title={title} compact={compact} back={parent} />
-        <main className="m-main">{children}</main>
-        <TabBar current={parent ?? screen} hidden={parent !== undefined} />
-      </div>
+      <ShellPushed.Provider value={parent !== undefined}>
+        <div className="m-shell" data-pushed={parent ? "" : undefined}>
+          <Bar title={title} compact={compact} back={parent} />
+          <main className="m-main">{children}</main>
+          <TabBar current={parent ?? screen} hidden={parent !== undefined} />
+        </div>
+      </ShellPushed.Provider>
     </ShellTitle.Provider>
   );
 }

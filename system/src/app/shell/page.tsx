@@ -3,6 +3,7 @@ import { useEnv } from "../../kit";
 import { useRole } from "./surface";
 
 export const ShellTitle = createContext<(title: string) => void>(() => {});
+export const ShellPushed = createContext(false);
 
 export interface PageProps {
   title: string;
@@ -12,13 +13,18 @@ export interface PageProps {
   children?: ReactNode;
 }
 
-function PhonePanel({ children }: { children?: ReactNode }): ReactNode {
+function PushedPanel({ children }: { children?: ReactNode }): ReactNode {
   const [ref, attrs] = useRole<HTMLDivElement>({ role: "panel", motion: "scrolls" });
   return (
     <div ref={ref} className="m-panel" {...attrs}>
       {children}
     </div>
   );
+}
+
+function PhonePanel({ children }: { children?: ReactNode }): ReactNode {
+  const pushed = useContext(ShellPushed);
+  return pushed ? <PushedPanel>{children}</PushedPanel> : <div className="m-panel">{children}</div>;
 }
 
 export function Page({ title, status, actions, width = "wide", children }: PageProps): ReactNode {

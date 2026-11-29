@@ -1,4 +1,4 @@
-import { probeStage, type Point, type StageProbe } from "../../kit";
+import { artworkSettled, probeStage, type Point, type StageProbe } from "../../kit";
 import { pause, seek } from "./clock";
 import { getHarness, setHarness, type HarnessState } from "./store";
 
@@ -11,6 +11,7 @@ export interface KitHooks {
   reduceMotion(on: boolean | null): void;
   reduceTransparency(on: boolean | null): void;
   probe(points?: readonly Point[]): StageProbe;
+  artSettled(): Promise<void>;
 }
 
 declare global {
@@ -29,5 +30,6 @@ export function installHooks(): void {
     reduceMotion: (on) => setHarness({ overrides: { reduceMotion: on ?? undefined } }),
     reduceTransparency: (on) => setHarness({ overrides: { reduceTransparency: on ?? undefined } }),
     probe: probeStage,
+    artSettled: artworkSettled,
   };
 }

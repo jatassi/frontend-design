@@ -1,0 +1,14 @@
+@layer app {
+  .kc-spec-main { display: grid; flex: 1; min-width: 0; }
+  .kc-spec-main b { font-weight: var(--fw-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kc-spec-main > span { color: var(--muted); font-size: var(--fs-small); }
+  .kc-spec-tier { flex: none; width: 88px; color: var(--faint); font-size: var(--fs-small); }
+  .kc-spec-query {
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--hover);
+    font: var(--fw-strong) var(--fs-small) / 1.4 var(--mono);
+  }
+  .kc-spec-keys { flex: none; display: inline-flex; gap: 4px; width: 112px; }
+  .kc-spec-does { flex: 1; min-width: 0; color: var(--muted); font-size: var(--fs-label); }
+}

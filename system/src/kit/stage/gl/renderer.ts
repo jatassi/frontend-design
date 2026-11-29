@@ -1,5 +1,5 @@
 import { linearToLab, toLinear } from "../../palette/oklab";
-import type { Theme } from "../../variant";
+import { artChroma, type Theme } from "../../variant";
 import { artAspect, artHeight, artWidth, cover, fieldGains, stain, type FieldMix } from "../field-state";
 import { fitChroma, surfaceTones } from "../tone";
 import type { ArtSource } from "../art";
@@ -15,12 +15,18 @@ export interface Rect {
   h: number;
 }
 
+export interface TextBand {
+  top: number;
+  bottom: number;
+  ramp: number;
+}
+
 export interface PlaneSpec {
   rect: Rect;
   source: ArtSource;
   radius: number;
-  dim: number;
   fade: number;
+  text: TextBand | null;
 }
 
 export interface Regions {
@@ -39,7 +45,7 @@ export interface FieldInput {
   mix: FieldMix;
   theme: Theme;
   regions: Regions;
-  bounds: { ground: number; stage: number; floor: boolean };
+  bounds: { ground: number; stage: number; art: number; floor: boolean };
 }
 
 export interface Passes {
@@ -76,6 +82,7 @@ export interface GlField {
   setPlanes(planes: readonly PlaneSpec[]): void;
   render(input: FieldInput, passes: Passes): void;
   readL(points: readonly { x: number; y: number }[]): number[];
+  readRow(y: number): [number, number, number];
   pyramid(): Pyramid | null;
   addLayer(layer: ScreenLayer): () => void;
   destroy(): void;
@@ -221,7 +228,7 @@ export function createGlField(canvas: HTMLCanvasElement, events: GlFieldEvents):
     bindTexture(gl, p, 1, "uArtB", g.artB.tex);
     gl.uniform1f(p.uniform("uMix"), input.mix.mix);
     const gain = fieldGains[input.theme];
-    gl.uniform1f(p.uniform("uArtGain"), gain.art);
+    gl.uniform1f(p.uniform("uArtGain"), gain.art * input.mix.gain);
     gl.uniform4fv(p.uniform("uCover"), cover(s.cssW, s.cssH, artAspect));
     const m = Math.max(s.cssW, s.cssH);
     gl.uniform2f(p.uniform("uAspect"), s.cssW / m, s.cssH / m);
@@ -230,7 +237,8 @@ export function createGlField(canvas: HTMLCanvasElement, events: GlFieldEvents):
     input.mix.glows.slice(0, maxGlows).forEach((g0, i) => {
       const c = fitChroma(g0.l, g0.a, g0.b);
       glow.set([g0.x, g0.y, g0.r, g0.k], i * 4);
-      rgb.set([c[0] * gain.glow, c[1] * gain.glow, c[2] * gain.glow], i * 3);
+      const k = gain.glow * input.mix.gain;
+      rgb.set([c[0] * k, c[1] * k, c[2] * k], i * 3);
     });
     gl.uniform4fv(p.uniform("uGlow"), glow);
     gl.uniform3fv(p.uniform("uGlowRgb"), rgb);
@@ -262,15 +270,18 @@ export function createGlField(canvas: HTMLCanvasElement, events: GlFieldEvents):
     const rects = new Float32Array(maxPlanes * 4);
     const covers = new Float32Array(maxPlanes * 4);
     const shapes = new Float32Array(maxPlanes * 4);
+    const text = new Float32Array(maxPlanes * 4);
     used.forEach((plane, i) => {
+      if (plane.text) text.set([plane.text.top, plane.text.bottom, 1, plane.text.ramp], i * 4);
       const src = plane.source instanceof HTMLImageElement ? { width: plane.source.naturalWidth, height: plane.source.naturalHeight } : plane.source;
       rects.set([plane.rect.x, plane.rect.y, plane.rect.w, plane.rect.h], i * 4);
-      covers.set(cover(plane.rect.w, plane.rect.h, src.width / src.height), i * 4);
-      shapes.set([plane.radius, plane.dim, plane.fade, 0], i * 4);
+      covers.set(planeCover(plane.rect.w, plane.rect.h, src.width / src.height, plane.text !== null), i * 4);
+      shapes.set([plane.radius, 0, plane.fade, 0], i * 4);
     });
     gl.uniform4fv(p.uniform("uPlaneRect"), rects);
     gl.uniform4fv(p.uniform("uPlaneCover"), covers);
     gl.uniform4fv(p.uniform("uPlaneShape"), shapes);
+    gl.uniform4fv(p.uniform("uPlaneText"), text);
     gl.uniform2f(p.uniform("uCss"), s.cssW, s.cssH);
     bindTexture(gl, p, unit, "uPlane0", g.planes[0]?.tex ?? g.zero);
     bindTexture(gl, p, unit + 1, "uPlane1", g.planes[1]?.tex ?? g.zero);
@@ -313,7 +324,10 @@ export function createGlField(canvas: HTMLCanvasElement, events: GlFieldEvents):
     const p = g.programs.get(screenFragment(floatTargets));
     gl.useProgram(p.program);
     bindTexture(gl, p, 0, "uScene", t.scene.tex);
-    bindPlanes(g, p, s, 1);
+    bindTexture(gl, p, 1, "uBlur", t.levels[3].tex);
+    bindPlanes(g, p, s, 2);
+    gl.uniform1f(p.uniform("uArtAt"), input.bounds.art);
+    gl.uniform1f(p.uniform("uArtCap"), artChroma);
     gl.uniform1f(p.uniform("uGroundAt"), input.bounds.ground);
     gl.uniform1f(p.uniform("uStageAt"), input.bounds.stage);
     gl.uniform1i(p.uniform("uFloor"), input.bounds.floor ? 1 : 0);
@@ -389,6 +403,26 @@ export function createGlField(canvas: HTMLCanvasElement, events: GlFieldEvents):
         return srgbBytesToL(px[i] ?? 0, px[i + 1] ?? 0, px[i + 2] ?? 0);
       });
     },
+    readRow(y) {
+      const g = gpu;
+      const s = sizes;
+      if (!g || !s) return [0, 0, 0];
+      const { gl } = g.ctx;
+      const w = canvas.width;
+      const row = Math.min(canvas.height - 1, Math.max(0, canvas.height - 1 - Math.floor(y * s.screenDpr)));
+      const px = new Uint8Array(w * 4);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.readPixels(0, row, w, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      let r = 0;
+      let gr = 0;
+      let b = 0;
+      for (let i = 0; i < w; i++) {
+        r += px[i * 4] ?? 0;
+        gr += px[i * 4 + 1] ?? 0;
+        b += px[i * 4 + 2] ?? 0;
+      }
+      return [r / w, gr / w, b / w];
+    },
     pyramid() {
       const t = gpu?.targets;
       return t && pyramidReady ? { scene: t.scene, levels: t.levels } : null;
@@ -406,6 +440,13 @@ export function createGlField(canvas: HTMLCanvasElement, events: GlFieldEvents):
       gpu = null;
     },
   };
+}
+
+export function planeCover(w: number, h: number, aspect: number, anchored: boolean): [number, number, number, number] {
+  const c = cover(w, h, aspect);
+  if (!anchored) return c;
+  const sy = c[1];
+  return [c[0], sy, c[2], Math.min(1 - sy, Math.max(0, 0.55 - 0.38 * sy))];
 }
 
 export const srgbBytesToL = (r: number, g: number, b: number): number => linearToLab(toLinear(r / 255), toLinear(g / 255), toLinear(b / 255)).l;

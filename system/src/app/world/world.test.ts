@@ -81,6 +81,18 @@ describe("worldAt", () => {
     }
   });
 
+  it.each(logs)("names the Node a grab will download on while it searches or waits, with %s", (_name, log) => {
+    const runs = new Map<GrabId, { stage: string; node: string }[]>();
+    for (const t of times)
+      for (const g of worldAt(t, log).grabs) runs.set(g.id, [...(runs.get(g.id) ?? []), { stage: g.stage.stage, node: g.node }]);
+    for (const [id, run] of runs)
+      run.forEach((step, i) => {
+        if (step.stage !== "searching" && step.stage !== "waiting") return;
+        const next = run.slice(i).find((s) => s.stage !== "searching" && s.stage !== "waiting");
+        if (next?.stage === "downloading") expect(step.node, `${id} at step ${i}`).toBe(next.node);
+      });
+  });
+
   it.each(logs)("never loses a met file, with %s", (_name, log) => {
     let previous = 0;
     for (const t of times) {

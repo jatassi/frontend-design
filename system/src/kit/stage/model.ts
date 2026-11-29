@@ -66,6 +66,7 @@ export type LightSpec =
 export interface StageProbe {
   mode: StageMode;
   frames: number;
+  settled: boolean;
   rung: 0 | 1 | 2;
   samples: readonly number[];
   at: readonly number[];

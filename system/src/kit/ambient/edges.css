@@ -11,8 +11,8 @@
   }
   .k-edge-top { top: 0; }
   .k-edge-bottom { bottom: 0; }
-  :root[data-motion="reduce"] .k-edge { transition-duration: var(--t-reduced); }
+  :root[data-motion="reduce"] .k-edge { transition-duration: var(--t-reduced) !important; }
   @media (prefers-reduced-motion: reduce) {
-    .k-edge { transition-duration: var(--t-reduced); }
+    .k-edge { transition-duration: var(--t-reduced) !important; }
   }
 }

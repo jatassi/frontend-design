@@ -1,14 +1,15 @@
+import { outgrown, paintSize, type ArtSize } from "../artwork/paint";
 import { artwork } from "../artwork/store";
 import type { ArtSource } from "./art";
 import { getStageConfig, subscribeStageConfig } from "./config";
-import type { PlaneSpec, Rect, Regions } from "./gl/renderer";
+import type { PlaneSpec, Rect, Regions, TextBand } from "./gl/renderer";
 import { opticsFor } from "./glass/optics";
 import type { GlassPane, GlassScene, Hero } from "./glass/layer";
 import type { Material, SurfaceSpec } from "./model";
 
 export interface Surfaces {
   register(el: HTMLElement, spec: SurfaceSpec, material: Material): () => void;
-  setDim(el: HTMLElement, dim: number): void;
+  setUnder(el: HTMLElement, under: HTMLElement | null): void;
   scene(): GlassScene;
 }
 
@@ -24,16 +25,28 @@ interface Entry {
   rect: Rect;
   radius: number;
   source: ArtSource | null;
-  dim: number;
+  under: HTMLElement | null;
+  text: TextBand | null;
+  size: ArtSize | null;
 }
 
+const maxPlaneSpan = 2;
 const zero: Rect = { x: 0, y: 0, w: 0, h: 0 };
 const sameRect = (a: Rect, b: Rect): boolean => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
 const samePlanes = (a: readonly PlaneSpec[], b: readonly PlaneSpec[]): boolean =>
   a.length === b.length &&
   a.every((p, i) => {
     const q = b[i];
-    return q !== undefined && p.source === q.source && p.dim === q.dim && p.radius === q.radius && p.fade === q.fade && sameRect(p.rect, q.rect);
+    return (
+      q !== undefined &&
+      p.source === q.source &&
+      p.radius === q.radius &&
+      p.fade === q.fade &&
+      sameRect(p.rect, q.rect) &&
+      p.text?.top === q.text?.top &&
+      p.text?.bottom === q.text?.bottom &&
+      p.text?.ramp === q.text?.ramp
+    );
   });
 const drawnOnly = (spec: SurfaceSpec): boolean => spec.role === "art" || spec.role === "scrim";
 
@@ -55,11 +68,31 @@ export function createSurfaces(sink: SurfaceSink): Surfaces {
   let observer: ResizeObserver | null = null;
   let scene: GlassScene = { panes: [], heroes: [] };
   let planesNow: readonly PlaneSpec[] = [];
+  let signature = "";
+
+  function paintPlane(e: Entry): void {
+    const art = e.spec.art;
+    if (!art || e.rect.w < 1 || e.rect.h < 1) return;
+    const want = paintSize(e.rect.w, e.rect.w / Math.min(e.rect.w / e.rect.h, maxPlaneSpan), window.devicePixelRatio);
+    if (!outgrown(e.size, want)) return;
+    e.size = want;
+    artwork(art, "backdrop", want).then(
+      (bitmap) => {
+        if (entries.get(e.el) !== e || e.size !== want) return;
+        e.source = bitmap;
+        queue();
+      },
+      () => {},
+    );
+  }
 
   function measure(e: Entry): void {
     const r = e.el.getBoundingClientRect();
     e.rect = { x: r.left, y: r.top, w: r.width, h: r.height };
     e.radius = e.spec.radius ?? (Number.parseFloat(getComputedStyle(e.el).borderTopLeftRadius) || 0);
+    const u = e.under?.getBoundingClientRect();
+    e.text = u && u.height > 0 ? { top: u.top, bottom: u.bottom, ramp: Math.min(120, Math.max(72, window.innerHeight * 0.12)) } : null;
+    if (e.spec.role === "art") paintPlane(e);
   }
 
   function publish(): void {
@@ -73,8 +106,8 @@ export function createSurfaces(sink: SurfaceSink): Surfaces {
       if (e.rect.w < 1 || e.rect.h < 1) continue;
       if (e.spec.role === "art") {
         if (e.spec.stage) openStage = true;
-        else heroes.push({ rect: e.rect, fade: e.spec.fade ?? 0 });
-        if (e.source) planes.push({ rect: e.rect, source: e.source, radius: e.radius, dim: e.dim, fade: e.spec.fade ?? 0 });
+        else heroes.push({ rect: e.rect, fade: e.text ? Math.max(e.spec.fade ?? 0, 160) : (e.spec.fade ?? 0) });
+        if (e.source) planes.push({ rect: e.rect, source: e.source, radius: e.radius, fade: e.spec.fade ?? 0, text: e.text });
       } else if (e.spec.role === "scrim") scrims.push(e.rect);
       else {
         const optics = opticsFor(e.spec.role, glass, theme);
@@ -82,8 +115,12 @@ export function createSurfaces(sink: SurfaceSink): Surfaces {
       }
     }
     scene = { panes, heroes };
-    if (!samePlanes(planes, planesNow)) sink.setPlanes(planes);
+    const planesChanged = !samePlanes(planes, planesNow);
+    if (planesChanged) sink.setPlanes(planes);
     planesNow = planes;
+    const next = JSON.stringify([openStage, scrims, panes, heroes]);
+    if (!planesChanged && next === signature) return;
+    signature = next;
     sink.setRegions({ openStage, scrims });
     sink.render();
   }
@@ -107,7 +144,7 @@ export function createSurfaces(sink: SurfaceSink): Surfaces {
   }
 
   function onScroll(): void {
-    for (const e of entries.values()) if (e.spec.motion === "scrolls") return nextFrame();
+    for (const e of entries.values()) if (e.spec.motion === "scrolls" || e.under) return nextFrame();
   }
 
   function start(): void {
@@ -137,32 +174,26 @@ export function createSurfaces(sink: SurfaceSink): Surfaces {
           console.warn(`A ${spec.role} drawn as canvas glass sits inside a scroller, so its glass would lag the page. Mark it motion "scrolls".`, el, scroller);
       }
       if (entries.size === 0) start();
-      const entry: Entry = { el, spec, rect: zero, radius: 0, source: null, dim: 0 };
+      const entry: Entry = { el, spec, rect: zero, radius: 0, source: null, under: null, text: null, size: null };
       entries.set(el, entry);
       observer?.observe(el);
-      if (spec.role === "art" && spec.art)
-        artwork(spec.art, "backdrop").then(
-          (bitmap) => {
-            if (entries.get(el) !== entry) return;
-            entry.source = bitmap;
-            queue();
-          },
-          () => {},
-        );
       queue();
       return () => {
         if (entries.get(el) !== entry) return;
         entries.delete(el);
         observer?.unobserve(el);
+        if (entry.under) observer?.unobserve(entry.under);
         if (entries.size === 0) stop();
         queue();
       };
     },
-    setDim(el, dim) {
+    setUnder(el, under) {
       const e = entries.get(el);
-      if (!e || e.dim === dim) return;
-      e.dim = dim;
-      nextFrame();
+      if (!e || e.under === under) return;
+      if (e.under) observer?.unobserve(e.under);
+      e.under = under;
+      if (under) observer?.observe(under);
+      queue();
     },
     scene: () => scene,
   };

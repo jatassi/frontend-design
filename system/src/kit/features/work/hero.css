@@ -1,8 +1,8 @@
 @layer kit {
   .wk-hero { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 24px; align-items: end; }
   .wk-hero[data-layout="stage"] { grid-template-columns: minmax(0, 1fr); }
-  .wk-hero[data-plane="panel"] { min-height: 296px; }
-  .wk-hero[data-plane="screen"] { min-height: max(300px, 42vh); }
+  .wk-hero[data-plane="panel"] { min-height: 400px; }
+  .wk-hero[data-plane="screen"] { min-height: max(360px, 60vh); }
 
   .wk-hero-poster { --art-radius: 8px; }
   .wk-hero-poster > .kit-art { width: 100%; }
@@ -15,19 +15,24 @@
   .wk-hero-overview { max-width: 62ch; margin-top: 12px; color: var(--muted); font-size: var(--fs-label); text-wrap: pretty; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
   .wk-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 
-  .wk-plane { z-index: -1; pointer-events: none; }
-  .wk-plane-panel { position: absolute; inset: 0 0 auto; height: 380px; }
-  .wk-plane-screen { position: fixed; inset: 0; }
-  .wk-plane-top { position: fixed; inset: 0 0 auto; height: 58lvh; }
-  .wk-scrim {
+  .wk-plane { z-index: 0; pointer-events: none; }
+  .wk-plane-panel { position: absolute; inset: 0 0 auto; height: calc(var(--page-pad-y) + var(--wk-text-y, 200px) + 56px); }
+  .wk-plane-screen {
     position: fixed;
-    z-index: -1;
     inset: 0 0 auto;
-    height: calc(var(--topbar-h) + var(--page-pad-y) + max(300px, 42vh) + var(--section-gap));
-    pointer-events: none;
+    height: calc(var(--topbar-h) + var(--page-pad-y) + var(--wk-text-y, 360px) + 56px);
+    --art-clear: var(--topbar-h);
   }
+  .wk-plane-top {
+    position: fixed;
+    inset: 0 0 auto;
+    height: calc(var(--wk-phone-art, 58lvh) + 76px);
+    --art-clear: calc(var(--safe-top) + var(--m-bar-h));
+  }
+  .wk-scrim-bar { position: fixed; z-index: -1; inset: 0 0 auto; height: var(--topbar-h); pointer-events: none; }
 
   @media (max-width: 720px) {
+    .wk-scrim-bar { height: calc(var(--safe-top) + var(--m-bar-h)); }
     .wk-hero { grid-template-columns: 92px minmax(0, 1fr); gap: 16px; align-items: start; }
     .wk-hero[data-plane] { grid-template-columns: minmax(0, 1fr); min-height: 0; }
     .wk-hero[data-plane] .wk-hero-poster { display: none; }

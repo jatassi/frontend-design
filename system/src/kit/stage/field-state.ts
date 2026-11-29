@@ -24,6 +24,7 @@ export interface FieldState {
   art: Float32Array | null;
   glows: readonly Glow[];
   chroma: { dark: number; light: number };
+  gain: number;
 }
 
 export interface FieldInputs {
@@ -46,6 +47,7 @@ export interface FieldMix {
   mix: number;
   glows: readonly Glow[];
   chroma: { dark: number; light: number };
+  gain: number;
   done: boolean;
 }
 
@@ -89,6 +91,7 @@ export function targetState({ palette, art, colour }: FieldInputs): FieldState {
     art: colour === "light" ? null : (art?.lin ?? null),
     glows,
     chroma: { dark: fieldSpec(colour, "dark").chroma, light: fieldSpec(colour, "light").chroma },
+    gain: fieldSpec(colour, "dark").gain,
   };
 }
 
@@ -171,6 +174,7 @@ export function mixAt(tr: Transition, now: number): FieldMix {
     mix: e,
     glows,
     chroma: { dark: lerp(tr.from.chroma.dark, tr.to.chroma.dark, e), light: lerp(tr.from.chroma.light, tr.to.chroma.light, e) },
+    gain: lerp(tr.from.gain, tr.to.gain, e),
     done: p >= 1,
   };
 }
@@ -189,5 +193,5 @@ export function stateAt(tr: Transition, now: number): FieldState {
   const m = mixAt(tr, now);
   if (m.done) return tr.to;
   const glows = tr.glide ? m.glows : (m.mix < 0.5 ? tr.from.glows : tr.to.glows);
-  return { art: lerpArt(tr.from.art, tr.to.art, m.mix), glows, chroma: m.chroma };
+  return { art: lerpArt(tr.from.art, tr.to.art, m.mix), glows, chroma: m.chroma, gain: m.gain };
 }

@@ -42,10 +42,11 @@ function Reveal({ open, children }: { open: boolean; children: ReactNode }): Rea
 
 export interface ExposureRouteProps {
   route: ExposureView;
+  primary?: boolean;
   onFix?: () => void;
 }
 
-export function ExposureRoute({ route, onFix }: ExposureRouteProps): ReactNode {
+export function ExposureRoute({ route, primary = false, onFix }: ExposureRouteProps): ReactNode {
   const path = useRef<HTMLDivElement>(null);
   const points = useHopPoints(path);
   const lit = route.state !== "safe";
@@ -80,7 +81,7 @@ export function ExposureRoute({ route, onFix }: ExposureRouteProps): ReactNode {
             <span>{route.risk}</span>
           </p>
           <Button
-            variant="ink"
+            variant={primary ? "ink" : "secondary"}
             className="er-fix"
             disabled={!onFix}
             lead={fixing ? <Spinner /> : undefined}

@@ -11,7 +11,6 @@ export interface HarnessState extends Place {
   overrides: EnvOverrides;
 }
 
-const groundHex = { dark: "#0b0b0b", light: "#f0f0f0" } as const;
 const pickers: readonly PickerState[] = ["open", "collapsed", "hidden"];
 
 const defaults: HarnessState = {
@@ -59,7 +58,7 @@ function apply(s: HarnessState): void {
   root.glass = s.glass;
   root.variant = variantOf(s);
   root.screen = s.screen;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", groundHex[s.theme]);
+  root.picker = s.picker;
   configureStage({ colour: s.colour, glass: s.glass, theme: s.theme, overrides: s.overrides });
   writeHash(encodeHash(s));
   save({ colour: s.colour, glass: s.glass, theme: s.theme, screen: s.screen, picker: s.picker });

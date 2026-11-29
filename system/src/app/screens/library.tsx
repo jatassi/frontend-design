@@ -1,5 +1,5 @@
-import { useRef, useState, type ReactNode } from "react";
-import { Segmented, useAmbient, useFlipList } from "../../kit";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Segmented, useAmbient, useEnv, useFlipList } from "../../kit";
 import { Poster } from "../../kit/features/work";
 import { openWork, workHref } from "../map/open";
 import { inFilter, posterView, type LibraryFilter } from "../map/work";
@@ -9,12 +9,78 @@ import "./library.css";
 
 const pickWorks = (w: { works: readonly Work[] }): readonly Work[] => w.works;
 
+const dwellMs = 90;
+const returnMs = 450;
+
+function nearestMiddle(grid: HTMLElement): string | null {
+  const middle = window.innerHeight / 2;
+  let best: string | null = null;
+  let gap = Infinity;
+  for (const cell of grid.querySelectorAll<HTMLElement>("[data-flip-key]")) {
+    const r = cell.getBoundingClientRect();
+    const d = Math.hypot(r.top + r.height / 2 - middle, r.left + r.width / 2 - window.innerWidth / 2);
+    if (d < gap) {
+      gap = d;
+      best = cell.dataset.flipKey ?? null;
+    }
+  }
+  return best;
+}
+
+function useHotCell(grid: RefObject<HTMLElement | null>, phone: boolean): string | null {
+  const [hot, setHot] = useState<string | null>(null);
+  useEffect(() => {
+    const el = grid.current;
+    if (!el) return;
+    let timer = 0;
+    const want = (key: string | null, ms: number): void => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => setHot(key), ms);
+    };
+    if (phone) {
+      let frame = 0;
+      const pick = (): void => {
+        frame = 0;
+        want(nearestMiddle(el), dwellMs);
+      };
+      const onScroll = (): void => {
+        if (!frame) frame = requestAnimationFrame(pick);
+      };
+      setHot(nearestMiddle(el));
+      document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+      return () => {
+        clearTimeout(timer);
+        cancelAnimationFrame(frame);
+        document.removeEventListener("scroll", onScroll, { capture: true });
+      };
+    }
+    const over = (e: PointerEvent): void => {
+      if (e.pointerType !== "mouse") return;
+      const cell = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-flip-key]") : null;
+      if (cell) want(cell.dataset.flipKey ?? null, dwellMs);
+      else want(null, returnMs);
+    };
+    const leave = (): void => want(null, returnMs);
+    el.addEventListener("pointerover", over);
+    el.addEventListener("pointerleave", leave);
+    return () => {
+      clearTimeout(timer);
+      el.removeEventListener("pointerover", over);
+      el.removeEventListener("pointerleave", leave);
+    };
+  }, [grid, phone]);
+  return hot;
+}
+
 export function Library(): ReactNode {
   const works = useWorld(pickWorks);
   const [filter, setFilter] = useState<LibraryFilter>("all");
   const grid = useRef<HTMLDivElement>(null);
+  const { device } = useEnv();
   useFlipList(grid);
-  useAmbient({ kind: "neutral" });
+  const hot = useHotCell(grid, device === "phone");
+  const lit = works.find((w) => w.id === hot);
+  useAmbient(lit?.art ? { kind: "artwork", id: lit.art, failed: lit.state === "failed" } : { kind: "neutral" });
 
   const wanted = works.filter((w) => inFilter(w, "wanted")).length;
   const failed = works.filter((w) => w.state === "failed").length;

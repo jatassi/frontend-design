@@ -22,20 +22,26 @@
   .kit-art-plane { overflow: hidden; pointer-events: none; }
   .kit-art-plane-dom {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    min-width: 100%;
-    min-height: 100%;
-    aspect-ratio: 16 / 9;
-    translate: -50% -50%;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
     border-radius: 0;
   }
-  .kit-art-plane-dom::after {
-    box-shadow: none;
-    background: oklch(0 0 0 / var(--art-dim, 0));
-  }
+  .kit-art-plane-dom::after { box-shadow: none; }
   .kit-art-plane[style*="--art-fade"] {
     -webkit-mask: linear-gradient(to top, transparent, black var(--art-fade));
     mask: linear-gradient(to top, transparent, black var(--art-fade));
+  }
+  .kit-art-plane[data-under] {
+    --art-mask: linear-gradient(
+      to bottom,
+      transparent var(--art-clear, 0px),
+      black calc(var(--art-clear, 0px) + 64px),
+      black calc(var(--art-text-top, 100%) - 160px),
+      transparent calc(var(--art-text-top, 100%) + 8px)
+    );
+    -webkit-mask: var(--art-mask);
+    mask: var(--art-mask);
   }
 }

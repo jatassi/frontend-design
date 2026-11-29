@@ -1,6 +1,5 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { Artwork } from "../../artwork/Artwork";
-import { ms, reducedMotion } from "../../motion/timing";
 import { AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger } from "../../primitives/alert-dialog";
 import { Button, type ButtonSize } from "../../primitives/button";
 import { Chip } from "../../primitives/chip";
@@ -84,21 +83,12 @@ function Blocklist({ failure, onBlocklist, size }: { failure: JourneyFailure; on
 function Failure({ open, failure, onSearchAgain, onBlocklist }: { open: boolean; failure: JourneyFailure | null; onSearchAgain?: (() => void) | undefined; onBlocklist?: (() => void) | undefined }): ReactNode {
   const shown = useRef<JourneyFailure | null>(failure);
   if (failure) shown.current = failure;
-  const body = useRef<HTMLDivElement>(null);
-  const was = useRef(open);
-  useLayoutEffect(() => {
-    if (was.current === open) return;
-    was.current = open;
-    const el = body.current;
-    if (!el || !reducedMotion()) return;
-    el.animate([{ opacity: open ? 0 : 1 }, { opacity: open ? 1 : 0 }], { duration: ms.label, easing: "ease" });
-  }, [open]);
   const f = shown.current;
   const size = useActionSize();
   return (
     <div className="jr-more" data-open={open || undefined} aria-hidden={open ? undefined : true} inert={!open}>
       <div className="jr-more-in">
-        <div ref={body} className="jr-more-body">
+        <div className="jr-more-body">
           {f ? (
             <>
               <p className="jr-cause">{f.cause}</p>
@@ -111,7 +101,7 @@ function Failure({ open, failure, onSearchAgain, onBlocklist }: { open: boolean;
               </p>
               <div className="jr-actions">
                 {onSearchAgain ? (
-                  <Button variant="ink" size={size} icon="retry" onClick={onSearchAgain}>
+                  <Button size={size} icon="retry" onClick={onSearchAgain}>
                     Search again
                   </Button>
                 ) : null}

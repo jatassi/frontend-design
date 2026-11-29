@@ -79,56 +79,48 @@ export function useSurface(ref: RefObject<HTMLElement | null>, spec: SurfaceSpec
   return material;
 }
 
-export interface ScrollDim {
-  target: "window" | "scroller";
-  distance: number;
-  to: number;
-}
-
-function scrollerOf(el: HTMLElement): HTMLElement | null {
-  for (let node = el.parentElement; node; node = node.parentElement)
-    if (/(auto|scroll)/.test(getComputedStyle(node).overflowY)) return node;
-  return null;
-}
-
 export interface ArtPlaneProps {
   art: ArtworkId;
   title: string;
   stage?: boolean;
-  dim?: number;
   fade?: number;
-  scroll?: ScrollDim;
+  under?: RefObject<HTMLElement | null>;
   className?: string;
 }
 
-export function ArtPlane({ art, title, stage, dim = 0, fade, scroll, className }: ArtPlaneProps): ReactNode {
+export function ArtPlane({ art, title, stage, fade, under, className }: ArtPlaneProps): ReactNode {
   const ref = useRef<HTMLDivElement>(null);
-  const material = useSurface(ref, { role: "art", art, stage, fade });
-  const target = scroll?.target;
-  const distance = scroll?.distance ?? 1;
-  const to = scroll?.to ?? dim;
+  const material = useSurface(ref, { role: "art", art, stage, fade, motion: under ? "scrolls" : "static" });
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const box = target === "scroller" ? scrollerOf(el) : null;
-    const scroller = target === "window" ? window : box;
-    const read = (): void => {
-      const top = target === "window" ? window.scrollY : (box?.scrollTop ?? 0);
-      const k = Math.min(1, Math.max(0, top / distance));
-      const value = dim + (to - dim) * k;
-      if (material === "canvas") createStage().surfaces.setDim(el, value);
-      else el.style.setProperty("--art-dim", String(value));
+    if (material === "canvas") {
+      const surfaces = createStage().surfaces;
+      surfaces.setUnder(el, under?.current ?? null);
+      return () => surfaces.setUnder(el, null);
+    }
+    const text = under?.current;
+    if (!text) return;
+    const place = (): void => {
+      const top = text.getBoundingClientRect().top - el.getBoundingClientRect().top;
+      el.style.setProperty("--art-text-top", `${Math.round(top)}px`);
     };
-    read();
-    scroller?.addEventListener("scroll", read, { passive: true });
-    return () => scroller?.removeEventListener("scroll", read);
-  }, [material, target, distance, dim, to]);
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(text);
+    document.addEventListener("scroll", place, { capture: true, passive: true });
+    return () => {
+      ro.disconnect();
+      document.removeEventListener("scroll", place, { capture: true });
+    };
+  }, [material, under]);
   return (
     <div
       ref={ref}
       className={["kit-art-plane", className].filter(Boolean).join(" ")}
       data-role="art"
       data-material={material}
+      data-under={under ? "" : undefined}
       style={fade ? ({ "--art-fade": `${fade}px` } as CSSProperties) : undefined}
     >
       {material === "canvas" ? null : <Artwork id={art} title={title} kind="backdrop" className="kit-art-plane-dom" />}

@@ -1,4 +1,5 @@
 import type { LayerFrame, Rect, ScreenLayer } from "../gl/renderer";
+import { artChroma } from "../../variant";
 import { boundFor } from "../tone";
 import { glassFragment, maxHeroes } from "./shader";
 import type { Optics } from "./optics";
@@ -48,6 +49,8 @@ export function createGlassLayer(read: () => GlassScene): ScreenLayer {
       gl.uniform1f(p.uniform("uCeil"), boundFor(input.theme, "glass").at);
       gl.uniform1f(p.uniform("uRimCeil"), boundFor(input.theme, input.regions.openStage ? "stage" : "ground").at);
       gl.uniform1f(p.uniform("uHeroCeil"), boundFor(input.theme, "scrim").at);
+      gl.uniform1f(p.uniform("uArtCeil"), input.bounds.art);
+      gl.uniform1f(p.uniform("uArtCap"), artChroma);
       const hero = new Float32Array(maxHeroes * 4);
       const fade = new Float32Array(maxHeroes);
       heroes.slice(0, maxHeroes).forEach(({ rect: r, fade: f }, i) => {

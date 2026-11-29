@@ -1,0 +1,11 @@
+@layer app {
+  .aw-frames { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--gap); }
+  .aw-frames figure { display: grid; gap: 6px; min-width: 0; max-width: 100%; }
+  .aw-frame { height: 180px; max-width: 100%; }
+  .aw-frame .kit-art { width: 100%; height: 100%; aspect-ratio: auto; }
+  .aw-frames figcaption { color: var(--muted); font-size: var(--fs-small); }
+
+  @media (max-width: 720px) {
+    .aw-frame { height: 110px; }
+  }
+}

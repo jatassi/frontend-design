@@ -34,11 +34,13 @@ uniform float uHeroFade[${maxHeroes}];
 uniform float uHeroLod;
 uniform float uHeroTint;
 uniform float uHeroCeil;
+uniform float uArtCeil;
+uniform float uArtCap;
 ${planeUniforms}
 out vec4 o;
 
 vec3 rung(int i, vec2 uv, vec2 css) {
-  if (i <= 0) return uPlaneN > 0 ? planes(load(texture(uL0, uv)), css) : load(texture(uL0, uv));
+  if (i <= 0) return uPlaneN > 0 ? stageArt(load(texture(uL0, uv)), load(texture(uL4, uv)), css) : load(texture(uL0, uv));
   if (i == 1) return load(texture(uL0, uv));
   if (i == 2) return load(texture(uL1, uv));
   if (i == 3) return load(texture(uL2, uv));
@@ -99,8 +101,9 @@ void main() {
   lab = mix(lab, vec3(uTint.x, 0., 0.), a);
   vec2 q = (css - uRect.xy) / max(uRect.z, uRect.w);
   lab.x += uSheen * (1. - smoothstep(0., .7, dot(q, vec2(.6, .8))));
-  float bound = mix(uRimCeil, mix(uCeil, uHeroCeil, hero), smoothstep(.2, .85, t));
-  vec3 c = toneMap(fromOklab(lab), bound, uFloor, uCap);
+  float open = hero * artOpen(css);
+  float bound = mix(uRimCeil, mix(uCeil, mix(uHeroCeil, uArtCeil, open), hero), smoothstep(.2, .85, t));
+  vec3 c = toneMap(fromOklab(lab), bound, uFloor, mix(uCap, uArtCap, open));
   float lit = dot(n, uLight);
   float face = pow(max(lit, 0.), 2.) + .5 * pow(max(-lit, 0.), 2.);
   float edge = exp(-max(-d, 0.) / 1.2) + pow(1. - t, 3.) * .15;

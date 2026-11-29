@@ -22,3 +22,4 @@ export {
 } from "./features/work";
 export * from "./features/search-plan";
 export * from "./features/nodes";
+export * from "./features/command";

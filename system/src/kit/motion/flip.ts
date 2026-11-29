@@ -61,8 +61,21 @@ function arrive(el: HTMLElement, rank: number): void {
   moving.set(el, a);
 }
 
+function copyCanvases(from: HTMLElement, to: HTMLElement): void {
+  const sources = from.querySelectorAll("canvas");
+  const copies = to.querySelectorAll("canvas");
+  sources.forEach((src, i) => {
+    const copy = copies[i];
+    if (!copy || src.width === 0 || src.height === 0) return;
+    copy.width = src.width;
+    copy.height = src.height;
+    copy.getContext("2d")?.drawImage(src, 0, 0);
+  });
+}
+
 function leave(box: HTMLElement, el: HTMLElement, at: Seen): void {
   const ghost = el.cloneNode(true) as HTMLElement;
+  copyCanvases(el, ghost);
   ghost.dataset.flipGhost = "";
   ghost.setAttribute("aria-hidden", "true");
   ghost.inert = true;

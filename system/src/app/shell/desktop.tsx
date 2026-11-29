@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 import { Icon } from "../../kit";
+import { openCommand } from "../command";
 import { hrefFor } from "../harness/store";
 import { navScreens, screens, type ScreenId } from "../screens/meta";
 import { useRole } from "./surface";
@@ -45,13 +46,13 @@ function Crumb({ children, href }: { children: ReactNode; href?: string }): Reac
 }
 
 function Search(): ReactNode {
-  const [ref, attrs] = useRole<HTMLDivElement>({ role: "capsule" });
+  const [ref, attrs] = useRole<HTMLButtonElement>({ role: "capsule" });
   return (
-    <div ref={ref} className="d-search" {...attrs}>
+    <button ref={ref} type="button" className="d-search" data-command-trigger="" data-press="" onClick={() => openCommand()} {...attrs}>
       <Icon name="search" size={13} />
       <span>Search</span>
       <kbd>⌘K</kbd>
-    </div>
+    </button>
   );
 }
 

@@ -29,8 +29,17 @@ export interface Field {
   mode(): StageMode;
   active(): "gl" | "css" | "none";
   probe(points?: readonly Point[]): StageProbe;
+  edges(): FieldEdges | null;
   subscribe(fn: () => void): () => void;
+  subscribePlanes(fn: () => void): () => void;
 }
+
+export interface FieldEdges {
+  top: string;
+  bottom: string;
+}
+
+const hexOf = (rgb: readonly number[]): string => `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
 
 const grid: readonly Point[] = Array.from({ length: 25 }, (_, i) => ({ x: ((i % 5) + 0.5) / 5, y: (Math.floor(i / 5) + 0.5) / 5 }));
 const window30 = 30;
@@ -60,6 +69,7 @@ export function createField(backend: Backend = "auto"): Field {
   const overs: boolean[] = [];
   let dirty = { ambient: true, scene: true };
   const listeners = new Set<() => void>();
+  const planeListeners = new Set<() => void>();
 
   const mode = (): StageMode => (!gl ? "css" : lost ? "lost" : "gl");
   const active = (): "gl" | "css" | "none" => {
@@ -92,7 +102,7 @@ export function createField(backend: Backend = "auto"): Field {
         mix,
         theme: look.theme,
         regions,
-        bounds: { ground: boundFor(look.theme, "ground").at, stage: boundFor(look.theme, "stage").at, floor: look.theme === "light" },
+        bounds: { ground: boundFor(look.theme, "ground").at, stage: boundFor(look.theme, "stage").at, art: boundFor(look.theme, "art").at, floor: look.theme === "light" },
       },
       dirty,
     );
@@ -240,6 +250,7 @@ export function createField(backend: Backend = "auto"): Field {
       gl?.setPlanes(next);
       dirty.scene = true;
       schedule();
+      for (const fn of planeListeners) fn();
     },
     addLayer(layer) {
       layers.add(layer);
@@ -260,17 +271,29 @@ export function createField(backend: Backend = "auto"): Field {
     mode,
     active,
     probe(points = []) {
-      const base = { mode: active() === "css" && mode() === "gl" ? ("css" as const) : mode(), frames, rung };
+      const settledNow = raf === 0 && mixAt(tr, performance.now()).done;
+      const base = { mode: active() === "css" && mode() === "gl" ? ("css" as const) : mode(), frames, settled: settledNow, rung };
       if (active() !== "gl" || !gl) return { ...base, samples: [], at: points.map(() => Number.NaN) };
       draw(performance.now(), false);
       const all = [...grid.map((p) => ({ x: p.x * size.w, y: p.y * size.h })), ...points];
       const ls = gl.readL(all);
       return { ...base, samples: ls.slice(0, grid.length), at: ls.slice(grid.length) };
     },
+    edges() {
+      if (active() !== "gl" || !gl || planes.length === 0 || size.w < 1) return null;
+      draw(performance.now(), false);
+      return { top: hexOf(gl.readRow(0.5)), bottom: hexOf(gl.readRow(size.h - 0.5)) };
+    },
     subscribe(fn) {
       listeners.add(fn);
       return () => {
         listeners.delete(fn);
+      };
+    },
+    subscribePlanes(fn) {
+      planeListeners.add(fn);
+      return () => {
+        planeListeners.delete(fn);
       };
     },
   };

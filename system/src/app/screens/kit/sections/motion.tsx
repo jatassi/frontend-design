@@ -35,7 +35,7 @@ function MorphingButton(): ReactNode {
       </Button>
     );
   return (
-    <Button variant="ink" icon="search" onClick={() => void run()}>
+    <Button icon="search" onClick={() => void run()}>
       Search
     </Button>
   );
@@ -135,7 +135,7 @@ function Lists(): ReactNode {
         <Button size="sm" onClick={() => setWanted((w) => (w.length ? [w[w.length - 1] as Work, ...w.slice(0, -1)] : w))}>
           Last to top
         </Button>
-        <Button size="sm" variant="ink" onClick={grab} disabled={!wanted.length}>
+        <Button size="sm" onClick={grab} disabled={!wanted.length}>
           Grab first
         </Button>
         <Button size="sm" onClick={add}>

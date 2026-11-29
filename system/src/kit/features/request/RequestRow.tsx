@@ -41,7 +41,7 @@ function Deny({ view, onDeny }: { view: RequestView; onDeny: (reason: string) =>
   const first = view.requester.split(" ")[0] ?? view.requester;
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger render={<Button size={size}>Deny</Button>} />
+      <PopoverTrigger render={<Button variant="ghost" size={size}>Deny</Button>} />
       <PopoverContent className="rq-pop" side="bottom" align="end">
         <PopoverTitle>Deny {view.title}</PopoverTitle>
         <PopoverDescription>{first} sees the reason with the Request.</PopoverDescription>
@@ -103,7 +103,7 @@ function Side({ view, onApprove, onDeny }: Pick<RequestRowProps, "view" | "onApp
     <span className="rq-decide">
       {onDeny ? <Deny view={view} onDeny={onDeny} /> : null}
       {onApprove ? (
-        <Button variant="ink" size={size} onClick={onApprove}>
+        <Button size={size} onClick={onApprove}>
           Approve
         </Button>
       ) : null}

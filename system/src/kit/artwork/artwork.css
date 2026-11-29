@@ -30,15 +30,13 @@
   }
   .kit-art[data-state="ready"] .kit-art-canvas { opacity: 1; }
 
-  .kit-art-skeleton,
-  .kit-art-tile {
+  .kit-art-skeleton {
     position: absolute;
     inset: 0;
     container-type: size;
   }
   .kit-art-skeleton { transition: opacity var(--t-state) var(--ease-fade); }
-  .kit-art-skeleton > span,
-  .kit-art-tile > span {
+  .kit-art-skeleton > span {
     position: absolute;
     inset: auto 0 0;
     display: flex;
@@ -55,14 +53,4 @@
   .kit-art-skeleton > span > span:last-child { width: 30%; }
   .kit-art[data-kind="backdrop"] .kit-art-skeleton > span { display: none; }
   .kit-art[data-state="ready"] .kit-art-skeleton { opacity: 0; }
-
-  .kit-art-title {
-    color: var(--muted);
-    font-size: clamp(11px, 10cqi, 30px);
-    font-weight: var(--fw-title);
-    line-height: 1.1;
-    letter-spacing: var(--track-title);
-    text-wrap: balance;
-    overflow-wrap: anywhere;
-  }
 }
