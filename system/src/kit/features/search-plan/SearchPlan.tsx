@@ -8,7 +8,7 @@ import { Chip } from "../../primitives/chip";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../../primitives/collapsible";
 import { Sheet, SheetClose, SheetContent } from "../../primitives/sheet";
 import { StatusMark, type Status } from "../../primitives/status-mark";
-import { Light, useEnv } from "../../stage/react";
+import { Light } from "../../light";
 import type { IndexerState, PlanRelease, PlanView } from "./types";
 import "./search-plan.css";
 
@@ -34,7 +34,7 @@ function Title({ text }: { text: string }): ReactNode {
 function Release({ r, picked, onPick, locked }: { r: PlanRelease; picked?: boolean; onPick?: (on: boolean) => void; locked: boolean }): ReactNode {
   const pick = onPick !== undefined;
   return (
-    <div className="sp-row" data-flip-key={r.id}>
+    <div className="sp-row" data-flip-key={r.id} data-rx="row">
       {pick ? (
         <Checkbox checked={picked} onCheckedChange={(on) => onPick(on === true)} disabled={locked} aria-label={`Grab ${r.title}`} />
       ) : null}
@@ -82,7 +82,7 @@ function Body({ plan, onGrab }: { plan: PlanView; onGrab: (ids: readonly string[
         <h3 className="sp-plan-line">
           <MorphText>{plan.plan}</MorphText>
         </h3>
-        <div ref={picks} className="sp-list">
+        <div ref={picks} className="sp-list" data-rx="card">
           {plan.picks.map((r) => (
             <Release
               key={r.id}
@@ -99,7 +99,7 @@ function Body({ plan, onGrab }: { plan: PlanView; onGrab: (ids: readonly string[
         <Collapsible className="sp-fold">
           <CollapsibleTrigger className="sp-fold-toggle">{plan.fold}</CollapsibleTrigger>
           <CollapsiblePanel>
-            <div ref={others} className="sp-list sp-others">
+            <div ref={others} className="sp-list sp-others" data-rx="card">
               {plan.others.map((r) => (
                 <Release key={r.id} r={r} locked={locked} />
               ))}
@@ -129,9 +129,20 @@ function Body({ plan, onGrab }: { plan: PlanView; onGrab: (ids: readonly string[
   );
 }
 
+function useNewest(plan: PlanView | null): string {
+  const seen = useRef<{ plan: string | null; ids: string[] }>({ plan: null, ids: [] });
+  if (seen.current.plan !== (plan?.id ?? null)) seen.current = { plan: plan?.id ?? null, ids: [] };
+  const picks = plan?.picks.map((r) => r.id) ?? [];
+  const ids = [...picks, ...(plan?.others.map((r) => r.id) ?? [])];
+  for (const id of ids) if (!seen.current.ids.includes(id)) seen.current.ids.push(id);
+  const newest = seen.current.ids.findLast((id) => ids.includes(id));
+  if (!newest) return ".sp-plan-line";
+  return picks.includes(newest) ? `.sp-row[data-flip-key=${JSON.stringify(newest)}]` : ".sp-fold-toggle";
+}
+
 export function SearchPlan({ open, onOpenChange, plan, onGrab }: SearchPlanProps): ReactNode {
-  const { device } = useEnv();
   const searching = open && plan?.status === "streaming";
+  const follow = useNewest(plan);
   return (
     <Sheet open={open} onOpenChange={onOpenChange} snapPoints={[1]} defaultSnapPoint={1}>
       <SheetContent
@@ -140,9 +151,7 @@ export function SearchPlan({ open, onOpenChange, plan, onGrab }: SearchPlanProps
         description={plan ? <MorphText>{plan.narration}</MorphText> : undefined}
         actions={<SheetClose render={<IconButton icon="close" label="Close" size="sm" />} />}
       >
-        <Light kind="alive" shape="edge" edge={device === "phone" ? "top" : "start"} active={searching} className="sp-light">
-          <span className="sp-light-host" />
-        </Light>
+        <Light kind="alive" active={searching} follow={follow} className="sp-light" />
         {plan ? <Body key={plan.id} plan={plan} onGrab={onGrab} /> : null}
       </SheetContent>
     </Sheet>

@@ -81,6 +81,7 @@ export function Button({
       data-variant={variant}
       data-size={size}
       data-press=""
+      data-rx="raised"
       onClick={press}
       {...rest}
     >

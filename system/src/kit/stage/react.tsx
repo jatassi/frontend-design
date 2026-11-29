@@ -5,7 +5,6 @@ import { createStage } from "./stage";
 import "./stage.css";
 
 export { configureStage } from "./config";
-export { Light, useLight, type LightProps } from "./light/react";
 
 export function useEnv(): Env {
   return useSyncExternalStore(subscribeEnv, getEnv, getEnv);

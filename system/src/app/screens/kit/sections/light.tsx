@@ -1,30 +1,27 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
-  Artwork,
   artworkId,
   Button,
-  IconButton,
+  Chip,
   Light,
-  lightTint,
+  lightColour,
+  NodeRoster,
   oklchCss,
+  PairingCard,
   Segmented,
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetTrigger,
-  StandaloneCard,
+  Tray,
+  TrayRow,
   useAmbient,
   type AmbientSource,
-  type LightKind,
-  type Point,
+  type PairingView,
 } from "../../../../kit";
+import { useAmbientPalette } from "../../../../kit/ambient/react";
 import { getStageConfig, subscribeStageConfig } from "../../../../kit/stage";
-import { timing } from "../../../../kit/stage/light";
 import { artEntries } from "../../../art";
+import { nodesView } from "../../../map/nodes";
+import { pairingTimes, seconds, worldAt, type Action } from "../../../world";
 import type { KitSection } from "../section";
 import "./light.css";
-
-type Surface = "card" | "frost";
 
 const picks = ["cobalt-hours", "sodium-nights", "north-of-ember"] as const;
 const rooms = [
@@ -34,172 +31,153 @@ const rooms = [
 type Room = (typeof rooms)[number]["value"];
 
 const sourceOf = (room: Room): AmbientSource => (room === "neutral" ? { kind: "neutral" } : { kind: "artwork", id: artworkId(room) });
+const useTheme = () => useSyncExternalStore(subscribeStageConfig, getStageConfig, getStageConfig).theme;
 
-function Frame({ surface, title, note, children }: { surface: Surface; title: string; note: string; children: ReactNode }): ReactNode {
-  if (surface === "card")
-    return (
-      <StandaloneCard title={title} count={note}>
-        {children}
-      </StandaloneCard>
-    );
+function Swatch(): ReactNode {
+  const palette = useAmbientPalette();
+  const theme = useTheme();
+  const c = lightColour(palette, theme);
   return (
-    <section className="k-card kl-frost" data-role="card" data-material="frost">
-      <header className="k-card-head">
-        <b>{title}</b>
-        <span className="kl-note">{note}</span>
-      </header>
-      <div className="k-card-inner">{children}</div>
-    </section>
+    <span className="kl-swatch">
+      <i style={{ background: oklchCss(c.wash) }} />
+      {palette.colourless ? "Neutral light" : "The Work's key colour, lifted to light"}
+    </span>
   );
 }
 
-function Precious({ surface }: { surface: Surface }): ReactNode {
-  const [on, setOn] = useState(false);
-  const timer = useRef(0);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const replay = (): void => {
-    clearTimeout(timer.current);
-    setOn(false);
-    requestAnimationFrame(() => {
-      setOn(true);
-      timer.current = window.setTimeout(() => setOn(false), timing.precious + 250);
-    });
-  };
-  const stop = (): void => {
-    clearTimeout(timer.current);
-    setOn(false);
-  };
+const pair: Action = { type: "startPairing", at: seconds(0) };
+const stages = { idle: -1, waiting: 1, dialing: pairingTimes.dialing, paired: pairingTimes.paired } as const;
+type Stage = keyof typeof stages;
+const pairingAt = (stage: Stage): PairingView => nodesView(worldAt(stages[stage], [pair])).pairing;
+
+function useFixtures() {
+  const [f] = useState(() => ({ roster: nodesView(worldAt(12, [])).roster, views: { idle: pairingAt("idle"), waiting: pairingAt("waiting"), dialing: pairingAt("dialing"), paired: pairingAt("paired") } }));
+  return f;
+}
+
+function PairingScene(): ReactNode {
+  const { roster, views } = useFixtures();
+  const [stage, setStage] = useState<Stage>("idle");
+  useEffect(() => {
+    if (stage !== "dialing") return;
+    const id = requestAnimationFrame(() => setStage("paired"));
+    return () => cancelAnimationFrame(id);
+  }, [stage]);
+  const waiting = stage === "waiting";
   return (
-    <Light kind="precious" shape="rim" active={on} className="kl-host">
-      <Frame surface={surface} title="Precious" note="Plays once">
-        <div className="kl-body">
-          <b>home-2 paired</b>
-          <span>First pairing for this machine · Worker · 12 ms</span>
+    <div className="kl-block">
+      <div className="kl-head">
+        <div>
+          <h3>Pairing, among its neighbours</h3>
+          <p>Alive while a code waits. Precious once when the Node pairs: the light runs the rim, gathers in a corner and leaves as a wave across the roster.</p>
         </div>
         <div className="kl-actions">
-          <Button size="sm" onClick={replay}>
+          <Button size="sm" variant={stage === "idle" || stage === "paired" ? "ink" : "secondary"} onClick={() => setStage(waiting ? "idle" : "waiting")}>
+            {waiting ? "Stop" : "Start"}
+          </Button>
+          <Button size="sm" onClick={() => setStage("paired")} disabled={!waiting}>
+            Pair
+          </Button>
+          <Button size="sm" variant="ghost" icon="retry" onClick={() => setStage("dialing")} disabled={stage !== "paired"}>
             Replay
           </Button>
-          <Button size="sm" variant="ghost" onClick={stop} disabled={!on}>
-            Stop
-          </Button>
         </div>
-      </Frame>
-    </Light>
+      </div>
+      <div className="kl-scene">
+        <NodeRoster nodes={roster} />
+        <div className="kl-side">
+          <PairingCard view={views[stage]} onStart={() => setStage("waiting")} />
+          <Tray title="This Node" footer={<span className="kl-buttons"><Button size="sm">Rename</Button><Button size="sm">Logs</Button></span>}>
+            <TrayRow className="kl-kv">
+              <span>Name</span>
+              <b>home</b>
+            </TrayRow>
+            <TrayRow className="kl-kv">
+              <span>Address</span>
+              <b className="kl-mono">10.0.4.12</b>
+            </TrayRow>
+          </Tray>
+        </div>
+      </div>
+    </div>
   );
 }
 
-function Alive({ surface, shape }: { surface: Surface; shape: "rim" | "edge" }): ReactNode {
-  const [on, setOn] = useState(false);
-  const [ran, setRan] = useState(false);
-  const toggle = (): void => {
-    setOn(!on);
-    setRan(true);
-  };
+const results = [
+  { title: "Saltmarsh.S02.1080p.WEB-DL.DDP5.1", facts: "NZBgeek · 14.2 GB · 3 days", quality: "WEBDL-1080p" },
+  { title: "Saltmarsh.S02.2160p.WEB.H265", facts: "DrunkenSlug · 31.8 GB · 3 days", quality: "WEBDL-2160p" },
+  { title: "Saltmarsh.S02E07-10.1080p.WEB", facts: "NZBgeek · 6.1 GB · 2 days", quality: "WEBDL-1080p" },
+  { title: "Saltmarsh.S02.720p.HDTV.x264", facts: "Nyaa · 4.4 GB · 5 days", quality: "HDTV-720p" },
+  { title: "Saltmarsh.S02.Complete.1080p.WEBRip", facts: "AltHub · 12.9 GB · 9 days", quality: "WEBRip-1080p" },
+] as const;
+const lands = [0.6, 1.2, 1.8, 2.5, 3.2];
+const done = 3.9;
+const episodes = [
+  { code: "S02E07", title: "Spring Tide" },
+  { code: "S02E08", title: "Neap" },
+  { code: "S02E09", title: "Wrack Line" },
+  { code: "S02E10", title: "The Long Ebb" },
+] as const;
+
+function useRun(): [number | null, () => void] {
+  const [t0, setT0] = useState<number | null>(null);
+  const [t, setT] = useState<number | null>(null);
+  useEffect(() => {
+    if (t0 === null) return;
+    const tick = (): void => setT((performance.now() - t0) / 1000);
+    tick();
+    const id = window.setInterval(tick, 50);
+    return () => window.clearInterval(id);
+  }, [t0]);
+  return [t, () => setT0(performance.now())];
+}
+
+function SearchScene(): ReactNode {
+  const [t, start] = useRun();
+  const shown = t === null ? 0 : lands.filter((x) => t >= x).length;
+  const searching = t !== null && t < done;
+  const answered = t === null ? 0 : Math.min(4, Math.floor((t / done) * 4 + 0.2));
+  const line = t === null ? "4 Indexers · nothing searched yet" : searching ? `Searching 4 Indexers · ${answered} ${answered === 1 ? "has" : "have"} answered` : `${results.length} Releases from 4 Indexers in ${done} s`;
   return (
-    <Light kind="alive" shape={shape} edge="bottom" active={on} className="kl-host">
-      <Frame surface={surface} title="Alive" note={shape === "edge" ? "Bottom edge" : "While it lasts"}>
-        <div className="kl-body">
-          <b>{on ? "Searching 4 Indexers" : ran ? "4 Indexers responded" : "Manual search"}</b>
-          <span>{on ? "3 have responded." : ran ? "2 Grabs get you everything." : "Season 2 · 10 episodes"}</span>
+    <div className="kl-block">
+      <div className="kl-head">
+        <div>
+          <h3>Search, among the episodes it fills</h3>
+          <p>Alive while Indexers answer. The light rides the panel's edge down to each Release as it lands, reaches the rows beside it, and fades as the last result arrives.</p>
         </div>
         <div className="kl-actions">
-          <Button size="sm" variant={on ? "secondary" : "ink"} onClick={toggle}>
-            {on ? "Stop" : "Start"}
+          <Button size="sm" variant="ink" icon="search" onClick={start} disabled={searching}>
+            Start
           </Button>
         </div>
-      </Frame>
-    </Light>
-  );
-}
-
-interface Route {
-  row: RefObject<HTMLDivElement | null>;
-  stops: RefObject<(HTMLElement | null)[]>;
-  path: readonly Point[];
-}
-
-function useRoute(): Route {
-  const row = useRef<HTMLDivElement>(null);
-  const stops = useRef<(HTMLElement | null)[]>([]);
-  const [path, setPath] = useState<readonly Point[]>([]);
-  useLayoutEffect(() => {
-    const el = row.current;
-    if (!el) return;
-    const measure = (): void => {
-      const next = stops.current.flatMap((dot) => (dot ? [{ x: dot.offsetLeft + dot.offsetWidth / 2, y: dot.offsetTop + dot.offsetHeight / 2 }] : []));
-      setPath((prev) => (prev.length === next.length && prev.every((p, i) => p.x === next[i]?.x && p.y === next[i]?.y) ? prev : next));
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return { row, stops, path };
-}
-
-const route = ["seedbox:8080", "Relay", "Internet"] as const;
-
-function Dangerous({ surface }: { surface: Surface }): ReactNode {
-  const [exposed, setExposed] = useState(false);
-  const { row, stops, path } = useRoute();
-  return (
-    <Frame surface={surface} title="Dangerous" note="Until fixed">
-      <div className="kl-body">
-        <b>{exposed ? "Web UI is exposed" : "Web UI is private"}</b>
-        <span>{exposed ? "TLS off · reachable from the internet" : "TLS on"}</span>
       </div>
-      <Light kind="dangerous" shape="beam" path={path} active={exposed && path.length > 1} className="kl-route-host">
-        <div ref={row} className="kl-route">
-          {route.map((name, i) => (
-            <span key={name} className="kl-stop">
-              <i
-                ref={(el) => {
-                  stops.current[i] = el;
-                }}
-              />
-              {name}
-            </span>
+      <div className="kl-scene kl-scene-search">
+        <Tray title="Season 2" count="4 missing">
+          {episodes.map((e) => (
+            <TrayRow key={e.code}>
+              <span className="kl-code">{e.code}</span>
+              <span className="kl-grow">{e.title}</span>
+              <Chip>Missing</Chip>
+            </TrayRow>
           ))}
-        </div>
-      </Light>
-      <div className="kl-actions">
-        <Button size="sm" variant={exposed ? "ink" : "secondary"} onClick={() => setExposed(!exposed)}>
-          {exposed ? "Turn on TLS" : "Turn off TLS"}
-        </Button>
+        </Tray>
+        <Light kind="alive" active={searching} follow={shown > 0 ? `[data-kl-res="${shown - 1}"]` : "[data-kl-line]"} className="kl-host">
+          <Tray title="Search Season 2" count={shown > 0 ? `${shown} found` : undefined}>
+            <p className="kl-line" data-kl-line="">
+              {line}
+            </p>
+            {results.slice(0, shown).map((r, i) => (
+              <TrayRow key={r.title} className="kl-res" data-kl-res={String(i)}>
+                <span className="kl-grow kl-res-main">
+                  <b className="kl-mono">{r.title}</b>
+                  <span>{r.facts}</span>
+                </span>
+                <Chip>{r.quality}</Chip>
+              </TrayRow>
+            ))}
+          </Tray>
+        </Light>
       </div>
-    </Frame>
-  );
-}
-
-function Cards({ surface, alive }: { surface: Surface; alive: "rim" | "edge" }): ReactNode {
-  return (
-    <>
-      <Precious surface={surface} />
-      <Alive surface={surface} shape={alive} />
-      <Dangerous surface={surface} />
-    </>
-  );
-}
-
-const useConfig = () => useSyncExternalStore(subscribeStageConfig, getStageConfig, getStageConfig);
-
-function Tints(): ReactNode {
-  const { theme } = useConfig();
-  const kinds: readonly LightKind[] = ["precious", "alive", "dangerous"];
-  const note = "Light keeps status hues.";
-  return (
-    <div className="kl-tints">
-      {kinds.map((k) => (
-        <span key={k} className="kl-tint">
-          {lightTint(k, theme).map((c, i) => (
-            <i key={i} style={{ background: oklchCss(c) }} />
-          ))}
-          {k[0]?.toUpperCase()}
-          {k.slice(1)}
-        </span>
-      ))}
-      <span className="kl-tint-note">{note}</span>
     </div>
   );
 }
@@ -207,45 +185,14 @@ function Tints(): ReactNode {
 function LightGallery(): ReactNode {
   const [room, setRoom] = useState<Room>("neutral");
   useAmbient(sourceOf(room));
-  const art = artworkId(room === "neutral" ? picks[0] : room);
   return (
     <div className="kl">
       <div className="kl-bar">
-        <Segmented options={rooms} value={room} onValueChange={setRoom} size="sm" aria-label="Artwork" />
-        <Tints />
+        <Segmented options={rooms} value={room} onValueChange={setRoom} size="sm" aria-label="Light colour" />
+        <Swatch />
       </div>
-
-      <div className="kl-block">
-        <h3>On a card</h3>
-        <p>Light hugs the rim: a crisp core, a soft inner light and a bloom that is never clipped by the card's corners.</p>
-        <div className="kl-grid">
-          <Cards surface="card" alive="rim" />
-        </div>
-      </div>
-
-      <div className="kl-block">
-        <h3>On frost</h3>
-        <p>The same lights over artwork, through frost. Alive here runs along the bottom edge.</p>
-        <div className="kl-plate">
-          <Artwork id={art} title="" kind="backdrop" className="kl-plate-art" />
-          <div className="kl-grid">
-            <Cards surface="frost" alive="edge" />
-          </div>
-        </div>
-      </div>
-
-      <div className="kl-block">
-        <h3>In a sheet</h3>
-        <p>Host canvases live inside their host, so light works in the top layer and scrolls with it.</p>
-        <Sheet>
-          <SheetTrigger render={<Button icon="sidebar">Open sheet</Button>} />
-          <SheetContent title="Signature light" description="Three kinds, inside a sheet" actions={<SheetClose render={<IconButton icon="close" label="Close" size="sm" />} />}>
-            <div className="kl-stack">
-              <Cards surface="card" alive="rim" />
-            </div>
-          </SheetContent>
-        </Sheet>
-      </div>
+      <PairingScene />
+      <SearchScene />
     </div>
   );
 }
@@ -253,7 +200,7 @@ function LightGallery(): ReactNode {
 export const section: KitSection = {
   id: "light",
   title: "Signature light",
-  description: "Rare by design. Precious plays once, alive lasts as long as its state, dangerous stays until fixed.",
+  description: "Two kinds, both rare. Precious plays once when something consequential completes. Alive lasts while the system works for you. Light falls on the surfaces around its source.",
   order: 30,
   Component: LightGallery,
 };

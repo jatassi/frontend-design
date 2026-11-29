@@ -11,7 +11,7 @@ export interface ChipProps {
 
 export function Chip({ status, dot, variant = "chip", children }: ChipProps): ReactNode {
   return (
-    <span className="k-chip" data-variant={variant} data-status={status}>
+    <span className="k-chip" data-variant={variant} data-status={status} data-rx="chip">
       {dot ? <span className="k-chip-dot" aria-hidden="true" /> : null}
       {children}
     </span>

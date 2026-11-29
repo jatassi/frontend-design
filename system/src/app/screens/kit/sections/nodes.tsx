@@ -143,7 +143,7 @@ function NodesSection(): ReactNode {
       <Block title="The offline story" note="Step through the story. Lamps change colour without a pulse, the Covering chip grows onto home, the notice opens in place.">
         <LiveRoster />
       </Block>
-      <Block title="Exposure route" note="A route open to the internet without TLS carries the dangerous beam until it is fixed.">
+      <Block title="Exposure route" note="A route open to the internet without TLS keeps a red mark, says what is at risk and offers the fix. Nothing glows.">
         <Tray title="Route states" count={`${fixtures.routes.length} states`}>
           {fixtures.routes.map((r) => (
             <ExposureRoute key={r.id} route={r} onFix={() => {}} />
@@ -174,7 +174,7 @@ function NodesSection(): ReactNode {
 export const section: KitSection = {
   id: "nodes",
   title: "Nodes",
-  description: "Roster, exposure route and pairing card, with all three kinds of signature light.",
+  description: "Roster, exposure route and pairing card. Pairing is the one place precious light plays.",
   order: 60,
   Component: NodesSection,
 };

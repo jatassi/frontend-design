@@ -1,7 +1,19 @@
 import { lchToLab } from "../palette/oklab";
 import type { Palette } from "../palette/palette";
 import type { Theme } from "../look";
-import { curves } from "./light/timeline";
+
+function cssEase(x: number): number {
+  const [x1, y1, x2, y2] = [0.25, 0.1, 0.25, 1];
+  const bez = (t: number, a: number, b: number): number => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+  let t = x;
+  for (let i = 0; i < 8; i++) {
+    const err = bez(t, x1, x2) - x;
+    const d = 3 * x1 * (1 - t) ** 2 + 6 * (x2 - x1) * t * (1 - t) + 3 * (1 - x2) * t * t;
+    if (Math.abs(err) < 1e-6 || d === 0) break;
+    t = Math.min(1, Math.max(0, t - err / d));
+  }
+  return bez(t, y1, y2);
+}
 
 export const artWidth = 64;
 export const artHeight = 36;
@@ -132,7 +144,7 @@ export const settled = (state: FieldState, now: number): Transition => ({ from: 
 
 export function mixAt(tr: Transition, now: number): FieldMix {
   const p = Math.min(1, Math.max(0, (now - tr.t0) / tr.duration));
-  const e = curves.ease(p);
+  const e = cssEase(p);
   const glows = tr.glide
     ? tr.from.glows.map((g, i) => lerpGlow(g, tr.to.glows[i] ?? dark, e))
     : [...tr.from.glows.map((g) => ({ ...g, k: g.k * (1 - e) })), ...tr.to.glows.map((g) => ({ ...g, k: g.k * e }))];

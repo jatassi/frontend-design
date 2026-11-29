@@ -42,14 +42,14 @@ export function Page({ title, status, actions, width = "wide", children }: PageP
 
   if (device === "phone")
     return (
-      <div className="pg pg-phone">
+      <div className="pg pg-phone" data-rx="ground">
         {head}
         <PhonePanel>{children}</PhonePanel>
       </div>
     );
 
   return (
-    <div className="pg" data-width={width}>
+    <div className="pg" data-width={width} data-rx="ground">
       {head}
       {children}
     </div>

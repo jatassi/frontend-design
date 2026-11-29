@@ -1,0 +1,136 @@
+@property --lxA { syntax: "*"; inherits: false; }
+@property --lyA { syntax: "*"; inherits: false; }
+@property --liA { syntax: "*"; inherits: false; }
+@property --lxB { syntax: "*"; inherits: false; }
+@property --lyB { syntax: "*"; inherits: false; }
+@property --liB { syntax: "*"; inherits: false; }
+@property --nx { syntax: "*"; inherits: false; }
+@property --ny { syntax: "*"; inherits: false; }
+@property --sx { syntax: "*"; inherits: false; }
+@property --sy { syntax: "*"; inherits: false; }
+@property --rimA { syntax: "*"; inherits: false; }
+@property --rimB { syntax: "*"; inherits: false; }
+@property --hotA { syntax: "*"; inherits: false; }
+@property --hotB { syntax: "*"; inherits: false; }
+@property --glowA { syntax: "*"; inherits: false; }
+@property --glowB { syntax: "*"; inherits: false; }
+@property --sheenA { syntax: "*"; inherits: false; }
+@property --sheenB { syntax: "*"; inherits: false; }
+@property --ringA { syntax: "*"; inherits: false; }
+@property --ringB { syntax: "*"; inherits: false; }
+@property --washA { syntax: "*"; inherits: false; }
+@property --washB { syntax: "*"; inherits: false; }
+@property --specA { syntax: "*"; inherits: false; }
+@property --specB { syntax: "*"; inherits: false; }
+
+@layer kit {
+  :root {
+    --light-wash: var(--text);
+    --light-rim: var(--text);
+    --light-hot: var(--text);
+    --rx-scale: 1;
+    --rx-ring: 1;
+    --rx-wash: 1;
+    --rx-shade: .9;
+  }
+  :root[data-device="phone"] { --rx-scale: .72; }
+  :root[data-theme="light"] { --rx-ring: .85; --rx-wash: .6; --rx-shade: .8; }
+
+  .k-light { position: relative; }
+  .k-light-emitter { position: absolute; z-index: 3; pointer-events: none; mix-blend-mode: screen; }
+  :root[data-theme="light"] .k-light-emitter { mix-blend-mode: normal; }
+
+  [data-rx="card"] { --rr: calc(220px * var(--rx-scale)); --ra: .95; --wr: calc(300px * var(--rx-scale)); --wa: .1; }
+  [data-rx="card"][data-role="sheet"] { --rr: calc(260px * var(--rx-scale)); --wa: .07; }
+  [data-rx="row"] { position: relative; --rr: calc(230px * var(--rx-scale)); --ra: .7; --wr: calc(240px * var(--rx-scale)); --wa: .07; }
+  [data-rx="raised"] { --ra: 1; --sr: calc(30px * var(--rx-scale)); --sa: .42; }
+  [data-rx="chip"] { --ra: .9; --sr: calc(28px * var(--rx-scale)); --sa: .5; }
+  [data-rx="ground"] { --wr: calc(300px * var(--rx-scale)); --wa: .11; }
+  :root[data-theme="light"] [data-rx="ground"] { --wa: .14; }
+  [data-rx][data-lit="host"] { --rr: calc(72px * var(--rx-scale)); --wa: .06; }
+
+  [data-rx="card"][data-lit]:not([data-role="sheet"])::after,
+  [data-rx="card"][data-role="sheet"][data-lit]::before,
+  [data-rx="row"][data-lit]::before,
+  [data-rx="ground"][data-lit]::before { --lxA: inherit; --lyA: inherit; --liA: inherit; --lxB: inherit; --lyB: inherit; --liB: inherit; }
+
+  [data-rx="card"][data-lit]:not([data-role="sheet"])::after,
+  [data-rx="card"][data-role="sheet"][data-lit]::before,
+  [data-rx="row"][data-lit]::before {
+    --rimA: color-mix(in oklab, var(--light-rim) calc(var(--liA) * var(--ra, 0) * var(--rx-ring) * 100%), transparent);
+    --rimB: color-mix(in oklab, var(--light-rim) calc(var(--liB) * var(--ra, 0) * var(--rx-ring) * 100%), transparent);
+    --hotA: color-mix(in oklab, var(--light-hot) calc(var(--liA) * var(--ra, 0) * var(--rx-ring) * 100%), transparent);
+    --hotB: color-mix(in oklab, var(--light-hot) calc(var(--liB) * var(--ra, 0) * var(--rx-ring) * 100%), transparent);
+    --ringA: radial-gradient(circle var(--rr) at var(--lxA) var(--lyA), var(--hotA) 0%, color-mix(in oklab, var(--rimA) 92%, transparent) 5%, color-mix(in oklab, var(--rimA) 76%, transparent) 10%, color-mix(in oklab, var(--rimA) 52%, transparent) 18%, color-mix(in oklab, var(--rimA) 32%, transparent) 28%, color-mix(in oklab, var(--rimA) 18%, transparent) 40%, color-mix(in oklab, var(--rimA) 9%, transparent) 55%, color-mix(in oklab, var(--rimA) 3.5%, transparent) 72%, color-mix(in oklab, var(--rimA) 1%, transparent) 88%, transparent 100%);
+    --ringB: radial-gradient(circle var(--rr) at var(--lxB) var(--lyB), var(--hotB) 0%, color-mix(in oklab, var(--rimB) 92%, transparent) 5%, color-mix(in oklab, var(--rimB) 76%, transparent) 10%, color-mix(in oklab, var(--rimB) 52%, transparent) 18%, color-mix(in oklab, var(--rimB) 32%, transparent) 28%, color-mix(in oklab, var(--rimB) 18%, transparent) 40%, color-mix(in oklab, var(--rimB) 9%, transparent) 55%, color-mix(in oklab, var(--rimB) 3.5%, transparent) 72%, color-mix(in oklab, var(--rimB) 1%, transparent) 88%, transparent 100%);
+  }
+
+  :is([data-rx="card"], [data-rx="row"])[data-lit],
+  [data-rx="ground"][data-lit]::before {
+    --glowA: color-mix(in oklab, var(--light-wash) calc(var(--liA) * var(--wa, 0) * var(--rx-wash) * 100%), transparent);
+    --glowB: color-mix(in oklab, var(--light-wash) calc(var(--liB) * var(--wa, 0) * var(--rx-wash) * 100%), transparent);
+    --washA: radial-gradient(circle var(--wr) at var(--lxA) var(--lyA), var(--glowA) 0%, color-mix(in oklab, var(--glowA) 95%, transparent) 10%, color-mix(in oklab, var(--glowA) 83%, transparent) 20%, color-mix(in oklab, var(--glowA) 66%, transparent) 30%, color-mix(in oklab, var(--glowA) 48%, transparent) 40%, color-mix(in oklab, var(--glowA) 32%, transparent) 50%, color-mix(in oklab, var(--glowA) 19%, transparent) 60%, color-mix(in oklab, var(--glowA) 10%, transparent) 70%, color-mix(in oklab, var(--glowA) 4.5%, transparent) 80%, color-mix(in oklab, var(--glowA) 1.5%, transparent) 90%, transparent 100%);
+    --washB: radial-gradient(circle var(--wr) at var(--lxB) var(--lyB), var(--glowB) 0%, color-mix(in oklab, var(--glowB) 95%, transparent) 10%, color-mix(in oklab, var(--glowB) 83%, transparent) 20%, color-mix(in oklab, var(--glowB) 66%, transparent) 30%, color-mix(in oklab, var(--glowB) 48%, transparent) 40%, color-mix(in oklab, var(--glowB) 32%, transparent) 50%, color-mix(in oklab, var(--glowB) 19%, transparent) 60%, color-mix(in oklab, var(--glowB) 10%, transparent) 70%, color-mix(in oklab, var(--glowB) 4.5%, transparent) 80%, color-mix(in oklab, var(--glowB) 1.5%, transparent) 90%, transparent 100%);
+  }
+
+  :is([data-rx="raised"], [data-rx="chip"])[data-lit] {
+    --rimA: color-mix(in oklab, var(--light-rim) calc(var(--liA) * var(--ra, 0) * var(--rx-ring) * 100%), transparent);
+    --sheenA: color-mix(in oklab, var(--light-wash) calc(var(--liA) * var(--sa, 0) * var(--rx-wash) * 100%), transparent);
+    --sheenB: color-mix(in oklab, var(--light-wash) calc(var(--liB) * var(--sa, 0) * var(--rx-wash) * 100%), transparent);
+    --specA: radial-gradient(circle var(--sr) at var(--lxA) var(--lyA), var(--sheenA) 0%, color-mix(in oklab, var(--sheenA) 92%, transparent) 5%, color-mix(in oklab, var(--sheenA) 76%, transparent) 10%, color-mix(in oklab, var(--sheenA) 52%, transparent) 18%, color-mix(in oklab, var(--sheenA) 32%, transparent) 28%, color-mix(in oklab, var(--sheenA) 18%, transparent) 40%, color-mix(in oklab, var(--sheenA) 9%, transparent) 55%, color-mix(in oklab, var(--sheenA) 3.5%, transparent) 72%, color-mix(in oklab, var(--sheenA) 1%, transparent) 88%, transparent 100%);
+    --specB: radial-gradient(circle var(--sr) at var(--lxB) var(--lyB), var(--sheenB) 0%, color-mix(in oklab, var(--sheenB) 92%, transparent) 5%, color-mix(in oklab, var(--sheenB) 76%, transparent) 10%, color-mix(in oklab, var(--sheenB) 52%, transparent) 18%, color-mix(in oklab, var(--sheenB) 32%, transparent) 28%, color-mix(in oklab, var(--sheenB) 18%, transparent) 40%, color-mix(in oklab, var(--sheenB) 9%, transparent) 55%, color-mix(in oklab, var(--sheenB) 3.5%, transparent) 72%, color-mix(in oklab, var(--sheenB) 1%, transparent) 88%, transparent 100%);
+  }
+
+  :is([data-rx="card"], [data-rx="row"])[data-rx][data-lit] { background-image: var(--washA), var(--washB); }
+
+  [data-rx="ground"] { isolation: isolate; }
+  :root[data-device="phone"] [data-rx="ground"] { position: relative; }
+  [data-rx="ground"][data-lit]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--washA), var(--washB);
+  }
+
+  [data-rx="card"][data-lit]:not([data-role="sheet"])::after,
+  [data-rx="card"][data-role="sheet"][data-lit]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: var(--ringA), var(--ringB);
+    -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
+  }
+
+  [data-rx="row"][data-lit]::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    pointer-events: none;
+    background: var(--ringA), var(--ringB);
+  }
+
+  :is([data-rx="raised"], [data-rx="chip"])[data-rx][data-lit] {
+    background-image: var(--specA), var(--specB);
+    box-shadow: inset calc(var(--nx) * -1.5px) calc(var(--ny) * -1.5px) 1px -.5px var(--rimA);
+  }
+  [data-rx="raised"][data-lit]:not(:focus-visible) {
+    box-shadow:
+      inset calc(var(--nx) * -1.5px) calc(var(--ny) * -1.5px) 1px -.5px var(--rimA),
+      var(--sx) var(--sy) 8px -3px color-mix(in oklab, var(--scrim) calc(var(--liA) * var(--rx-shade) * 100%), transparent);
+  }
+
+  :root:not([data-theme="light"]) [data-rx="text"][data-lit] {
+    text-shadow: 0 0 calc(2px + var(--liA) * 8px) color-mix(in oklab, var(--light-wash) calc(var(--liA) * 32%), transparent);
+  }
+}

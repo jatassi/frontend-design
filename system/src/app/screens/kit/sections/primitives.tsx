@@ -13,7 +13,6 @@ import {
   Collapsible,
   CollapsiblePanel,
   CollapsibleTrigger,
-  createTooltipController,
   Dialog,
   DialogActions,
   DialogBody,
@@ -23,6 +22,7 @@ import {
   DialogTitle,
   DialogTrigger,
   EmptyState,
+  EpisodeStrip,
   Field,
   Icon,
   IconButton,
@@ -50,7 +50,6 @@ import {
   ScrollArea,
   Segmented,
   Select,
-  SharedTooltip,
   Sheet,
   SheetClose,
   SheetContent,
@@ -68,12 +67,12 @@ import {
   Textarea,
   toast,
   Tooltip,
-  TooltipTrigger,
   Tray,
   TrayRow,
   type ButtonVariant,
   type Status,
   type Step,
+  type StripCell,
   type ToastSpec,
 } from "../../../../kit";
 import { useState, type ReactNode } from "react";
@@ -367,33 +366,76 @@ function Popups(): ReactNode {
   );
 }
 
-const tips = createTooltipController<string>();
 const toolbar = [
   { icon: "play", label: "Resume" },
   { icon: "pause", label: "Pause" },
-  { icon: "retry", label: "Retry" },
+  { icon: "retry", label: "Search again" },
+  { icon: "swap", label: "Replace with Ultra HD" },
   { icon: "trash", label: "Remove" },
 ] as const;
 
+const indexerLinks = [
+  { name: "Northwind", note: "41 results · 180ms" },
+  { name: "Harbour", note: "12 results · 420ms" },
+  { name: "Lantern", note: "No results" },
+  { name: "Quarry", note: "Failed twice today · rate limited until 14:20" },
+  { name: "Meridian", note: "8 results · 1.2s" },
+] as const;
+
+const cellWords: Record<StripCell["status"], string> = {
+  met: "Imported",
+  failed: "Failed at Import",
+  missing: "Missing",
+  downloading: "Downloading",
+  importing: "Importing",
+  converting: "Converting",
+  upgradable: "Upgrade available",
+  unreleased: "Airs Friday",
+};
+
+const cellPlan: readonly StripCell["status"][] = [
+  "met", "met", "met", "upgradable", "met", "met", "failed", "met", "met", "met", "missing", "met",
+  "downloading", "importing", "met", "met", "converting", "met", "missing", "unreleased", "unreleased", "unreleased",
+];
+
+const cells: readonly StripCell[] = cellPlan.map((status, i) => ({
+  key: `e${i + 1}`,
+  code: `E${String(i + 1).padStart(2, "0")}`,
+  status,
+  word: cellWords[status],
+  progress: status === "downloading" ? 0.42 : status === "converting" ? 0.7 : undefined,
+  monitored: true,
+}));
+
 function Tooltips(): ReactNode {
   return (
-    <Tray title="Tooltips" count="450ms, then instant">
+    <Tray title="Tooltips" count="One tooltip for the whole page">
       <div className="kp-pad">
-        <Spec label="Own">
-          <Tooltip content="Search all Indexers">
-            <IconButton icon="search" label="Search" />
-          </Tooltip>
+        <Spec label="Toolbar">
+          <div className="kp-toolbar" role="toolbar" aria-label="Queue item">
+            {toolbar.map((t) => (
+              <Tooltip key={t.icon} content={t.label}>
+                <IconButton icon={t.icon} label={t.label} size="sm" />
+              </Tooltip>
+            ))}
+          </div>
           <Tooltip content="Open on TMDB" side="bottom">
             <IconButton icon="external" label="Open on TMDB" />
           </Tooltip>
         </Spec>
-        <Spec label="Shared">
-          <div className="kp-toolbar" role="toolbar" aria-label="Grab">
-            {toolbar.map((t) => (
-              <TooltipTrigger key={t.icon} controller={tips} payload={t.label} render={<IconButton icon={t.icon} label={t.label} size="sm" />} />
+        <Spec label="Links">
+          <div className="kp-links">
+            {indexerLinks.map((l) => (
+              <Tooltip key={l.name} content={l.note}>
+                <button type="button" className="kp-link">
+                  {l.name}
+                </button>
+              </Tooltip>
             ))}
           </div>
-          <SharedTooltip controller={tips}>{(label) => label}</SharedTooltip>
+        </Spec>
+        <Spec label="Cells">
+          <EpisodeStrip groups={[cells]} label="Season 2, 22 episodes" className="kp-cells" />
         </Spec>
       </div>
     </Tray>
@@ -460,25 +502,41 @@ const sheetSteps: readonly Step[] = [
   { id: "size", label: "Size within limits", status: "done", meta: "2.9 GB" },
 ];
 
-const toastKinds: readonly ToastSpec[] = [
+const plainToast: ToastSpec = { title: "Path copied", description: "/media/movie/The Long Orbit (2024)", icon: "copy" };
+const actionToast: ToastSpec = {
+  title: "Import failed",
+  description: "Low Tide Country · disk full",
+  status: "bad",
+  action: { label: "Retry", onAction: () => wait(900) },
+};
+const pile: readonly ToastSpec[] = [
   { title: "Grabbed 1 release", description: "The Long Orbit · WEBDL-1080p", status: "ok" },
-  { title: "Searching 4 Indexers", description: "3 have responded.", status: "run", duration: 6000 },
-  { title: "Import failed", description: "Low Tide Country · disk full", status: "bad", action: { label: "Retry", onAction: () => undefined } },
   { title: "Upgrade available", description: "The Copper Coast · Ultra HD", status: "info" },
+  actionToast,
 ];
+
+function search(): void {
+  const id = toast({ title: "Searching 4 Indexers", description: "None have responded yet", status: "run" });
+  setTimeout(() => toast({ id, title: "Searching 4 Indexers", description: "3 of 4 responded · 41 results", status: "run" }), 1000);
+  setTimeout(() => toast({ id, title: "Found 2 Releases", description: "Best match WEBDL-1080p · 2.9 GB", status: "ok" }), 2200);
+}
 
 function ToastsDemo(): ReactNode {
   return (
-    <Tray title="Toasts" count="Pile of three">
+    <Tray title="Toasts" count="From the right edge">
       <div className="kp-pad">
-        <Spec label="Fire">
-          {toastKinds.map((t) => (
-            <Button key={t.title} size="sm" onClick={() => toast(t)}>
-              {t.status === "ok" ? "Success" : t.status === "run" ? "Running" : t.status === "bad" ? "Failure" : "Info"}
-            </Button>
-          ))}
-          <Button size="sm" onClick={() => toastKinds.forEach((t, i) => setTimeout(() => toast(t), i * 120))}>
-            Fire four
+        <Spec label="Raise">
+          <Button size="sm" onClick={() => toast(plainToast)}>
+            Plain
+          </Button>
+          <Button size="sm" onClick={search}>
+            Loading
+          </Button>
+          <Button size="sm" onClick={() => toast(actionToast)}>
+            With action
+          </Button>
+          <Button size="sm" onClick={() => pile.forEach((t, i) => setTimeout(() => toast(t), i * 160))}>
+            Three at once
           </Button>
         </Spec>
       </div>
@@ -611,13 +669,13 @@ function Containers(): ReactNode {
   );
 }
 
-const indexers = ["Northwind", "Harbour", "Lantern", "Quarry", "Meridian", "Saltmarsh", "Cinder", "Ferryman", "Orchard", "Tollgate", "Wicket", "Bramble"];
+const indexers = ["Northwind", "Harbour", "Lantern", "Quarry", "Meridian", "Saltmarsh", "Cinder", "Ferryman", "Orchard", "Tollgate", "Wicket", "Bramble", "Kestrel", "Foundry", "Larkspur", "Millrace"];
 
 function Disclosure(): ReactNode {
   return (
     <div className="kp-grid2">
       <Tray title="Scroll area" count={`${indexers.length} Indexers`}>
-        <ScrollArea maxHeight={208} aria-label="Indexers">
+        <ScrollArea maxHeight={236} aria-label="Indexers">
           {indexers.map((name, i) => (
             <TrayRow key={name}>
               <StatusMark status={i === 3 ? "bad" : "ok"} shape="dot" />
@@ -704,13 +762,13 @@ function Primitives(): ReactNode {
       <Block title="Popups" note="Menus, popovers and selects float. On a phone they become sheets.">
         <Popups />
       </Block>
-      <Block title="Tooltips" note="The first waits 450ms. Its neighbours show at once.">
+      <Block title="Tooltips" note="The first waits 450ms and grows from its trigger. Move to a neighbour and the same tooltip glides there and takes its new size.">
         <Tooltips />
       </Block>
       <Block title="Overlays" note="Dialogs settle in from the centre. The sheet is a side panel on desktop and a drawer on a phone.">
         <Overlays />
       </Block>
-      <Block title="Toasts" note="Three show in a pile. Hover fans them out.">
+      <Block title="Toasts" note="They slide in from the right edge and leave the same way, by timer, close or a swipe. Older ones tuck behind the newest. Hover fans them out.">
         <ToastsDemo />
       </Block>
       <Block title="Readings" note="Progress glides between reports. A meter turns amber near its limit.">

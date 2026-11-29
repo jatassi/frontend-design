@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "../../icons";
 import { MorphText, useMorph } from "../../motion";
 import { Button, IconButton, StandaloneCard, StatusMark } from "../../primitives";
-import { Light } from "../../stage/react";
+import { Light } from "../../light";
 import type { PairingView, RoleGroupView } from "./types";
 import "./nodes.css";
 
@@ -40,7 +40,7 @@ function Code({ code, used, expires }: { code: string; used: boolean; expires?: 
     <div className="pc-code-block" data-used={used || undefined}>
       <span className="pc-label">Join Code</span>
       <div className="pc-code-row">
-        <code className="pc-code">{code}</code>
+        <code className="pc-code" data-rx="text">{code}</code>
         {used ? null : <CopyCode code={code} />}
       </div>
       {expires ? <span className="pc-expires">{expires}</span> : null}
@@ -50,7 +50,7 @@ function Code({ code, used, expires }: { code: string; used: boolean; expires?: 
 
 function Status({ mark, children }: { mark: "wait" | "run" | "ok"; children: string }): ReactNode {
   return (
-    <p className="pc-status">
+    <p className="pc-status" data-rx="text">
       <span key={mark} className="pc-status-mark">
         <StatusMark status={mark} size={16} />
       </span>
@@ -148,14 +148,12 @@ export function PairingCard({ view, onStart, onChoose }: PairingCardProps): Reac
   const listening = view.stage === "waiting" || view.stage === "dialing";
   const paired = view.stage === "paired" || view.stage === "choosing";
   return (
-    <Light kind="alive" shape="rim" active={listening} className="pc-light">
-      <Light kind="precious" shape="rim" active={paired} className="pc-light-in">
-        <StandaloneCard title="Pair a Node" className="pc">
-          <div ref={body} className="pc-body">
-            <Body view={view} onStart={onStart} onChoose={onChoose} />
-          </div>
-        </StandaloneCard>
-      </Light>
+    <Light kind={paired ? "precious" : "alive"} active={listening || paired} className="pc-light">
+      <StandaloneCard title="Pair a Node" className="pc">
+        <div ref={body} className="pc-body">
+          <Body view={view} onStart={onStart} onChoose={onChoose} />
+        </div>
+      </StandaloneCard>
     </Light>
   );
 }

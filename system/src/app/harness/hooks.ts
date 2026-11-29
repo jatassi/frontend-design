@@ -1,4 +1,4 @@
-import { artworkSettled, probeStage, type Point, type StageProbe } from "../../kit";
+import { artworkSettled, freezeLight, lightStats, probeStage, type LightStats, type Point, type StageProbe } from "../../kit";
 import { pause, seek } from "./clock";
 import { getHarness, setHarness, type HarnessState } from "./store";
 
@@ -12,6 +12,7 @@ interface KitHooks {
   reduceTransparency(on: boolean | null): void;
   probe(points?: readonly Point[]): StageProbe;
   artSettled(): Promise<void>;
+  light: { freeze(seconds: number | null): void; stats(): LightStats };
 }
 
 declare global {
@@ -31,5 +32,6 @@ export function installHooks(): void {
     reduceTransparency: (on) => setHarness({ overrides: { reduceTransparency: on ?? undefined } }),
     probe: probeStage,
     artSettled: artworkSettled,
+    light: { freeze: freezeLight, stats: lightStats },
   };
 }

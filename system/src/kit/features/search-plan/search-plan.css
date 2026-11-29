@@ -1,8 +1,8 @@
 @layer kit {
   .k-sheet.sp-sheet[data-side="right"] { width: min(560px, calc(100vw - 16px)); }
 
-  .k-sheet .sp-light { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; }
-  .sp-light-host { position: absolute; inset: 0; border-radius: inherit; }
+  .k-sheet .sp-light { position: absolute; inset: 0; pointer-events: none; border-radius: var(--r-dialog); }
+  .k-sheet[data-side="bottom"] .sp-light { border-radius: 14px 14px 0 0; }
 
   .sp-sheet .k-sheet-body { display: flex; flex-direction: column; }
   .sp-body { display: flex; flex: 1 0 auto; flex-direction: column; gap: 20px; }

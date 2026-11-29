@@ -34,11 +34,6 @@ export interface Point {
   y: number;
 }
 
-export type LightSpec =
-  | { kind: "precious"; shape: "rim" }
-  | { kind: "alive"; shape: "rim" | "edge"; edge?: "top" | "bottom" | "start" }
-  | { kind: "dangerous"; shape: "beam"; path: readonly Point[] };
-
 export interface StageProbe {
   mode: StageMode;
   frames: number;

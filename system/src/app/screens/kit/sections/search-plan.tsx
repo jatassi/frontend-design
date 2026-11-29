@@ -9,7 +9,7 @@ const open: Action = { type: "openSearch", work: "sodium-nights" as WorkId, seas
 const searchId = "search-0" as SearchId;
 
 const moments = [
-  { label: "Searching", at: start + 1.8, note: "2 of 4 Indexers have answered. The alive light runs along the sheet's edge." },
+  { label: "Searching", at: start + 1.8, note: "2 of 4 Indexers have answered. Alive light rides the sheet's edge to the newest Release." },
   { label: "Settled", at: start + 5, note: "Every Indexer answered. The plan holds 2 Grabs; the rest explain themselves." },
 ] as const;
 

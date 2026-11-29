@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } fro
 import { MorphText } from "../../motion";
 import { Button, Chip, Spinner, StatusMark, TrayRow } from "../../primitives";
 import type { Point } from "../../stage/model";
-import { Light } from "../../stage/react";
 import type { ExposureView } from "./types";
 import "./nodes.css";
 
@@ -49,13 +48,13 @@ export interface ExposureRouteProps {
 export function ExposureRoute({ route, primary = false, onFix }: ExposureRouteProps): ReactNode {
   const path = useRef<HTMLDivElement>(null);
   const points = useHopPoints(path);
-  const lit = route.state !== "safe";
+  const open = route.state !== "safe";
   const fixing = route.state === "fixing";
   return (
     <TrayRow className="er" data-state={route.state}>
       <div className="er-top">
         <b className="er-title">{route.title}</b>
-        <Light kind="dangerous" shape="beam" path={points} active={lit && points.length > 1} className="er-light">
+        <div className="er-route">
           <div ref={path} className="er-path" role="img" aria-label={route.hops.join(" to ")}>
             <svg className="er-line" aria-hidden="true">
               <polyline points={points.map((p) => `${p.x},${p.y}`).join(" ")} />
@@ -67,14 +66,14 @@ export function ExposureRoute({ route, primary = false, onFix }: ExposureRoutePr
               </span>
             ))}
           </div>
-        </Light>
+        </div>
         <span className="er-verdict">
           <Chip status={route.state === "safe" ? "ok" : "bad"} dot>
             <MorphText>{route.verdict}</MorphText>
           </Chip>
         </span>
       </div>
-      <Reveal open={lit}>
+      <Reveal open={open}>
         <div className="er-detail">
           <p className="er-risk">
             <StatusMark status="bad" size={16} />

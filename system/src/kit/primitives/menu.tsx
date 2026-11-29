@@ -27,7 +27,7 @@ export function MenuContextTrigger({ className, ...rest }: Omit<ComponentProps<t
 }
 
 export function MenuContent({ className, sideOffset = 6, ...rest }: Omit<ComponentProps<typeof BaseContent>, "className"> & Cls): ReactNode {
-  return <BaseContent className={cx("k-float k-list", className)} sideOffset={sideOffset} data-role="float" {...rest} />;
+  return <BaseContent className={cx("k-float k-list", className)} sideOffset={sideOffset} data-role="float" data-rx="card" {...rest} />;
 }
 
 export interface MenuItemProps extends Omit<ComponentProps<typeof BaseItem>, "className" | "children"> {

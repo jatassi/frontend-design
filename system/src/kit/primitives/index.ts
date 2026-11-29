@@ -19,7 +19,7 @@ export {
 } from "./menu";
 export { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "./popover";
 export { Select, type SelectOption, type SelectProps } from "./select";
-export { createTooltipController, SharedTooltip, Tooltip, TooltipTrigger, type SharedTooltipProps, type TooltipController, type TooltipProps } from "./tooltip";
+export { Tooltip, type TooltipProps, type TooltipSide } from "./tooltip";
 export {
   Dialog,
   DialogActions,

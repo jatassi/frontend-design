@@ -1,8 +1,8 @@
 @layer kit {
+  .k-tip-host { display: contents; }
+
   .k-tip {
     max-width: min(280px, var(--available-width, 280px));
-    padding: 5px 8px;
-    border-radius: var(--r-tooltip);
     color: var(--text);
     font-size: var(--fs-small);
     line-height: 1.4;
@@ -12,5 +12,33 @@
   }
   .k-tip:is([data-starting-style], [data-ending-style]) { opacity: 0; scale: .97; }
   .k-tip[data-instant] { transition: none; }
+  .k-tip[data-glide] {
+    transition: opacity 125ms var(--ease-fade), scale 125ms var(--ease), left var(--t-state) var(--ease), top var(--t-state) var(--ease);
+  }
+
+  .k-tip-sizer { display: block; padding: 5px 8px; opacity: 0; }
+  .k-tip-box {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    border-radius: var(--r-tooltip);
+  }
+  .k-tip[data-glide] .k-tip-box { transition: width var(--t-state) var(--ease), height var(--t-state) var(--ease); }
+
+  .k-tip-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    padding: 5px 8px;
+    translate: -50% -50%;
+  }
+  .k-tip-label[data-enter] { animation: k-tip-in 150ms var(--ease-fade) 40ms both; }
+  .k-tip-label[data-leaving] { animation: k-tip-out 70ms var(--ease-fade) both; }
+
+  @keyframes k-tip-in { from { opacity: 0; } }
+  @keyframes k-tip-out { to { opacity: 0; } }
+
   :root[data-motion="reduce"] .k-tip { scale: none !important; }
+  :root[data-motion="reduce"] .k-tip-label { animation-duration: 120ms !important; }
 }

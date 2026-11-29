@@ -1,36 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
-import { Icon } from "../../kit";
+import { Icon, Tooltip } from "../../kit";
 import { openCommand } from "../command";
 import { hrefFor } from "../harness/store";
 import { navScreens, screens, type ScreenId } from "../screens/meta";
 
-function RailTip({ label, on, children }: { label: string; on: boolean; children: ReactNode }): ReactNode {
-  return (
-    <Tooltip delay={450} disabled={!on}>
-      {children}
-      <TooltipContent className="tip" side="right" sideOffset={8} data-role="tooltip">
-        {label}
-      </TooltipContent>
-    </Tooltip>
-  );
-}
-
 function NavItem({ id, active, collapsed }: { id: ScreenId; active: boolean; collapsed: boolean }): ReactNode {
   const meta = screens[id];
   return (
-    <RailTip label={meta.title} on={collapsed}>
-      <TooltipTrigger
-        render={<a href={hrefFor({ screen: id })} />}
-        className="d-nav"
-        data-hover="fill"
-        data-press=""
-        aria-current={active ? "page" : undefined}
-      >
+    <Tooltip content={meta.title} side="right" disabled={!collapsed}>
+      <a href={hrefFor({ screen: id })} className="d-nav" data-hover="fill" data-press="" aria-current={active ? "page" : undefined}>
         <Icon name={meta.icon} />
         <span className="d-lab">{meta.title}</span>
-      </TooltipTrigger>
-    </RailTip>
+      </a>
+    </Tooltip>
   );
 }
 
@@ -95,12 +77,12 @@ function Sidebar({ screen, collapsed, onToggle }: { screen: ScreenId; collapsed:
         <NavItem key={id} id={id} active={id === current} collapsed={collapsed} />
       ))}
       <span className="d-spacer" />
-      <RailTip label="Expand" on={collapsed}>
-        <TooltipTrigger className="d-nav" data-hover="fill" data-press="" onClick={onToggle} aria-expanded={!collapsed}>
+      <Tooltip content="Expand" side="right" disabled={!collapsed}>
+        <button type="button" className="d-nav" data-hover="fill" data-press="" onClick={onToggle} aria-expanded={!collapsed}>
           <Icon name="sidebar" />
           <span className="d-lab">{collapsed ? "Expand" : "Collapse"}</span>
-        </TooltipTrigger>
-      </RailTip>
+        </button>
+      </Tooltip>
     </nav>
   );
 }

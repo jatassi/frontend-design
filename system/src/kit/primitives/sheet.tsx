@@ -47,7 +47,7 @@ export function SheetContent({ title, description, actions, className, children,
   return (
     <>
       <DrawerBackdrop className="k-sheet-backdrop" />
-      <DrawerContent className={cx("k-sheet", className)} data-role="sheet" {...rest}>
+      <DrawerContent className={cx("k-sheet", className)} data-role="sheet" data-rx="card" {...rest}>
         {device === "phone" ? <DrawerHandle className="k-sheet-handle" aria-label="Resize" /> : null}
         <header className="k-sheet-head">
           <div>

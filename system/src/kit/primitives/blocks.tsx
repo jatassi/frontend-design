@@ -53,7 +53,7 @@ export interface StandaloneCardProps {
 
 export function StandaloneCard({ title, count, className, children }: StandaloneCardProps): ReactNode {
   return (
-    <section className={cx("k-card", className)}>
+    <section className={cx("k-card", className)} data-rx="card">
       <header className="k-card-head">
         <b>{title}</b>
         {count !== undefined ? <Chip variant="count">{count}</Chip> : null}

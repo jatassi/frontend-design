@@ -15,7 +15,7 @@ export interface TrayProps {
 
 export function Tray({ title, lead, count, actions, footer, className, children }: TrayProps): ReactNode {
   return (
-    <section className={cx("k-tray", className)}>
+    <section className={cx("k-tray", className)} data-rx="card">
       <header className="k-tray-head">
         <span className="k-tray-title">
           {lead}
@@ -36,7 +36,7 @@ export function Tray({ title, lead, count, actions, footer, className, children 
 
 export function TrayRow({ children, className, ...rest }: HTMLAttributes<HTMLDivElement> & { children: ReactNode; [data: `data-${string}`]: string | undefined }): ReactNode {
   return (
-    <div className={cx("k-row", className)} {...rest}>
+    <div className={cx("k-row", className)} data-rx="row" {...rest}>
       {children}
     </div>
   );

@@ -38,7 +38,7 @@
     min-height: 60px;
   }
   .er-title { min-width: 0; overflow: hidden; font-weight: var(--fw-strong); text-overflow: ellipsis; white-space: nowrap; }
-  .er-light { min-width: 0; }
+  .er-route { min-width: 0; }
   .er-path { position: relative; display: flex; justify-content: space-between; padding: 6px 2px 2px; }
   .er-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
   .er-line polyline { fill: none; stroke: var(--faint); stroke-width: 1.15; stroke-linecap: round; opacity: .6; }
@@ -64,7 +64,7 @@
   :root[data-motion="reduce"] .er-reveal { transition: opacity var(--t-reduced) var(--ease-fade) !important; }
   :root[data-motion="reduce"] .er-reveal:not([data-open]) { transition: opacity var(--t-reduced) var(--ease-fade), grid-template-rows 0s var(--t-reduced) !important; }
 
-  .pc-light, .pc-light-in { display: block; border-radius: 14px; }
+  .pc-light { display: block; border-radius: 14px; }
   .pc { width: 100%; }
   .pc-body { display: grid; padding: 16px; }
   .pc-section { display: grid; gap: 14px; min-width: 0; animation: pc-in var(--t-state) var(--ease-fade) both; }
@@ -150,7 +150,7 @@
 
     .k-row.er { padding: 0 14px; }
     .er-top { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; padding: 14px 0 12px; }
-    .er-light { grid-column: 1 / -1; grid-row: 2; }
+    .er-route { grid-column: 1 / -1; grid-row: 2; }
     .er-detail { flex-direction: column; align-items: stretch; gap: 14px; }
 
     .pc-body { padding: 16px 14px; }

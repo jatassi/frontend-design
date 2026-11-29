@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { rippleDelay } from "../../motion/timing";
 import { cx } from "../../primitives/cx";
-import { createTooltipController, SharedTooltip, TooltipTrigger } from "../../primitives/tooltip";
+import { Tooltip } from "../../primitives/tooltip";
 import { fold, type Segment } from "./fold";
 import type { CellStatus, StripGroup } from "./types";
 import "./strip.css";
@@ -61,7 +61,6 @@ function useRipple(groups: readonly Segment[][]): Map<string, number> {
 }
 
 export function EpisodeStrip({ groups, size = "lg", label, className }: EpisodeStripProps): ReactNode {
-  const [tips] = useState(() => createTooltipController<Segment>());
   const segs = groups.map((g) => fold(g));
   const delays = useRipple(segs);
   const cls = cx("wk-strip", className);
@@ -87,26 +86,23 @@ export function EpisodeStrip({ groups, size = "lg", label, className }: EpisodeS
       {segs.map((g, i) => (
         <span key={i} className="wk-strip-group" style={{ flexGrow: g.reduce((n, s) => n + s.cells.length, 0) }}>
           {g.map((seg) => (
-            <TooltipTrigger
+            <Tooltip
               key={seg.key}
-              controller={tips}
-              payload={seg}
-              render={<span className="wk-hit" style={span(seg)} aria-label={`${head(seg)}, ${word(seg)}`} />}
+              content={
+                <span className="wk-tip">
+                  <span className="wk-tip-dot" data-status={seg.status} />
+                  <b>{head(seg)}</b>
+                  <span>{word(seg)}</span>
+                </span>
+              }
             >
-              <Bar seg={seg} delay={delays.get(seg.key) ?? 0} />
-            </TooltipTrigger>
+              <span className="wk-hit" style={span(seg)} aria-label={`${head(seg)}, ${word(seg)}`}>
+                <Bar seg={seg} delay={delays.get(seg.key) ?? 0} />
+              </span>
+            </Tooltip>
           ))}
         </span>
       ))}
-      <SharedTooltip controller={tips}>
-        {(seg) => (
-          <span className="wk-tip">
-            <span className="wk-tip-dot" data-status={seg.status} />
-            <b>{head(seg)}</b>
-            <span>{word(seg)}</span>
-          </span>
-        )}
-      </SharedTooltip>
     </div>
   );
 }
