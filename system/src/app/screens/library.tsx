@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { Segmented, useAmbient, useEnv, useFlipList } from "../../kit";
-import { Poster } from "../../kit/features/work";
+import { Poster, Segmented, useAmbient, useEnv, useFlipList } from "../../kit";
 import { openWork, workHref } from "../map/open";
 import { inFilter, posterView, type LibraryFilter } from "../map/work";
 import { Page } from "../shell";
-import { format, useWorld, type Work } from "../world";
+import { format, useWorks } from "../world";
 import "./library.css";
-
-const pickWorks = (w: { works: readonly Work[] }): readonly Work[] => w.works;
 
 const dwellMs = 90;
 const returnMs = 450;
@@ -73,7 +70,7 @@ function useHotCell(grid: RefObject<HTMLElement | null>, phone: boolean): string
 }
 
 export function Library(): ReactNode {
-  const works = useWorld(pickWorks);
+  const works = useWorks();
   const [filter, setFilter] = useState<LibraryFilter>("all");
   const grid = useRef<HTMLDivElement>(null);
   const { device } = useEnv();

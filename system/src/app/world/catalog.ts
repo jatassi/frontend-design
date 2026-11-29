@@ -1,8 +1,8 @@
 import { artworkId, type ArtworkId } from "../../kit";
 import { date } from "./format";
-import type { CellState, Episode, Target, WorkId } from "./types";
+import type { CellRef, CellState, Episode, Target, WorkId } from "./types";
 
-export interface SeasonDef {
+interface SeasonDef {
   number: number;
   episodes: number;
   first: readonly [number, number, number];
@@ -23,6 +23,10 @@ interface Common {
 export type WorkDef =
   | (Common & { kind: "movie"; cells: readonly { target: Target; state: CellState }[] })
   | (Common & { kind: "series"; status: "Continuing" | "Ended"; seasons: readonly SeasonDef[] });
+
+export const gb = 1e9;
+export const dotted = (title: string): string => title.replace(/[^A-Za-z0-9]+/g, ".").replace(/\.$/, "");
+export const refKey = (r: CellRef): string => ("target" in r ? r.target : `${r.season}:${r.episode}`);
 
 const kebab = (title: string): string => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 export const workId = (title: string): WorkId => kebab(title) as WorkId;

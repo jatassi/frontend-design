@@ -1,7 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Button, Tray } from "../../../../kit";
-import { JourneyRow, StageTrack, type JourneyView } from "../../../../kit/features/journey";
-import { RequestRow, type RequestView } from "../../../../kit/features/request";
+import { Button, JourneyRow, RequestRow, StageTrack, Tray, type JourneyView, type RequestView } from "../../../../kit";
 import { homeView, journeyOf } from "../../../map/home";
 import { seconds, worldAt, type Action, type GrabId } from "../../../world";
 import { ids } from "../../../world/story";
@@ -162,7 +160,7 @@ function Journey(): ReactNode {
   );
 }
 
-export const section: KitSection | null = {
+export const section: KitSection = {
   id: "journey",
   title: "Journey",
   description: "A Grab's whole life in one row: it narrates, fails in place and hands off to Recent.",

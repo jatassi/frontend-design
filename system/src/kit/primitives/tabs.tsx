@@ -1,9 +1,9 @@
 import { Tabs as Base, TabsIndicator, TabsList as BaseList, TabsPanel as BasePanel, TabsTab } from "@ui-sdk/react/tabs";
 import type { ComponentProps, ReactNode } from "react";
+import { cx } from "./cx";
 import "./tabs.css";
 
 type Cls = { className?: string };
-const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
 
 export function Tabs({ className, ...rest }: Omit<ComponentProps<typeof Base>, "className"> & Cls): ReactNode {
   return <Base className={cx("k-tabs", className)} {...rest} />;

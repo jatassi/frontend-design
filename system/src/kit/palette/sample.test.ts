@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { mulberry32 } from "../artwork/noise";
 import { lchToSrgb } from "./oklab";
 import type { Oklch, Palette } from "./palette";
 import { samplePixels } from "./sample";
@@ -25,13 +26,7 @@ const amber: Oklch = { l: 0.6, c: 0.11, h: 75 };
 const red: Oklch = { l: 0.58, c: 0.23, h: 28 };
 
 function noisy(seed: number): Paint {
-  let s = seed;
-  const next = (): number => {
-    s = (s + 0x6d2b79f5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+  const next = mulberry32(seed);
   return () => ({ l: 0.3 + next() * 0.5, c: next() * 0.2, h: next() * 360 });
 }
 
@@ -77,7 +72,7 @@ function check(p: Palette, e: Expect): void {
   expect(p.swatches.reduce((s, w) => s + w.weight, 0)).toBeCloseTo(1, 6);
   expect(p.key).toEqual(p.swatches[0]!.color);
   if (e.swatches) {
-    expect(p.swatches.map((s) => Math.round(s.color.h))).toHaveLength(e.swatches.length);
+    expect(p.swatches).toHaveLength(e.swatches.length);
     e.swatches.forEach((want, i) => {
       const got = p.swatches[i]!;
       expect(hueGap(got.color.h, want.h)).toBeLessThan(3);

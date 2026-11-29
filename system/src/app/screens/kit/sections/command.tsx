@@ -1,9 +1,8 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Button, Kbd, Tray, TrayRow } from "../../../../kit";
-import { CommandPalette, searchPalette, type PaletteOrigin } from "../../../../kit/features/command";
+import { Button, CommandPalette, Kbd, searchPalette, Tray, TrayRow, type PaletteOrigin } from "../../../../kit";
 import { paletteGroups } from "../../../command/groups";
 import { useHarness } from "../../../harness/store";
-import { useWorld, type Work } from "../../../world";
+import { useWorks } from "../../../world";
 import type { KitSection } from "../section";
 import "./command.css";
 
@@ -25,10 +24,8 @@ const keys: readonly { keys: readonly string[]; does: string }[] = [
   { keys: ["esc"], does: "Closes. Focus goes back where it was" },
 ];
 
-const pickWorks = (w: { works: readonly Work[] }): readonly Work[] => w.works;
-
 function CommandSpecimen(): ReactNode {
-  const works = useWorld(pickWorks);
+  const works = useWorks();
   const { screen, colour, glass, theme } = useHarness();
   const palette = useMemo(() => paletteGroups({ works, screen, colour, glass, theme }), [works, screen, colour, glass, theme]);
   const [open, setOpen] = useState<PaletteOrigin | null>(null);

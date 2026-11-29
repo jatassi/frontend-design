@@ -1,10 +1,11 @@
-import { catalog, episodeCode, episodesOf, workDef, type WorkDef } from "./catalog";
+import { catalog, dotted, episodeCode, episodesOf, gb, refKey, workDef, type WorkDef } from "./catalog";
 import { ago, clock, day, plural, rate, seenAgo } from "./format";
 import { grabAt, type GrabDef, type Phase } from "./grabs";
 import { noise } from "./random";
 import { grabbingFor, searchAt, type SearchInput } from "./search";
 import {
   den,
+  four,
   home,
   ids,
   nas,
@@ -52,11 +53,6 @@ import {
   type World,
 } from "./types";
 
-const gb = 1e9;
-const four = [0.9, 1.7, 2.6, 3.8] as const;
-const dotted = (title: string): string => title.replace(/[^A-Za-z0-9]+/g, ".").replace(/\.$/, "");
-const refKey = (r: CellRef): string => ("target" in r ? r.target : `${r.season}:${r.episode}`);
-
 function fromHome(start: number, size: number, of: number, series: boolean, quality: Quality): Phase[] {
   const download = Math.min(24, Math.max(4, size / 150e6));
   const landing = series ? 0.5 * of : 1;
@@ -69,8 +65,8 @@ function fromHome(start: number, size: number, of: number, series: boolean, qual
 
 export const pairingTimes = { dialing: 9, paired: 12, choosing: 14 } as const;
 export const tlsTakes = 3;
-export const retrySearch = 4;
-export const joinCode = "SLP1-7QK4-M2XD";
+const retrySearch = 4;
+const joinCode = "SLP1-7QK4-M2XD";
 
 interface Plan {
   retry: Map<GrabId, number>;
@@ -101,7 +97,7 @@ function searchInput(id: SearchId, work: WorkDef, season: number | null, at: num
   return { id, work, season: chosen?.number ?? 1, episodes: chosen?.episodes.length ?? 0, wanted, at, grabbed: null };
 }
 
-const isWanted = (s: CellState): boolean => s === "missing" || s === "failed" || s === "upgradable" || s === "downloading";
+const isWanted = (s: CellState): boolean => s === "missing" || s === "failed" || s === "upgradable" || s === "downloading" || s === "importing";
 
 function interpret(actions: readonly Action[], t: number): { plan: Plan; grabs: GrabDef[] } {
   const plan: Plan = { retry: new Map(), blocklist: new Map(), decisions: new Map(), searches: [], pairing: null, tls: new Map() };
@@ -213,13 +209,12 @@ function withRetry(def: GrabDef, plan: Plan, t: number): GrabDef {
   const retry = plan.retry.get(def.id);
   const marked = blocked === undefined ? def : { ...def, blocklisted: blocked };
   if (retry === undefined) return marked;
-  const r = retry;
   const phases: Phase[] = [
     ...def.phases,
-    { at: r, kind: "searching", indexers: 4, replies: four },
-    ...fromHome(r + retrySearch, def.size, def.covers.length, def.series, "WEBDL-1080p"),
+    { at: retry, kind: "searching", indexers: 4, replies: four },
+    ...fromHome(retry + retrySearch, def.size, def.covers.length, def.series, "WEBDL-1080p"),
   ];
-  const replaced = t >= r + retrySearch;
+  const replaced = t >= retry + retrySearch;
   return {
     ...marked,
     needs: { transfer: false, conversion: false },
@@ -240,7 +235,7 @@ function overlay(grab: Grab, index: number): { state: CellState; progress?: numb
     case "waiting":
       return { state: "downloading" };
     case "importing":
-      return { state: index < s.done ? "met" : "downloading" };
+      return { state: index < s.done ? "met" : "importing" };
     case "converting":
       return { state: "converting", progress: s.progress };
     case "imported":
@@ -293,7 +288,7 @@ function workAt(def: WorkDef, grabs: readonly Grab[]): Work {
   return { ...common, kind: "series", status: def.status, seasons, state, count: failed > 0 ? `Failed ${failed}` : `${met} of ${released.length} met` };
 }
 
-export function standingAt(t: number): NodeStanding {
+function standingAt(t: number): NodeStanding {
   let standing: NodeStanding = "online";
   for (const [at, s] of seedboxStory) if (at <= t) standing = s;
   return standing;
@@ -306,7 +301,7 @@ const sinceOf = (t: number): number => {
 };
 
 function nodeAt(def: NodeDef, t: number, grabs: readonly Grab[], standing: NodeStanding): Node {
-  const name = def.id as string;
+  const name = def.id;
   const lapsed = standingAt(t) === "lapsed";
   const roles: RoleHold[] = def.roles.map((role) =>
     def.id === seedbox && lapsed && role === "Searching" ? { role, state: "holding", word: role, coveredBy: home } : { role, state: "holding", word: role },
@@ -401,7 +396,7 @@ function pairingAt(t: number, plan: Plan): Pairing | null {
     };
   }
   if (e < pairingTimes.paired) return { stage: "dialing", code: joinCode, line: "home is dialing the new Node at 192.168.1.40." };
-  const node = den as string;
+  const node = den;
   if (e < pairingTimes.choosing)
     return {
       stage: "paired",
@@ -543,8 +538,7 @@ function summaryOf(grabs: readonly Grab[], requests: readonly Request[], nodes: 
   };
 }
 
-export function worldAt(time: number, actions: readonly Action[]): World {
-  const t = time;
+export function worldAt(t: number, actions: readonly Action[]): World {
   const { plan, grabs: actionGrabs } = interpret(actions, t);
   const defs = [...storyGrabs.map((d) => withRetry(d, plan, t)), ...actionGrabs];
   const grabs = defs

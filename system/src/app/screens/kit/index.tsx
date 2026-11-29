@@ -3,10 +3,8 @@ import { Page } from "../../shell";
 import type { KitSection } from "./section";
 import "./kit.css";
 
-const modules = import.meta.glob<KitSection | null>("./sections/*.tsx", { import: "section", eager: true });
-const sections = Object.values(modules)
-  .filter((s): s is KitSection => s !== null)
-  .sort((a, b) => a.order - b.order);
+const modules = import.meta.glob<KitSection>("./sections/*.tsx", { import: "section", eager: true });
+const sections = Object.values(modules).sort((a, b) => a.order - b.order);
 
 export function KitScreen(): ReactNode {
   return (

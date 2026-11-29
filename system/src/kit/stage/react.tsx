@@ -4,7 +4,7 @@ import type { ArtworkId } from "../artwork/types";
 import { getStageConfig, subscribeStageConfig } from "./config";
 import { getEnv, subscribeEnv } from "./env";
 import { resolveMaterial } from "./materials";
-import type { Env, Material, StageMode, SurfaceSpec } from "./model";
+import type { Env, Material, SurfaceSpec } from "./model";
 import { attachLens } from "./lens";
 import { createStage } from "./stage";
 import "./stage.css";
@@ -14,10 +14,6 @@ export { Light, useLight, type LightProps } from "./light/react";
 
 export function useEnv(): Env {
   return useSyncExternalStore(subscribeEnv, getEnv, getEnv);
-}
-
-export function useStageMode(): StageMode {
-  return useEnv().mode;
 }
 
 function writeRootFlags(env: Env): void {
@@ -70,7 +66,7 @@ export function useSurface(ref: RefObject<HTMLElement | null>, spec: SurfaceSpec
   const { role, radius, motion, stage, art, fade } = spec;
   useLayoutEffect(() => {
     if (!el || material !== "canvas") return;
-    return createStage().surfaces.register(el, { role, radius, motion, stage, art, fade }, material);
+    return createStage().surfaces.register(el, { role, radius, motion, stage, art, fade });
   }, [el, material, role, radius, motion, stage, art, fade]);
   useLayoutEffect(() => {
     if (!el || material !== "frost-lens") return;

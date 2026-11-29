@@ -1,6 +1,4 @@
-import type { ArtworkId } from "../../kit";
-import type { JourneyTone, JourneyView, Segment } from "../../kit/features/journey";
-import type { RequestView } from "../../kit/features/request";
+import type { ArtworkId, JourneyTone, JourneyView, RequestView, Segment } from "../../kit";
 import { format, stopNames, stopOf, stopRank, type Action, type Grab, type GrabId, type Request, type RequestId, type StopName, type Work, type WorkId, type World } from "../world";
 
 export const holds = { done: 1.2, failed: 1.2, approved: 0.9, retried: 0.9, denied: 1.6 } as const;
@@ -13,15 +11,13 @@ export interface JobItem {
 
 export type NeedsItem = ({ kind: "journey" } & JobItem) | { kind: "request"; view: RequestView; work: WorkId; request: RequestId; grab: GrabId | null };
 
-export type Tint = { id: ArtworkId; failed: boolean } | null;
-
 export interface HomeView {
   status: string;
   today: string;
   needs: readonly NeedsItem[];
   jobs: readonly JobItem[];
   recent: readonly JobItem[];
-  tint: Tint;
+  tint: ArtworkId | null;
 }
 
 const skipped = (grab: Grab, stop: StopName): boolean =>
@@ -31,7 +27,7 @@ function currentProgress(grab: Grab): number {
   const s = grab.stage;
   switch (s.stage) {
     case "searching":
-      return s.indexers === 0 ? 0 : s.responded / s.indexers;
+      return s.responded / s.indexers;
     case "downloading":
     case "transferring":
     case "converting":
@@ -39,7 +35,7 @@ function currentProgress(grab: Grab): number {
     case "waiting":
       return s.progress ?? 0;
     case "importing":
-      return s.of === 0 ? 0 : s.done / s.of;
+      return s.done / s.of;
     case "imported":
     case "failed":
       return 1;
@@ -175,6 +171,6 @@ export function homeView(world: World, actions: readonly Action[]): HomeView {
     needs: [...attention.map((f): NeedsItem => ({ kind: "journey", ...f })), ...requests],
     jobs,
     recent: recent.map(({ at: _, ...item }) => item),
-    tint: top?.view.art ? { id: top.view.art, failed: false } : null,
+    tint: top?.view.art ?? null,
   };
 }

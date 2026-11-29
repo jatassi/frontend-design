@@ -5,7 +5,7 @@ import "./tooltip.css";
 
 export { createTooltipController, TooltipTrigger, type TooltipController } from "@ui-sdk/react/tooltip";
 
-export const tooltipDelay = 450;
+const delay = 450;
 
 type Side = ComponentProps<typeof TooltipContent>["side"];
 
@@ -19,7 +19,7 @@ export interface TooltipProps {
 export function Tooltip({ content, side = "top", disabled, children }: TooltipProps): ReactNode {
   const [ref, attrs] = useRole<HTMLDivElement>({ role: "tooltip" });
   return (
-    <Base delay={tooltipDelay} disabled={disabled}>
+    <Base delay={delay} disabled={disabled}>
       <TooltipTrigger render={children} />
       <TooltipContent ref={ref} className="k-tip" side={side} sideOffset={6} {...attrs}>
         {content}
@@ -37,7 +37,7 @@ export interface SharedTooltipProps<P> {
 export function SharedTooltip<P>({ controller, side = "top", children }: SharedTooltipProps<P>): ReactNode {
   const [ref, attrs] = useRole<HTMLDivElement>({ role: "tooltip" });
   return (
-    <Base controller={controller} delay={tooltipDelay}>
+    <Base controller={controller} delay={delay}>
       <TooltipContent<P> ref={ref} className="k-tip" side={side} sideOffset={6} {...attrs}>
         {(state) => (state.payload === undefined ? null : children(state.payload))}
       </TooltipContent>

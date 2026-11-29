@@ -11,13 +11,13 @@ import {
 } from "@ui-sdk/react/menu";
 import type { ComponentProps, ReactNode } from "react";
 import { Icon, type IconName } from "../icons";
+import { cx } from "./cx";
 import { useRole } from "./surface";
 import "./popup.css";
 
-export { createMenuController, MenuGroup, MenuTrigger } from "@ui-sdk/react/menu";
+export { MenuGroup, MenuTrigger } from "@ui-sdk/react/menu";
 
 type Cls = { className?: string };
-const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
 
 export function Menu({ presentation = "auto", ...rest }: ComponentProps<typeof Base>): ReactNode {
   return <Base presentation={presentation} {...rest} />;

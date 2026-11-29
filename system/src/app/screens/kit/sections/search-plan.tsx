@@ -1,6 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Button, Tray, TrayRow } from "../../../../kit";
-import { SearchPlan } from "../../../../kit/features/search-plan";
+import { Button, SearchPlan, Tray, TrayRow } from "../../../../kit";
 import { planView } from "../../../map/work";
 import { seconds, worldAt, type Action, type ReleaseId, type SearchId, type WorkId } from "../../../world";
 import type { KitSection } from "../section";
@@ -30,21 +29,17 @@ function SearchPlanSpecimen(): ReactNode {
   const world = t === null ? null : worldAt(t, grab ? [open, grab] : [open]);
   const plan = world?.search ? planView(world.search) : null;
 
-  useEffect(() => {
-    if (plan?.status !== "grabbed") return;
-    const id = setTimeout(() => {
-      setT(null);
-      setLive(null);
-      setGrab(null);
-    }, 600);
-    return () => clearTimeout(id);
-  }, [plan?.status]);
-
   const close = (): void => {
     setT(null);
     setLive(null);
     setGrab(null);
   };
+
+  useEffect(() => {
+    if (plan?.status !== "grabbed") return;
+    const id = setTimeout(close, 600);
+    return () => clearTimeout(id);
+  }, [plan?.status]);
 
   return (
     <div className="fd">

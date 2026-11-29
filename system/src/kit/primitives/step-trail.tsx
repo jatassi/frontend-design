@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { ease, ms, reducedMotion } from "../motion/timing";
+import { cx } from "./cx";
 import { StatusMark, type Status } from "./status-mark";
 import "./step-trail.css";
 
@@ -48,7 +49,7 @@ function Detail({ open, children }: { open: boolean; children: ReactNode }): Rea
 
 export function StepTrail({ steps, className }: { steps: readonly Step[]; className?: string }): ReactNode {
   return (
-    <ol className={className ? `k-steps ${className}` : "k-steps"}>
+    <ol className={cx("k-steps", className)}>
       {steps.map((s) => {
         const open = (s.status === "running" || s.status === "failed") && s.detail !== undefined;
         return (

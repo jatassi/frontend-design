@@ -1,27 +1,18 @@
 import { artwork } from "../artwork/store";
 import type { Palette } from "../palette/palette";
 import { artFromSource, type ArtSource } from "./art";
-import { getStageConfig, subscribeStageConfig, configureStage } from "./config";
+import { getStageConfig, subscribeStageConfig } from "./config";
 import { getEnv, setStageMode, subscribeEnv } from "./env";
 import type { Art } from "./field-state";
-import { createField, type Field, type FieldEdges } from "./field";
-import type { PlaneSpec, Pyramid, Regions, ScreenLayer } from "./gl/renderer";
+import { createField, type FieldEdges, type FieldLook } from "./field";
 import { createGlassLayer } from "./glass/layer";
-import type { Point, Scene, StageConfig, StageMode, StageProbe } from "./model";
+import type { Point, Scene, StageProbe } from "./model";
 import { createSurfaces, type Surfaces } from "./surfaces";
 
 export interface Stage {
   attach(canvas: HTMLCanvasElement, cssHost: HTMLElement): () => void;
   setScene(scene: Scene): void;
   setSceneWithBitmap(palette: Palette, source: ArtSource | null): void;
-  configure(config: StageConfig): void;
-  setRegions(regions: Regions): void;
-  setPlanes(planes: readonly PlaneSpec[]): void;
-  addLayer(layer: ScreenLayer): () => void;
-  pyramid(): Pyramid | null;
-  invalidate(pass?: "ambient" | "scene" | "screen"): void;
-  renderNow(): void;
-  mode(): StageMode;
   probe(points?: readonly Point[]): StageProbe;
   edges(): FieldEdges | null;
   subscribePlanes(fn: () => void): () => void;
@@ -38,7 +29,7 @@ export function artFor(source: ArtSource): Art {
   return made;
 }
 
-export function lookFromConfig(): Parameters<Field["configure"]>[0] {
+function lookFromConfig(): FieldLook {
   const config = getStageConfig();
   const env = getEnv();
   return {
@@ -80,14 +71,6 @@ function build(): Stage {
       ++seq;
       show(palette, source);
     },
-    configure: configureStage,
-    setRegions: field.setRegions,
-    setPlanes: field.setPlanes,
-    addLayer: field.addLayer,
-    pyramid: field.pyramid,
-    invalidate: field.invalidate,
-    renderNow: field.renderNow,
-    mode: field.mode,
     probe: field.probe,
     edges: field.edges,
     subscribePlanes: field.subscribePlanes,

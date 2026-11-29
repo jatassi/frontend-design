@@ -1,16 +1,13 @@
-import { workId } from "./catalog";
+import { gb, workId } from "./catalog";
 import type { GrabDef } from "./grabs";
 import type { GrabId, HistoryKind, NodeId, NodeStanding, RequestId, RoleName, RouteId, WorkId } from "./types";
-
-export const storyLength = 95;
 
 export const home = "home" as NodeId;
 export const seedbox = "seedbox" as NodeId;
 export const nas = "nas" as NodeId;
 export const den = "den" as NodeId;
 
-const gb = 1e9;
-const four = [0.9, 1.7, 2.6, 3.8] as const;
+export const four = [0.9, 1.7, 2.6, 3.8] as const;
 
 const lowTide = workId("Low Tide Country");
 const longOrbit = workId("The Long Orbit");
@@ -35,8 +32,8 @@ export const ids = {
   nasMedia: "route-nas-media-server" as RouteId,
 };
 
-export const failedWindow = "2 Grabs failed for this file today.";
-export const failedCause = "The file name has no episode number.";
+const failedWindow = "2 Grabs failed for this file today.";
+const failedCause = "The file name has no episode number.";
 
 export const storyGrabs: readonly GrabDef[] = [
   {
@@ -211,7 +208,7 @@ export const nodeDefs: readonly NodeDef[] = [
   { id: nas, controller: false, link: "home dials nas", roundTrip: [1, 3], roles: ["Storage", "Media Server link", "Subtitles"] },
 ];
 
-export interface RequestDef {
+interface RequestDef {
   id: RequestId;
   work: WorkId;
   scope: string;

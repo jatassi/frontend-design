@@ -18,6 +18,7 @@ describe("cellWord", () => {
   it.each([
     ["downloading", 0.624, true, "Downloading 62%"],
     ["converting", 0.891, true, "Converting 89%"],
+    ["importing", undefined, true, "Importing"],
     ["missing", undefined, true, "Missing"],
     ["upgradable", undefined, true, "Upgrade available"],
     ["met", undefined, false, "Not monitored"],
@@ -49,7 +50,7 @@ describe("seasonViews", () => {
   it("gives every episode a strip cell and a row in air order", () => {
     const v = season(work(42, "low-tide-country"), 2);
     expect(v.cells.map((c) => c.code)).toEqual(v.rows.map((r) => r.code));
-    expect(v.cells.map((c) => c.status)).toEqual([...Array(6).fill("met"), ...Array(4).fill("downloading")]);
+    expect(v.cells.map((c) => c.status)).toEqual([...Array(6).fill("met"), ...Array(4).fill("importing")]);
   });
 
   it("shows a movie as one section of Target cells", () => {
@@ -77,6 +78,7 @@ describe("heroView", () => {
     ["north-of-ember", 0, true, [{ label: "Failed 1", tone: "bad" }, { label: "Ended" }]],
     ["low-tide-country", 12, false, [{ label: "8 of 18 met" }, { label: "Downloading 10 episodes", tone: "run" }, { label: "Continuing" }]],
     ["glasswater", 12, false, [{ label: "Converting" }, { label: "Converting", tone: "info" }]],
+    ["low-tide-country", 42, false, [{ label: "14 of 18 met" }, { label: "Importing 4 episodes", tone: "run" }, { label: "Continuing" }]],
     ["low-tide-country", 95, false, [{ label: "18 of 18 met" }, { label: "Continuing" }]],
   ] as const)("%s at %s", (id, t, failed, chips) => {
     const v = heroView(work(t, id));

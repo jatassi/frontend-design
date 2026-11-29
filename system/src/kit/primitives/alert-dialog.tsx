@@ -5,13 +5,13 @@ import {
   AlertDialogTitle as BaseTitle,
 } from "@ui-sdk/react/alert-dialog";
 import type { ComponentProps, ReactNode } from "react";
+import { cx } from "./cx";
 import { useRole } from "./surface";
 import "./overlay.css";
 
-export { AlertDialog, AlertDialogClose, AlertDialogTrigger, createAlertDialogController } from "@ui-sdk/react/alert-dialog";
+export { AlertDialog, AlertDialogClose, AlertDialogTrigger } from "@ui-sdk/react/alert-dialog";
 
 type Cls = { className?: string };
-const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
 
 export function AlertDialogContent({ className, ...rest }: Omit<ComponentProps<typeof BaseContent>, "className"> & Cls): ReactNode {
   const [ref, attrs] = useRole<HTMLDivElement>({ role: "dialog" });

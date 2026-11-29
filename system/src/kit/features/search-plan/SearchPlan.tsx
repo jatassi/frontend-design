@@ -34,7 +34,7 @@ function Title({ text }: { text: string }): ReactNode {
 function Release({ r, picked, onPick, locked }: { r: PlanRelease; picked?: boolean; onPick?: (on: boolean) => void; locked: boolean }): ReactNode {
   const pick = onPick !== undefined;
   return (
-    <div className="sp-row" data-flip-key={r.id} data-pick={pick || undefined}>
+    <div className="sp-row" data-flip-key={r.id}>
       {pick ? (
         <Checkbox checked={picked} onCheckedChange={(on) => onPick(on === true)} disabled={locked} aria-label={`Grab ${r.title}`} />
       ) : null}
@@ -133,7 +133,7 @@ export function SearchPlan({ open, onOpenChange, plan, onGrab }: SearchPlanProps
   const { device } = useEnv();
   const searching = open && plan?.status === "streaming";
   return (
-    <Sheet open={open} onOpenChange={(next) => onOpenChange(next)} snapPoints={[1]} defaultSnapPoint={1}>
+    <Sheet open={open} onOpenChange={onOpenChange} snapPoints={[1]} defaultSnapPoint={1}>
       <SheetContent
         className="sp-sheet"
         title={plan?.title ?? "Manual search"}

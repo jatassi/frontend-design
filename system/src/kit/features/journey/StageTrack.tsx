@@ -5,16 +5,15 @@ import "./journey.css";
 
 export interface StageTrackProps {
   segments: readonly Segment[];
-  className?: string;
 }
 
 const summary = (segments: readonly Segment[]): string =>
   (segments.find((s) => s.state === "failed" || s.state === "current") ?? segments[segments.length - 1])?.tip ?? "";
 
-export function StageTrack({ segments, className }: StageTrackProps): ReactNode {
+export function StageTrack({ segments }: StageTrackProps): ReactNode {
   const [tips] = useState(() => createTooltipController<string>());
   return (
-    <span className={className ? `st ${className}` : "st"} role="group" aria-label={summary(segments)}>
+    <span className="st" role="group" aria-label={summary(segments)}>
       {segments.map((s) => (
         <TooltipTrigger
           key={s.stop}

@@ -7,7 +7,6 @@ export { Switch, type SwitchProps } from "./switch";
 export { Segmented, type SegmentedOption, type SegmentedProps } from "./segmented";
 export { Tab, Tabs, TabsList, TabsPanel } from "./tabs";
 export {
-  createMenuController,
   Menu,
   MenuCheckboxItem,
   MenuContent,
@@ -19,11 +18,10 @@ export {
   MenuTrigger,
   type MenuItemProps,
 } from "./menu";
-export { createPopoverController, Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "./popover";
+export { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "./popover";
 export { Select, type SelectOption, type SelectProps } from "./select";
-export { createTooltipController, SharedTooltip, Tooltip, tooltipDelay, TooltipTrigger, type SharedTooltipProps, type TooltipController, type TooltipProps } from "./tooltip";
+export { createTooltipController, SharedTooltip, Tooltip, TooltipTrigger, type SharedTooltipProps, type TooltipController, type TooltipProps } from "./tooltip";
 export {
-  createDialogController,
   Dialog,
   DialogActions,
   DialogBody,
@@ -41,15 +39,14 @@ export {
   AlertDialogDescription,
   AlertDialogTitle,
   AlertDialogTrigger,
-  createAlertDialogController,
 } from "./alert-dialog";
-export { createSheetController, Sheet, SheetClose, SheetContent, SheetTrigger, type SheetContentProps, type SheetProps } from "./sheet";
-export { toast, toaster, Toasts, type ToastSpec, type ToastStatus } from "./toast";
+export { Sheet, SheetClose, SheetContent, SheetTrigger, type SheetContentProps, type SheetProps } from "./sheet";
+export { toast, Toasts, type ToastSpec, type ToastStatus } from "./toast";
 export { Progress, type ProgressProps } from "./progress";
 export { Meter, type MeterProps } from "./meter";
 export { ScrollArea, type ScrollAreaProps } from "./scroll-area";
 export { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "./collapsible";
-export { Avatar, initials, type AvatarProps } from "./avatar";
+export { Avatar, type AvatarProps } from "./avatar";
 export { StatusMark, type Status, type StatusMarkProps } from "./status-mark";
 export { Chip, Kbd, type ChipProps } from "./chip";
 export { Tray, TrayRow, type TrayProps } from "./tray";

@@ -1,6 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Button, Segmented, Tray } from "../../../../kit";
-import { ExposureRoute, NodeRoster, PairingCard, type ExposureView, type NodeRowView, type PairingView } from "../../../../kit/features/nodes";
+import { Button, ExposureRoute, NodeRoster, PairingCard, Segmented, Tray, type ExposureView, type NodeRowView, type PairingView } from "../../../../kit";
 import { nodesView } from "../../../map/nodes";
 import { pairingTimes, seconds, storyIds, tlsTakes, worldAt, type Action } from "../../../world";
 import type { KitSection } from "../section";
@@ -69,8 +68,7 @@ function LiveRoute(): ReactNode {
     const id = setInterval(() => setNow(performance.now()), 250);
     return () => clearInterval(id);
   }, [fixedAt]);
-  const elapsed = fixedAt === null ? -1 : (now - fixedAt) / 1000;
-  const route = fixedAt === null || elapsed < 0 ? states[0] : elapsed < tlsTakes ? states[1] : states[2];
+  const route = fixedAt === null ? states[0] : (now - fixedAt) / 1000 < tlsTakes ? states[1] : states[2];
   return (
     <div className="kn-stack">
       <Tray

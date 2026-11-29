@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { EmptyState, Tray, useAmbient, useEnv, useFlipList, type AmbientSource, type Device, type IconName } from "../../kit";
-import { JourneyRow, type JourneyView } from "../../kit/features/journey";
-import { RequestRow } from "../../kit/features/request";
+import { EmptyState, JourneyRow, RequestRow, Tray, useAmbient, useEnv, useFlipList, type AmbientSource, type Device, type IconName, type JourneyView } from "../../kit";
 import { homeView, type HomeView, type JobItem, type NeedsItem } from "../map/home";
 import { openWork, workHref } from "../map/open";
 import { dispatch, getActions, useWorld, type World } from "../world";
@@ -9,6 +7,8 @@ import { Page } from "../shell";
 import "./home.css";
 
 const select = (w: World): HomeView => homeView(w, getActions());
+
+const rowKey = (row: HTMLElement): string | null => row.dataset.flipKey?.split(":").slice(1).join(":") ?? null;
 
 const dwell = 90;
 const returnDelay = 450;
@@ -31,7 +31,7 @@ function usePointedRow(box: RefObject<HTMLElement | null>, device: Device, rows:
     };
     const keyAt = (target: EventTarget | null): string | null => {
       const row = target instanceof Element ? target.closest<HTMLElement>(".jr:not(.rq)") : null;
-      return row?.dataset.flipKey?.split(":").slice(1).join(":") ?? null;
+      return row ? rowKey(row) : null;
     };
     const over = (e: PointerEvent): void => {
       if (e.pointerType !== "mouse") return;
@@ -61,7 +61,7 @@ function usePointedRow(box: RefObject<HTMLElement | null>, device: Device, rows:
     const io = new IntersectionObserver(
       (entries) => {
         const hit = entries.filter((e) => e.isIntersecting).at(-1)?.target;
-        const key = hit instanceof HTMLElement ? (hit.dataset.flipKey?.split(":").slice(1).join(":") ?? null) : null;
+        const key = hit instanceof HTMLElement ? rowKey(hit) : null;
         if (key !== null) setPointed(key);
       },
       { rootMargin: "-45% 0px -45% 0px" },
@@ -82,7 +82,7 @@ function tintOf(home: HomeView, pointed: string | null, device: Device): Ambient
   const hovered = pointed === null ? undefined : views.find((v) => v.key === pointed);
   const failed = hovered?.tone === "failed";
   if (hovered?.art && !(failed && device === "phone")) return { kind: "artwork", id: hovered.art, failed };
-  return home.tint ? { kind: "artwork", id: home.tint.id, failed: home.tint.failed } : { kind: "neutral" };
+  return home.tint ? { kind: "artwork", id: home.tint, failed: false } : { kind: "neutral" };
 }
 
 function FlipList({ empty, children }: { empty: { icon: IconName; title: string; body: string } | null; children: ReactNode }): ReactNode {

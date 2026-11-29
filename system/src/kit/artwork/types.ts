@@ -6,7 +6,6 @@ export const artworkId = (id: string): ArtworkId => id as ArtworkId;
 
 export type ArtKind = "poster" | "backdrop";
 
-// Scene units: y is 0..1 down the frame; x uses the same unit from the poster's centre (a poster spans x -1/3..1/3).
 export interface At {
   x: number;
   y: number;

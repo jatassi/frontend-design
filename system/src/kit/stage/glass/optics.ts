@@ -14,6 +14,7 @@ export interface Optics {
   sat: number;
   rimClear: number;
   spec: number;
+  edge: number;
   sheen: number;
   shadow: number;
 }
@@ -45,6 +46,7 @@ export function opticsFor(role: SurfaceRole, glass: GlassReach, theme: Theme): O
     sat: 1.25,
     rimClear: 0.5,
     spec,
+    edge: 1.2,
     sheen,
     shadow: 0,
   };
@@ -58,9 +60,10 @@ export function opticsFor(role: SurfaceRole, glass: GlassReach, theme: Theme): O
     bezel: capsule.bezel,
     refract: capsule.refract,
     lod: 3.5,
-    rimClear: 0.6,
-    spec: spec * 1.2,
+    rimClear: 1,
+    spec: spec * 0.8,
+    edge: 0.35,
     sheen: 0,
-    shadow: dark ? 0.18 : 0.06,
+    shadow: 0,
   };
 }

@@ -1,6 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Button, Tray } from "../../../../kit";
-import { EpisodeStrip, Poster, SeasonSection, WorkHero, type CellStatus, type StripCell } from "../../../../kit/features/work";
+import { Button, EpisodeStrip, Poster, SeasonSection, Tray, WorkHero, type CellStatus, type StripCell } from "../../../../kit";
 import { heroView, posterView, seasonViews, type Monitoring } from "../../../map/work";
 import { worldAt, type Work } from "../../../world";
 import type { KitSection } from "../section";
@@ -19,6 +18,7 @@ function Block({ title, note, children }: { title: string; note: string; childre
 const states: readonly { status: CellStatus; word: string; progress?: number; monitored?: boolean }[] = [
   { status: "met", word: "Met" },
   { status: "downloading", word: "Downloading 62%", progress: 0.62 },
+  { status: "importing", word: "Importing" },
   { status: "converting", word: "Converting 38%", progress: 0.38 },
   { status: "upgradable", word: "Upgrade available" },
   { status: "failed", word: "Failed" },

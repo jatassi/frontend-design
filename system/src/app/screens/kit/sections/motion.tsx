@@ -1,6 +1,5 @@
+import { Bone, Button, MorphText, Skeleton, Spinner, StatusMark, StepTrail, Tray, TrayRow, useFlipList, type Step, type StepStatus } from "../../../../kit";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { MorphText, useFlipList } from "../../../../kit/motion";
-import { Bone, Button, Skeleton, Spinner, StatusMark, StepTrail, Tray, TrayRow, type Step, type StepStatus } from "../../../../kit/primitives";
 import type { KitSection } from "../section";
 import "./primitives.css";
 
@@ -132,7 +131,7 @@ function Lists(): ReactNode {
         <Button size="sm" onClick={() => setWanted((w) => shuffle(w))}>
           Shuffle
         </Button>
-        <Button size="sm" onClick={() => setWanted((w) => (w.length ? [w[w.length - 1] as Work, ...w.slice(0, -1)] : w))}>
+        <Button size="sm" onClick={() => setWanted((w) => [...w.slice(-1), ...w.slice(0, -1)])}>
           Last to top
         </Button>
         <Button size="sm" onClick={grab} disabled={!wanted.length}>

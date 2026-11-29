@@ -5,8 +5,8 @@ import { DesktopShell } from "./desktop";
 import { PhoneShell } from "./phone";
 import "./shell.css";
 
-export { Page, type PageProps } from "./page";
-export { useRole, type SurfaceAttrs } from "./surface";
+export { Page } from "./page";
+export { useRole } from "./surface";
 
 export function Shell({ screen, children }: { screen: ScreenId; children: ReactNode }): ReactNode {
   const { device } = useEnv();

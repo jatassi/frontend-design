@@ -1,7 +1,7 @@
 import { useRef, type RefObject } from "react";
 import { useSurface, type Material, type SurfaceRole, type SurfaceSpec } from "../../kit";
 
-export interface SurfaceAttrs {
+interface SurfaceAttrs {
   "data-role": SurfaceRole;
   "data-material": Material;
 }

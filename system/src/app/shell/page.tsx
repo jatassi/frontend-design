@@ -5,7 +5,7 @@ import { useRole } from "./surface";
 export const ShellTitle = createContext<(title: string) => void>(() => {});
 export const ShellPushed = createContext(false);
 
-export interface PageProps {
+interface PageProps {
   title: string;
   status?: ReactNode;
   actions?: ReactNode;

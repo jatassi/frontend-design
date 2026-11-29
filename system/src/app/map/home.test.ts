@@ -1,5 +1,5 @@
+import type { SegmentState } from "../../kit";
 import { describe, expect, it } from "vitest";
-import type { SegmentState } from "../../kit/features/journey";
 import { ids } from "../world/story";
 import { seconds as s, type Action, type GrabId } from "../world/types";
 import { worldAt } from "../world/world";
@@ -133,7 +133,6 @@ describe("homeView invariants", () => {
         return stage?.stage === "failed" ? stage.at : Infinity;
       };
       expect(home.jobs.filter((j) => t - failedAt(j.grab) >= holds.failed)).toEqual([]);
-      expect(home.tint === null || !home.tint.failed).toBe(true);
     }
   });
 });

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Artwork } from "../../artwork/Artwork";
 import { Chip } from "../../primitives/chip";
+import { useRole } from "../../primitives/surface";
 import { ArtPlane, useEnv, useSurface } from "../../stage/react";
 import type { WorkLayout } from "../../variant";
 import type { HeroView } from "./types";
@@ -19,9 +20,8 @@ type Fit = "panel" | "top" | "screen";
 const stageLayer = (): HTMLElement => document.querySelector(".kit-stage-css")?.parentElement ?? document.body;
 
 function BarScrim(): ReactNode {
-  const ref = useRef<HTMLDivElement>(null);
-  const material = useSurface(ref, { role: "scrim" });
-  return createPortal(<div ref={ref} className="wk-scrim-bar" data-role="scrim" data-material={material} aria-hidden="true" />, document.body);
+  const [ref, attrs] = useRole<HTMLDivElement>({ role: "scrim" });
+  return createPortal(<div ref={ref} className="wk-scrim-bar" {...attrs} aria-hidden="true" />, document.body);
 }
 
 function TextScrim({ text }: { text: RefObject<HTMLElement | null> }): null {

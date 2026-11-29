@@ -15,6 +15,7 @@ import { Icon } from "../../icons";
 import { Kbd } from "../../primitives/chip";
 import { StatusMark } from "../../primitives/status-mark";
 import { useRole } from "../../primitives/surface";
+import { ms, reducedMotion } from "../../motion/timing";
 import { useEnv } from "../../stage/react";
 import { firstItem, searchPalette } from "./search";
 import type { PaletteGroup, PaletteItem, PaletteOrigin } from "./types";
@@ -27,14 +28,13 @@ export interface CommandPaletteProps {
   suggestions?: readonly PaletteGroup[];
   onRun: (id: string) => void;
   origin?: PaletteOrigin | null;
-  placeholder?: string;
 }
 
 export function CommandPalette({ open, onOpenChange, ...rest }: CommandPaletteProps): ReactNode {
   const [session, setSession] = useState({ open, n: 0 });
   if (session.open !== open) setSession({ open, n: open ? session.n + 1 : session.n });
   return (
-    <Dialog open={open} onOpenChange={(next) => onOpenChange(next)}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogBackdrop className="kc-backdrop" />
       <Surface key={session.n} close={() => onOpenChange(false)} {...rest} />
     </Dialog>
@@ -45,10 +45,11 @@ interface SurfaceProps extends Omit<CommandPaletteProps, "open" | "onOpenChange"
   close: () => void;
 }
 
-function Surface({ groups, suggestions, onRun, origin, placeholder = "Search Works, screens and settings", close }: SurfaceProps): ReactNode {
+function Surface({ groups, suggestions, onRun, origin, close }: SurfaceProps): ReactNode {
   const phone = useEnv().device === "phone";
   const [ref, attrs] = useRole<HTMLDivElement>({ role: phone ? "sheet" : "float" });
   const input = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const results = useMemo(() => searchPalette(groups, suggestions ?? groups, query), [groups, suggestions, query]);
   const [value, setValue] = useState<string | null>(() => firstItem(results)?.id ?? null);
@@ -62,6 +63,22 @@ function Surface({ groups, suggestions, onRun, origin, placeholder = "Search Wor
     }
     el.style.setProperty("--kc-origin", `${Math.round(origin.x - el.offsetLeft)}px ${Math.round(origin.y - el.offsetTop)}px`);
   }, [ref, origin, phone]);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const box = list.current;
+    if (!el || !box || phone) return;
+    const last = box.lastElementChild;
+    const content = last instanceof HTMLElement ? last.offsetTop + last.offsetHeight + Number.parseFloat(getComputedStyle(box).paddingBottom) : 0;
+    const before = el.offsetHeight;
+    el.style.setProperty("--kc-h", `${before - box.offsetHeight + content}px`);
+    if (el.dataset.sized === undefined) {
+      void el.offsetHeight;
+      el.dataset.sized = "";
+      return;
+    }
+    if (reducedMotion() && el.offsetHeight !== before) box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms.label, easing: "ease" });
+  }, [ref, results, phone]);
 
   const changeQuery = (next: string): void => {
     setQuery(next);
@@ -93,7 +110,7 @@ function Surface({ groups, suggestions, onRun, origin, placeholder = "Search Wor
       >
         <div className="kc-field">
           <Icon name="search" size={14} />
-          <CommandInput ref={input} className="kc-input" aria-label="Search commands" placeholder={placeholder} autoComplete="off" spellCheck={false} onKeyDown={escape} />
+          <CommandInput ref={input} className="kc-input" aria-label="Search commands" placeholder="Search Works, screens and settings" autoComplete="off" spellCheck={false} onKeyDown={escape} />
           {phone ? (
             <DialogClose className="kc-cancel">Cancel</DialogClose>
           ) : (
@@ -103,7 +120,7 @@ function Surface({ groups, suggestions, onRun, origin, placeholder = "Search Wor
           )}
         </div>
         <CommandEmpty className="kc-empty">{`No match for “${query.trim()}”.`}</CommandEmpty>
-        <CommandList className="kc-list">
+        <CommandList ref={list} className="kc-list">
           {results.map((group) => (
             <CommandGroup key={group.id} className="kc-group">
               <CommandGroupLabel className="kc-group-label">{group.label}</CommandGroupLabel>

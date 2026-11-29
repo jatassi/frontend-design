@@ -76,14 +76,11 @@ export interface ScreenLayer {
 }
 
 export interface GlField {
-  readonly floatTargets: boolean;
-  live(): boolean;
-  resize(sizes: Sizes): boolean;
+  resize(sizes: Sizes): void;
   setPlanes(planes: readonly PlaneSpec[]): void;
   render(input: FieldInput, passes: Passes): void;
   readL(points: readonly { x: number; y: number }[]): number[];
   readRow(y: number): [number, number, number];
-  pyramid(): Pyramid | null;
   addLayer(layer: ScreenLayer): () => void;
   destroy(): void;
 }
@@ -108,7 +105,7 @@ interface Targets {
   levels: [Target, Target, Target, Target];
 }
 
-export interface GlFieldEvents {
+interface GlFieldEvents {
   lost(): void;
   restored(): void;
 }
@@ -163,12 +160,6 @@ export function createGlField(canvas: HTMLCanvasElement, events: GlFieldEvents):
     if (!t) return;
     for (const x of [t.ambient, t.scene, ...t.down, t.temp4, t.temp8, t.levels[1], t.levels[2], t.levels[3]]) deleteTarget(g.ctx.gl, x);
     g.targets = null;
-  }
-
-  function ensureTargets(g: Gpu): Targets | null {
-    if (!sizes) return null;
-    g.targets ??= buildTargets(g, sizes);
-    return g.targets;
   }
 
   gpu = build(first);
@@ -344,8 +335,6 @@ export function createGlField(canvas: HTMLCanvasElement, events: GlFieldEvents):
   let pyramidReady = false;
 
   return {
-    floatTargets,
-    live: () => gpu !== null,
     resize(next) {
       const changed = !sizes || next.cssW !== sizes.cssW || next.cssH !== sizes.cssH || next.screenDpr !== sizes.screenDpr || next.sceneScale !== sizes.sceneScale;
       sizes = next;
@@ -354,7 +343,6 @@ export function createGlField(canvas: HTMLCanvasElement, events: GlFieldEvents):
         dropTargets(gpu);
         pyramidReady = false;
       }
-      return changed;
     },
     setPlanes(next) {
       planes = next;
@@ -364,8 +352,7 @@ export function createGlField(canvas: HTMLCanvasElement, events: GlFieldEvents):
       const s = sizes;
       if (!g || !s || g.ctx.gl.isContextLost()) return;
       const fresh = !g.targets;
-      const t = ensureTargets(g);
-      if (!t) return;
+      const t = (g.targets ??= buildTargets(g, s));
       if (passes.ambient || fresh) ambientPass(g, t, input, s);
       if (passes.ambient || passes.scene || fresh || !pyramidReady) {
         scenePass(g, t, s);
@@ -422,10 +409,6 @@ export function createGlField(canvas: HTMLCanvasElement, events: GlFieldEvents):
         b += px[i * 4 + 2] ?? 0;
       }
       return [r / w, gr / w, b / w];
-    },
-    pyramid() {
-      const t = gpu?.targets;
-      return t && pyramidReady ? { scene: t.scene, levels: t.levels } : null;
     },
     addLayer(layer) {
       layers.add(layer);

@@ -27,7 +27,7 @@ interface Claim {
   leaving: (() => void) | null;
 }
 
-export const neutralScene: Scene = { palette: neutralPalette, backdrop: null };
+const neutralScene: Scene = { palette: neutralPalette, backdrop: null };
 
 const artOf = (source: AmbientSource | undefined): ArtworkId | null =>
   source?.kind === "artwork" && !source.failed ? source.id : null;

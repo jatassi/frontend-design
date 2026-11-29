@@ -12,11 +12,9 @@ export function registerArtwork(id: ArtworkId, recipe: ArtRecipe): void {
   recipes.set(id, recipe);
 }
 
-export const hasArtwork = (id: ArtworkId): boolean => recipes.has(id);
-
 let fonts: Promise<void> | null = null;
 
-export function fontGate(): Promise<void> {
+function fontGate(): Promise<void> {
   fonts ??= Promise.race([
     Promise.all(([400, 500, 600] as const).map((w) => document.fonts.load(`${w} 64px Geist`))),
     new Promise((resolve) => setTimeout(resolve, FONT_TIMEOUT)),

@@ -8,10 +8,10 @@ export type {
   Device, Engine, Env, EnvOverrides, LightSpec, Material, Point, Scene, StageConfig, StageMode, StageProbe,
   SurfaceRole, SurfaceSpec,
 } from "./stage/model";
-export { resolveMaterial, wantedMaterial } from "./stage/materials";
-export { engineFromUserAgent, getEnv, phoneQuery, probeCapabilities, subscribeEnv } from "./stage/env";
+export { resolveMaterial } from "./stage/materials";
+export { getEnv, phoneQuery, subscribeEnv } from "./stage/env";
 export { probeStage } from "./stage/probe";
-export { configureStage, Light, StageCanvas, useEnv, useLight, useStageMode, useSurface, type LightProps } from "./stage/react";
+export { configureStage, Light, StageCanvas, useEnv, useLight, useSurface, type LightProps } from "./stage/react";
 export { useAmbient, type AmbientOptions, type AmbientSource } from "./ambient/react";
 export * from "./features/journey";
 export * from "./features/request";

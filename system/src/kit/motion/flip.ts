@@ -158,11 +158,10 @@ export function useFlipList(ref: RefObject<HTMLElement | null>): void {
       }
       for (const run of plan) run();
 
-      const leaving = gone;
       order = keys;
       held = new Map(now.map((el, i) => [keys[i] ?? "", el]));
       queueMicrotask(() => {
-        for (const [k, el] of leaving) {
+        for (const [k, el] of gone) {
           const s = seen.get(k);
           if (!s || s.box !== box || !s.departed) continue;
           seen.delete(k);

@@ -11,21 +11,6 @@ export function engineFromUserAgent(ua: string): Engine {
   return "webkit";
 }
 
-export interface Capabilities {
-  webgl2: boolean;
-  floatTargets: boolean;
-}
-
-let capabilities: Capabilities | undefined;
-
-export function probeCapabilities(): Capabilities {
-  if (capabilities) return capabilities;
-  const gl = document.createElement("canvas").getContext("webgl2");
-  capabilities = { webgl2: gl !== null, floatTargets: gl?.getExtension("EXT_color_buffer_float") != null };
-  gl?.getExtension("WEBGL_lose_context")?.loseContext();
-  return capabilities;
-}
-
 interface Probed {
   engine: Engine;
   device: Device;
@@ -33,7 +18,6 @@ interface Probed {
   reduceTransparency: boolean;
 }
 
-let probed: Probed | undefined;
 let stageMode: StageMode = "css";
 let overrides: EnvOverrides = {};
 let current: Env | undefined;
@@ -65,8 +49,7 @@ function same(a: Env, b: Env): boolean {
 }
 
 function refresh(): void {
-  probed = probe();
-  const next = compose(probed);
+  const next = compose(probe());
   if (current && same(current, next)) return;
   current = next;
   for (const fn of listeners) fn();
@@ -82,8 +65,7 @@ function watch(): void {
 export function getEnv(): Env {
   if (!current) {
     watch();
-    probed = probe();
-    current = compose(probed);
+    current = compose(probe());
   }
   return current;
 }

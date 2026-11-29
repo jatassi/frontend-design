@@ -52,8 +52,3 @@ export function date(y: number, m: number, d: number): string {
 }
 
 export const percent = (p: number): string => `${Math.floor(p * 100)}%`;
-
-export const countdown = (s: number): string => {
-  const r = Math.max(0, Math.floor(s));
-  return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, "0")}`;
-};

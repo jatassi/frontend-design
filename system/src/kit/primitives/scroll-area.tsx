@@ -1,5 +1,6 @@
 import { ScrollArea as Base, ScrollAreaContent, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport } from "@ui-sdk/react/scroll-area";
 import type { CSSProperties, ReactNode } from "react";
+import { cx } from "./cx";
 import "./scroll-area.css";
 
 export interface ScrollAreaProps {
@@ -12,7 +13,7 @@ export interface ScrollAreaProps {
 export function ScrollArea({ maxHeight, className, "aria-label": label, children }: ScrollAreaProps): ReactNode {
   const style = maxHeight !== undefined ? ({ "--k-scroll-max": typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight } as CSSProperties) : undefined;
   return (
-    <Base className={className ? `k-scroll ${className}` : "k-scroll"} style={style}>
+    <Base className={cx("k-scroll", className)} style={style}>
       <ScrollAreaViewport className="k-scroll-view" aria-label={label}>
         <ScrollAreaContent>{children}</ScrollAreaContent>
       </ScrollAreaViewport>

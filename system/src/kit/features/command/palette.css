@@ -13,7 +13,7 @@
     inset: clamp(64px, 16vh, 168px) 0 auto;
     margin: 0 auto;
     width: min(480px, calc(100vw - 32px));
-    height: min(400px, calc(100dvh - clamp(64px, 16vh, 168px) - 24px));
+    height: min(var(--kc-h, 400px), 400px, calc(100dvh - clamp(64px, 16vh, 168px) - 24px));
     display: flex;
     flex-direction: column;
     border-radius: var(--r-dialog);
@@ -22,6 +22,7 @@
     transform-origin: var(--kc-origin, 50% 0);
     transition: opacity var(--t-menu-in) var(--ease-fade), scale var(--t-menu-in) var(--ease);
   }
+  .kc[data-sized] { transition: opacity var(--t-menu-in) var(--ease-fade), scale var(--t-menu-in) var(--ease), height var(--t-state) var(--ease); }
   .kc:is([data-starting-style], [data-ending-style]) { opacity: 0; scale: .97; }
   .kc[data-ending-style] { transition-duration: var(--t-menu-out); }
 
@@ -85,6 +86,7 @@
   .kc-esc { display: flex; }
 
   .kc-list {
+    position: relative;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -117,7 +119,6 @@
 
   .kc-icon { flex: none; display: grid; place-items: center; width: 16px; color: var(--muted); }
   .kc-poster { flex: none; width: 22px; --art-radius: 3px; }
-  .kc-poster .kit-art-title { display: none; }
 
   .kc-text { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; overflow: hidden; white-space: nowrap; }
   .kc-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

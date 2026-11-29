@@ -8,16 +8,14 @@ import "./season.css";
 
 export interface SeasonSectionProps {
   view: SeasonView;
-  open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
   onMonitorChange?: (on: boolean) => void;
   actions?: ReactNode;
 }
 
-export function SeasonSection({ view, open, defaultOpen, onOpenChange, onMonitorChange, actions }: SeasonSectionProps): ReactNode {
+export function SeasonSection({ view, defaultOpen, onMonitorChange, actions }: SeasonSectionProps): ReactNode {
   return (
-    <Collapsible className="wk-season" open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
+    <Collapsible defaultOpen={defaultOpen}>
       <Tray
         className="wk-season-tray"
         title={

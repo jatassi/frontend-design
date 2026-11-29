@@ -1,5 +1,5 @@
+import { searchPalette } from "../../kit";
 import { describe, expect, test } from "vitest";
-import { searchPalette } from "../../kit/features/command";
 import { seconds, worldAt } from "../world";
 import { paletteGroups, type PaletteInput } from "./groups";
 

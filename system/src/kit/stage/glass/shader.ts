@@ -21,6 +21,7 @@ uniform float uSat;
 uniform float uRimClear;
 uniform vec2 uTint;
 uniform float uSpec;
+uniform float uEdge;
 uniform float uSheen;
 uniform float uShadow;
 uniform vec2 uLight;
@@ -106,7 +107,7 @@ void main() {
   vec3 c = toneMap(fromOklab(lab), bound, uFloor, mix(uCap, uArtCap, open));
   float lit = dot(n, uLight);
   float face = pow(max(lit, 0.), 2.) + .5 * pow(max(-lit, 0.), 2.);
-  float edge = exp(-max(-d, 0.) / 1.2) + pow(1. - t, 3.) * .15;
+  float edge = exp(-max(-d, 0.) / uEdge) + pow(1. - t, 3.) * .15;
   c += uSpec * face * edge;
   vec3 srgb = clamp(ditherSrgb(linearToSrgb(c), gl_FragCoord.xy), 0., 1.);
   o = vec4(srgb * cover, cover);

@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { Chip } from "./chip";
+import { cx } from "./cx";
 import { useRole } from "./surface";
 import "./containers.css";
 
@@ -17,7 +18,7 @@ export interface TrayProps {
 export function Tray({ title, lead, count, actions, footer, motion = "scrolls", className, children }: TrayProps): ReactNode {
   const [ref, attrs] = useRole<HTMLElement>({ role: "tray", motion });
   return (
-    <section ref={ref} className={className ? `k-tray ${className}` : "k-tray"} {...attrs}>
+    <section ref={ref} className={cx("k-tray", className)} {...attrs}>
       <header className="k-tray-head">
         <span className="k-tray-title">
           {lead}
@@ -38,7 +39,7 @@ export function Tray({ title, lead, count, actions, footer, motion = "scrolls", 
 
 export function TrayRow({ children, className, ...rest }: HTMLAttributes<HTMLDivElement> & { children: ReactNode; [data: `data-${string}`]: string | undefined }): ReactNode {
   return (
-    <div className={className ? `k-row ${className}` : "k-row"} {...rest}>
+    <div className={cx("k-row", className)} {...rest}>
       {children}
     </div>
   );

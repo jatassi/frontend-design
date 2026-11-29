@@ -112,14 +112,13 @@ export function createCssStage(host: HTMLElement): CssStage {
   function paint(canvas: HTMLCanvasElement, state: FieldState, look: CssLook): void {
     const rect = host.getBoundingClientRect();
     if (rect.width < 1 || rect.height < 1) return;
-    const offset = pad;
     const w = columns;
-    const h = Math.max(1, Math.round((columns * (rect.height + offset * 2)) / (rect.width + offset * 2)));
+    const h = Math.max(1, Math.round((columns * (rect.height + pad * 2)) / (rect.width + pad * 2)));
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== h) canvas.height = h;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    ctx.putImageData(new ImageData(paintField(state, look, rect.width, rect.height, w, h, offset), w, h), 0, 0);
+    ctx.putImageData(new ImageData(paintField(state, look, rect.width, rect.height, w, h, pad), w, h), 0, 0);
   }
 
   function fade(ms: number): void {

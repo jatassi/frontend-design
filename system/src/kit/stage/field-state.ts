@@ -1,6 +1,7 @@
 import { lchToLab } from "../palette/oklab";
 import type { Palette } from "../palette/palette";
 import { fieldSpec, type ColourReach, type Theme } from "../variant";
+import { curves } from "./light/timeline";
 
 export const artWidth = 64;
 export const artHeight = 36;
@@ -70,7 +71,7 @@ export const fieldGains: Readonly<Record<Theme, { art: number; glow: number }>> 
 
 export const stain = { soft: 0.06, hue: 0.55, dim: 0.06 } as const;
 
-export const glowSlots = 3;
+const glowSlots = 3;
 export const paletteMs = 1100;
 export const reducedMs = 300;
 
@@ -109,7 +110,7 @@ function cost(a: Glow, b: Glow): number {
   return Math.hypot(a.l - b.l, a.a - b.a, a.b - b.b) + 0.3 * Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-export function matchGlows(from: readonly Glow[], to: readonly Glow[]): { from: Glow[]; to: Glow[] } {
+function matchGlows(from: readonly Glow[], to: readonly Glow[]): { from: Glow[]; to: Glow[] } {
   let best = to.slice();
   let bestCost = Infinity;
   for (const p of permutations(to.length)) {
@@ -131,29 +132,6 @@ export function matchGlows(from: readonly Glow[], to: readonly Glow[]): { from: 
   return { from: f, to: t };
 }
 
-function bezier(x1: number, y1: number, x2: number, y2: number): (t: number) => number {
-  const ax = 3 * x1 - 3 * x2 + 1;
-  const bx = 3 * x2 - 6 * x1;
-  const cx = 3 * x1;
-  const ay = 3 * y1 - 3 * y2 + 1;
-  const by = 3 * y2 - 6 * y1;
-  const cy = 3 * y1;
-  return (x) => {
-    if (x <= 0) return 0;
-    if (x >= 1) return 1;
-    let t = x;
-    for (let i = 0; i < 8; i++) {
-      const err = ((ax * t + bx) * t + cx) * t - x;
-      const d = (3 * ax * t + 2 * bx) * t + cx;
-      if (Math.abs(err) < 1e-6 || d === 0) break;
-      t = Math.min(1, Math.max(0, t - err / d));
-    }
-    return ((ay * t + by) * t + cy) * t;
-  };
-}
-
-export const ease = bezier(0.25, 0.1, 0.25, 1);
-
 export function startTransition(current: FieldState, next: FieldState, now: number, reduceMotion: boolean): Transition {
   const glide = !reduceMotion;
   const matched = glide ? matchGlows(current.glows, next.glows) : { from: current.glows.slice(), to: next.glows.slice() };
@@ -164,7 +142,7 @@ export const settled = (state: FieldState, now: number): Transition => ({ from: 
 
 export function mixAt(tr: Transition, now: number): FieldMix {
   const p = Math.min(1, Math.max(0, (now - tr.t0) / tr.duration));
-  const e = ease(p);
+  const e = curves.ease(p);
   const glows = tr.glide
     ? tr.from.glows.map((g, i) => lerpGlow(g, tr.to.glows[i] ?? dark, e))
     : [...tr.from.glows.map((g) => ({ ...g, k: g.k * (1 - e) })), ...tr.to.glows.map((g) => ({ ...g, k: g.k * e }))];

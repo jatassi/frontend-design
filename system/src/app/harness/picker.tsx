@@ -8,13 +8,13 @@ import "./picker.css";
 const colourNames: Record<ColourReach, string> = { light: "Light", ground: "Ground", glass: "Glass", spill: "Spill" };
 const glassNames: Record<GlassReach, string> = { floats: "Floats", chrome: "Chrome", all: "All" };
 
-interface Option {
-  id: string;
+interface Option<T extends string> {
+  id: T;
   label: string;
   hint?: string;
 }
 
-function Row({ label, options, value, onPick }: { label: string; options: readonly Option[]; value: string; onPick: (id: string) => void }): ReactNode {
+function Row<T extends string>({ label, options, value, onPick }: { label: string; options: readonly Option<T>[]; value: T | ""; onPick: (id: T) => void }): ReactNode {
   return (
     <div className="pk-row" role="group" aria-label={label}>
       <span className="pk-label">{label}</span>
@@ -96,25 +96,25 @@ export function Picker(): ReactNode {
         label="Colour"
         value={s.colour}
         options={colourReaches.map((c) => ({ id: c, label: colourNames[c] }))}
-        onPick={(id) => setHarness({ colour: id as ColourReach })}
+        onPick={(colour) => setHarness({ colour })}
       />
       <Row
         label="Glass"
         value={s.glass}
         options={glassReaches.map((g) => ({ id: g, label: glassNames[g] }))}
-        onPick={(id) => setHarness({ glass: id as GlassReach })}
+        onPick={(glass) => setHarness({ glass })}
       />
       <Row
         label="Theme"
         value={s.theme}
         options={themes.map((t) => ({ id: t, label: t === "dark" ? "Dark" : "Light", hint: "T" }))}
-        onPick={(id) => setHarness({ theme: id === "light" ? "light" : "dark" })}
+        onPick={(theme) => setHarness({ theme })}
       />
       <Row
         label="Screen"
         value={s.screen}
         options={screenIds.map((id) => ({ id, label: screens[id].title, hint: screens[id].key.toUpperCase() }))}
-        onPick={(id) => setHarness({ screen: screenIds.find((x) => x === id) ?? s.screen })}
+        onPick={(screen) => setHarness({ screen })}
       />
       <Story />
     </div>

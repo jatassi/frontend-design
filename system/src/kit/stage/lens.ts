@@ -1,5 +1,5 @@
 const svgNs = "http://www.w3.org/2000/svg";
-export const lensMaxSide = 480;
+const lensMaxSide = 480;
 
 let host: SVGSVGElement | null = null;
 const filters = new Set<string>();
@@ -61,10 +61,12 @@ function svgHost(): SVGSVGElement {
   return host;
 }
 
+const lensId = (width: number, height: number, radius: number): string => `lens-${width}x${height}r${Math.round(radius)}`;
+
 function ensureFilter(width: number, height: number, radius: number): string {
   const bezel = Math.min(12, height / 2);
   const refract = Math.round(bezel * 0.6);
-  const id = `lens-${width}x${height}r${Math.round(radius)}`;
+  const id = lensId(width, height, radius);
   const svg = svgHost();
   if (filters.has(id)) return id;
   const map = lensMap(width, height, radius, bezel, refract);
@@ -87,19 +89,32 @@ function ensureFilter(width: number, height: number, radius: number): string {
 }
 
 export function attachLens(el: HTMLElement): () => void {
-  const apply = (): void => {
+  let lensed = false;
+  let frame = 0;
+  const apply = (settled: boolean): void => {
+    cancelAnimationFrame(frame);
     const w = Math.round(el.offsetWidth);
     const h = Math.round(el.offsetHeight);
     if (w < 8 || h < 8 || w > lensMaxSide || h > lensMaxSide) {
       el.style.removeProperty("backdrop-filter");
+      lensed = false;
       return;
     }
-    const radius = Number.parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
-    el.style.setProperty("backdrop-filter", `url(#${ensureFilter(w, h, Math.min(radius, w / 2, h / 2))}) blur(var(--glass-blur)) saturate(var(--glass-sat))`);
+    const radius = Math.min(Number.parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2);
+    if (settled || !lensed || filters.has(lensId(w, h, radius))) {
+      el.style.setProperty("backdrop-filter", `url(#${ensureFilter(w, h, radius)}) blur(var(--glass-blur)) saturate(var(--glass-sat))`);
+      lensed = true;
+      return;
+    }
+    el.style.removeProperty("backdrop-filter");
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => apply(true));
+    });
   };
-  const ro = new ResizeObserver(apply);
+  const ro = new ResizeObserver(() => apply(false));
   ro.observe(el);
   return () => {
+    cancelAnimationFrame(frame);
     ro.disconnect();
     el.style.removeProperty("backdrop-filter");
   };

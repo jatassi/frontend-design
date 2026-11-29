@@ -8,8 +8,8 @@ const ITERATIONS = 6;
 const AB_SCALE = 2;
 const MIN_CLUSTER = 0.06;
 const MIN_CHROMATIC = 0.03;
-export const SAMPLE_WIDTH = 48;
-export const SAMPLE_HEIGHT = 27;
+const SAMPLE_WIDTH = 48;
+const SAMPLE_HEIGHT = 27;
 
 const smoothstep = (a: number, b: number, x: number): number => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -154,7 +154,7 @@ function surface(w: number, h: number): Surface {
   return c;
 }
 
-export function sampleImage(image: ImageBitmap, source: ArtworkId | "neutral" = "neutral"): Palette {
+function sampleImage(image: ImageBitmap, source: ArtworkId | "neutral" = "neutral"): Palette {
   const midW = SAMPLE_WIDTH * 4;
   const midH = SAMPLE_HEIGHT * 4;
   const mid = surface(midW, midH).getContext("2d", { willReadFrequently: false });

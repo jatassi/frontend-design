@@ -1,4 +1,4 @@
-import { labToLinear, linearToLab, toGamma, toLinear, type Rgb } from "../palette/oklab";
+import { clamp01, labToLinear, linearToLab, toGamma, toLinear, type Rgb } from "../palette/oklab";
 import { fieldSpec, workLayout, type ColourReach, type GlassReach, type Theme, type Variant } from "../variant";
 import { resolveMaterial } from "./materials";
 import type { Device, Env, Material, StageMode, SurfaceRole, SurfaceSpec } from "./model";
@@ -29,7 +29,6 @@ export function compressL(l: number, bound: Bound): number {
 }
 
 const inGamut = (rgb: Rgb): boolean => rgb.every((v) => v >= 0 && v <= 1);
-const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 
 export function fitChroma(l: number, a: number, b: number): Rgb {
   let rgb = labToLinear({ l, a, b });
@@ -54,11 +53,10 @@ export function toneMap(lin: Rgb, bound: Bound, chromaCap: number): Rgb {
   return fitChroma(l, lab.a * s, lab.b * s);
 }
 
-export const luminance = ([r, g, b]: Rgb): number => 0.2126 * r + 0.7152 * g + 0.0722 * b;
-export const lightnessOf = ([r, g, b]: Rgb): number => linearToLab(r, g, b).l;
-export const contrast = (y1: number, y2: number): number => (Math.max(y1, y2) + 0.05) / (Math.min(y1, y2) + 0.05);
+const luminance = ([r, g, b]: Rgb): number => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+const contrast = (y1: number, y2: number): number => (Math.max(y1, y2) + 0.05) / (Math.min(y1, y2) + 0.05);
 
-export function worstField(theme: Theme, colour: ColourReach, region: Region): Rgb {
+function worstField(theme: Theme, colour: ColourReach, region: Region): Rgb {
   const bound = boundFor(theme, region);
   const cap = fieldSpec(colour, theme).chroma;
   let worst: Rgb = fitChroma(bound.at, 0, 0);
@@ -150,43 +148,4 @@ export function worstContrast(role: SurfaceRole, variant: Pick<Variant, "colour"
           worst = Math.min(worst, contrast(ink, y));
         }
   return worst;
-}
-
-const srgbL = (r: number, g: number, b: number): number => linearToLab(toLinear(r), toLinear(g), toLinear(b)).l;
-
-export function cssBrightness(srgb: Uint8ClampedArray, bound: Bound): number {
-  const top = (s: number): number => {
-    let max = 0;
-    for (let i = 0; i < srgb.length; i += 4)
-      max = Math.max(max, srgbL(Math.min(1, ((srgb[i] ?? 0) / 255) * s), Math.min(1, ((srgb[i + 1] ?? 0) / 255) * s), Math.min(1, ((srgb[i + 2] ?? 0) / 255) * s)));
-    return max;
-  };
-  let lo = 0;
-  let hi = 4;
-  for (let i = 0; i < 18; i++) {
-    const mid = (lo + hi) / 2;
-    if (top(mid) <= bound.at) lo = mid;
-    else hi = mid;
-  }
-  return lo;
-}
-
-export function cssStainOpacity(srgb: Uint8ClampedArray, groundL: number, bound: Bound): number {
-  const g = toGamma(groundL ** 3);
-  const bottom = (o: number): number => {
-    let min = 1;
-    for (let i = 0; i < srgb.length; i += 4) {
-      const m = (c: number): number => g * (1 - o + (o * c) / 255);
-      min = Math.min(min, srgbL(m(srgb[i] ?? 0), m(srgb[i + 1] ?? 0), m(srgb[i + 2] ?? 0)));
-    }
-    return min;
-  };
-  let lo = 0;
-  let hi = 1;
-  for (let i = 0; i < 18; i++) {
-    const mid = (lo + hi) / 2;
-    if (bottom(mid) >= bound.at) lo = mid;
-    else hi = mid;
-  }
-  return lo;
 }

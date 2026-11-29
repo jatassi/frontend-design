@@ -3,16 +3,12 @@ import { artwork, peekArtwork } from "../artwork/store";
 import { getStageConfig, subscribeStageConfig } from "../stage/config";
 import { getEnv } from "../stage/env";
 import { paintField } from "../stage/css-stage";
+import type { FieldEdges } from "../stage/field";
 import { paletteMs, reducedMs, targetState } from "../stage/field-state";
 import { artFor, createStage } from "../stage/stage";
 import { boundFor } from "../stage/tone";
 import { ambient } from "./react";
 import "./edges.css";
-
-export interface Edges {
-  top: string;
-  bottom: string;
-}
 
 const cols = 12;
 const rows = 40;
@@ -24,7 +20,7 @@ const hex = (px: Uint8ClampedArray, row: number): string => {
   return `#${sum.map((v) => Math.round(v / cols).toString(16).padStart(2, "0")).join("")}`;
 };
 
-export function edgeColours(): Edges {
+function edgeColours(): FieldEdges {
   const drawn = createStage().edges();
   if (drawn) return drawn;
   const { palette, backdrop } = ambient().scene();
@@ -40,7 +36,7 @@ function writeThemeColour(colour: string): void {
 }
 
 export function EdgeStrips(): ReactNode {
-  const [edges, setEdges] = useState<Edges | null>(null);
+  const [edges, setEdges] = useState<FieldEdges | null>(null);
   useEffect(() => {
     let settle = 0;
     let frame = 0;

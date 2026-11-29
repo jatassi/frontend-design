@@ -2,7 +2,7 @@ import { artworkSettled, probeStage, type Point, type StageProbe } from "../../k
 import { pause, seek } from "./clock";
 import { getHarness, setHarness, type HarnessState } from "./store";
 
-export interface KitHooks {
+interface KitHooks {
   state(): HarnessState;
   set(patch: Partial<HarnessState>): void;
   seek(seconds: number): void;

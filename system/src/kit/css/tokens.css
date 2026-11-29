@@ -99,7 +99,6 @@
 
     --ease: cubic-bezier(.23, 1, .32, 1);
     --ease-fade: ease;
-    --t-hover: 0ms;
     --t-press: 160ms;
     --t-state: 220ms;
     --t-big: 350ms;
@@ -111,8 +110,6 @@
     --t-label: 160ms;
     --t-palette: 1100ms;
     --t-reduced: 300ms;
-    --stagger: 30ms;
-    --cascade: 60ms;
     --press-scale: .97;
 
     --font: Geist, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -134,7 +131,6 @@
 
     --row: 52px;
     --row-compact: 42px;
-    --row-head: 36px;
     --gap: 16px;
     --page-pad-x: 32px;
     --page-pad-y: 28px;

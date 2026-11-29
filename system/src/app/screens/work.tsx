@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Chip, StatusMark, Tray, TrayRow, useAmbient, useEnv, workLayout, type Status } from "../../kit";
-import { SearchPlan } from "../../kit/features/search-plan";
-import { SeasonSection, WorkHero } from "../../kit/features/work";
+import { Button, Chip, SearchPlan, SeasonSection, StatusMark, Tray, TrayRow, useAmbient, useEnv, WorkHero, workLayout, type Status } from "../../kit";
 import { useHarness } from "../harness/store";
 import { useOpenWork } from "../map/open";
 import { autoSearch, heroView, openGrabs, openSeason, planView, searchLabel, seasonViews, type Monitoring } from "../map/work";
@@ -110,7 +108,8 @@ export function Work(): ReactNode {
 
   useAmbient(work?.art ? { kind: "artwork", id: work.art, failed: work.state === "failed" } : { kind: "neutral" });
 
-  const plan = manual && run?.id === manual.id ? planView(run) : null;
+  const planned = manual && run?.id === manual.id ? run : null;
+  const plan = planned ? planView(planned) : null;
   const lastPlan = useRef(plan);
   if (plan) lastPlan.current = plan;
   useEffect(() => {
@@ -181,7 +180,7 @@ export function Work(): ReactNode {
           if (!open) setManual(null);
         }}
         plan={plan ?? lastPlan.current}
-        onGrab={(ids) => plan && dispatch({ type: "grab", search: plan.id as SearchId, releases: ids as readonly ReleaseId[] })}
+        onGrab={(ids) => planned && dispatch({ type: "grab", search: planned.id, releases: ids as readonly ReleaseId[] })}
       />
     </Page>
   );

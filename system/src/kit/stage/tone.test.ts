@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { mulberry32 } from "../artwork/noise";
 import { linearToLab } from "../palette/oklab";
-import { colourReaches, glassReaches, themes, variants } from "../variant";
+import { colourReaches, glassReaches, themes } from "../variant";
 import { boundFor, glassAlpha, mutedInk, surfaceTones, textRoles, toneMap, worstContrast, type Bound, type Region } from "./tone";
 
 const regions: readonly Region[] = ["ground", "glass", "stage", "scrim"];
@@ -36,13 +36,7 @@ describe("toneMap", () => {
 });
 
 describe("worstContrast", () => {
-  const presetsRolesThemes = variants.flatMap((v) => themes.flatMap((theme) => textRoles.map((role) => [v.name, theme, role, v] as const)));
-
-  it.each(presetsRolesThemes)("%s %s %s keeps muted text at 4.5:1", (_name, theme, role, v) => {
-    expect(worstContrast(role, v, theme)).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it("holds for every mix of the two axes", () => {
+  it("keeps muted text at 4.5:1 for every mix of the two axes", () => {
     const low = colourReaches.flatMap((colour) =>
       glassReaches.flatMap((glass) =>
         themes.flatMap((theme) => textRoles.filter((role) => worstContrast(role, { colour, glass }, theme) < 4.5).map((role) => `${colour}/${glass}/${theme}/${role}`)),

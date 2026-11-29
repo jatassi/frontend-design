@@ -1,8 +1,24 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
-import { Light, lightTint, oklchCss, type ArtworkId, type LightKind, type Point } from "../../../../kit";
-import { useAmbient, useAmbientPalette, type AmbientSource } from "../../../../kit/ambient";
-import { Artwork } from "../../../../kit/artwork";
-import { Button, IconButton, Segmented, Sheet, SheetClose, SheetContent, SheetTrigger, StandaloneCard } from "../../../../kit/primitives";
+import {
+  Artwork,
+  artworkId,
+  Button,
+  IconButton,
+  Light,
+  lightTint,
+  oklchCss,
+  Segmented,
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTrigger,
+  StandaloneCard,
+  useAmbient,
+  type AmbientSource,
+  type LightKind,
+  type Point,
+} from "../../../../kit";
+import { useAmbientPalette } from "../../../../kit/ambient";
 import { getStageConfig, subscribeStageConfig } from "../../../../kit/stage";
 import { timing } from "../../../../kit/stage/light";
 import { artEntries } from "../../../art";
@@ -18,7 +34,7 @@ const rooms = [
 ] as const;
 type Room = (typeof rooms)[number]["value"];
 
-const sourceOf = (room: Room): AmbientSource => (room === "neutral" ? { kind: "neutral" } : { kind: "artwork", id: room as string as ArtworkId });
+const sourceOf = (room: Room): AmbientSource => (room === "neutral" ? { kind: "neutral" } : { kind: "artwork", id: artworkId(room) });
 
 function Frame({ surface, title, note, children }: { surface: Surface; title: string; note: string; children: ReactNode }): ReactNode {
   if (surface === "card")
@@ -205,7 +221,7 @@ function Tints(): ReactNode {
 function LightGallery(): ReactNode {
   const [room, setRoom] = useState<Room>("neutral");
   useAmbient(sourceOf(room));
-  const art = (room === "neutral" ? picks[0] : room) as string as ArtworkId;
+  const art = artworkId(room === "neutral" ? picks[0] : room);
   return (
     <div className="kl">
       <div className="kl-bar">

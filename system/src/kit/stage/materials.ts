@@ -27,9 +27,9 @@ const phoneTable: Partial<Readonly<Record<SurfaceRole, Row>>> = {
   capsule: row("solid", "frost-lens", "frost-lens"),
 };
 
-const drawnOnly = (role: SurfaceRole): boolean => role === "art" || role === "scrim";
+export const drawnOnly = (role: SurfaceRole): boolean => role === "art" || role === "scrim";
 
-export function wantedMaterial(spec: SurfaceSpec, glass: GlassReach, env: Pick<Env, "device">): Material {
+function wantedMaterial(spec: SurfaceSpec, glass: GlassReach, env: Pick<Env, "device">): Material {
   if (spec.role === "panel" && spec.stage && glass === "all") return "none";
   const rows = env.device === "phone" ? (phoneTable[spec.role] ?? table[spec.role]) : table[spec.role];
   return rows[glass];

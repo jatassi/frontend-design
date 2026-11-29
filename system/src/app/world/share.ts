@@ -1,16 +1,15 @@
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
-// Returns `prev` wherever `next` is deep-equal to it, so unchanged parts keep their identity across ticks.
-export function share<T>(prev: T, next: T): T {
-  return shareAny(prev, next) as T;
+export function keepUnchanged<T>(prev: T, next: T): T {
+  return keepUnchangedAny(prev, next) as T;
 }
 
-function shareAny(prev: unknown, next: unknown): unknown {
+function keepUnchangedAny(prev: unknown, next: unknown): unknown {
   if (Object.is(prev, next)) return prev;
   if (Array.isArray(prev) && Array.isArray(next)) {
     let same = prev.length === next.length;
     const out = next.map((v: unknown, i) => {
-      const s = shareAny(prev[i], v);
+      const s = keepUnchangedAny(prev[i], v);
       if (s !== prev[i]) same = false;
       return s;
     });
@@ -21,7 +20,7 @@ function shareAny(prev: unknown, next: unknown): unknown {
     let same = keys.length === Object.keys(prev).length;
     const out: Record<string, unknown> = {};
     for (const k of keys) {
-      const s = shareAny(prev[k], next[k]);
+      const s = keepUnchangedAny(prev[k], next[k]);
       if (!(k in prev) || s !== prev[k]) same = false;
       out[k] = s;
     }

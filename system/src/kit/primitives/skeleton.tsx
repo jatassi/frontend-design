@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ms, reducedMotion, rippleDelay, settleIn } from "../motion/timing";
+import { cx } from "./cx";
 import "./skeleton.css";
 
 const showAfter = 150;
@@ -55,7 +56,7 @@ export function Skeleton({ loading, bones, children, className }: SkeletonProps)
     };
   }, [phase]);
 
-  const cls = className ? `k-skel ${className}` : "k-skel";
+  const cls = cx("k-skel", className);
   if (phase === "waiting" || phase === "bones")
     return (
       <div className={cls} data-phase={phase} aria-busy="true">
@@ -66,7 +67,7 @@ export function Skeleton({ loading, bones, children, className }: SkeletonProps)
     );
   return (
     <div className={cls} data-phase={phase}>
-      <div ref={content} className="k-skel-content">
+      <div ref={content}>
         {children}
       </div>
       {phase === "handover" ? (

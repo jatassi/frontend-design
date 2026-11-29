@@ -1022,7 +1022,7 @@ const sparks: Painter<"sparks"> = (f, l, rng) => {
   ctx.restore();
 };
 
-export const painters: { [K in ArtLayer["kind"]]: Painter<K> } = {
+const painters: { [K in ArtLayer["kind"]]: Painter<K> } = {
   sky,
   glow: glowLayer,
   disc: discLayer,
@@ -1054,6 +1054,6 @@ export const painters: { [K in ArtLayer["kind"]]: Painter<K> } = {
   sparks,
 };
 
-export function paintLayer(f: Frame, layer: ArtLayer, rng: Rng): void {
-  (painters[layer.kind] as Painter<typeof layer.kind>)(f, layer as never, rng);
+export function paintLayer<K extends ArtLayer["kind"]>(f: Frame, layer: Layer<K> & { kind: K }, rng: Rng): void {
+  painters[layer.kind](f, layer, rng);
 }

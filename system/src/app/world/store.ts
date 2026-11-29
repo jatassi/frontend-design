@@ -1,7 +1,7 @@
 import { useRef, useSyncExternalStore } from "react";
 import { getClock, storyTime, subscribeClock } from "../harness/clock";
-import { share } from "./share";
-import { seconds, type Action, type ActionInput, type World } from "./types";
+import { keepUnchanged } from "./share";
+import { seconds, type Action, type ActionInput, type Work, type World } from "./types";
 import { worldAt } from "./world";
 
 const tickMs = 250;
@@ -15,7 +15,7 @@ let releaseClock: (() => void) | null = null;
 function recompute(): void {
   const t = storyTime();
   if (actions.some((a) => a.at > t)) actions = actions.filter((a) => a.at <= t);
-  const next = share(world, worldAt(t, actions));
+  const next = keepUnchanged(world, worldAt(t, actions));
   if (next === world) return;
   world = next;
   for (const fn of listeners) fn();
@@ -35,7 +35,7 @@ function onClock(): void {
   schedule();
 }
 
-export function subscribeWorld(fn: () => void): () => void {
+function subscribeWorld(fn: () => void): () => void {
   listeners.add(fn);
   releaseClock ??= subscribeClock(onClock);
   onClock();
@@ -48,8 +48,6 @@ export function subscribeWorld(fn: () => void): () => void {
     }
   };
 }
-
-export const getWorld = (): World => world;
 
 export function readWorld(): World {
   recompute();
@@ -65,10 +63,9 @@ export function dispatch(input: ActionInput): Action {
   return action;
 }
 
-export function setActions(next: readonly Action[]): void {
-  actions = next;
-  recompute();
-}
+const pickWorks = (w: World): readonly Work[] => w.works;
+
+export const useWorks = (): readonly Work[] => useWorld(pickWorks);
 
 export function useWorld<T>(selector: (w: World) => T): T {
   const memo = useRef<{ world: World; selector: (w: World) => T; value: T } | null>(null);
@@ -76,7 +73,7 @@ export function useWorld<T>(selector: (w: World) => T): T {
     const m = memo.current;
     if (m && m.world === world && m.selector === selector) return m.value;
     const fresh = selector(world);
-    const value = m ? share(m.value, fresh) : fresh;
+    const value = m ? keepUnchanged(m.value, fresh) : fresh;
     memo.current = { world, selector, value };
     return value;
   };

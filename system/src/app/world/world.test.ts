@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { stopRank } from "./grabs";
-import { share } from "./share";
+import { keepUnchanged } from "./share";
 import { ids, storyGrabs } from "./story";
 import {
   seconds as s,
@@ -228,15 +228,15 @@ describe("the story", () => {
   });
 });
 
-describe("share", () => {
+describe("keepUnchanged", () => {
   it("keeps the identity of what did not change between ticks", () => {
     const a = worldAt(10, []);
     const fresh = worldAt(10.25, []);
-    const b = share(a, fresh);
+    const b = keepUnchanged(a, fresh);
     expect(b).toEqual(fresh);
     expect(b.routes).toBe(a.routes);
     expect(work(b, "fieldnotes")).toBe(work(a, "fieldnotes"));
     expect(b.grabs).not.toBe(a.grabs);
-    expect(share(a, worldAt(10, []))).toBe(a);
+    expect(keepUnchanged(a, worldAt(10, []))).toBe(a);
   });
 });

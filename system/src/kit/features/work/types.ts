@@ -1,6 +1,6 @@
 import type { ArtworkId } from "../../artwork/types";
 
-export type CellStatus = "failed" | "missing" | "downloading" | "converting" | "upgradable" | "unreleased" | "met";
+export type CellStatus = "failed" | "missing" | "downloading" | "importing" | "converting" | "upgradable" | "unreleased" | "met";
 
 export interface StripCell {
   key: string;

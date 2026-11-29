@@ -27,22 +27,17 @@ export interface ToastSpec {
   id?: string;
 }
 
-interface ToastLook {
-  icon?: IconName;
-}
-
 const types = { ok: "success", bad: "error", run: "loading", info: "info" } as const;
 
-export const toaster = createToaster<string>();
+const toaster = createToaster<string>();
 
 export function toast({ title, description, status, icon, action, duration, id }: ToastSpec): string {
-  const look: ToastLook = { icon };
   return toaster({
     id,
     title,
     description,
     type: status ? types[status] : "default",
-    data: look,
+    data: { icon },
     action,
     duration: duration ?? (status === "run" ? Infinity : 6000),
   });
@@ -85,12 +80,10 @@ function KitToast({ type, icon }: { type: string | undefined; icon: IconName | u
   );
 }
 
-const lookOf = (data: unknown): ToastLook => (typeof data === "object" && data !== null ? (data as ToastLook) : {});
-
 export function Toasts(): ReactNode {
   return (
     <ToastRegion toaster={toaster} side="bottom" align="end" maxVisible={4} className="k-toasts" aria-label="Notifications">
-      {(t) => <KitToast type={t.type} icon={lookOf(t.data).icon} />}
+      {(t) => <KitToast type={t.type} icon={(t.data as { icon?: IconName }).icon} />}
     </ToastRegion>
   );
 }

@@ -165,20 +165,4 @@
   :root[data-glass="all"] .m-tabs[data-hidden] { translate: 0 calc(100% + 48px); }
   :root[data-glass="all"] .m-tab-pill { --inset: 0px; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 4); --tone: var(--btn2); }
   :root[data-glass="all"] .m-edge-bottom { bottom: 0; height: calc(96px + var(--safe-bottom)); }
-
-  .empty { flex: 1 0 auto; display: grid; justify-items: center; align-content: center; text-align: center; padding: 48px 16px 12vh; }
-  .empty-ic { width: 34px; height: 34px; margin-bottom: 10px; display: grid; place-items: center; border-radius: 9px; background: var(--hover); color: var(--muted); }
-  .empty b { font-weight: var(--fw-title); margin-bottom: 2px; }
-  .empty p { max-width: 340px; color: var(--muted); font-size: var(--fs-label); text-wrap: balance; }
-  .empty .pill-link { margin-top: 14px; }
-  .pg-phone .empty { padding: 40px 8px 64px; }
-
-  .pill-link {
-    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    height: 30px; padding: 0 14px; border-radius: var(--r-pill);
-    background: var(--btn2); font-size: var(--fs-label); font-weight: var(--fw-strong); white-space: nowrap;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .pill-link:hover { background: var(--btn2h); }
-  }
 }

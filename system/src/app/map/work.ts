@@ -1,5 +1,4 @@
-import type { CellStatus, EpisodeRow, HeroView, PosterView, SeasonView, StripCell, WorkChip } from "../../kit/features/work";
-import type { PlanRelease, PlanView } from "../../kit/features/search-plan";
+import type { CellStatus, EpisodeRow, HeroView, PlanRelease, PlanView, PosterView, SeasonView, StripCell, WorkChip } from "../../kit";
 import { cellWords, format, notMonitoredWord, type CellRef, type CellState, type Grab, type Release, type SearchRun, type Season, type Work } from "../world";
 
 export type Monitoring = ReadonlyMap<number, boolean>;
@@ -51,6 +50,7 @@ export function posterView(work: Work): PosterView {
 
 const activity: readonly { state: CellStatus; tone: WorkChip["tone"] }[] = [
   { state: "downloading", tone: "run" },
+  { state: "importing", tone: "run" },
   { state: "converting", tone: "info" },
 ];
 
@@ -153,14 +153,14 @@ export function planView(run: SearchRun): PlanView {
 
 export type LibraryFilter = "all" | "wanted" | "met";
 
-const wanted: ReadonlySet<CellState> = new Set(["failed", "missing", "downloading", "converting", "upgradable"]);
+const wanted: ReadonlySet<CellState> = new Set(["failed", "missing", "downloading", "importing", "converting", "upgradable"]);
 
 export function inFilter(work: Work, filter: LibraryFilter): boolean {
   if (filter === "all") return true;
   return filter === "wanted" ? wanted.has(work.state) : !wanted.has(work.state);
 }
 
-export type AutoSearch =
+type AutoSearch =
   | { phase: "idle" }
   | { phase: "searching"; responded: number; of: number }
   | { phase: "grabbed"; count: number }

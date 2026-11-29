@@ -1,11 +1,7 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
-import { artwork, artworkId, useEnv, type Material, type Palette, type SurfaceRole, type Theme } from "../../../../kit";
-import { Artwork } from "../../../../kit/artwork";
-import { artworkPalette } from "../../../../kit/palette";
-import {
-  artFor, createField, createGlassLayer, getStageConfig, opticsFor, subscribeStageConfig,
-  type Backend, type Field, type FieldLook, type GlassPane, type GlassScene, type Optics,
-} from "../../../../kit/stage";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { artwork, Artwork, artworkId, artworkPalette, type Material, type Palette, type SurfaceRole, type Theme } from "../../../../kit";
+import { artFor, createField, createGlassLayer, opticsFor, type Backend, type Field, type GlassPane, type GlassScene, type Optics } from "../../../../kit/stage";
+import { useLook } from "../look";
 import type { KitSection } from "../section";
 import "./glass.css";
 
@@ -20,12 +16,6 @@ interface Tile {
   material: Material;
   optics?: Optics | null;
   shape: "panel" | "capsule" | "card";
-}
-
-function useLook(): FieldLook {
-  const { colour, theme } = useSyncExternalStore(subscribeStageConfig, getStageConfig, getStageConfig);
-  const { reduceMotion, device } = useEnv();
-  return useMemo(() => ({ colour, theme, reduceMotion, phone: device === "phone", forceCss: false }), [colour, theme, reduceMotion, device]);
 }
 
 interface Backdrop {

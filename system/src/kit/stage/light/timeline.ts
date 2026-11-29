@@ -1,8 +1,8 @@
 import type { LightKind } from "../../variant";
 
-export type Curve = (x: number) => number;
+type Curve = (x: number) => number;
 
-export function bezier(x1: number, y1: number, x2: number, y2: number): Curve {
+function bezier(x1: number, y1: number, x2: number, y2: number): Curve {
   const ax = 3 * x1 - 3 * x2 + 1;
   const bx = 3 * x2 - 6 * x1;
   const cx = 3 * x1;

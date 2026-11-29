@@ -1,4 +1,4 @@
-export const header = /* glsl */ `#version 300 es
+const header = /* glsl */ `#version 300 es
 precision highp float;
 precision highp int;
 `;
@@ -12,7 +12,7 @@ void main() {
 }
 `;
 
-export const colour = /* glsl */ `
+const colour = /* glsl */ `
 vec3 srgbToLinear(vec3 c) {
   return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(vec3(.04045), c));
 }
@@ -42,17 +42,16 @@ vec3 fromOklab(vec3 lab) {
     -1.2684380046 * lms.x + 2.6097574011 * lms.y - .3413193965 * lms.z,
     -.0041960863 * lms.x - .7034186147 * lms.y + 1.7076147010 * lms.z);
 }
-float luminance(vec3 c) { return dot(c, vec3(.2126, .7152, .0722)); }
 `;
 
-export const sdf = /* glsl */ `
+const sdf = /* glsl */ `
 float sdRoundRect(vec2 p, vec2 halfSize, float r) {
   vec2 q = abs(p) - halfSize + r;
   return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r;
 }
 `;
 
-export const dither = /* glsl */ `
+const dither = /* glsl */ `
 float ign(vec2 px) { return fract(52.9829189 * fract(dot(px, vec2(.06711056, .00583715)))); }
 float hash12(vec2 px) {
   vec3 p = fract(vec3(px.xyx) * .1031);
@@ -63,7 +62,7 @@ float triangularNoise(vec2 px) { return ign(px) + hash12(px) - 1.; }
 vec3 ditherSrgb(vec3 srgb, vec2 px) { return srgb + triangularNoise(px) / 255.; }
 `;
 
-export const bicubic = /* glsl */ `
+const bicubic = /* glsl */ `
 vec4 sampleBicubic(sampler2D t, vec2 uv) {
   vec2 size = vec2(textureSize(t, 0));
   vec2 p = uv * size - .5;
@@ -84,7 +83,7 @@ vec4 sampleBicubic(sampler2D t, vec2 uv) {
 }
 `;
 
-export const tone = /* glsl */ `
+const tone = /* glsl */ `
 const float KNEE = .8;
 float compressL(float l, float at, bool isFloor) {
   if (!isFloor) {
@@ -121,7 +120,7 @@ vec3 toneMap(vec3 lin, float at, bool isFloor, float cap) {
 }
 `;
 
-export function storage(floatTargets: boolean): string {
+function storage(floatTargets: boolean): string {
   return floatTargets
     ? /* glsl */ `
 vec4 store(vec3 lin, vec2 px) { return vec4(lin, 1.); }

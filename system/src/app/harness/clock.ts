@@ -1,8 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
-export type Speed = 1 | 4;
+type Speed = 1 | 4;
 
-export interface Clock {
+interface Clock {
   playing: boolean;
   speed: Speed;
   at: number;
@@ -28,7 +28,7 @@ export function storyTime(c: Clock = clock, now = performance.now()): number {
   return c.playing ? c.at + ((now - c.since) / 1000) * c.speed : c.at;
 }
 
-export function play(): void {
+function play(): void {
   if (!clock.playing) commit({ ...clock, playing: true, since: performance.now() });
 }
 

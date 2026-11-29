@@ -39,7 +39,7 @@ function textScore(raw: string, query: string): number {
   return Math.max(100, 400 - (span - query.replace(/ /g, "").length) * 20);
 }
 
-export function itemScore(item: PaletteItem, rawQuery: string): number {
+function itemScore(item: PaletteItem, rawQuery: string): number {
   const query = fold(rawQuery);
   if (!query) return 1;
   const label = textScore(item.label, query);

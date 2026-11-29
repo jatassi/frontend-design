@@ -4,7 +4,7 @@ import { screenIds } from "../screens/meta";
 import { encodeHash, parseHash, type Place } from "./hash";
 import { load, save } from "./storage";
 
-export type PickerState = "open" | "collapsed" | "hidden";
+type PickerState = "open" | "collapsed" | "hidden";
 
 export interface HarnessState extends Place {
   picker: PickerState;
@@ -27,20 +27,21 @@ function fromStorage(raw: unknown, phone: boolean): HarnessState {
   if (typeof raw !== "object" || raw === null) return base;
   const r = raw as Record<string, unknown>;
   const pick = <T extends string>(list: readonly T[], v: unknown, d: T): T => ((list as readonly unknown[]).includes(v) ? (v as T) : d);
+  const picker = pick(pickers, r.picker, base.picker);
   return {
     ...base,
     colour: pick(colourReaches, r.colour, base.colour),
     glass: pick(glassReaches, r.glass, base.glass),
     theme: pick(themes, r.theme, base.theme),
     screen: pick(screenIds, r.screen, base.screen),
-    picker: phone ? base.picker : pick(pickers, r.picker, base.picker) === "hidden" ? "open" : pick(pickers, r.picker, base.picker),
+    picker: phone ? base.picker : picker === "hidden" ? "open" : picker,
   };
 }
 
 let state: HarnessState = defaults;
 const listeners = new Set<() => void>();
 
-export const variantOf = (s: Place): VariantId | "custom" => presetOf(s.colour, s.glass)?.id ?? "custom";
+const variantOf = (s: Place): VariantId | "custom" => presetOf(s.colour, s.glass)?.id ?? "custom";
 
 function writeHash(hash: string): void {
   if (location.hash === `#${hash}`) return;
@@ -66,7 +67,7 @@ function apply(s: HarnessState): void {
 
 export const getHarness = (): HarnessState => state;
 
-export function subscribeHarness(fn: () => void): () => void {
+function subscribeHarness(fn: () => void): () => void {
   listeners.add(fn);
   return () => listeners.delete(fn);
 }

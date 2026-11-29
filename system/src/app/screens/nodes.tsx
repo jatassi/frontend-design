@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { Tray } from "../../kit";
-import { ExposureRoute, NodeRoster, PairingCard } from "../../kit/features/nodes";
+import { ExposureRoute, NodeRoster, PairingCard, Tray } from "../../kit";
 import { nodesView } from "../map/nodes";
 import { Page } from "../shell";
 import { dispatch, roleGroups, useWorld, type RoleGroup, type RouteId } from "../world";

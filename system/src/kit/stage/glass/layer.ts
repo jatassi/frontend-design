@@ -20,7 +20,7 @@ export interface GlassScene {
   heroes: readonly Hero[];
 }
 
-export const lightDir = { x: -0.6, y: -0.8 };
+const lightDir = { x: -0.6, y: -0.8 };
 
 export function createGlassLayer(read: () => GlassScene): ScreenLayer {
   return {
@@ -83,6 +83,7 @@ export function createGlassLayer(read: () => GlassScene): ScreenLayer {
         gl.uniform1f(p.uniform("uRimClear"), o.rimClear);
         gl.uniform2f(p.uniform("uTint"), o.tone, o.tint);
         gl.uniform1f(p.uniform("uSpec"), o.spec);
+        gl.uniform1f(p.uniform("uEdge"), o.edge);
         gl.uniform1f(p.uniform("uSheen"), o.sheen);
         gl.uniform1f(p.uniform("uShadow"), o.shadow);
         frame.fullscreen();

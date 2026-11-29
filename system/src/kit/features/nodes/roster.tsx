@@ -101,7 +101,7 @@ function NodeRow({ node }: { node: NodeRowView }): ReactNode {
   const main = useRef<HTMLDivElement>(null);
   useMorph(main, node.notice?.text ?? "");
   return (
-    <TrayRow className="nr-row" data-flip-key={node.id} data-standing={node.standing}>
+    <TrayRow className="nr-row" data-flip-key={node.id}>
       <div ref={main} className="nr-main">
         <div className="nr-head">
           <span className="nr-lamp">
@@ -132,14 +132,13 @@ function NodeRow({ node }: { node: NodeRowView }): ReactNode {
 export interface NodeRosterProps {
   nodes: readonly NodeRowView[];
   title?: string;
-  className?: string;
 }
 
-export function NodeRoster({ nodes, title = "Nodes", className }: NodeRosterProps): ReactNode {
+export function NodeRoster({ nodes, title = "Nodes" }: NodeRosterProps): ReactNode {
   const list = useRef<HTMLDivElement>(null);
   useFlipList(list);
   return (
-    <Tray title={title} count={nodes.length} className={className ? `nr ${className}` : "nr"}>
+    <Tray title={title} count={nodes.length}>
       <div ref={list} className="nr-list">
         {nodes.map((n) => (
           <NodeRow key={n.id} node={n} />

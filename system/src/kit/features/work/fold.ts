@@ -12,9 +12,9 @@ const minRun = 4;
 
 const same = (a: StripCell, b: StripCell): boolean => a.status === b.status && a.monitored === b.monitored && a.progress === undefined && b.progress === undefined;
 
-export function fold(cells: readonly StripCell[], over = foldOver): Segment[] {
+export function fold(cells: readonly StripCell[]): Segment[] {
   const one = (c: StripCell): Segment => ({ key: c.key, cells: [c], status: c.status, monitored: c.monitored });
-  if (cells.length <= over) return cells.map(one);
+  if (cells.length <= foldOver) return cells.map(one);
   const out: Segment[] = [];
   let i = 0;
   while (i < cells.length) {

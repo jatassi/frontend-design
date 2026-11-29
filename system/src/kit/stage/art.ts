@@ -43,7 +43,7 @@ function downsample(source: ArtSource): ImageData {
   return out.ctx.getImageData(0, 0, artWidth, artHeight);
 }
 
-export function blurLinear(src: Float32Array, w: number, h: number, sigma: number): Float32Array {
+function blurLinear(src: Float32Array, w: number, h: number, sigma: number): Float32Array {
   const radius = Math.ceil(sigma * 3);
   const kernel = Array.from({ length: radius * 2 + 1 }, (_, i) => Math.exp(-((i - radius) ** 2) / (2 * sigma * sigma)));
   const total = kernel.reduce((a, b) => a + b, 0);

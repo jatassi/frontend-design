@@ -29,7 +29,6 @@
   .mo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .mo-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
   .mo-list { position: relative; display: grid; min-height: 52px; }
-  .mo-big { font-size: var(--fs-title); font-weight: var(--fw-title); letter-spacing: var(--track-title); }
 
   :root[data-device="phone"] {
     .kp-grid2, .kp-grid3, .kp-fields, .mo-lists { grid-template-columns: minmax(0, 1fr); }

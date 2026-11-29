@@ -18,7 +18,6 @@ const sizes = {
 const phoneInsets = { top: 47, bottom: 34, left: 0, right: 0 };
 const ceilings = { dark: { max: 0.34 }, light: { min: 0.9 } };
 const openStage = { dark: { max: 0.42 }, light: { min: 0.9 } };
-const times = {};
 
 function parseArgs(argv) {
   const opts = { screens: allScreens, presets: allPresets, themes: allThemes, sizes: Object.keys(sizes), css: false, motion: "full", stage: false, single: false, t: undefined, out: join(root, "shots"), dist: join(root, "dist") };
@@ -84,7 +83,7 @@ async function shoot(context, base, { screen, preset, theme, size }, opts, failu
     window.__kit.freeze();
     if (css) window.__kit.forceStage("css");
     if (t !== undefined) window.__kit.seek(t);
-  }, { css: opts.css, t: opts.t ?? times[screen] });
+  }, { css: opts.css, t: opts.t });
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await waitForArtwork(page);
   await page.waitForTimeout(400);
@@ -147,9 +146,8 @@ async function main() {
   try {
     if (opts.single) written.push(await checkSingle(browser, failures));
     else {
-      const dist = opts.dist;
-      if (!existsSync(join(dist, "index.html"))) throw new Error(`${dist}/index.html is missing. Run bun run build first.`);
-      const server = await serve(dist);
+      if (!existsSync(join(opts.dist, "index.html"))) throw new Error(`${opts.dist}/index.html is missing. Run bun run build first.`);
+      const server = await serve(opts.dist);
       const base = `http://127.0.0.1:${server.address().port}/`;
       try {
         for (const size of opts.sizes) {

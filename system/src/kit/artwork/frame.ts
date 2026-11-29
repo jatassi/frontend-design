@@ -26,7 +26,7 @@ export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t
 
 export const between = (rng: Rng, a: number, b: number): number => a + (b - a) * rng();
 
-export function falloff(g: CanvasGradient, color: Oklch, strength: number, sharpness = 4.5): void {
+function falloff(g: CanvasGradient, color: Oklch, strength: number, sharpness = 4.5): void {
   const end = Math.exp(-sharpness);
   for (let i = 0; i <= 12; i++) {
     const t = i / 12;

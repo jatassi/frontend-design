@@ -2,7 +2,7 @@ import type { IconName } from "../../kit";
 
 export type ScreenId = "home" | "library" | "work" | "nodes" | "kit";
 
-export interface ScreenMeta {
+interface ScreenMeta {
   id: ScreenId;
   title: string;
   icon: IconName;

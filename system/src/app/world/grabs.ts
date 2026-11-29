@@ -1,5 +1,5 @@
 import { ago, bytes, left, percent, plural, rate } from "./format";
-import { curve, noise } from "./random";
+import { jitteredProgress, noise } from "./random";
 import {
   seconds,
   type CellRef,
@@ -43,7 +43,7 @@ export interface GrabDef {
   blocklisted?: number;
 }
 
-export const startOf = (def: GrabDef): number => def.phases[0]?.at ?? 0;
+const startOf = (def: GrabDef): number => def.phases[0]?.at ?? 0;
 
 export function stopOf(stage: GrabStage): StopName {
   switch (stage.stage) {
@@ -66,9 +66,9 @@ export function stopOf(stage: GrabStage): StopName {
 }
 
 function progressed(def: GrabDef, phase: Phase & { p0: number; p1: number }, end: number, t: number) {
-  const c = curve(`${def.id}:${phase.kind}:${phase.at}`, end - phase.at, t - phase.at);
-  const progress = phase.p0 + (phase.p1 - phase.p0) * c.p;
-  const perSecond = (phase.p1 - phase.p0) * c.slope;
+  const c = jitteredProgress(`${def.id}:${phase.kind}:${phase.at}`, end - phase.at, t - phase.at);
+  const progress = phase.p0 + (phase.p1 - phase.p0) * c.progress;
+  const perSecond = (phase.p1 - phase.p0) * c.rate;
   return { progress, perSecond, left: seconds(perSecond > 0 ? (1 - progress) / perSecond : 0) };
 }
 

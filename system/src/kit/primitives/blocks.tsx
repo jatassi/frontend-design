@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Icon, type IconName } from "../icons";
 import { Chip } from "./chip";
+import { cx } from "./cx";
 import { useRole } from "./surface";
 import "./containers.css";
 
@@ -54,7 +55,7 @@ export interface StandaloneCardProps {
 export function StandaloneCard({ title, count, className, children }: StandaloneCardProps): ReactNode {
   const [ref, attrs] = useRole<HTMLElement>({ role: "tray", motion: "scrolls" });
   return (
-    <section ref={ref} className={className ? `k-card ${className}` : "k-card"} {...attrs}>
+    <section ref={ref} className={cx("k-card", className)} {...attrs}>
       <header className="k-card-head">
         <b>{title}</b>
         {count !== undefined ? <Chip variant="count">{count}</Chip> : null}
@@ -72,5 +73,5 @@ export interface LiveNumberProps {
 }
 
 export function LiveNumber({ value, format }: LiveNumberProps): ReactNode {
-  return <span className="k-live-number">{format ? format(value) : numbers.format(value)}</span>;
+  return <span>{format ? format(value) : numbers.format(value)}</span>;
 }

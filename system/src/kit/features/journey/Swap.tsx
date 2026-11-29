@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ms, reducedMotion, settleIn } from "../../motion/timing";
+import { cx } from "../../primitives/cx";
 import "./journey.css";
 
 export interface SwapProps {
@@ -51,8 +52,8 @@ export function Swap({ swapKey, className, children }: SwapProps): ReactNode {
   }, [old]);
 
   return (
-    <span className={className ? `sw ${className}` : "sw"}>
-      <span ref={now} key={swapKey} className="sw-now">
+    <span className={cx("sw", className)}>
+      <span ref={now} key={swapKey}>
         {children}
       </span>
       {old ? (

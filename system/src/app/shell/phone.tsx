@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "../../kit";
 import { openCommand } from "../command";
 import { hrefFor } from "../harness/store";
@@ -81,8 +81,7 @@ function TabBar({ current, hidden }: { current: ScreenId; hidden: boolean }): Re
 }
 
 export function PhoneShell({ screen, children }: { screen: ScreenId; children: ReactNode }): ReactNode {
-  const [title, setTitleState] = useState<string>(screens[screen].title);
-  const setTitle = useCallback((t: string) => setTitleState(t), []);
+  const [title, setTitle] = useState<string>(screens[screen].title);
   const compact = useScrolledPast(compactAfter);
   const meta = screens[screen];
   const parent = "parent" in meta ? meta.parent : undefined;

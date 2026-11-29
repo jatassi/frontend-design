@@ -1,7 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { oklchCss, type ArtworkId, type Palette } from "../../../../kit";
-import { Artwork, ArtworkSkeleton } from "../../../../kit/artwork";
-import { artworkPalette, peekPalette } from "../../../../kit/palette";
+import { Artwork, artworkPalette, ArtworkSkeleton, oklchCss, peekPalette, type ArtworkId, type Palette } from "../../../../kit";
 import { artEntries, type ArtEntry } from "../../../art";
 import "../../../art/specimen.css";
 import "./artwork.css";
@@ -121,8 +119,7 @@ const frames = [
 ] as const;
 
 function ArtworkSection(): ReactNode {
-  const [selected, setSelected] = useState(artEntries[0]!.id);
-  const entry = artEntries.find((e) => e.id === selected) ?? artEntries[0]!;
+  const [entry, setEntry] = useState(artEntries[0]!);
   return (
     <div className="aw">
       <div className="fd-block">
@@ -130,7 +127,7 @@ function ArtworkSection(): ReactNode {
         <p>Sixteen Works. Each palette is read from the backdrop's pixels, never from its recipe. Pick a poster to see it large.</p>
         <div className="aw-grid">
           {artEntries.map((e) => (
-            <Card key={e.id} entry={e} selected={e.id === entry.id} onSelect={() => setSelected(e.id)} />
+            <Card key={e.id} entry={e} selected={e === entry} onSelect={() => setEntry(e)} />
           ))}
         </div>
       </div>

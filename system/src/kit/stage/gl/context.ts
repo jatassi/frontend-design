@@ -47,8 +47,7 @@ export function createTarget({ gl, floatTargets }: GlContext, w: number, h: numb
   return { fb, tex, w, h };
 }
 
-export function deleteTarget(gl: WebGL2RenderingContext, t: Target | undefined): void {
-  if (!t) return;
+export function deleteTarget(gl: WebGL2RenderingContext, t: Target): void {
   gl.deleteFramebuffer(t.fb);
   gl.deleteTexture(t.tex);
 }

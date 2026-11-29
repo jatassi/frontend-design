@@ -39,10 +39,6 @@ export function useAmbient(source: AmbientSource, opts?: AmbientOptions): void {
 const subscribe = (fn: () => void): (() => void) => ambient().subscribe(fn);
 const getScene = (): Scene => ambient().scene();
 
-export function useAmbientScene(): Scene {
-  return useSyncExternalStore(subscribe, getScene, getScene);
-}
-
 export function useAmbientPalette(): Palette {
-  return useAmbientScene().palette;
+  return useSyncExternalStore(subscribe, getScene, getScene).palette;
 }

@@ -12,18 +12,19 @@ export type HealthId = Brand<string, "HealthId">;
 export type HistoryId = Brand<string, "HistoryId">;
 export type SearchId = Brand<string, "SearchId">;
 export type ReleaseId = Brand<string, "ReleaseId">;
-export type Seconds = Brand<number, "Seconds">;
+type Seconds = Brand<number, "Seconds">;
 
 export const seconds = (n: number): Seconds => n as Seconds;
 
-export type CellState = "failed" | "missing" | "downloading" | "converting" | "upgradable" | "unreleased" | "met";
+export type CellState = "failed" | "missing" | "downloading" | "importing" | "converting" | "upgradable" | "unreleased" | "met";
 
-export const cellStates: readonly CellState[] = ["failed", "missing", "downloading", "converting", "upgradable", "unreleased", "met"];
+export const cellStates: readonly CellState[] = ["failed", "missing", "downloading", "importing", "converting", "upgradable", "unreleased", "met"];
 
 export const cellWords: Record<CellState, string> = {
   failed: "Failed",
   missing: "Missing",
   downloading: "Downloading",
+  importing: "Importing",
   converting: "Converting",
   upgradable: "Upgrade available",
   unreleased: "Unreleased",
@@ -56,7 +57,7 @@ export interface Season {
   tally: string;
 }
 
-export interface MovieCell {
+interface MovieCell {
   target: Target;
   state: CellState;
   progress?: number;
@@ -73,12 +74,12 @@ interface WorkBase {
   count: string;
 }
 
-export interface Movie extends WorkBase {
+interface Movie extends WorkBase {
   kind: "movie";
   cells: readonly MovieCell[];
 }
 
-export interface Series extends WorkBase {
+interface Series extends WorkBase {
   kind: "series";
   status: "Continuing" | "Ended";
   seasons: readonly Season[];
@@ -194,15 +195,6 @@ export type RequestDecision =
 
 export type RequestStage = "pending" | "searching" | "downloading" | "processing" | "available" | "denied";
 
-export const requestStageWords: Record<RequestStage, string> = {
-  pending: "Pending",
-  searching: "Searching",
-  downloading: "Downloading",
-  processing: "Processing",
-  available: "Available",
-  denied: "Denied",
-};
-
 export interface Request {
   id: RequestId;
   work: WorkId;
@@ -228,7 +220,7 @@ export interface Route {
   line: string;
 }
 
-export type HealthCategory = "Storage" | "Library" | "Nodes" | "Download Clients" | "Seeding" | "Indexers" | "Scheduled tasks";
+type HealthCategory = "Storage" | "Library" | "Nodes" | "Download Clients" | "Seeding" | "Indexers" | "Scheduled tasks";
 
 export interface HealthItem {
   id: HealthId;

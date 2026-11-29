@@ -1,4 +1,4 @@
-import { episodeCode, type WorkDef } from "./catalog";
+import { dotted, episodeCode, gb, refKey, type WorkDef } from "./catalog";
 import { clock, plural } from "./format";
 import {
   seconds,
@@ -49,10 +49,6 @@ const tiers: Record<Quality, number> = {
   "WEBDL-2160p": 4,
   "Bluray-2160p": 5,
 };
-
-const gb = 1e9;
-const dotted = (title: string): string => title.replace(/[^A-Za-z0-9]+/g, ".").replace(/\.$/, "");
-const refKey = (r: CellRef): string => ("target" in r ? r.target : `${r.season}:${r.episode}`);
 
 function seriesCandidates(work: WorkDef, season: number, episodes: number, wanted: readonly CellRef[]): Candidate[] {
   const name = dotted(work.title);

@@ -43,22 +43,13 @@ function Mark({ tone }: { tone: JourneyTone }): ReactNode {
 
 export function Narration({ view }: { view: JourneyView }): ReactNode {
   return (
-    <Swap swapKey={view.step} className="jr-narration">
+    <Swap swapKey={view.step}>
       <span className="jr-line" data-tone={view.tone}>
         <Mark tone={view.tone} />
         <span className="jr-text jr-text-full">{view.line}</span>
         <span className="jr-text jr-text-brief">{view.brief}</span>
       </span>
     </Swap>
-  );
-}
-
-export function JourneyCell({ view }: { view: JourneyView }): ReactNode {
-  return (
-    <div className="jr-journey">
-      <Narration view={view} />
-      <StageTrack segments={view.track} />
-    </div>
   );
 }
 
@@ -125,7 +116,10 @@ export function JourneyRow({ view, flipKey = view.key, href, onOpen, onSearchAga
           <JourneyTitle title={view.title} href={href} onOpen={onOpen} />
           <span className="jr-facts">{view.facts}</span>
         </div>
-        <JourneyCell view={view} />
+        <div className="jr-journey">
+          <Narration view={view} />
+          <StageTrack segments={view.track} />
+        </div>
         <div className="jr-side">{view.node ? <Chip>{view.node}</Chip> : null}</div>
       </div>
       <Failure open={open} failure={view.failure} onSearchAgain={onSearchAgain} onBlocklist={onBlocklist} />

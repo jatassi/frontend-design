@@ -1,4 +1,4 @@
-import type { ExposureView, NodeRowView, PairingView, RoleChipView } from "../../kit/features/nodes";
+import type { ExposureView, NodeRowView, PairingView, RoleChipView } from "../../kit";
 import type { Grab, HealthItem, Node, Pairing, Route, World } from "../world";
 
 export interface NodesView {

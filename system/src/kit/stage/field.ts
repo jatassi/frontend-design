@@ -2,7 +2,7 @@ import { neutralPalette, type Palette } from "../palette/palette";
 import type { ColourReach, Theme } from "../variant";
 import { createCssStage, type CssStage } from "./css-stage";
 import { mixAt, settled, startTransition, stateAt, targetState, type Art, type FieldState, type Transition } from "./field-state";
-import { createGlField, type PlaneSpec, type GlField, type Pyramid, type Regions, type ScreenLayer, type Sizes } from "./gl/renderer";
+import { createGlField, type PlaneSpec, type GlField, type Regions, type ScreenLayer, type Sizes } from "./gl/renderer";
 import type { Point, StageMode, StageProbe } from "./model";
 import { boundFor } from "./tone";
 
@@ -23,8 +23,6 @@ export interface Field {
   setRegions(regions: Regions): void;
   setPlanes(planes: readonly PlaneSpec[]): void;
   addLayer(layer: ScreenLayer): () => void;
-  pyramid(): Pyramid | null;
-  invalidate(pass?: "ambient" | "scene" | "screen"): void;
   renderNow(): void;
   mode(): StageMode;
   active(): "gl" | "css" | "none";
@@ -260,12 +258,6 @@ export function createField(backend: Backend = "auto"): Field {
         layers.delete(layer);
         off?.();
       };
-    },
-    pyramid: () => gl?.pyramid() ?? null,
-    invalidate(pass = "screen") {
-      if (pass === "ambient") dirty.ambient = true;
-      if (pass === "scene") dirty.scene = true;
-      schedule();
     },
     renderNow,
     mode,

@@ -3,9 +3,8 @@ import { Input as BaseInput, InputGroup } from "@ui-sdk/react/input";
 import { Textarea as BaseTextarea } from "@ui-sdk/react/textarea";
 import type { ComponentProps, ReactNode } from "react";
 import { Icon, type IconName } from "../icons";
+import { cx } from "./cx";
 import "./field.css";
-
-const cx = (...names: (string | false | undefined)[]): string => names.filter(Boolean).join(" ");
 
 export interface FieldProps {
   label: ReactNode;

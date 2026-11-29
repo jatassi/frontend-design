@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
-import { variants } from "../../kit";
-import { CommandPalette, type PaletteOrigin } from "../../kit/features/command";
+import { CommandPalette, variants, type PaletteOrigin } from "../../kit";
 import { replay } from "../harness/clock";
 import { setHarness, useHarness } from "../harness/store";
 import { openWork } from "../map/open";
-import { useWorld, type Work } from "../world";
+import { useWorks } from "../world";
 import { paletteGroups, type Cmd } from "./groups";
 
 interface OpenState {
@@ -77,12 +76,10 @@ function run(cmd: Cmd): void {
   }
 }
 
-const pickWorks = (w: { works: readonly Work[] }): readonly Work[] => w.works;
-
 export function Command(): ReactNode {
   const { open, origin } = useSyncExternalStore(subscribe, getState, getState);
   const { screen, colour, glass, theme } = useHarness();
-  const works = useWorld(pickWorks);
+  const works = useWorks();
   const palette = useMemo(() => paletteGroups({ works, screen, colour, glass, theme }), [works, screen, colour, glass, theme]);
 
   useEffect(() => {

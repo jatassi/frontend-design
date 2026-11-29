@@ -1,5 +1,3 @@
-import { useState, type ReactNode } from "react";
-import { Icon } from "../../../../kit/icons";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -26,6 +24,7 @@ import {
   DialogTrigger,
   EmptyState,
   Field,
+  Icon,
   IconButton,
   Input,
   Kbd,
@@ -76,7 +75,8 @@ import {
   type Status,
   type Step,
   type ToastSpec,
-} from "../../../../kit/primitives";
+} from "../../../../kit";
+import { useState, type ReactNode } from "react";
 import type { KitSection } from "../section";
 import "./primitives.css";
 

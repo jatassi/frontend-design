@@ -49,8 +49,6 @@ export const lchToLab = ({ l, c, h }: Oklch): Lab => {
   return { l, a: c * Math.cos(r), b: c * Math.sin(r) };
 };
 
-export const srgbToLch = (r: number, g: number, b: number): Oklch => labToLch(linearToLab(toLinear(r / 255), toLinear(g / 255), toLinear(b / 255)));
-
 const inGamut = (rgb: Rgb): boolean => rgb.every((v) => v >= -1e-4 && v <= 1 + 1e-4);
 
 export function lchToLinear(color: Oklch): Rgb {
@@ -69,7 +67,7 @@ export function lchToLinear(color: Oklch): Rgb {
   return [clamp01(rgb[0]), clamp01(rgb[1]), clamp01(rgb[2])];
 }
 
-const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
+export const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 
 export function lchToSrgb(color: Oklch): Rgb {
   const [r, g, b] = lchToLinear(color);

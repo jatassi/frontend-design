@@ -1,11 +1,8 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { artworkId, neutralPalette, oklchCss, useEnv, type Oklch, type Palette, type Theme } from "../../../../kit";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { artworkId, neutralPalette, oklchCss, samplePixels, type Oklch, type Palette, type Theme } from "../../../../kit";
 import { fbm1 } from "../../../../kit/artwork/noise";
-import { samplePixels } from "../../../../kit/palette/sample";
-import {
-  artFor, boundFor, createField, createStage, getStageConfig, paletteMs, reducedMs, srgbBytesToL, subscribeStageConfig,
-  type Backend, type Field, type FieldLook,
-} from "../../../../kit/stage";
+import { artFor, boundFor, createField, createStage, paletteMs, reducedMs, srgbBytesToL, type Backend, type Field } from "../../../../kit/stage";
+import { useLook } from "../look";
 import type { KitSection } from "../section";
 import "./field.css";
 
@@ -162,12 +159,6 @@ function backdropOf(demo: Demo): Backdrop {
 type Choice = "neutral" | Demo["id"];
 
 const fmt = (l: number): string => l.toFixed(3).replace(/^0/, "");
-
-function useLook(): FieldLook {
-  const { colour, theme } = useSyncExternalStore(subscribeStageConfig, getStageConfig, getStageConfig);
-  const { reduceMotion, device } = useEnv();
-  return useMemo(() => ({ colour, theme, reduceMotion, phone: device === "phone", forceCss: false }), [colour, theme, reduceMotion, device]);
-}
 
 function Preview({ backend, choice, onProbe }: { backend: Backend; choice: Choice; onProbe?: (l: number | null) => void }): ReactNode {
   const canvas = useRef<HTMLCanvasElement>(null);

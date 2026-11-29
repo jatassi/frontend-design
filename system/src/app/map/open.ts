@@ -10,7 +10,7 @@ const subscribe = (fn: () => void): (() => void) => {
   return () => listeners.delete(fn);
 };
 
-export const getOpenWork = (): WorkId => open;
+const getOpenWork = (): WorkId => open;
 
 export function openWork(id: WorkId): void {
   if (id === open) return;

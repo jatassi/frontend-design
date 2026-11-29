@@ -12,7 +12,7 @@ function list(words: readonly string[]): string {
   return `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
 }
 
-export function roleSummary(node: string, groups: readonly RoleGroupView[], chosen: readonly string[]): string {
+function roleSummary(node: string, groups: readonly RoleGroupView[], chosen: readonly string[]): string {
   const roles = groups.filter((g) => chosen.includes(g.group)).flatMap((g) => g.roles);
   return roles.length === 0 ? "Pick at least one Role Group." : `${node} runs ${list(roles)}.`;
 }
@@ -25,11 +25,7 @@ function CopyCode({ code }: { code: string }): ReactNode {
     return () => clearTimeout(id);
   }, [copied]);
   const copy = (): void => {
-    try {
-      void navigator.clipboard?.writeText(code).catch(() => {});
-    } catch {
-      return;
-    }
+    void navigator.clipboard?.writeText(code).catch(() => {});
     setCopied(true);
   };
   return (
@@ -54,7 +50,7 @@ function Code({ code, used, expires }: { code: string; used: boolean; expires?: 
 
 function Status({ mark, children }: { mark: "wait" | "run" | "ok"; children: string }): ReactNode {
   return (
-    <p className="pc-status" data-mark={mark}>
+    <p className="pc-status">
       <span key={mark} className="pc-status-mark">
         <StatusMark status={mark} size={16} />
       </span>
@@ -66,9 +62,9 @@ function Status({ mark, children }: { mark: "wait" | "run" | "ok"; children: str
 function Picker({ view, onChoose }: { view: Extract<PairingView, { stage: "choosing" }>; onChoose: (groups: readonly string[]) => void }): ReactNode {
   const [chosen, setChosen] = useState<readonly string[]>([]);
   return (
-    <div className="pc-section pc-picker">
+    <div className="pc-section">
       <b className="pc-ask">{view.line}</b>
-      <ToggleGroup multiple aria-label="Role Groups" className="pc-groups" value={[...chosen]} onValueChange={(v) => setChosen(v)}>
+      <ToggleGroup multiple aria-label="Role Groups" className="pc-groups" value={[...chosen]} onValueChange={setChosen}>
         {view.groups.map((g) => (
           <Toggle key={g.group} value={g.group} className="pc-group">
             {g.group}
@@ -144,19 +140,18 @@ export interface PairingCardProps {
   view: PairingView;
   onStart?: () => void;
   onChoose?: (groups: readonly string[]) => void;
-  className?: string;
 }
 
-export function PairingCard({ view, onStart, onChoose, className }: PairingCardProps): ReactNode {
+export function PairingCard({ view, onStart, onChoose }: PairingCardProps): ReactNode {
   const body = useRef<HTMLDivElement>(null);
   useMorph(body, view.stage);
   const listening = view.stage === "waiting" || view.stage === "dialing";
   const paired = view.stage === "paired" || view.stage === "choosing";
   return (
-    <Light kind="alive" shape="rim" active={listening} className={className ? `pc-light ${className}` : "pc-light"}>
+    <Light kind="alive" shape="rim" active={listening} className="pc-light">
       <Light kind="precious" shape="rim" active={paired} className="pc-light-in">
         <StandaloneCard title="Pair a Node" className="pc">
-          <div ref={body} className="pc-body" data-stage={view.stage}>
+          <div ref={body} className="pc-body">
             <Body view={view} onStart={onStart} onChoose={onChoose} />
           </div>
         </StandaloneCard>

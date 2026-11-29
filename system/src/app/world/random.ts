@@ -7,7 +7,7 @@ function hash(text: string): number {
   return h >>> 0;
 }
 
-export function mulberry32(seed: number): () => number {
+function mulberry32(seed: number): () => number {
   let a = seed | 0;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -19,13 +19,12 @@ export function mulberry32(seed: number): () => number {
 
 export const noise = (id: string, second: number): number => mulberry32(hash(id) ^ Math.imul(second | 0, 0x9e3779b1))();
 
-export interface Curve {
-  p: number;
-  slope: number;
+interface JitteredProgress {
+  progress: number;
+  rate: number;
 }
 
-// Progress over a phase of `duration` seconds, with a jittered rate per whole second, so the shown rate matches the bar.
-export function curve(id: string, duration: number, u: number): Curve {
+export function jitteredProgress(id: string, duration: number, u: number): JitteredProgress {
   const n = Math.max(1, Math.ceil(duration));
   const weight = (j: number): number => 0.75 + 0.5 * noise(id, j);
   const span = (j: number): number => Math.min(1, duration - j);
@@ -36,5 +35,5 @@ export function curve(id: string, duration: number, u: number): Curve {
   let before = 0;
   for (let j = 0; j < i; j++) before += weight(j) * span(j);
   const w = weight(i);
-  return { p: Math.min(1, (before + w * (clamped - i)) / total), slope: w / total };
+  return { progress: Math.min(1, (before + w * (clamped - i)) / total), rate: w / total };
 }

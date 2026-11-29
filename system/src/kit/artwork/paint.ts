@@ -32,7 +32,7 @@ export function frameCentre(span: number, wideCentre = -0.3): number {
   return (wideCentre / wideSpan) * span * k;
 }
 
-export const FONT_STACK = 'Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
+const FONT_STACK = 'Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
 
 export function paint(recipe: ArtRecipe, kind: ArtKind, size: ArtSize = artSize[kind]): HTMLCanvasElement {
   const { w, h } = size;

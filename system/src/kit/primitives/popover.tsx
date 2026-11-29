@@ -1,13 +1,13 @@
 import { PopoverContent as BaseContent, PopoverDescription as BaseDescription, PopoverTitle as BaseTitle } from "@ui-sdk/react/popover";
 import type { ComponentProps, ReactNode } from "react";
+import { cx } from "./cx";
 import { useRole } from "./surface";
 import "./popup.css";
 import "./overlay.css";
 
-export { createPopoverController, Popover, PopoverClose, PopoverTrigger } from "@ui-sdk/react/popover";
+export { Popover, PopoverClose, PopoverTrigger } from "@ui-sdk/react/popover";
 
 type Cls = { className?: string };
-const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
 
 export function PopoverContent({ className, sideOffset = 6, ...rest }: Omit<ComponentProps<typeof BaseContent>, "className"> & Cls): ReactNode {
   const [ref, attrs] = useRole<HTMLDivElement>({ role: "float" });

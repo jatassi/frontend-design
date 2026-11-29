@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { rippleDelay } from "../../motion/timing";
+import { cx } from "../../primitives/cx";
 import { createTooltipController, SharedTooltip, TooltipTrigger } from "../../primitives/tooltip";
 import { fold, type Segment } from "./fold";
 import type { CellStatus, StripGroup } from "./types";
@@ -63,7 +64,7 @@ export function EpisodeStrip({ groups, size = "lg", label, className }: EpisodeS
   const [tips] = useState(() => createTooltipController<Segment>());
   const segs = groups.map((g) => fold(g));
   const delays = useRipple(segs);
-  const cls = className ? `wk-strip ${className}` : "wk-strip";
+  const cls = cx("wk-strip", className);
   const span = (seg: Segment): CSSProperties => ({ flexGrow: seg.cells.length });
 
   if (size === "sm")

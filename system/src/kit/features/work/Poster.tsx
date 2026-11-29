@@ -10,7 +10,7 @@ export interface PosterProps {
   onOpen?: () => void;
 }
 
-const marked: Partial<Record<CellStatus, CellStatus>> = { failed: "failed", downloading: "downloading", converting: "converting" };
+const marked: Partial<Record<CellStatus, CellStatus>> = { failed: "failed", downloading: "downloading", importing: "importing", converting: "converting" };
 
 export function Poster({ view, href, onOpen }: PosterProps): ReactNode {
   const mark = marked[view.status];

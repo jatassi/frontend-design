@@ -20,13 +20,14 @@ export function parseHash(hash: string, base: Place): Place {
   const next = { ...base };
   for (const token of hash.replace(/^#/, "").toLowerCase().split("-")) {
     const preset = variants.find((v) => v.id === token);
+    const rest = token.slice(1);
     if (preset) {
       next.colour = preset.colour;
       next.glass = preset.glass;
     } else if (has(themes, token)) next.theme = token;
     else if (has(screenIds, token)) next.screen = token;
-    else if (token.startsWith("c") && has(colourReaches, token.slice(1))) next.colour = token.slice(1) as ColourReach;
-    else if (token.startsWith("g") && has(glassReaches, token.slice(1))) next.glass = token.slice(1) as GlassReach;
+    else if (token.startsWith("c") && has(colourReaches, rest)) next.colour = rest;
+    else if (token.startsWith("g") && has(glassReaches, rest)) next.glass = rest;
   }
   return next;
 }

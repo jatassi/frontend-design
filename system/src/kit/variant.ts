@@ -90,7 +90,7 @@ const dials: Record<GlassReach, GlassDials> = {
   },
   all: {
     panel: { tint: 0.36, bezel: 18, refract: 14, lod: 3, heroLod: 3 },
-    capsule: { bezel: 8, refract: 8 },
+    capsule: { bezel: 3, refract: 2 },
     specular: 0.5,
     specularBezelOnly: false,
   },
@@ -135,9 +135,4 @@ export function lightTint(kind: LightKind, colour: ColourReach, palette: Palette
   if (kind === "dangerous" || colour === "ground" || palette.colourless) return [statusLight[theme][kind]];
   if (colour === "spill") return palette.swatches.slice(0, 3).map((s) => artLight(s.color, theme));
   return [artLight(palette.key, theme)];
-}
-
-export function brandTint(colour: ColourReach, palette: Palette): Oklch | null {
-  if ((colour !== "glass" && colour !== "spill") || palette.colourless) return null;
-  return { l: 0.75, c: 0.12, h: palette.key.h };
 }

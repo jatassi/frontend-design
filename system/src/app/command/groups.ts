@@ -1,5 +1,4 @@
-import { presetOf, variants, type ColourReach, type GlassReach, type Theme, type VariantId } from "../../kit";
-import type { PaletteGroup, PaletteItem } from "../../kit/features/command";
+import { presetOf, variants, type ColourReach, type GlassReach, type PaletteGroup, type PaletteItem, type Theme, type VariantId } from "../../kit";
 import { navScreens, screens, type ScreenId } from "../screens/meta";
 import { cellWords, type CellState, type Work, type WorkId } from "../world";
 
@@ -18,7 +17,7 @@ export interface PaletteInput {
   theme: Theme;
 }
 
-export interface Palette {
+interface Palette {
   groups: PaletteGroup[];
   suggestions: PaletteGroup[];
   commands: ReadonlyMap<string, Cmd>;
@@ -27,12 +26,13 @@ export interface Palette {
 const marks: Partial<Record<CellState, "bad" | "run" | "info" | "ok">> = {
   failed: "bad",
   downloading: "run",
+  importing: "run",
   converting: "run",
   upgradable: "info",
   met: "ok",
 };
 
-const activeOrder: readonly CellState[] = ["failed", "downloading", "converting"];
+const activeOrder: readonly CellState[] = ["failed", "downloading", "importing", "converting"];
 
 const screenWords: Partial<Record<ScreenId, readonly string[]>> = {
   home: ["jobs", "needs you", "recent"],

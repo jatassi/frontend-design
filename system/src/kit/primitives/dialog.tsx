@@ -5,13 +5,13 @@ import {
   DialogTitle as BaseTitle,
 } from "@ui-sdk/react/dialog";
 import type { ComponentProps, ReactNode } from "react";
+import { cx } from "./cx";
 import { useRole } from "./surface";
 import "./overlay.css";
 
-export { createDialogController, Dialog, DialogClose, DialogTrigger } from "@ui-sdk/react/dialog";
+export { Dialog, DialogClose, DialogTrigger } from "@ui-sdk/react/dialog";
 
 type Cls = { className?: string };
-const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
 
 export interface DialogContentProps extends Omit<ComponentProps<typeof BaseContent>, "className"> {
   size?: "md" | "wide";

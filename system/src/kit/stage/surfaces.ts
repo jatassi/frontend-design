@@ -5,15 +5,16 @@ import { getStageConfig, subscribeStageConfig } from "./config";
 import type { PlaneSpec, Rect, Regions, TextBand } from "./gl/renderer";
 import { opticsFor } from "./glass/optics";
 import type { GlassPane, GlassScene, Hero } from "./glass/layer";
-import type { Material, SurfaceSpec } from "./model";
+import { drawnOnly } from "./materials";
+import type { SurfaceSpec } from "./model";
 
 export interface Surfaces {
-  register(el: HTMLElement, spec: SurfaceSpec, material: Material): () => void;
+  register(el: HTMLElement, spec: SurfaceSpec): () => void;
   setUnder(el: HTMLElement, under: HTMLElement | null): void;
   scene(): GlassScene;
 }
 
-export interface SurfaceSink {
+interface SurfaceSink {
   setPlanes(planes: readonly PlaneSpec[]): void;
   setRegions(regions: Regions): void;
   render(): void;
@@ -48,7 +49,6 @@ const samePlanes = (a: readonly PlaneSpec[], b: readonly PlaneSpec[]): boolean =
       p.text?.ramp === q.text?.ramp
     );
   });
-const drawnOnly = (spec: SurfaceSpec): boolean => spec.role === "art" || spec.role === "scrim";
 
 function scrollingAncestor(el: HTMLElement): HTMLElement | "document" | null {
   const stop = el.closest(".app-root");
@@ -166,9 +166,8 @@ export function createSurfaces(sink: SurfaceSink): Surfaces {
   subscribeStageConfig(() => entries.size > 0 && queue());
 
   return {
-    register(el, spec, material) {
-      if (material !== "canvas") return () => {};
-      if (import.meta.env.DEV && !drawnOnly(spec)) {
+    register(el, spec) {
+      if (import.meta.env.DEV && !drawnOnly(spec.role)) {
         const scroller = scrollingAncestor(el);
         if (scroller)
           console.warn(`A ${spec.role} drawn as canvas glass sits inside a scroller, so its glass would lag the page. Mark it motion "scrolls".`, el, scroller);

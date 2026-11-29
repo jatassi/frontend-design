@@ -1,5 +1,6 @@
 import { Checkbox as Base, CheckboxIndicator } from "@ui-sdk/react/checkbox";
 import type { ComponentProps, ReactNode } from "react";
+import { cx } from "./cx";
 import "./choice.css";
 
 export interface CheckboxProps extends Omit<ComponentProps<typeof Base>, "children" | "className"> {
@@ -24,7 +25,7 @@ export function Checkbox({ children, className, ...rest }: CheckboxProps): React
   );
   if (children === undefined) return box;
   return (
-    <label className={className ? `k-choice ${className}` : "k-choice"}>
+    <label className={cx("k-choice", className)}>
       {box}
       <span className="k-choice-text">{children}</span>
     </label>

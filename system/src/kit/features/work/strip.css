@@ -14,6 +14,7 @@
   }
   :is(.wk-cell, .wk-dot)[data-status="failed"] { --cell: var(--bad); }
   :is(.wk-cell, .wk-dot)[data-status="downloading"] { --cell: var(--run); --cell-track: color-mix(in oklch, var(--run) 26%, transparent); }
+  :is(.wk-cell, .wk-dot)[data-status="importing"] { --cell: var(--run); }
   :is(.wk-cell, .wk-dot)[data-status="converting"] { --cell: var(--info); --cell-track: color-mix(in oklch, var(--info) 26%, transparent); }
   :is(.wk-cell, .wk-dot)[data-status="missing"] { --cell: transparent; --cell-ring: color-mix(in oklch, var(--text) 34%, transparent); }
   :is(.wk-cell, .wk-dot)[data-status="unreleased"] { --cell: transparent; --cell-ring: color-mix(in oklch, var(--text) 14%, transparent); }
@@ -80,6 +81,7 @@
   .wk-tip-dot[data-status] { --cell: color-mix(in oklch, var(--text) 78%, transparent); --cell-ring: transparent; }
   .wk-tip-dot[data-status="failed"] { --cell: var(--bad); }
   .wk-tip-dot[data-status="downloading"] { --cell: var(--run); }
+  .wk-tip-dot[data-status="importing"] { --cell: var(--run); }
   .wk-tip-dot[data-status="converting"] { --cell: var(--info); }
   .wk-tip-dot[data-status="upgradable"] { --cell: var(--info); }
   .wk-tip-dot:is([data-status="missing"], [data-status="unreleased"]) { --cell: transparent; --cell-ring: color-mix(in oklch, var(--text) 40%, transparent); }

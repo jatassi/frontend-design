@@ -60,8 +60,6 @@ const reach = 72;
 const maxScale = 1.5;
 const phoneMs = 1000 / 30 - 4;
 
-export const lightTheme = (): Theme => getStageConfig().theme;
-
 export function tintOf(kind: LightKind): readonly Oklch[] {
   const { colour, theme } = getStageConfig();
   return lightTint(kind, colour, ambient().scene().palette, theme);
@@ -142,11 +140,9 @@ function createEngine() {
   let last = 0;
   let watching = false;
 
-  function build(): boolean {
-    if (!gl) return false;
-    program = createProgramCache(gl).get(lightFragment);
-    vao = gl.createVertexArray();
-    return true;
+  function build(ctx: WebGL2RenderingContext): void {
+    program = createProgramCache(ctx).get(lightFragment);
+    vao = ctx.createVertexArray();
   }
 
   function context(): boolean {
@@ -155,12 +151,13 @@ function createEngine() {
     canvas = document.createElement("canvas");
     canvas.width = 1;
     canvas.height = 1;
-    gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
-    if (!gl) {
+    const ctx = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
+    if (!ctx) {
       failed = true;
       canvas = null;
       return false;
     }
+    gl = ctx;
     canvas.addEventListener("webglcontextlost", (e) => {
       e.preventDefault();
       lost = true;
@@ -171,11 +168,12 @@ function createEngine() {
     });
     canvas.addEventListener("webglcontextrestored", () => {
       lost = false;
-      build();
+      build(ctx);
       for (const fn of modeListeners) fn();
     });
     try {
-      return build();
+      build(ctx);
+      return true;
     } catch {
       failed = true;
       gl = null;
@@ -244,7 +242,7 @@ function createEngine() {
     const { w, h } = e.dev;
     if (canvas.width < w) canvas.width = w;
     if (canvas.height < h) canvas.height = h;
-    const theme = lightTheme();
+    const { theme } = getStageConfig();
     const g = gains[theme][e.spec.kind];
     const u = (name: string): WebGLUniformLocation | null => program?.uniform(name) ?? null;
     gl.viewport(0, 0, w, h);

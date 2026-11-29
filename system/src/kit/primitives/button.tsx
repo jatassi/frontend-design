@@ -2,6 +2,7 @@ import { Button as Base } from "@ui-sdk/react/button";
 import { useCallback, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
 import { Icon, type IconName } from "../icons";
 import { useMorph } from "../motion/morph";
+import { cx } from "./cx";
 import "./button.css";
 
 type BaseProps = ComponentProps<typeof Base>;
@@ -20,8 +21,6 @@ export interface ButtonProps extends Omit<BaseProps, "children" | "className"> {
   className?: string;
   children?: ReactNode;
 }
-
-const cx = (...names: (string | false | undefined)[]): string => names.filter(Boolean).join(" ");
 
 const textKey = (node: ReactNode): string | undefined =>
   typeof node === "string" || typeof node === "number" ? String(node) : undefined;
