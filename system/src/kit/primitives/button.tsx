@@ -3,7 +3,10 @@ import { useCallback, useRef, useState, type ComponentProps, type ReactNode, typ
 import { Icon, type IconName } from "../icons";
 import { useMorph } from "../motion/morph";
 import { cx } from "./cx";
+import { Spinner } from "./spinner";
 import "./button.css";
+
+export { Spinner, spinnerVariants, type SpinnerProps, type SpinnerVariant } from "./spinner";
 
 type BaseProps = ComponentProps<typeof Base>;
 type Press = NonNullable<BaseProps["onClick"]>;
@@ -49,10 +52,6 @@ function useMergedRef<T>(own: { current: T | null }, outer: Ref<T> | undefined):
     },
     [own, outer],
   );
-}
-
-export function Spinner({ className }: { className?: string }): ReactNode {
-  return <span className={cx("k-spinner", className)} aria-hidden="true" />;
 }
 
 export function Button({

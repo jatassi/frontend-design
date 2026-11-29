@@ -1,21 +1,21 @@
+import type { Frost, Theme, Tint } from "../look";
 import { clamp01, labToLinear, linearToLab, toGamma, toLinear, type Rgb } from "../palette/oklab";
-import { fieldSpec, workLayout, type ColourReach, type GlassReach, type Theme, type Variant } from "../variant";
-import { resolveMaterial } from "./materials";
-import type { Device, Env, Material, StageMode, SurfaceRole, SurfaceSpec } from "./model";
 
 export interface Bound {
   kind: "ceiling" | "floor";
   at: number;
 }
 
-export type Region = "ground" | "glass" | "stage" | "scrim" | "art";
-
 export const knee = 0.8;
 
-export function boundFor(theme: Theme, region: Region): Bound {
-  const { tone } = fieldSpec("ground", theme);
-  return { kind: tone.bound, at: tone[region] };
-}
+const fieldBound: Readonly<Record<Theme, Bound>> = {
+  dark: { kind: "ceiling", at: 0.34 },
+  light: { kind: "floor", at: 0.9 },
+};
+
+export const boundFor = (theme: Theme): Bound => fieldBound[theme];
+
+export const fieldChroma: Readonly<Record<Theme, number>> = { dark: 0.06, light: 0.035 };
 
 export function compressL(l: number, bound: Bound): number {
   if (bound.kind === "ceiling") {
@@ -53,22 +53,6 @@ export function toneMap(lin: Rgb, bound: Bound, chromaCap: number): Rgb {
   return fitChroma(l, lab.a * s, lab.b * s);
 }
 
-const luminance = ([r, g, b]: Rgb): number => 0.2126 * r + 0.7152 * g + 0.0722 * b;
-const contrast = (y1: number, y2: number): number => (Math.max(y1, y2) + 0.05) / (Math.min(y1, y2) + 0.05);
-
-function worstField(theme: Theme, colour: ColourReach, region: Region): Rgb {
-  const bound = boundFor(theme, region);
-  const cap = fieldSpec(colour, theme).chroma;
-  let worst: Rgb = fitChroma(bound.at, 0, 0);
-  for (let h = 0; h < 360; h += 3) {
-    const r = (h * Math.PI) / 180;
-    const rgb = fitChroma(bound.at, cap * Math.cos(r), cap * Math.sin(r));
-    const brighter = luminance(rgb) > luminance(worst);
-    if (bound.kind === "ceiling" ? brighter : !brighter) worst = rgb;
-  }
-  return worst;
-}
-
 export type ToneName = "ground" | "panel" | "band" | "content" | "overlay" | "well";
 
 export const surfaceTones: Readonly<Record<Theme, Readonly<Record<ToneName, number>>>> = {
@@ -78,74 +62,111 @@ export const surfaceTones: Readonly<Record<Theme, Readonly<Record<ToneName, numb
 
 export const mutedInk: Readonly<Record<Theme, number>> = { dark: 0.72, light: 0.45 };
 
-type AlphaName = "alpha" | "panel" | "tray" | "stage";
+export const tintShare: Readonly<Record<Tint, number>> = { off: 0, faint: 0.12, soft: 0.25 };
 
-export const glassAlpha: Readonly<Record<GlassReach, Readonly<Record<AlphaName, number>>>> = {
-  floats: { alpha: 0.9, panel: 0.9, tray: 0.9, stage: 0.9 },
-  chrome: { alpha: 0.72, panel: 0.8, tray: 0.9, stage: 0.9 },
-  all: { alpha: 0.62, panel: 0.72, tray: 0.55, stage: 0.72 },
-};
-
-interface RoleTone {
-  tone: ToneName;
-  alpha: AlphaName;
-  solid?: ToneName;
+export interface FrostSpec {
+  alpha: number;
+  blur: number;
+  saturate: number;
 }
 
-const roleTones: Readonly<Record<SurfaceRole, RoleTone>> = {
-  topbar: { tone: "ground", alpha: "alpha" },
-  sidebar: { tone: "panel", alpha: "panel" },
-  panel: { tone: "panel", alpha: "panel" },
-  tray: { tone: "band", alpha: "tray" },
-  card: { tone: "content", alpha: "tray" },
-  capsule: { tone: "overlay", alpha: "alpha", solid: "well" },
-  float: { tone: "overlay", alpha: "alpha" },
-  toast: { tone: "overlay", alpha: "alpha" },
-  dialog: { tone: "overlay", alpha: "alpha" },
-  tooltip: { tone: "overlay", alpha: "alpha" },
-  sheet: { tone: "overlay", alpha: "alpha" },
-  "m-topbar": { tone: "ground", alpha: "alpha" },
-  "m-tabbar": { tone: "ground", alpha: "alpha" },
-  art: { tone: "ground", alpha: "alpha" },
-  scrim: { tone: "ground", alpha: "alpha" },
+export const frostSpecs: Readonly<Record<Frost, FrostSpec>> = {
+  dense: { alpha: 0.9, blur: 20, saturate: 1.2 },
+  clear: { alpha: 0.8, blur: 16, saturate: 1.6 },
+  clearer: { alpha: 0.7, blur: 12, saturate: 2 },
 };
 
-export const textRoles: readonly SurfaceRole[] = (Object.keys(roleTones) as SurfaceRole[]).filter((r) => r !== "art");
-
-const grey = (l: number): Rgb => {
-  const y = l ** 3;
-  return [y, y, y];
-};
-
-function behind(role: SurfaceRole, material: Material, glass: GlassReach, theme: Theme, colour: ColourReach, stage: boolean): Rgb {
-  const { tone, alpha, solid } = roleTones[role];
-  const tones = surfaceTones[theme];
-  if (material === "none") return worstField(theme, colour, stage ? "scrim" : "ground");
-  if (material === "canvas") return worstField(theme, colour, role === "scrim" ? "scrim" : "glass");
-  if (material === "solid") return grey(tones[solid ?? tone]);
-  const a = stage && alpha === "tray" ? glassAlpha[glass].stage : glassAlpha[glass][alpha];
-  const under = worstField(theme, colour, stage ? "stage" : "ground");
-  const top = grey(tones[tone]);
-  const over = (t: number, u: number): number => toLinear(a * toGamma(t) + (1 - a) * toGamma(u));
-  return [over(top[0], under[0]), over(top[1], under[1]), over(top[2], under[2])];
+export interface Veil {
+  contrast: number;
+  brightness: number;
 }
 
-const modes: readonly StageMode[] = ["gl", "css"];
-const devices: readonly Device[] = ["desktop", "phone"];
-const motions: readonly NonNullable<SurfaceSpec["motion"]>[] = ["static", "scrolls"];
+export const veils: Readonly<Record<Theme, Readonly<Record<Frost, Veil>>>> = {
+  dark: {
+    dense: { contrast: 1, brightness: 0.88 },
+    clear: { contrast: 1.25, brightness: 0.52 },
+    clearer: { contrast: 0.9, brightness: 0.42 },
+  },
+  light: {
+    dense: { contrast: 1, brightness: 1 },
+    clear: { contrast: 0.7, brightness: 1.28 },
+    clearer: { contrast: 0.45, brightness: 1.6 },
+  },
+};
 
-export function worstContrast(role: SurfaceRole, variant: Pick<Variant, "colour" | "glass">, theme: Theme): number {
-  const ink = luminance(grey(mutedInk[theme]));
-  const stages = workLayout(variant.glass) === "stage" ? [false, true] : [false];
-  let worst = Infinity;
-  for (const mode of modes)
-    for (const device of devices)
-      for (const motion of motions)
-        for (const stage of stages) {
-          const env: Env = { mode, engine: "blink", device, reduceMotion: false, reduceTransparency: false };
-          const material = resolveMaterial({ role, motion, stage }, variant.glass, env);
-          const y = luminance(behind(role, material, variant.glass, theme, variant.colour, stage));
-          worst = Math.min(worst, contrast(ink, y));
-        }
-  return worst;
+export const veiled = (v: number, { contrast, brightness }: Veil): number => clamp01(clamp01((v - 0.5) * contrast + 0.5) * brightness);
+
+const grey = (l: number): number => toGamma(l ** 3);
+const over = (top: number, alpha: number, under: number): number => alpha * top + (1 - alpha) * under;
+
+export interface Lift {
+  ink: 0 | 1;
+  alpha: number;
+}
+
+export function liftFor(theme: Theme, tone: ToneName): Lift {
+  const base = grey(surfaceTones[theme].panel);
+  const want = grey(surfaceTones[theme][tone]);
+  if (want >= base) return { ink: 1, alpha: base >= 1 ? 0 : (want - base) / (1 - base) };
+  return { ink: 0, alpha: (base - want) / base };
+}
+
+export const lifted = (lift: Lift, under: number): number => over(lift.ink, lift.alpha, under);
+
+export type TextSurface = "panel" | "tray head" | "tray body" | "phone tray head" | "phone tray body" | "float" | "phone bar" | "tooltip";
+
+type Layer = { kind: "tinted" | "lift" | "frost" | "solid"; tone: ToneName };
+
+const layers: Readonly<Record<TextSurface, Layer>> = {
+  panel: { kind: "tinted", tone: "panel" },
+  "tray head": { kind: "lift", tone: "band" },
+  "tray body": { kind: "lift", tone: "content" },
+  "phone tray head": { kind: "tinted", tone: "band" },
+  "phone tray body": { kind: "tinted", tone: "content" },
+  float: { kind: "frost", tone: "overlay" },
+  "phone bar": { kind: "frost", tone: "ground" },
+  tooltip: { kind: "solid", tone: "overlay" },
+};
+
+export const textSurfaces = Object.keys(layers) as readonly TextSurface[];
+
+function fieldValues(theme: Theme): number[] {
+  const bound = boundFor(theme);
+  const cap = fieldChroma[theme];
+  const values: number[] = [];
+  for (let h = 0; h < 360; h += 3) {
+    const r = (h * Math.PI) / 180;
+    const [red, green, blue] = fitChroma(bound.at, cap * Math.cos(r), cap * Math.sin(r));
+    values.push(toGamma(0.2126 * red + 0.7152 * green + 0.0722 * blue));
+  }
+  return values;
+}
+
+const contentValues = Array.from({ length: 21 }, (_, i) => i / 20);
+
+export interface Dials {
+  tint: Tint;
+  frost: Frost;
+  reduceTransparency: boolean;
+}
+
+function behind(surface: TextSurface, theme: Theme, dials: Dials): number[] {
+  const { kind, tone } = layers[surface];
+  const top = grey(surfaceTones[theme][tone]);
+  const share = dials.reduceTransparency ? 0 : tintShare[dials.tint];
+  const tinted = (t: number): number[] => fieldValues(theme).map((f) => over(t, 1 - share, f));
+  if (kind === "solid") return [top];
+  if (kind === "tinted") return tinted(top);
+  if (kind === "lift") return tinted(grey(surfaceTones[theme].panel)).map((p) => lifted(liftFor(theme, tone), p));
+  if (dials.reduceTransparency) return [top];
+  const { alpha } = frostSpecs[dials.frost];
+  const veil = veils[theme][dials.frost];
+  return contentValues.map((c) => over(top, alpha, veiled(c, veil)));
+}
+
+const contrast = (y1: number, y2: number): number => (Math.max(y1, y2) + 0.05) / (Math.min(y1, y2) + 0.05);
+
+export function worstContrast(surface: TextSurface, theme: Theme, dials: Dials): number {
+  const ink = mutedInk[theme] ** 3;
+  return Math.min(...behind(surface, theme, dials).map((v) => contrast(ink, toLinear(v))));
 }

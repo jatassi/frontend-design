@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
-import { glassReaches, Icon, iconNames, resolveMaterial, useEnv, type GlassReach, type IconName, type Material, type SurfaceRole } from "../../../../kit";
+import { Icon, iconNames, Tray, type IconName } from "../../../../kit";
 import { useHarness } from "../../../harness/store";
-import { useRole } from "../../../shell";
 import type { KitSection } from "../section";
 
 interface Tone {
@@ -70,25 +69,22 @@ const radii: readonly { name: string; token: string; px: string; pill?: boolean 
   { name: "Control", token: "--r-pill", px: "999", pill: true },
 ];
 
-const roles: readonly SurfaceRole[] = [
-  "topbar", "sidebar", "panel", "tray", "card", "capsule", "float", "toast",
-  "dialog", "tooltip", "sheet", "m-topbar", "m-tabbar", "art", "scrim",
-];
-
-const glassNames: Record<GlassReach, string> = { floats: "Floats", chrome: "Chrome", all: "All" };
-
-function Tray({ title, count, children }: { title: string; count?: string; children: ReactNode }): ReactNode {
-  const [ref, attrs] = useRole<HTMLDivElement>({ role: "tray", motion: "scrolls" });
-  return (
-    <div ref={ref} className="fd-tray" {...attrs}>
-      <div className="fd-tray-head">
-        <b>{title}</b>
-        {count ? <span className="fd-count">{count}</span> : null}
-      </div>
-      <div className="fd-tray-body">{children}</div>
-    </div>
-  );
+interface RoleRow {
+  role: string;
+  material: "Frost" | "Solid";
+  holds: string;
 }
+
+const roleRows: readonly RoleRow[] = [
+  { role: "panel", material: "Solid", holds: "The page, tinted by the field" },
+  { role: "float", material: "Frost", holds: "Menus, popovers, selects, the palette" },
+  { role: "toast", material: "Frost", holds: "Toasts" },
+  { role: "dialog", material: "Frost", holds: "Dialogs" },
+  { role: "sheet", material: "Frost", holds: "Phone sheets" },
+  { role: "m-topbar", material: "Frost", holds: "Phone top bar" },
+  { role: "m-tabbar", material: "Frost", holds: "Phone tab bar" },
+  { role: "tooltip", material: "Solid", holds: "Tooltips" },
+];
 
 const lightness = (l: number): string => (l === 1 ? "1" : String(l).replace(/^0/, ""));
 
@@ -116,53 +112,40 @@ function Ladder({ tones, swatch }: { tones: readonly Tone[]; swatch: "fill" | "i
   );
 }
 
-function MaterialPane({ name, material, note }: { name: string; material: Material; note: string }): ReactNode {
+function MaterialPane({ name, role, note }: { name: string; role: "float" | "tooltip"; note: string }): ReactNode {
   return (
     <figure className="fd-pane">
       <div className="fd-field" aria-hidden="true">
         <span className="fd-field-word">Aa</span>
-        <div className="fd-glass" data-role="float" data-material={material}>
+        <div className="fd-glass" data-role={role}>
           <b>{name}</b>
           <span>{note}</span>
         </div>
       </div>
-      <figcaption>data-material="{material}"</figcaption>
+      <figcaption>data-role="{role}"</figcaption>
     </figure>
   );
 }
 
 function Materials(): ReactNode {
-  const env = useEnv();
-  const { glass } = useHarness();
   return (
     <>
       <div className="fd-panes">
-        <MaterialPane name="Solid" material="solid" note="Overlay tone, hairline, halo." />
-        <MaterialPane name="Frost" material="frost" note="Overlay tone over a blur." />
-        <MaterialPane
-          name="Canvas"
-          material={env.mode === "gl" ? "canvas" : "frost"}
-          note={env.mode === "gl" ? "Drawn by the GL stage." : "Frost until the GL stage runs."}
-        />
+        <MaterialPane name="Solid" role="tooltip" note="Overlay tone, hairline, halo." />
+        <MaterialPane name="Frost" role="float" note="Overlay tone over a blur." />
       </div>
-      <Tray title="Material by role" count={`Stage ${env.mode} · ${env.engine} · ${env.device}`}>
-        <div className="fd-table" role="table" aria-label="Material by role and glass reach">
+      <Tray title="Material by role" count={`${roleRows.length} roles`}>
+        <div className="fd-table" role="table" aria-label="Material by role">
           <div className="fd-tr fd-th" role="row">
             <span role="columnheader">Role</span>
-            {glassReaches.map((g) => (
-              <span key={g} role="columnheader" data-current={g === glass || undefined}>
-                {glassNames[g]}
-              </span>
-            ))}
+            <span role="columnheader">Material</span>
+            <span role="columnheader">Holds</span>
           </div>
-          {roles.map((role) => (
-            <div key={role} className="fd-tr" role="row">
-              <span role="rowheader">{role}</span>
-              {glassReaches.map((g) => (
-                <span key={g} role="cell" data-current={g === glass || undefined}>
-                  {resolveMaterial({ role }, g, env)}
-                </span>
-              ))}
+          {roleRows.map((r) => (
+            <div key={r.role} className="fd-tr" role="row">
+              <span role="rowheader">{r.role}</span>
+              <span role="cell">{r.material}</span>
+              <span role="cell">{r.holds}</span>
             </div>
           ))}
         </div>
@@ -176,7 +159,7 @@ function Foundations(): ReactNode {
     <div className="fd">
       <div className="fd-block">
         <h3>Surfaces</h3>
-        <p>Raised means lighter. One even step per level, no tint.</p>
+        <p>Raised means lighter. One even step per level. The panel lets a trace of the field through.</p>
         <Ladder tones={surfaces} swatch="fill" />
       </div>
 
@@ -269,7 +252,7 @@ function Foundations(): ReactNode {
 
       <div className="fd-block">
         <h3>Materials</h3>
-        <p>Every surface names a role. The variant and the browser decide its material.</p>
+        <p>Floats are frost, everything else is solid. Reduced transparency turns frost solid and the tint off.</p>
         <Materials />
       </div>
     </div>

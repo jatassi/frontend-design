@@ -1,7 +1,7 @@
 import { ambient } from "../../ambient/react";
 import { lchToLinear, type Rgb } from "../../palette/oklab";
 import type { Oklch } from "../../palette/palette";
-import { lightTint, type LightKind, type Theme } from "../../variant";
+import { lightTint, type LightKind, type Theme } from "../../look";
 import { getStageConfig, subscribeStageConfig } from "../config";
 import { getEnv, subscribeEnv } from "../env";
 import { paletteMs, reducedMs } from "../field-state";
@@ -61,8 +61,7 @@ const maxScale = 1.5;
 const phoneMs = 1000 / 30 - 4;
 
 export function tintOf(kind: LightKind): readonly Oklch[] {
-  const { colour, theme } = getStageConfig();
-  return lightTint(kind, colour, ambient().scene().palette, theme);
+  return lightTint(kind, getStageConfig().theme);
 }
 
 interface Gains {

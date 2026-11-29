@@ -1,19 +1,16 @@
-import { presetOf, variants, type ColourReach, type GlassReach, type PaletteGroup, type PaletteItem, type Theme, type VariantId } from "../../kit";
+import type { PaletteGroup, PaletteItem, Theme } from "../../kit";
 import { navScreens, screens, type ScreenId } from "../screens/meta";
 import { cellWords, type CellState, type Work, type WorkId } from "../world";
 
 export type Cmd =
   | { kind: "screen"; screen: ScreenId }
   | { kind: "work"; work: WorkId }
-  | { kind: "variant"; variant: VariantId }
   | { kind: "theme"; theme: Theme }
   | { kind: "replay" };
 
 export interface PaletteInput {
   works: readonly Work[];
   screen: ScreenId;
-  colour: ColourReach;
-  glass: GlassReach;
   theme: Theme;
 }
 
@@ -43,7 +40,7 @@ const screenWords: Partial<Record<ScreenId, readonly string[]>> = {
 
 const themeNames: Record<Theme, string> = { dark: "Dark theme", light: "Light theme" };
 
-export function paletteGroups({ works, screen, colour, glass, theme }: PaletteInput): Palette {
+export function paletteGroups({ works, screen, theme }: PaletteInput): Palette {
   const commands = new Map<string, Cmd>();
   const add = (id: string, cmd: Cmd, item: Omit<PaletteItem, "id">): PaletteItem => {
     commands.set(id, cmd);
@@ -71,28 +68,15 @@ export function paletteGroups({ works, screen, colour, glass, theme }: PaletteIn
     });
   });
 
-  const preset = presetOf(colour, glass)?.id;
-  const appearance = [
-    ...variants.map((v) =>
-      add(`variant:${v.id}`, { kind: "variant", variant: v.id }, {
-        label: v.name,
-        detail: "Variant",
-        lead: { kind: "icon", icon: "sliders" },
-        keywords: ["variant", "preset"],
-        current: v.id === preset,
-        keys: [v.key],
-      }),
-    ),
-    ...(["dark", "light"] as const).map((t) =>
-      add(`theme:${t}`, { kind: "theme", theme: t }, {
-        label: themeNames[t],
-        lead: { kind: "icon", icon: t === "dark" ? "moon" : "sun" },
-        keywords: ["theme", "appearance", "mode"],
-        current: t === theme,
-        keys: t === theme ? [] : ["T"],
-      }),
-    ),
-  ];
+  const appearance = (["dark", "light"] as const).map((t) =>
+    add(`theme:${t}`, { kind: "theme", theme: t }, {
+      label: themeNames[t],
+      lead: { kind: "icon", icon: t === "dark" ? "moon" : "sun" },
+      keywords: ["theme", "appearance", "mode"],
+      current: t === theme,
+      keys: t === theme ? [] : ["T"],
+    }),
+  );
 
   const story = [
     add("replay", { kind: "replay" }, {

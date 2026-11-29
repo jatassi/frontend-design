@@ -1,6 +1,6 @@
 import { lchToLab } from "../palette/oklab";
 import type { Palette } from "../palette/palette";
-import { fieldSpec, type ColourReach, type Theme } from "../variant";
+import type { Theme } from "../look";
 import { curves } from "./light/timeline";
 
 export const artWidth = 64;
@@ -24,14 +24,11 @@ export interface Glow {
 export interface FieldState {
   art: Float32Array | null;
   glows: readonly Glow[];
-  chroma: { dark: number; light: number };
-  gain: number;
 }
 
 export interface FieldInputs {
   palette: Palette;
   art: Art | null;
-  colour: ColourReach;
 }
 
 export interface Transition {
@@ -47,8 +44,6 @@ export interface FieldMix {
   artB: Float32Array | null;
   mix: number;
   glows: readonly Glow[];
-  chroma: { dark: number; light: number };
-  gain: number;
   done: boolean;
 }
 
@@ -65,21 +60,21 @@ export function cover(viewW: number, viewH: number, aspect: number): [number, nu
 }
 
 export const fieldGains: Readonly<Record<Theme, { art: number; glow: number }>> = {
-  dark: { art: 0.075, glow: 0.05 },
-  light: { art: 0.15, glow: 0.06 },
+  dark: { art: 0.06, glow: 0.04 },
+  light: { art: 0.12, glow: 0.048 },
 };
 
 export const stain = { soft: 0.06, hue: 0.55, dim: 0.06 } as const;
 
 const glowSlots = 3;
+const litGlows = 2;
 export const paletteMs = 1100;
 export const reducedMs = 300;
 
 const dark: Glow = { x: 0.5, y: 0.4, r: 0.3, l: 0, a: 0, b: 0, k: 0 };
 
-export function targetState({ palette, art, colour }: FieldInputs): FieldState {
-  const count = fieldSpec(colour, "dark").glows;
-  const swatches = palette.swatches.slice(0, count);
+export function targetState({ palette, art }: FieldInputs): FieldState {
+  const swatches = palette.swatches.slice(0, litGlows);
   const top = swatches[0]?.weight ?? 1;
   const glows = Array.from({ length: glowSlots }, (_, i): Glow => {
     const s = swatches[i];
@@ -88,12 +83,7 @@ export function targetState({ palette, art, colour }: FieldInputs): FieldState {
     const lab = lchToLab({ l: 0.62, c: Math.min(s.color.c, 0.16), h: s.color.h });
     return { x: s.at.x, y: Math.min(s.at.y, 0.8), r: 0.2 + 0.14 * rel, l: lab.l, a: lab.a, b: lab.b, k: 0.45 + 0.55 * Math.sqrt(rel) };
   });
-  return {
-    art: colour === "light" ? null : (art?.lin ?? null),
-    glows,
-    chroma: { dark: fieldSpec(colour, "dark").chroma, light: fieldSpec(colour, "light").chroma },
-    gain: fieldSpec(colour, "dark").gain,
-  };
+  return { art: art?.lin ?? null, glows };
 }
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -151,8 +141,6 @@ export function mixAt(tr: Transition, now: number): FieldMix {
     artB: tr.to.art,
     mix: e,
     glows,
-    chroma: { dark: lerp(tr.from.chroma.dark, tr.to.chroma.dark, e), light: lerp(tr.from.chroma.light, tr.to.chroma.light, e) },
-    gain: lerp(tr.from.gain, tr.to.gain, e),
     done: p >= 1,
   };
 }
@@ -171,5 +159,5 @@ export function stateAt(tr: Transition, now: number): FieldState {
   const m = mixAt(tr, now);
   if (m.done) return tr.to;
   const glows = tr.glide ? m.glows : (m.mix < 0.5 ? tr.from.glows : tr.to.glows);
-  return { art: lerpArt(tr.from.art, tr.to.art, m.mix), glows, chroma: m.chroma, gain: m.gain };
+  return { art: lerpArt(tr.from.art, tr.to.art, m.mix), glows };
 }

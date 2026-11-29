@@ -25,7 +25,7 @@ const stills = args.stills
   : [];
 
 const fallback = `<div class="still">
-<p>The live preview has not started. These are stills of the three variants.</p>
+<p>The live preview has not started. These are stills of the sample.</p>
 ${stills.join("\n")}
 </div>`;
 

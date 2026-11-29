@@ -5,7 +5,7 @@
     flex: none;
     padding: 2px;
     border-radius: var(--r-pill);
-    --capsule-solid: var(--btn2);
+    background: var(--btn2);
   }
   .k-seg-pill {
     position: absolute;

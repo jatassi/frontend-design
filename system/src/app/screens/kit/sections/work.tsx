@@ -145,8 +145,6 @@ function Heroes(): ReactNode {
         <WorkHero
           key={id}
           view={heroView(byId(world, id))}
-          layout="poster"
-          plane={false}
           actions={
             <>
               <Button variant="ink" icon="search">
@@ -173,7 +171,7 @@ function WorkSpecimen(): ReactNode {
       <Block title="Season section" note="Tally, Monitor switch and Search in the band. The strip stays when the episodes fold away.">
         <Seasons />
       </Block>
-      <Block title="Work hero" note="Room's layout: a poster beside the title. Window and Liquid draw the artwork into the stage, so they live on the Work screen.">
+      <Block title="Work hero" note="A poster beside the title.">
         <Heroes />
       </Block>
     </div>

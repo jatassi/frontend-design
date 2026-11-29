@@ -18,7 +18,6 @@ import {
   type LightKind,
   type Point,
 } from "../../../../kit";
-import { useAmbientPalette } from "../../../../kit/ambient";
 import { getStageConfig, subscribeStageConfig } from "../../../../kit/stage";
 import { timing } from "../../../../kit/stage/light";
 import { artEntries } from "../../../art";
@@ -185,28 +184,15 @@ function Cards({ surface, alive }: { surface: Surface; alive: "rim" | "edge" }):
 
 const useConfig = () => useSyncExternalStore(subscribeStageConfig, getStageConfig, getStageConfig);
 
-const dangerGap = (h: number): number => {
-  const d = Math.abs((((h - 25) % 360) + 360) % 360);
-  return Math.min(d, 360 - d);
-};
-
 function Tints(): ReactNode {
-  const palette = useAmbientPalette();
-  const { colour, theme } = useConfig();
+  const { theme } = useConfig();
   const kinds: readonly LightKind[] = ["precious", "alive", "dangerous"];
-  const note =
-    colour === "ground"
-      ? "Room keeps status hues. Set Colour to Glass or Spill to light with the artwork."
-      : palette.colourless
-        ? "A colourless room keeps status hues."
-        : dangerGap(palette.key.h) <= 25
-          ? `Key hue ${Math.round(palette.key.h)}° is within 25° of danger, so art light turns warm white.`
-          : `Key hue ${Math.round(palette.key.h)}°.`;
+  const note = "Light keeps status hues.";
   return (
     <div className="kl-tints">
       {kinds.map((k) => (
         <span key={k} className="kl-tint">
-          {lightTint(k, colour, palette, theme).map((c, i) => (
+          {lightTint(k, theme).map((c, i) => (
             <i key={i} style={{ background: oklchCss(c) }} />
           ))}
           {k[0]?.toUpperCase()}

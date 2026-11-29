@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ms, reducedMotion, rippleDelay, settleIn } from "../motion/timing";
 import { cx } from "./cx";
+import "../motion/shimmer.css";
 import "./skeleton.css";
 
 const showAfter = 150;

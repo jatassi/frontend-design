@@ -11,7 +11,6 @@ import type { ReactNode } from "react";
 import { Icon, type IconName } from "../icons";
 import { Spinner } from "./button";
 import { StatusMark } from "./status-mark";
-import { useRole } from "./surface";
 import "./button.css";
 import "./toast.css";
 
@@ -51,11 +50,9 @@ function Lead({ type, icon }: { type: string | undefined; icon: IconName | undef
 }
 
 function KitToast({ type, icon }: { type: string | undefined; icon: IconName | undefined }): ReactNode {
-  const [ref, attrs] = useRole<HTMLLIElement>({ role: "toast" });
   return (
     <Base
-      ref={ref}
-      {...attrs}
+      data-role="toast"
       render={(props, state) => (
         <li
           {...props}

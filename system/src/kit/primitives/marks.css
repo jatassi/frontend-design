@@ -13,7 +13,7 @@
   .k-mark[data-status="run"] { background: none; }
   .k-mark[data-status="wait"] { background: none; box-shadow: inset 0 0 0 1.5px var(--line-float); scale: .8; }
 
-  :is([data-material="frost"], [data-material="frost-lens"], [data-material="canvas"]) :is(.k-dot, .k-mark:not([data-status="run"], [data-status="wait"])) {
+  :is([data-role="float"], [data-role="toast"], [data-role="dialog"], [data-role="sheet"]) :is(.k-dot, .k-mark:not([data-status="run"], [data-status="wait"])) {
     box-shadow: 0 0 0 1.5px var(--tone);
   }
 

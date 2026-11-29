@@ -9,7 +9,6 @@ import {
 import type { ComponentProps, ReactNode } from "react";
 import { useEnv } from "../stage/react";
 import { cx } from "./cx";
-import { useRole } from "./surface";
 import "./overlay.css";
 
 export { DrawerClose as SheetClose, DrawerTrigger as SheetTrigger } from "@ui-sdk/react/drawer";
@@ -45,11 +44,10 @@ export interface SheetContentProps extends Omit<ComponentProps<typeof DrawerCont
 
 export function SheetContent({ title, description, actions, className, children, ...rest }: SheetContentProps): ReactNode {
   const { device } = useEnv();
-  const [ref, attrs] = useRole<HTMLDivElement>({ role: "sheet" });
   return (
     <>
       <DrawerBackdrop className="k-sheet-backdrop" />
-      <DrawerContent ref={ref} className={cx("k-sheet", className)} {...attrs} {...rest}>
+      <DrawerContent className={cx("k-sheet", className)} data-role="sheet" {...rest}>
         {device === "phone" ? <DrawerHandle className="k-sheet-handle" aria-label="Resize" /> : null}
         <header className="k-sheet-head">
           <div>

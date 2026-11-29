@@ -9,7 +9,6 @@ const { chromium } = require("playwright");
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const allScreens = ["home", "library", "work", "nodes", "kit"];
-const allPresets = ["room", "window", "liquid"];
 const allThemes = ["dark", "light"];
 const sizes = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
@@ -17,10 +16,9 @@ const sizes = {
 };
 const phoneInsets = { top: 47, bottom: 34, left: 0, right: 0 };
 const ceilings = { dark: { max: 0.34 }, light: { min: 0.9 } };
-const openStage = { dark: { max: 0.42 }, light: { min: 0.9 } };
 
 function parseArgs(argv) {
-  const opts = { screens: allScreens, presets: allPresets, themes: allThemes, sizes: Object.keys(sizes), css: false, motion: "full", stage: false, single: false, t: undefined, out: join(root, "shots"), dist: join(root, "dist") };
+  const opts = { screens: allScreens, themes: allThemes, sizes: Object.keys(sizes), css: false, motion: "full", stage: false, single: false, t: undefined, out: join(root, "shots"), dist: join(root, "dist") };
   const list = (v, allowed, name) => {
     const items = v.split(",").filter(Boolean);
     const bad = items.filter((i) => !allowed.includes(i));
@@ -30,7 +28,6 @@ function parseArgs(argv) {
   for (const arg of argv) {
     const [k, v = ""] = arg.replace(/^--/, "").split("=");
     if (k === "screens") opts.screens = list(v, allScreens, "screen");
-    else if (k === "presets") opts.presets = list(v, allPresets, "preset");
     else if (k === "themes") opts.themes = list(v, allThemes, "theme");
     else if (k === "sizes") opts.sizes = list(v, Object.keys(sizes), "size");
     else if (k === "css") opts.css = true;
@@ -66,7 +63,7 @@ async function waitForArtwork(page) {
   await page.waitForFunction(() => window.__kit.probe().settled !== false, null, { timeout: 8000, polling: 100 }).catch(() => {});
 }
 
-async function shoot(context, base, { screen, preset, theme, size }, opts, failures) {
+async function shoot(context, base, { screen, theme, size }, opts, failures) {
   const page = await context.newPage();
   const errors = [];
   page.on("console", (m) => m.type() === "error" && errors.push(`console: ${m.text()}`));
@@ -75,7 +72,7 @@ async function shoot(context, base, { screen, preset, theme, size }, opts, failu
     const cdp = await context.newCDPSession(page);
     await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: phoneInsets }).catch(() => {});
   }
-  const hash = `${preset}-${theme}-${screen}`;
+  const hash = `${theme}-${screen}`;
   await page.goto(`${base}#${hash}`);
   await page.waitForSelector("html[data-kit-ready]", { timeout: 45000 });
   await page.evaluate(({ css, t }) => {
@@ -101,19 +98,18 @@ async function shoot(context, base, { screen, preset, theme, size }, opts, failu
       await new Promise((r) => setTimeout(r, 300));
       return window.__kit.probe().frames - before;
     });
-    const bound = (screen === "work" && preset === "liquid" ? openStage : ceilings)[theme];
+    const bound = ceilings[theme];
     const over = (l) => (bound.max !== undefined ? l > bound.max + 0.01 : l < bound.min - 0.01);
     if (probe.mode !== "gl") errors.push(`stage: mode is ${probe.mode}, not gl`);
     if (probe.frames === 0) errors.push("stage: no frame was rendered");
     if (idle !== 0) errors.push(`stage: ${idle} frames rendered while idle`);
     if (probe.samples.length === 0 || probe.samples.every((s) => s === probe.samples[0])) errors.push("stage: the scene is blank");
-    const artPlane = screen === "work" && preset !== "room";
-    if (!artPlane && probe.samples.some(over)) errors.push(`stage: a scene sample passes the ${theme} ceiling`);
+    if (probe.samples.some(over)) errors.push(`stage: a scene sample passes the ${theme} ceiling`);
     if (probe.at.some((l) => Number.isNaN(l) || over(l))) errors.push(`stage: a point under text passes the ${theme} ceiling`);
   }
 
   const suffix = `${opts.css ? "-css" : ""}${opts.motion === "reduce" ? "-reduce" : ""}`;
-  const file = join(opts.out, `${screen}-${preset}-${theme}-${size}${suffix}.png`);
+  const file = join(opts.out, `${screen}-${theme}-${size}${suffix}.png`);
   await page.screenshot({ path: file });
   await page.close();
   if (errors.length) failures.push({ hash: `${hash} (${size})`, errors });
@@ -128,9 +124,9 @@ async function checkSingle(browser, failures) {
   const errors = [];
   page.on("console", (m) => m.type() === "error" && errors.push(`console: ${m.text()}`));
   page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
-  await page.goto(`${pathToFileURL(file).href}#window-dark-kit`);
+  await page.goto(`${pathToFileURL(file).href}#dark-kit`);
   await page.waitForSelector("html[data-kit-ready]", { timeout: 45000 });
-  const out = join(root, "shots", "single-kit-window-dark-desktop.png");
+  const out = join(root, "shots", "single-kit-dark-desktop.png");
   await page.screenshot({ path: out });
   await context.close();
   if (errors.length) failures.push({ hash: "single file", errors });
@@ -140,7 +136,7 @@ async function checkSingle(browser, failures) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   mkdirSync(opts.out, { recursive: true });
-  const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   const failures = [];
   const written = [];
   try {
@@ -153,8 +149,7 @@ async function main() {
         for (const size of opts.sizes) {
           const context = await browser.newContext({ ...sizes[size], reducedMotion: opts.motion === "reduce" ? "reduce" : "no-preference" });
           for (const screen of opts.screens)
-            for (const preset of opts.presets)
-              for (const theme of opts.themes) written.push(await shoot(context, base, { screen, preset, theme, size }, opts, failures));
+            for (const theme of opts.themes) written.push(await shoot(context, base, { screen, theme, size }, opts, failures));
           await context.close();
         }
       } finally {

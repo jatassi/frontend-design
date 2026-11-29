@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
-import { colourReaches, glassReaches, presetOf, themes, variants, type ColourReach, type GlassReach } from "../../kit";
+import { frosts, posterStatuses, themes, tints } from "../../kit";
 import { screens, screenIds } from "../screens/meta";
 import { replay, setSpeed, toggle, useClock, useStoryTime } from "./clock";
 import { setHarness, useHarness } from "./store";
 import "./picker.css";
 
-const colourNames: Record<ColourReach, string> = { light: "Light", ground: "Ground", glass: "Glass", spill: "Spill" };
-const glassNames: Record<GlassReach, string> = { floats: "Floats", chrome: "Chrome", all: "All" };
+const word = (s: string): string => `${s[0]?.toUpperCase() ?? ""}${s.slice(1)}`;
 
 interface Option<T extends string> {
   id: T;
@@ -61,15 +60,13 @@ function Story(): ReactNode {
 export function Picker(): ReactNode {
   const s = useHarness();
   if (s.picker === "hidden") return null;
-  const preset = presetOf(s.colour, s.glass);
-  const look = preset ? preset.name : `${colourNames[s.colour]} × ${glassNames[s.glass]}`;
 
   if (s.picker === "collapsed")
     return (
       <div className="pk pk-min" data-harness="">
         <button type="button" className="pk-show" onClick={() => setHarness({ picker: "open" })}>
-          <b>{look}</b>
-          <span>{s.theme === "dark" ? "Dark" : "Light"}</span>
+          <b>{s.theme === "dark" ? "Dark" : "Light"}</b>
+          <span>{screens[s.screen].title}</span>
           <span className="pk-link">Show</span>
         </button>
       </div>
@@ -84,27 +81,6 @@ export function Picker(): ReactNode {
         </button>
       </div>
       <Row
-        label="Preset"
-        value={preset?.id ?? ""}
-        options={variants.map((v) => ({ id: v.id, label: v.name, hint: v.key }))}
-        onPick={(id) => {
-          const v = variants.find((x) => x.id === id);
-          if (v) setHarness({ colour: v.colour, glass: v.glass });
-        }}
-      />
-      <Row
-        label="Colour"
-        value={s.colour}
-        options={colourReaches.map((c) => ({ id: c, label: colourNames[c] }))}
-        onPick={(colour) => setHarness({ colour })}
-      />
-      <Row
-        label="Glass"
-        value={s.glass}
-        options={glassReaches.map((g) => ({ id: g, label: glassNames[g] }))}
-        onPick={(glass) => setHarness({ glass })}
-      />
-      <Row
         label="Theme"
         value={s.theme}
         options={themes.map((t) => ({ id: t, label: t === "dark" ? "Dark" : "Light", hint: "T" }))}
@@ -116,6 +92,9 @@ export function Picker(): ReactNode {
         options={screenIds.map((id) => ({ id, label: screens[id].title, hint: screens[id].key.toUpperCase() }))}
         onPick={(screen) => setHarness({ screen })}
       />
+      <Row label="Tint" value={s.tint} options={tints.map((id) => ({ id, label: word(id) }))} onPick={(tint) => setHarness({ tint })} />
+      <Row label="Frost" value={s.frost} options={frosts.map((id) => ({ id, label: word(id) }))} onPick={(frost) => setHarness({ frost })} />
+      <Row label="Posters" value={s.poster} options={posterStatuses.map((id) => ({ id, label: word(id) }))} onPick={(poster) => setHarness({ poster })} />
       <Story />
     </div>
   );

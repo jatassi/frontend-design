@@ -1,6 +1,5 @@
 import { createContext, useContext, useLayoutEffect, type ReactNode } from "react";
 import { useEnv } from "../../kit";
-import { useRole } from "./surface";
 
 export const ShellTitle = createContext<(title: string) => void>(() => {});
 export const ShellPushed = createContext(false);
@@ -14,9 +13,8 @@ interface PageProps {
 }
 
 function PushedPanel({ children }: { children?: ReactNode }): ReactNode {
-  const [ref, attrs] = useRole<HTMLDivElement>({ role: "panel", motion: "scrolls" });
   return (
-    <div ref={ref} className="m-panel" {...attrs}>
+    <div className="m-panel" data-role="panel">
       {children}
     </div>
   );

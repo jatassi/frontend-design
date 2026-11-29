@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { planeCover } from "../stage/gl/renderer";
 import { frameCentre, outgrown, paintSize } from "./paint";
 
 const spans = Array.from({ length: 40 }, (_, i) => 0.4 + i * 0.1);
@@ -25,19 +24,5 @@ describe("paintSize", () => {
   it("repaints only past a tenth of growth or shrink", () => {
     const have = { w: 200, h: 300 };
     expect([outgrown(null, have), outgrown(have, { w: 215, h: 322 }), outgrown(have, { w: 230, h: 345 }), outgrown(have, { w: 170, h: 255 })]).toEqual([true, false, true, true]);
-  });
-});
-
-describe("planeCover", () => {
-  it("always samples inside the bitmap", () => {
-    const misses: string[] = [];
-    for (const w of [320, 390, 900, 1440, 2560])
-      for (const h of [200, 400, 600, 900])
-        for (const aspect of [0.6, 1, 16 / 9, 2])
-          for (const anchored of [false, true]) {
-            const [sx, sy, ox, oy] = planeCover(w, h, aspect, anchored);
-            if (ox < 0 || oy < 0 || ox + sx > 1 + 1e-9 || oy + sy > 1 + 1e-9) misses.push(`${w}x${h} ${aspect} ${anchored}`);
-          }
-    expect(misses).toEqual([]);
   });
 });

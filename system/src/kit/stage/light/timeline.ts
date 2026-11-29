@@ -1,4 +1,4 @@
-import type { LightKind } from "../../variant";
+import type { LightKind } from "../../look";
 
 type Curve = (x: number) => number;
 

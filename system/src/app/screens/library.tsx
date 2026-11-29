@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from "rea
 import { Poster, Segmented, useAmbient, useEnv, useFlipList } from "../../kit";
 import { openWork, workHref } from "../map/open";
 import { inFilter, posterView, type LibraryFilter } from "../map/work";
+import { useHarness } from "../harness/store";
 import { Page } from "../shell";
 import { format, useWorks } from "../world";
 import "./library.css";
@@ -74,6 +75,7 @@ export function Library(): ReactNode {
   const [filter, setFilter] = useState<LibraryFilter>("all");
   const grid = useRef<HTMLDivElement>(null);
   const { device } = useEnv();
+  const { poster } = useHarness();
   useFlipList(grid);
   const hot = useHotCell(grid, device === "phone");
   const lit = works.find((w) => w.id === hot);
@@ -105,7 +107,7 @@ export function Library(): ReactNode {
       <div ref={grid} className="lib-grid">
         {shown.map((w) => (
           <div key={w.id} data-flip-key={w.id} className="lib-cell">
-            <Poster view={posterView(w)} href={workHref()} onOpen={() => openWork(w.id)} />
+            <Poster view={posterView(w)} status={poster} href={workHref()} onOpen={() => openWork(w.id)} />
           </div>
         ))}
       </div>

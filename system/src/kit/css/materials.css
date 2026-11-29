@@ -12,116 +12,58 @@
   [data-slot="light"] { position: relative; }
 
   :root,
-  :root[data-glass="floats"] {
-    --glass-alpha: .90;
-    --glass-alpha-panel: .90;
-    --glass-alpha-tray: .90;
-    --glass-alpha-stage: .90;
-    --glass-blur: 20px;
-    --glass-sat: 1.2;
-    --light-angle: 315deg;
-    --rim-lit: oklch(1 0 0 / .34);
-    --rim-back: oklch(1 0 0 / .12);
-  }
-  :root[data-glass="chrome"] {
-    --glass-alpha: .72;
-    --glass-alpha-panel: .80;
-    --glass-alpha-tray: .90;
-    --glass-alpha-stage: .90;
-    --glass-blur: 24px;
-    --glass-sat: 1.4;
-  }
-  :root[data-glass="all"] {
-    --glass-alpha: .62;
-    --glass-alpha-panel: .72;
-    --glass-alpha-tray: .55;
-    --glass-alpha-stage: .72;
-    --glass-blur: 28px;
-    --glass-sat: 1.6;
-  }
-  :root[data-theme="light"] {
-    --rim-lit: oklch(1 0 0 / .95);
-    --rim-back: oklch(1 0 0 / .5);
+  [data-tint="faint"] { --tint: .12; }
+  [data-tint="off"] { --tint: 0; }
+  [data-tint="soft"] { --tint: .25; }
+
+  :root,
+  [data-frost="clear"] { --frost-alpha: .8; --frost-blur: 16px; --frost-saturate: 1.6; --veil-contrast: 1.25; --veil-brightness: .52; }
+  [data-frost="dense"] { --frost-alpha: .9; --frost-blur: 20px; --frost-saturate: 1.2; --veil-contrast: 1; --veil-brightness: .88; }
+  [data-frost="clearer"] { --frost-alpha: .7; --frost-blur: 12px; --frost-saturate: 2; --veil-contrast: .9; --veil-brightness: .42; }
+  :root[data-theme="light"],
+  :root[data-theme="light"] [data-frost="clear"] { --veil-contrast: .7; --veil-brightness: 1.28; }
+  :root[data-theme="light"][data-frost="dense"],
+  :root[data-theme="light"] [data-frost="dense"] { --veil-contrast: 1; --veil-brightness: 1; }
+  :root[data-theme="light"][data-frost="clearer"],
+  :root[data-theme="light"] [data-frost="clearer"] { --veil-contrast: .45; --veil-brightness: 1.6; }
+
+  :root[data-transparency="reduce"],
+  :root[data-transparency="reduce"] [data-tint] { --tint: 0; }
+  @media (prefers-reduced-transparency: reduce) {
+    :root, [data-tint] { --tint: 0; }
   }
 
-  [data-role] {
-    --tone: transparent;
-    --alpha: var(--glass-alpha);
-    --hairline: inset 0 0 0 1px var(--line);
+  [data-role="panel"] {
+    background: color-mix(in oklch, var(--panel) calc((1 - var(--tint)) * 100%), transparent);
+    box-shadow: inset 0 0 0 1px var(--line);
   }
-  [data-role="topbar"] { --hairline: none; }
-  [data-role="sidebar"] { --tone: var(--panel); --alpha: var(--glass-alpha-panel); }
-  [data-role="panel"] { --tone: var(--panel); --alpha: var(--glass-alpha-panel); }
-  [data-role="tray"] { --tone: var(--band); --alpha: var(--glass-alpha-tray); }
-  [data-role="card"] { --tone: var(--content); --alpha: var(--glass-alpha-tray); }
-  [data-open-stage] :is([data-role="tray"], [data-role="card"]) { --alpha: var(--glass-alpha-stage); }
-  [data-role="capsule"] { --tone: var(--overlay); --hairline: inset 0 0 0 1px var(--line-float); }
-  :is([data-role="float"], [data-role="toast"], [data-role="dialog"], [data-role="tooltip"], [data-role="sheet"]) {
+
+  [data-role="tooltip"] {
+    background: var(--overlay);
+    box-shadow: inset 0 0 0 1px var(--line-float), var(--halo);
+  }
+
+  :is([data-role="float"], [data-role="toast"], [data-role="dialog"], [data-role="sheet"]) {
     --tone: var(--overlay);
     --hairline: inset 0 0 0 1px var(--line-float), var(--halo);
   }
-  :root[data-glass="all"] [data-role="capsule"]:is([data-material="canvas"], [data-material="frost"], [data-material="frost-lens"]) { --hairline: none; }
   [data-role="m-topbar"] { --tone: var(--ground); --hairline: inset 0 -1px 0 var(--line); }
   [data-role="m-tabbar"] { --tone: var(--ground); --hairline: inset 0 1px 0 var(--line); }
 
-  [data-material="none"] {
-    background: none;
-    box-shadow: none;
-  }
-
-  [data-material="solid"] {
-    background: var(--tone);
-    box-shadow: var(--hairline);
-  }
-  [data-material="solid"][data-role="capsule"] {
-    background: var(--capsule-solid, transparent);
-    box-shadow: none;
-  }
-
-  [data-material="frost"],
-  [data-material="frost-lens"] {
-    background: color-mix(in oklch, var(--tone) calc(var(--alpha) * 100%), transparent);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
-    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  :is([data-role="float"], [data-role="toast"], [data-role="dialog"], [data-role="sheet"], [data-role="m-topbar"], [data-role="m-tabbar"]) {
+    background: color-mix(in oklch, var(--tone) calc(var(--frost-alpha) * 100%), transparent);
+    -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-saturate)) contrast(var(--veil-contrast)) brightness(var(--veil-brightness));
+    backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-saturate)) contrast(var(--veil-contrast)) brightness(var(--veil-brightness));
     box-shadow: var(--hairline);
   }
 
-  :root[data-glass="all"] :is([data-role="float"], [data-role="toast"], [data-role="dialog"], [data-role="capsule"], [data-role="m-tabbar"]):is([data-material="frost"], [data-material="frost-lens"])::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    pointer-events: none;
-    background: conic-gradient(
-      from var(--light-angle),
-      var(--rim-lit),
-      transparent 70deg,
-      transparent 110deg,
-      var(--rim-back) 180deg,
-      transparent 250deg,
-      transparent 290deg,
-      var(--rim-lit)
-    );
-    -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
-  }
-
-  [data-material="canvas"] {
-    background: none;
-    box-shadow: var(--hairline);
-  }
-  :is([data-role="art"], [data-role="scrim"])[data-material="canvas"] { box-shadow: none; }
-
-  :root[data-transparency="reduce"] :is([data-material="frost"], [data-material="frost-lens"], [data-material="canvas"]) {
+  :root[data-transparency="reduce"] :is([data-role="float"], [data-role="toast"], [data-role="dialog"], [data-role="sheet"], [data-role="m-topbar"], [data-role="m-tabbar"]) {
     background: var(--tone);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-
   @media (prefers-reduced-transparency: reduce) {
-    :is([data-material="frost"], [data-material="frost-lens"], [data-material="canvas"]) {
+    :is([data-role="float"], [data-role="toast"], [data-role="dialog"], [data-role="sheet"], [data-role="m-topbar"], [data-role="m-tabbar"]) {
       background: var(--tone);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;

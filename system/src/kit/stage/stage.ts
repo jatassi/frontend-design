@@ -4,19 +4,14 @@ import { artFromSource, type ArtSource } from "./art";
 import { getStageConfig, subscribeStageConfig } from "./config";
 import { getEnv, setStageMode, subscribeEnv } from "./env";
 import type { Art } from "./field-state";
-import { createField, type FieldEdges, type FieldLook } from "./field";
-import { createGlassLayer } from "./glass/layer";
+import { createField, type FieldLook } from "./field";
 import type { Point, Scene, StageProbe } from "./model";
-import { createSurfaces, type Surfaces } from "./surfaces";
 
 export interface Stage {
   attach(canvas: HTMLCanvasElement, cssHost: HTMLElement): () => void;
   setScene(scene: Scene): void;
   setSceneWithBitmap(palette: Palette, source: ArtSource | null): void;
   probe(points?: readonly Point[]): StageProbe;
-  edges(): FieldEdges | null;
-  subscribePlanes(fn: () => void): () => void;
-  surfaces: Surfaces;
 }
 
 const arts = new WeakMap<ArtSource, Art>();
@@ -32,13 +27,7 @@ export function artFor(source: ArtSource): Art {
 function lookFromConfig(): FieldLook {
   const config = getStageConfig();
   const env = getEnv();
-  return {
-    colour: config.colour,
-    theme: config.theme,
-    reduceMotion: env.reduceMotion,
-    phone: env.device === "phone",
-    forceCss: config.overrides?.forceMode === "css",
-  };
+  return { theme: config.theme, reduceMotion: env.reduceMotion, forceCss: config.overrides?.forceMode === "css" };
 }
 
 function build(): Stage {
@@ -49,8 +38,6 @@ function build(): Stage {
   subscribeEnv(sync);
   field.subscribe(() => setStageMode(field.mode()));
   sync();
-  const surfaces = createSurfaces({ setPlanes: field.setPlanes, setRegions: field.setRegions, render: field.renderNow });
-  field.addLayer(createGlassLayer(surfaces.scene));
 
   const show = (palette: Palette, source: ArtSource | null): void => field.show(palette, source ? artFor(source) : null);
 
@@ -72,9 +59,6 @@ function build(): Stage {
       show(palette, source);
     },
     probe: field.probe,
-    edges: field.edges,
-    subscribePlanes: field.subscribePlanes,
-    surfaces,
   };
 }
 

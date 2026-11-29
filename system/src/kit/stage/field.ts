@@ -1,18 +1,15 @@
 import { neutralPalette, type Palette } from "../palette/palette";
-import type { ColourReach, Theme } from "../variant";
+import type { Theme } from "../look";
 import { createCssStage, type CssStage } from "./css-stage";
 import { mixAt, settled, startTransition, stateAt, targetState, type Art, type FieldState, type Transition } from "./field-state";
-import { createGlField, type PlaneSpec, type GlField, type Regions, type ScreenLayer, type Sizes } from "./gl/renderer";
+import { createGlField, type GlField, type Sizes } from "./gl/renderer";
 import type { Point, StageMode, StageProbe } from "./model";
-import { boundFor } from "./tone";
 
 export type Backend = "auto" | "gl" | "css";
 
 export interface FieldLook {
-  colour: ColourReach;
   theme: Theme;
   reduceMotion: boolean;
-  phone: boolean;
   forceCss: boolean;
 }
 
@@ -20,39 +17,24 @@ export interface Field {
   attach(canvas: HTMLCanvasElement | null, cssHost: HTMLElement | null): () => void;
   show(palette: Palette, art: Art | null): void;
   configure(look: FieldLook): void;
-  setRegions(regions: Regions): void;
-  setPlanes(planes: readonly PlaneSpec[]): void;
-  addLayer(layer: ScreenLayer): () => void;
   renderNow(): void;
   mode(): StageMode;
   active(): "gl" | "css" | "none";
   probe(points?: readonly Point[]): StageProbe;
-  edges(): FieldEdges | null;
   subscribe(fn: () => void): () => void;
-  subscribePlanes(fn: () => void): () => void;
 }
-
-export interface FieldEdges {
-  top: string;
-  bottom: string;
-}
-
-const hexOf = (rgb: readonly number[]): string => `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
 
 const grid: readonly Point[] = Array.from({ length: 25 }, (_, i) => ({ x: ((i % 5) + 0.5) / 5, y: (Math.floor(i / 5) + 0.5) / 5 }));
 const window30 = 30;
 const overLimit = 20;
 
 export function createField(backend: Backend = "auto"): Field {
-  let look: FieldLook = { colour: "ground", theme: "dark", reduceMotion: false, phone: false, forceCss: false };
+  let look: FieldLook = { theme: "dark", reduceMotion: false, forceCss: false };
   let palette: Palette = neutralPalette;
   let art: Art | null = null;
-  let tr: Transition = settled(targetState({ palette, art, colour: look.colour }), 0);
+  let tr: Transition = settled(targetState({ palette, art }), 0);
   let drawn = false;
   let moving = false;
-  let regions: Regions = { openStage: false, scrims: [] };
-  let planes: readonly PlaneSpec[] = [];
-  const layers = new Set<ScreenLayer>();
 
   let gl: GlField | null = null;
   let css: CssStage | null = null;
@@ -65,9 +47,8 @@ export function createField(backend: Backend = "auto"): Field {
   let lastT = 0;
   let interval = 1000 / 60;
   const overs: boolean[] = [];
-  let dirty = { ambient: true, scene: true };
+  let dirty = true;
   const listeners = new Set<() => void>();
-  const planeListeners = new Set<() => void>();
 
   const mode = (): StageMode => (!gl ? "css" : lost ? "lost" : "gl");
   const active = (): "gl" | "css" | "none" => {
@@ -81,30 +62,22 @@ export function createField(backend: Backend = "auto"): Field {
 
   const sizes = (): Sizes => {
     const dpr = window.devicePixelRatio || 1;
-    return { cssW: size.w, cssH: size.h, screenDpr: Math.min(dpr, rung === 1 ? 1.5 : 2), sceneScale: look.phone ? 0.5 : 0.5 * Math.min(dpr, 2) };
+    return { cssW: size.w, cssH: size.h, screenDpr: Math.min(dpr, rung === 1 ? 1.5 : 2) };
   };
 
   function cssSync(): void {
     if (active() !== "css" || !css) return;
-    css.show(tr, performance.now(), { theme: look.theme, bound: boundFor(look.theme, "ground") });
+    css.show(tr, performance.now(), look.theme);
     drawn = true;
   }
 
   function draw(now: number, counted = true): boolean {
     if (active() !== "gl" || !gl || size.w < 1) return false;
     const mix = mixAt(tr, now);
-    if (!mix.done || moving) dirty.ambient = true;
+    if (!mix.done || moving) dirty = true;
     moving = !mix.done;
-    gl.render(
-      {
-        mix,
-        theme: look.theme,
-        regions,
-        bounds: { ground: boundFor(look.theme, "ground").at, stage: boundFor(look.theme, "stage").at, art: boundFor(look.theme, "art").at, floor: look.theme === "light" },
-      },
-      dirty,
-    );
-    dirty = { ambient: false, scene: false };
+    gl.render({ mix, theme: look.theme }, dirty);
+    dirty = false;
     drawn = true;
     if (counted) frames++;
     return !mix.done;
@@ -119,7 +92,7 @@ export function createField(backend: Backend = "auto"): Field {
       if (overs.filter(Boolean).length >= overLimit) {
         rung = 1;
         gl?.resize(sizes());
-        dirty = { ambient: true, scene: true };
+        dirty = true;
       }
     }
     lastT = t;
@@ -151,9 +124,9 @@ export function createField(backend: Backend = "auto"): Field {
 
   function retarget(): void {
     const now = performance.now();
-    const next: FieldState = targetState({ palette, art, colour: look.colour });
+    const next: FieldState = targetState({ palette, art });
     tr = drawn ? startTransition(stateAt(tr, now), next, now, look.reduceMotion) : settled(next, now);
-    dirty.ambient = true;
+    dirty = true;
     schedule();
     cssSync();
   }
@@ -161,7 +134,7 @@ export function createField(backend: Backend = "auto"): Field {
   function onVisibility(): void {
     if (document.visibilityState === "hidden") cancel();
     else {
-      dirty = { ambient: true, scene: true };
+      dirty = true;
       schedule();
     }
   }
@@ -169,7 +142,7 @@ export function createField(backend: Backend = "auto"): Field {
   function resized(w: number, h: number): void {
     size = { w, h };
     gl?.resize(sizes());
-    dirty = { ambient: true, scene: true };
+    dirty = true;
     renderNow();
   }
 
@@ -186,14 +159,12 @@ export function createField(backend: Backend = "auto"): Field {
             restored() {
               lost = false;
               gl?.resize(sizes());
-              dirty = { ambient: true, scene: true };
+              dirty = true;
               renderNow();
               notify();
             },
           })
         : null;
-      gl?.setPlanes(planes);
-      const offLayers = gl ? [...layers].map((layer) => gl?.addLayer(layer)) : [];
       css = backend !== "gl" && cssHost ? createCssStage(cssHost) : null;
       const observed = canvas ?? cssHost;
       const ro = new ResizeObserver((entries) => {
@@ -211,7 +182,6 @@ export function createField(backend: Backend = "auto"): Field {
         window.removeEventListener("resize", onDpr);
         document.removeEventListener("visibilitychange", onVisibility);
         cancel();
-        for (const off of offLayers) off?.();
         gl?.destroy();
         css?.destroy();
         gl = null;
@@ -229,35 +199,13 @@ export function createField(backend: Backend = "auto"): Field {
     configure(next) {
       const prev = look;
       look = next;
-      if (prev.colour !== next.colour) retarget();
-      if (prev.phone !== next.phone) gl?.resize(sizes());
-      if (prev.theme !== next.theme || prev.phone !== next.phone || prev.forceCss !== next.forceCss) {
-        dirty = { ambient: true, scene: true };
+      if (prev.theme !== next.theme || prev.forceCss !== next.forceCss) {
+        dirty = true;
         if (active() === "gl") renderNow();
         else cancel();
         cssSync();
       }
       if (prev.forceCss !== next.forceCss) notify();
-    },
-    setRegions(next) {
-      regions = next;
-      schedule();
-    },
-    setPlanes(next) {
-      planes = next;
-      gl?.setPlanes(next);
-      dirty.scene = true;
-      schedule();
-      for (const fn of planeListeners) fn();
-    },
-    addLayer(layer) {
-      layers.add(layer);
-      const off = gl?.addLayer(layer);
-      schedule();
-      return () => {
-        layers.delete(layer);
-        off?.();
-      };
     },
     renderNow,
     mode,
@@ -271,21 +219,10 @@ export function createField(backend: Backend = "auto"): Field {
       const ls = gl.readL(all);
       return { ...base, samples: ls.slice(0, grid.length), at: ls.slice(grid.length) };
     },
-    edges() {
-      if (active() !== "gl" || !gl || planes.length === 0 || size.w < 1) return null;
-      draw(performance.now(), false);
-      return { top: hexOf(gl.readRow(0.5)), bottom: hexOf(gl.readRow(size.h - 0.5)) };
-    },
     subscribe(fn) {
       listeners.add(fn);
       return () => {
         listeners.delete(fn);
-      };
-    },
-    subscribePlanes(fn) {
-      planeListeners.add(fn);
-      return () => {
-        planeListeners.delete(fn);
       };
     },
   };

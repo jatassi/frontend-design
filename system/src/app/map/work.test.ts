@@ -65,11 +65,32 @@ describe("seasonViews", () => {
 
 describe("posterView", () => {
   it.each([
-    ["low-tide-country", [8, 10, 6]],
-    ["glasswater", [2]],
-    ["the-ninth-lamp", [1]],
-  ])("groups %s's strip by season or Target", (id, sizes) => {
-    expect(posterView(work(0, id)).strip.map((g) => g.length)).toEqual(sizes);
+    ["a pack downloading", "low-tide-country", 0, "downloading", "Downloading 34%", "Low Tide Country, 2022, Downloading 34%, 8 of 18 met"],
+    ["a pack importing", "low-tide-country", 42, "importing", "4 importing", "Low Tide Country, 2022, 4 importing, 14 of 18 met"],
+    ["a series with nothing left to want", "low-tide-country", 60, "complete", null, "Low Tide Country, 2022, Complete"],
+    ["a movie converting one Target", "glasswater", 0, "converting", "Converting 61%", "Glasswater, 2023, Converting 61%"],
+    ["one failed episode", "north-of-ember", 42, "failed", "1 failed", "North of Ember, 2021, 1 failed, 17 of 18 met"],
+    ["a movie downloading with no reading", "salt-and-signal", 60, "downloading", "Downloading", "Salt and Signal, 2024, Downloading"],
+    ["a movie with nothing", "paper-lanterns", 42, "missing", "Missing", "Paper Lanterns, 2025, Missing"],
+    ["a series with nothing", "harbour-weather", 42, "missing", "Missing", "Harbour Weather, 2025, Missing, 0 of 8 met"],
+    ["a series partly met", "sodium-nights", 42, "missing", "5 missing", "Sodium Nights, 2023, 5 missing, 3 of 8 met"],
+    ["an upgrade, which needs nothing", "cobalt-hours", 42, "complete", null, "Cobalt Hours, 2021, Complete, 1 upgrade available"],
+  ] as const)("reads %s", (_name, id, t, tone, line, label) => {
+    const v = posterView(work(t, id));
+    expect([v.tone, v.line, v.label]).toEqual([tone, line, label]);
+  });
+
+  it("splits every Work into met, moving, failed and wanted shares that never pass one", () => {
+    for (const t of [0, 12, 30, 42, 60, 95])
+      for (const w of worldAt(t, []).works) {
+        const v = posterView(w);
+        const shares = [v.met, v.moving, v.failed];
+        expect(shares.every((s) => s >= 0 && s <= 1)).toBe(true);
+        expect(v.met + v.moving + v.failed).toBeLessThanOrEqual(1 + 1e-9);
+        expect(v.met === 1).toBe(v.tone === "complete");
+        expect(v.line === null).toBe(v.tone === "complete");
+        expect(v.progress !== null).toBe(v.line?.endsWith("%") ?? false);
+      }
   });
 });
 

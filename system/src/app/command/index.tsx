@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
-import { CommandPalette, variants, type PaletteOrigin } from "../../kit";
+import { CommandPalette, type PaletteOrigin } from "../../kit";
 import { replay } from "../harness/clock";
 import { setHarness, useHarness } from "../harness/store";
 import { openWork } from "../map/open";
@@ -64,11 +64,6 @@ function run(cmd: Cmd): void {
     case "work":
       openWork(cmd.work);
       return setHarness({ screen: "work" });
-    case "variant": {
-      const v = variants.find((x) => x.id === cmd.variant);
-      if (v) setHarness({ colour: v.colour, glass: v.glass });
-      return;
-    }
     case "theme":
       return setHarness({ theme: cmd.theme });
     case "replay":
@@ -78,9 +73,9 @@ function run(cmd: Cmd): void {
 
 export function Command(): ReactNode {
   const { open, origin } = useSyncExternalStore(subscribe, getState, getState);
-  const { screen, colour, glass, theme } = useHarness();
+  const { screen, theme } = useHarness();
   const works = useWorks();
-  const palette = useMemo(() => paletteGroups({ works, screen, colour, glass, theme }), [works, screen, colour, glass, theme]);
+  const palette = useMemo(() => paletteGroups({ works, screen, theme }), [works, screen, theme]);
 
   useEffect(() => {
     window.addEventListener("keydown", onKey);

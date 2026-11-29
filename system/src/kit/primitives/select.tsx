@@ -10,7 +10,6 @@ import {
 } from "@ui-sdk/react/select";
 import type { ComponentProps, ReactNode } from "react";
 import { Icon } from "../icons";
-import { useRole } from "./surface";
 import "./popup.css";
 import "./select.css";
 
@@ -40,7 +39,6 @@ export function Select<T extends string>({
   label,
   ...rest
 }: SelectProps<T>): ReactNode {
-  const [ref, attrs] = useRole<HTMLDivElement>({ role: "float" });
   const pick = (next: unknown): void => {
     const hit = options.find((o) => o.value === next);
     if (hit) onValueChange?.(hit.value);
@@ -51,7 +49,7 @@ export function Select<T extends string>({
         <SelectValue className="k-select-value" placeholder={placeholder} />
         <Icon name="chevron-updown" size={14} className="k-select-chevron" />
       </SelectTrigger>
-      <SelectContent ref={ref} className="k-float k-list k-select-list" sideOffset={6} {...attrs}>
+      <SelectContent className="k-float k-list k-select-list" sideOffset={6} data-role="float">
         <SelectList>
           {options.map((o) => (
             <SelectItem key={o.value} value={o.value} disabled={o.disabled} className="k-item">

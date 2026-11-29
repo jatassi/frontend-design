@@ -26,8 +26,8 @@ const keys: readonly { keys: readonly string[]; does: string }[] = [
 
 function CommandSpecimen(): ReactNode {
   const works = useWorks();
-  const { screen, colour, glass, theme } = useHarness();
-  const palette = useMemo(() => paletteGroups({ works, screen, colour, glass, theme }), [works, screen, colour, glass, theme]);
+  const { screen, theme } = useHarness();
+  const palette = useMemo(() => paletteGroups({ works, screen, theme }), [works, screen, theme]);
   const [open, setOpen] = useState<PaletteOrigin | null>(null);
   const [ran, setRan] = useState<string | null>(null);
   const label = (id: string): string => palette.groups.flatMap((g) => g.items).find((i) => i.id === id)?.label ?? id;
@@ -36,7 +36,7 @@ function CommandSpecimen(): ReactNode {
     <div className="fd">
       <div className="fd-block">
         <h3>Palette</h3>
-        <p>A float near the top third on desktop, a full-height sheet on a phone. In Window and Liquid it takes the lens. It grows from the search pill in 160ms and closes in 110ms.</p>
+        <p>A float near the top third on desktop, a full-height sheet on a phone.. It grows from the search pill in 160ms and closes in 110ms.</p>
         <Tray title="Try it" count={ran ? `Ran ${label(ran)}` : "Nothing run yet"}>
           <TrayRow>
             <span className="kc-spec-main">
@@ -112,7 +112,7 @@ function CommandSpecimen(): ReactNode {
 export const section: KitSection = {
   id: "command",
   title: "Command palette",
-  description: "The fastest way around the sample. Liquid glass on a floating surface.",
+  description: "The fastest way around the sample. Frost on a floating surface.",
   order: 50,
   Component: CommandSpecimen,
 };

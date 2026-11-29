@@ -51,21 +51,4 @@
   @media (hover: hover) and (pointer: fine) {
     .k-icon-btn:not([data-disabled]):hover { background: var(--hover); color: var(--text); }
   }
-
-  .k-spinner {
-    flex: none;
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    border-radius: var(--r-pill);
-    border: 1.5px solid color-mix(in oklch, currentColor 25%, transparent);
-    border-top-color: currentColor;
-    animation: k-spin .8s linear infinite;
-  }
-  @keyframes k-spin { to { rotate: 360deg; } }
-  @keyframes k-breathe { 50% { opacity: .4; } }
-  :root[data-motion="reduce"] .k-spinner {
-    border-color: currentColor;
-    animation: k-breathe 1.6s ease-in-out infinite !important;
-  }
 }

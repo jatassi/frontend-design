@@ -50,7 +50,6 @@
       width: auto;
       bottom: calc(var(--safe-bottom) + var(--m-tabbar-h) + 12px);
     }
-    :root[data-glass="all"] .pk { bottom: calc(var(--safe-bottom) + var(--m-tabbar-h) + 28px); }
     .pk-min { left: auto; right: 12px; }
     :root[data-screen="work"] .pk { bottom: calc(var(--safe-bottom) + 12px); }
   }

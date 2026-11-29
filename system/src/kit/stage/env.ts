@@ -1,18 +1,10 @@
-import type { Device, Engine, Env, EnvOverrides, StageMode } from "./model";
+import type { Device, Env, EnvOverrides, StageMode } from "./model";
 
 export const phoneQuery = "(max-width: 720px)";
 const motionQuery = "(prefers-reduced-motion: reduce)";
 const transparencyQuery = "(prefers-reduced-transparency: reduce)";
 
-export function engineFromUserAgent(ua: string): Engine {
-  if (/\b(CriOS|FxiOS|EdgiOS)\//.test(ua) || /\b(iPhone|iPad|iPod)\b/.test(ua)) return "webkit";
-  if (/(Chrome|Chromium|Edg|OPR)\//.test(ua)) return "blink";
-  if (/\bFirefox\//.test(ua)) return "gecko";
-  return "webkit";
-}
-
 interface Probed {
-  engine: Engine;
   device: Device;
   reduceMotion: boolean;
   reduceTransparency: boolean;
@@ -27,7 +19,6 @@ const media = (q: string): MediaQueryList => window.matchMedia(q);
 
 function probe(): Probed {
   return {
-    engine: engineFromUserAgent(navigator.userAgent),
     device: media(phoneQuery).matches ? "phone" : "desktop",
     reduceMotion: media(motionQuery).matches,
     reduceTransparency: media(transparencyQuery).matches,
@@ -37,7 +28,6 @@ function probe(): Probed {
 function compose(p: Probed): Env {
   return {
     mode: overrides.forceMode ?? stageMode,
-    engine: overrides.engine ?? p.engine,
     device: overrides.device ?? p.device,
     reduceMotion: overrides.reduceMotion ?? p.reduceMotion,
     reduceTransparency: overrides.reduceTransparency ?? p.reduceTransparency,
@@ -45,7 +35,7 @@ function compose(p: Probed): Env {
 }
 
 function same(a: Env, b: Env): boolean {
-  return a.mode === b.mode && a.engine === b.engine && a.device === b.device && a.reduceMotion === b.reduceMotion && a.reduceTransparency === b.reduceTransparency;
+  return a.mode === b.mode && a.device === b.device && a.reduceMotion === b.reduceMotion && a.reduceTransparency === b.reduceTransparency;
 }
 
 function refresh(): void {

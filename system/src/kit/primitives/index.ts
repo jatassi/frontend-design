@@ -1,5 +1,4 @@
-export { useRole, type SurfaceAttrs } from "./surface";
-export { Button, IconButton, Spinner, type ButtonProps, type ButtonSize, type ButtonVariant, type IconButtonProps } from "./button";
+export { Button, IconButton, Spinner, spinnerVariants, type SpinnerProps, type SpinnerVariant, type ButtonProps, type ButtonSize, type ButtonVariant, type IconButtonProps } from "./button";
 export { Field, Input, Textarea, type FieldProps, type InputProps } from "./field";
 export { Checkbox, type CheckboxProps } from "./checkbox";
 export { Radio, RadioGroup, type RadioProps } from "./radio";
@@ -42,7 +41,7 @@ export {
 } from "./alert-dialog";
 export { Sheet, SheetClose, SheetContent, SheetTrigger, type SheetContentProps, type SheetProps } from "./sheet";
 export { toast, Toasts, type ToastSpec, type ToastStatus } from "./toast";
-export { Progress, type ProgressProps } from "./progress";
+export { Progress, progressVariants, type ProgressProps, type ProgressVariant } from "./progress";
 export { Meter, type MeterProps } from "./meter";
 export { ScrollArea, type ScrollAreaProps } from "./scroll-area";
 export { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "./collapsible";

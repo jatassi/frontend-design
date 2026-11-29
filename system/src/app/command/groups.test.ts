@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { seconds, worldAt } from "../world";
 import { paletteGroups, type PaletteInput } from "./groups";
 
-const input: PaletteInput = { works: worldAt(seconds(0), []).works, screen: "home", colour: "spill", glass: "all", theme: "dark" };
+const input: PaletteInput = { works: worldAt(seconds(0), []).works, screen: "home", theme: "dark" };
 const palette = paletteGroups(input);
 const search = (q: string): { group: string; labels: string[] }[] =>
   searchPalette(palette.groups, palette.suggestions, q).map((g) => ({ group: g.label, labels: g.items.map((i) => i.label) }));
@@ -12,7 +12,7 @@ const flat = (q: string): string[] => search(q).flatMap((g) => g.labels);
 describe("palette search", () => {
   test.each([
     { query: "low", first: "Low Tide Country", why: "label prefix" },
-    { query: "LIQ", first: "Liquid", why: "case-folded prefix" },
+    { query: "NORTH", first: "North of Ember", why: "case-folded prefix" },
     { query: "orbit", first: "The Long Orbit", why: "word prefix" },
     { query: "long orb", first: "The Long Orbit", why: "every token prefixes a word" },
     { query: "lib", first: "Library", why: "screen by prefix" },
@@ -40,7 +40,7 @@ describe("palette search", () => {
     expect(search("  ")).toEqual([
       { group: "Go to", labels: ["Home", "Library", "Nodes", "Kit"] },
       { group: "Active", labels: ["North of Ember", "Low Tide Country", "The Long Orbit", "Glasswater"] },
-      { group: "Appearance", labels: ["Room", "Window", "Liquid", "Dark theme", "Light theme"] },
+      { group: "Appearance", labels: ["Dark theme", "Light theme"] },
       { group: "Story", labels: ["Replay the story"] },
     ]);
   });
@@ -54,7 +54,7 @@ describe("palette mapping", () => {
     for (const item of items) expect(palette.commands.has(item.id)).toBe(true);
   });
 
-  test("the current screen, variant and theme are marked", () => {
-    expect(items.filter((i) => i.current).map((i) => i.label)).toEqual(["Home", "Liquid", "Dark theme"]);
+  test("the current screen and theme are marked", () => {
+    expect(items.filter((i) => i.current).map((i) => i.label)).toEqual(["Home", "Dark theme"]);
   });
 });

@@ -14,7 +14,6 @@ import { Artwork } from "../../artwork/Artwork";
 import { Icon } from "../../icons";
 import { Kbd } from "../../primitives/chip";
 import { StatusMark } from "../../primitives/status-mark";
-import { useRole } from "../../primitives/surface";
 import { ms, reducedMotion } from "../../motion/timing";
 import { useEnv } from "../../stage/react";
 import { firstItem, searchPalette } from "./search";
@@ -47,7 +46,7 @@ interface SurfaceProps extends Omit<CommandPaletteProps, "open" | "onOpenChange"
 
 function Surface({ groups, suggestions, onRun, origin, close }: SurfaceProps): ReactNode {
   const phone = useEnv().device === "phone";
-  const [ref, attrs] = useRole<HTMLDivElement>({ role: phone ? "sheet" : "float" });
+  const ref = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
@@ -93,7 +92,7 @@ function Surface({ groups, suggestions, onRun, origin, close }: SurfaceProps): R
   };
 
   return (
-    <DialogContent ref={ref} className="kc" data-device={phone ? "phone" : "desktop"} initialFocus={() => input.current} {...attrs}>
+    <DialogContent ref={ref} className="kc" data-device={phone ? "phone" : "desktop"} initialFocus={() => input.current} data-role={phone ? "sheet" : "float"}>
       <DialogTitle className="kc-sr">Commands</DialogTitle>
       <Command
         className="kc-command"

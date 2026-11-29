@@ -2,7 +2,6 @@ import type { CSSProperties, ReactNode } from "react";
 import { Icon, type IconName } from "../icons";
 import { Chip } from "./chip";
 import { cx } from "./cx";
-import { useRole } from "./surface";
 import "./containers.css";
 
 export interface Stat {
@@ -53,9 +52,8 @@ export interface StandaloneCardProps {
 }
 
 export function StandaloneCard({ title, count, className, children }: StandaloneCardProps): ReactNode {
-  const [ref, attrs] = useRole<HTMLElement>({ role: "tray", motion: "scrolls" });
   return (
-    <section ref={ref} className={cx("k-card", className)} {...attrs}>
+    <section className={cx("k-card", className)}>
       <header className="k-card-head">
         <b>{title}</b>
         {count !== undefined ? <Chip variant="count">{count}</Chip> : null}

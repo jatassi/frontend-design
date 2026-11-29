@@ -1,6 +1,5 @@
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
 import type { ComponentProps, ReactNode } from "react";
-import { useRole } from "./surface";
 import "./segmented.css";
 
 export interface SegmentedOption<T extends string> {
@@ -17,7 +16,6 @@ export interface SegmentedProps<T extends string> extends Omit<BaseProps, "child
   defaultValue?: T;
   onValueChange?: (value: T) => void;
   size?: "md" | "sm";
-  motion?: "static" | "scrolls";
 }
 
 export function Segmented<T extends string>({
@@ -26,23 +24,19 @@ export function Segmented<T extends string>({
   defaultValue,
   onValueChange,
   size = "md",
-  motion = "scrolls",
   ...rest
 }: SegmentedProps<T>): ReactNode {
-  const [ref, attrs] = useRole<HTMLDivElement>({ role: "capsule", motion });
   const pick = (next: string | null): void => {
     const hit = options.find((o) => o.value === next);
     if (hit) onValueChange?.(hit.value);
   };
   return (
     <SegmentedControl
-      ref={ref}
       className="k-seg"
       data-size={size}
       value={value}
       defaultValue={defaultValue}
       onValueChange={pick}
-      {...attrs}
       {...rest}
     >
       <SegmentedControlIndicator className="k-seg-pill" />

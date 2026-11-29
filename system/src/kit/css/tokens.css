@@ -7,6 +7,8 @@
     --content: oklch(.246 0 0);
     --overlay: oklch(.278 0 0);
     --well: oklch(.13 0 0);
+    --lift-band: oklch(1 0 0 / .0303);
+    --lift-content: oklch(1 0 0 / .0617);
 
     --text: oklch(.95 0 0);
     --muted: oklch(.72 0 0);
@@ -50,6 +52,8 @@
     --content: oklch(1 0 0);
     --overlay: oklch(1 0 0);
     --well: oklch(.975 0 0);
+    --lift-band: oklch(0 0 0 / .042);
+    --lift-content: oklch(1 0 0 / 0);
 
     --text: oklch(.2 0 0);
     --muted: oklch(.45 0 0);

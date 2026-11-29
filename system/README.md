@@ -1,16 +1,17 @@
 # System
 
-A component library on [UI SDK](https://github.com/vercel-labs/ui) with a WebGL backdrop, liquid glass and signature light, shown in a sample app modelled on Slipstream's features. It follows `../taste/profile.md` for looks, motion, layout and copy.
+A component library on [UI SDK](https://github.com/vercel-labs/ui) with a WebGL colour field behind the page, frosted floats and signature light, shown in a sample app modelled on Slipstream's features. It follows `../taste/profile.md` for looks, motion, layout and copy.
 
-Three variants answer two questions: how far artwork colour reaches, and how much of the interface is glass.
+The colour of the Work in view drifts into the field behind the page. The page panel lets a trace of that field through, and floats (menus, popovers, selects, toasts, dialogs, sheets, the command palette and the phone bars) are frost over whatever passes under them. Everything else is solid.
 
-| Variant | Key | Colour reaches | Glass on |
+Two dials in the picker tune what is still open:
+
+| Dial | Levels | Default | What it sets |
 |---|---|---|---|
-| Room | 1 | the ground behind the page | menus, popovers, toasts |
-| Window | 2 | the ground, seen through glass | floats and the page panel |
-| Liquid | 3 | the whole stage | floats, panel, sidebar, capsules |
+| Tint | off, faint, soft | faint | how much of the field shows through the page panel (0, 12%, 25%) |
+| Frost | dense, clear, clearer | clear | how opaque floats are (90%, 80%, 70%) |
 
-The two axes can also be mixed in the picker.
+They live on `:root[data-tint]` and `:root[data-frost]`, and the picker keeps them between visits.
 
 ## Run
 
@@ -21,31 +22,34 @@ bun run test
 bun run typecheck
 ```
 
-Keys: `1` `2` `3` variant, `←` `→` step through the variants, `t` theme, `h` `l` `w` `n` `k` screen, space plays or pauses the story, `r` replays it, `⌘K` or `/` opens the command palette. The page state lives in the hash, for example `#liquid-dark-work`.
+Keys: `t` theme, `h` `l` `w` `n` `k` screen, space plays or pauses the story, `r` replays it, `⌘K` or `/` opens the command palette. The hash holds the theme and screen, for example `#dark-work`.
 
 ## Layout
 
 - `src/kit` is the library. It imports UI SDK and never the app (a test checks this).
-  - `css` tokens, reset and materials
+  - `look.ts` themes, tint and frost levels, and the status hues of light
+  - `css` tokens, reset and materials: each surface names a `data-role`, and the role sets its material
   - `primitives` and `motion` the components and shared motion helpers
-  - `stage` the backdrop, canvas glass, art planes and the tone map that keeps text readable
+  - `stage` the colour field and the tone map that keeps text readable over it, with a CSS fallback
   - `stage/light` precious, alive and dangerous light
   - `palette`, `artwork`, `ambient` colour sampling, poster painting and which Work tints the field
   - `features` components for Slipstream features: journey, request, work, search-plan, nodes, command
 - `src/app` is the sample: shells for desktop and phone, five screens, a mock world that is a pure function of time and actions, and the picker.
 
-## Glass in each browser
+## Frost and tint
 
-Glass over the kit's own canvas (panel, sidebar) is drawn by the stage shader, so it refracts the same way in every browser with WebGL2, mobile Safari included. Glass over live page content (menus, bars, sheets) is frost: `backdrop-filter` blur with a tint and a hairline. Chromium adds an SVG displacement lens to small floats; Safari and Firefox drop a `backdrop-filter` that names an SVG filter, so the lens is chosen by engine in script. `../docs/research/liquid-glass.md` has the sources.
+Frost is `backdrop-filter` blur and saturation under the overlay tone at the Frost level's opacity, with a hairline and a halo. A lower opacity would let bright or dark content behind a menu fight its muted text, so the same filter also compresses what passes under it: in dark it dims highlights, in light it lifts shadows. `src/kit/stage/tone.ts` holds the numbers and a test checks muted text keeps 4.5:1 against any content behind every frost level, tint level and theme, and that the CSS matches them.
 
-Without WebGL2, or after a lost context, the stage falls back to CSS gradients and canvas glass becomes frost. Reduced transparency turns every material solid. Reduced motion replaces morphs with crossfades.
+The tint makes the page panel partly transparent over the fixed field. Trays on the panel lift it with a white or black overlay rather than painting their own tone, so they carry the same tint and keep the surface steps.
+
+Without WebGL2, or after a lost context, the field is painted on the CPU and blurred by CSS; the tint works the same over it. Reduced transparency turns frost solid and the tint off. Reduced motion replaces morphs with crossfades.
 
 ## Screenshots and the single-file build
 
 ```
-bun run build && node scripts/shoot.mjs --stage      # 60 shots into shots/, with stage checks
+bun run build && node scripts/shoot.mjs --stage      # 20 shots into shots/, with stage checks
 bun run build:single                                 # dist-single/index.html, runs from a file: URL
 node scripts/artifact.mjs --out=page.html            # body-only page for a sandboxed host
 ```
 
-`shoot.mjs` takes `--screens`, `--presets`, `--themes`, `--sizes`, `--t` (story time), `--css` (force the CSS stage), `--motion=reduce`, `--stage`, `--single` (check `dist-single` instead), `--dist` and `--out`. Headless Chromium draws the stage with SwiftShader. Safari and Firefox are not covered by it.
+`shoot.mjs` writes files such as `home-dark-desktop.png`. It takes `--screens`, `--themes`, `--sizes`, `--t` (story time), `--css` (force the CSS stage), `--motion=reduce`, `--stage`, `--single` (check `dist-single` instead), `--dist` and `--out`. Headless Chromium draws the stage with SwiftShader. Safari and Firefox are not covered by it.

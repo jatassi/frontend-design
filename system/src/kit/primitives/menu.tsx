@@ -12,7 +12,6 @@ import {
 import type { ComponentProps, ReactNode } from "react";
 import { Icon, type IconName } from "../icons";
 import { cx } from "./cx";
-import { useRole } from "./surface";
 import "./popup.css";
 
 export { MenuGroup, MenuTrigger } from "@ui-sdk/react/menu";
@@ -28,8 +27,7 @@ export function MenuContextTrigger({ className, ...rest }: Omit<ComponentProps<t
 }
 
 export function MenuContent({ className, sideOffset = 6, ...rest }: Omit<ComponentProps<typeof BaseContent>, "className"> & Cls): ReactNode {
-  const [ref, attrs] = useRole<HTMLDivElement>({ role: "float" });
-  return <BaseContent ref={ref} className={cx("k-float k-list", className)} sideOffset={sideOffset} {...attrs} {...rest} />;
+  return <BaseContent className={cx("k-float k-list", className)} sideOffset={sideOffset} data-role="float" {...rest} />;
 }
 
 export interface MenuItemProps extends Omit<ComponentProps<typeof BaseItem>, "className" | "children"> {

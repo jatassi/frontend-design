@@ -36,15 +36,71 @@ function movieCells(work: Work & { kind: "movie" }): StripCell[] {
   }));
 }
 
+const movingStates = ["downloading", "importing", "converting"] as const;
+type Moving = (typeof movingStates)[number];
+const isMoving = (s: CellState): s is Moving => (movingStates as readonly CellState[]).includes(s);
+const isHad = (s: CellState): boolean => s === "met" || s === "upgradable";
+
+interface Counted {
+  name: string;
+  state: CellState;
+  progress?: number;
+}
+
+function posterLine(work: Work, tone: PosterView["tone"], cells: readonly Counted[], progress: number | null): string | null {
+  const these = (state: CellState): Counted[] => cells.filter((c) => c.state === state);
+  const some = (state: CellState, word: string): string => {
+    const hit = these(state);
+    if (hit.length === cells.length) return cellWords[state];
+    return work.kind === "movie" ? `${hit.map((c) => c.name).join(", ")} ${word}` : `${hit.length} ${word}`;
+  };
+  switch (tone) {
+    case "complete":
+      return null;
+    case "failed":
+      return some("failed", "failed");
+    case "missing":
+      return some("missing", "missing");
+    default:
+      if (progress !== null) return `${cellWords[tone]} ${format.percent(progress)}`;
+      return work.kind === "movie" ? cellWords[tone] : `${these(tone).length} ${cellWords[tone].toLowerCase()}`;
+  }
+}
+
 export function posterView(work: Work): PosterView {
+  const cells: Counted[] = (
+    work.kind === "movie"
+      ? work.cells.map((c) => ({ name: c.target, state: c.state, ...(c.progress !== undefined ? { progress: c.progress } : {}) }))
+      : work.seasons.flatMap((s) => s.episodes.filter((e) => e.monitored).map((e) => ({ name: e.code, state: e.state, ...(e.progress !== undefined ? { progress: e.progress } : {}) })))
+  ).filter((c) => c.state !== "unreleased");
+  const n = cells.length;
+  const share = (keep: (s: CellState) => boolean): number => (n === 0 ? 0 : cells.filter((c) => keep(c.state)).length / n);
+  const activity = movingStates.find((s) => cells.some((c) => c.state === s));
+  const timed = activity ? cells.flatMap((c) => (c.state === activity && c.progress !== undefined ? [c.progress] : [])) : [];
+  const progress = timed.length > 0 ? timed.reduce((a, b) => a + b, 0) / timed.length : null;
+  const failed = share((s) => s === "failed");
+  const met = share(isHad);
+  const tone: PosterView["tone"] = failed > 0 ? "failed" : (activity ?? (met < 1 && n > 0 ? "missing" : "complete"));
+  const line = posterLine(work, tone, cells, progress);
+  const had = cells.filter((c) => isHad(c.state)).length;
+  const upgrades = cells.filter((c) => c.state === "upgradable").length;
+  const facts = [
+    line ?? "Complete",
+    work.kind === "series" && tone !== "complete" ? `${had} of ${n} met` : null,
+    upgrades > 0 ? (work.kind === "movie" ? "Upgrade available" : `${format.plural(upgrades, "upgrade")} available`) : null,
+  ];
   return {
     id: work.id,
     title: work.title,
     year: work.year,
     art: work.art,
-    status: work.state,
-    count: work.count,
-    strip: work.kind === "movie" ? [movieCells(work)] : work.seasons.map((s) => seasonCells(s, new Map())),
+    tone,
+    met,
+    moving: share(isMoving),
+    failed,
+    progress,
+    line,
+    label: [work.title, String(work.year), ...facts.filter((f) => f !== null)].join(", "),
   };
 }
 

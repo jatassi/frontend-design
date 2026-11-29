@@ -64,6 +64,5 @@
       bottom: calc(var(--m-tabbar-h) + var(--safe-bottom) + 8px);
       width: auto;
     }
-    :root[data-glass="all"] .k-toasts { bottom: calc(60px + max(12px, var(--safe-bottom) - 4px) + 10px); }
   }
 }

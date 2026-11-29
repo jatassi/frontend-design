@@ -1,6 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { createTooltipController, SharedTooltip, TooltipTrigger } from "../../primitives/tooltip";
 import type { Segment } from "./types";
+import "../../motion/shimmer.css";
 import "./journey.css";
 
 export interface StageTrackProps {
@@ -26,7 +27,7 @@ export function StageTrack({ segments }: StageTrackProps): ReactNode {
               data-waiting={s.waiting || undefined}
               style={{ "--p": s.state === "current" ? s.progress : s.state === "ahead" || s.state === "skip" ? 0 : 1 } as CSSProperties}
             >
-              <span className="st-fill" />
+              <span className="st-fill k-shimmer" data-shimmer={s.state === "current" && !s.waiting ? "run" : "off"} />
             </span>
           }
         />

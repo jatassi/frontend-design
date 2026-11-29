@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { LightKind } from "../../variant";
+import type { LightKind } from "../../look";
 import { begin, sample, timing, toggle, type Sample } from "./timeline";
 
 interface Row {

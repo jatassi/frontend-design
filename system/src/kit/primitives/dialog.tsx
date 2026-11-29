@@ -6,7 +6,6 @@ import {
 } from "@ui-sdk/react/dialog";
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "./cx";
-import { useRole } from "./surface";
 import "./overlay.css";
 
 export { Dialog, DialogClose, DialogTrigger } from "@ui-sdk/react/dialog";
@@ -19,11 +18,10 @@ export interface DialogContentProps extends Omit<ComponentProps<typeof BaseConte
 }
 
 export function DialogContent({ size = "md", className, ...rest }: DialogContentProps): ReactNode {
-  const [ref, attrs] = useRole<HTMLDivElement>({ role: "dialog" });
   return (
     <>
       <DialogBackdrop className="k-backdrop" />
-      <BaseContent ref={ref} className={cx("k-dialog", className)} data-size={size} {...attrs} {...rest} />
+      <BaseContent className={cx("k-dialog", className)} data-size={size} data-role="dialog" {...rest} />
     </>
   );
 }

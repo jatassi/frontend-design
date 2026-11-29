@@ -205,7 +205,7 @@ function Preview({ backend, choice, onProbe }: { backend: Backend; choice: Choic
 }
 
 function readout(theme: Theme, l: number | null): string {
-  const bound = boundFor(theme, "ground");
+  const bound = boundFor(theme);
   if (l === null) return "Measuring";
   return theme === "dark" ? `Brightest L ${fmt(l)} under the ${fmt(bound.at)} ceiling` : `Darkest L ${fmt(l)} over the ${fmt(bound.at)} floor`;
 }

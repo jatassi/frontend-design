@@ -4,7 +4,6 @@ import { openCommand } from "../command";
 import { hrefFor } from "../harness/store";
 import { navScreens, screens, type ScreenId } from "../screens/meta";
 import { ShellPushed, ShellTitle } from "./page";
-import { useRole } from "./surface";
 
 const compactAfter = 40;
 
@@ -20,9 +19,8 @@ function useScrolledPast(px: number): boolean {
 }
 
 function Back({ to }: { to: ScreenId }): ReactNode {
-  const [ref, attrs] = useRole<HTMLAnchorElement>({ role: "capsule" });
   return (
-    <a ref={ref} href={hrefFor({ screen: to })} className="m-back" data-press="" {...attrs}>
+    <a href={hrefFor({ screen: to })} className="m-back" data-press="">
       <Icon name="chevron-left" size={18} />
       <span>{screens[to].title}</span>
     </a>
@@ -30,19 +28,17 @@ function Back({ to }: { to: ScreenId }): ReactNode {
 }
 
 function Search(): ReactNode {
-  const [ref, attrs] = useRole<HTMLButtonElement>({ role: "capsule" });
   return (
-    <button ref={ref} type="button" className="m-search" aria-label="Search" data-command-trigger="" data-press="" onClick={() => openCommand()} {...attrs}>
+    <button type="button" className="m-search" aria-label="Search" data-command-trigger="" data-press="" onClick={() => openCommand()}>
       <Icon name="search" size={18} />
     </button>
   );
 }
 
 function Bar({ title, compact, back }: { title: string; compact: boolean; back?: ScreenId }): ReactNode {
-  const [ref, attrs] = useRole<HTMLDivElement>({ role: "m-topbar" });
   return (
     <div className="m-bar" data-compact={compact || undefined}>
-      <div ref={ref} className="m-bar-bg" {...attrs} />
+      <div className="m-bar-bg" data-role="m-topbar" />
       <div className="m-edge m-edge-top" aria-hidden="true" />
       {back ? <Back to={back} /> : null}
       <span className="m-bar-title" aria-hidden={!compact}>
@@ -64,14 +60,12 @@ function Tab({ id, active }: { id: ScreenId; active: boolean }): ReactNode {
 }
 
 function TabBar({ current, hidden }: { current: ScreenId; hidden: boolean }): ReactNode {
-  const [ref, attrs] = useRole<HTMLElement>({ role: "m-tabbar" });
-  const [pillRef, pillAttrs] = useRole<HTMLSpanElement>({ role: "capsule" });
   const index = Math.max(0, navScreens.indexOf(current));
   return (
     <>
       <div className="m-edge m-edge-bottom" data-hidden={hidden || undefined} aria-hidden="true" />
-      <nav ref={ref} className="m-tabs" aria-label="Pages" data-hidden={hidden || undefined} inert={hidden} {...attrs}>
-        <span ref={pillRef} className="m-tab-pill" style={{ "--tab-i": index } as CSSProperties} aria-hidden="true" {...pillAttrs} />
+      <nav className="m-tabs" aria-label="Pages" data-hidden={hidden || undefined} inert={hidden} data-role="m-tabbar">
+        <span className="m-tab-pill" style={{ "--tab-i": index } as CSSProperties} aria-hidden="true" />
         {navScreens.map((id) => (
           <Tab key={id} id={id} active={id === current} />
         ))}

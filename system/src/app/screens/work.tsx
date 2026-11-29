@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Chip, SearchPlan, SeasonSection, StatusMark, Tray, TrayRow, useAmbient, useEnv, WorkHero, workLayout, type Status } from "../../kit";
-import { useHarness } from "../harness/store";
+import { Button, Chip, SearchPlan, SeasonSection, StatusMark, Tray, TrayRow, useAmbient, WorkHero, type Status } from "../../kit";
 import { useOpenWork } from "../map/open";
 import { autoSearch, heroView, openGrabs, openSeason, planView, searchLabel, seasonViews, type Monitoring } from "../map/work";
 import { Page } from "../shell";
@@ -99,9 +98,6 @@ export function Work(): ReactNode {
   const run = useWorld((w) => (w.search?.work === id ? w.search : null));
   const grabs = useWorld((w) => openGrabs(w.grabs, id));
   const history = useWorld((w) => w.history.filter((h) => h.work === id).slice(0, 10));
-  const { glass } = useHarness();
-  const { device } = useEnv();
-  const layout = workLayout(glass);
   const auto = useAutoSearch(run);
   const [monitoring, setMonitoring] = useState<Monitoring>(new Map());
   const [manual, setManual] = useState<{ id: SearchId } | null>(null);
@@ -133,10 +129,9 @@ export function Work(): ReactNode {
 
   return (
     <Page title={work.title}>
-      <div className="wkp" data-layout={layout} data-device={device} data-open-stage={layout === "stage" ? "" : undefined}>
+      <div className="wkp">
         <WorkHero
           view={hero}
-          layout={layout}
           actions={
             <>
               <Button variant="ink" icon="search" morphKey={heroLabel ?? "Search"} disabled={searching && heroLabel === null} onClick={() => auto.start(work.id, null)}>

@@ -1,0 +1,10 @@
+@layer app {
+  .pss-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--muted); font-size: var(--fs-label); }
+  .pss-bar .k-btn { flex: none; font-variant-numeric: tabular-nums; }
+  .pss-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 20px; max-width: 980px; }
+
+  @media (max-width: 720px) {
+    .pss-bar { align-items: flex-start; flex-direction: column; gap: 10px; }
+    .pss-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; }
+  }
+}

@@ -21,14 +21,20 @@ export interface WorkChip {
   tone?: ChipTone;
 }
 
+export type PosterTone = "failed" | "downloading" | "importing" | "converting" | "missing" | "complete";
+
 export interface PosterView {
   id: string;
   title: string;
   year: number;
   art: ArtworkId | null;
-  status: CellStatus;
-  count: string;
-  strip: readonly StripGroup[];
+  tone: PosterTone;
+  met: number;
+  moving: number;
+  failed: number;
+  progress: number | null;
+  line: string | null;
+  label: string;
 }
 
 export interface HeroView {

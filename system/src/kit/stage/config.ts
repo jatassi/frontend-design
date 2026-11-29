@@ -1,7 +1,7 @@
 import { setEnvOverrides } from "./env";
 import type { StageConfig } from "./model";
 
-let config: StageConfig = { colour: "ground", glass: "floats", theme: "dark" };
+let config: StageConfig = { theme: "dark" };
 const listeners = new Set<() => void>();
 
 export const getStageConfig = (): StageConfig => config;

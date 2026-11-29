@@ -1,18 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { mulberry32 } from "../artwork/noise";
-import { linearToLab } from "../palette/oklab";
-import { colourReaches, glassReaches, themes } from "../variant";
-import { boundFor, glassAlpha, mutedInk, surfaceTones, textRoles, toneMap, worstContrast, type Bound, type Region } from "./tone";
-
-const regions: readonly Region[] = ["ground", "glass", "stage", "scrim"];
+import { frosts, themes, tints } from "../look";
+import { linearToLab, toGamma } from "../palette/oklab";
+import { boundFor, frostSpecs, lifted, liftFor, mutedInk, surfaceTones, textSurfaces, tintShare, toneMap, veils, worstContrast } from "./tone";
 
 describe("toneMap", () => {
   it("always lands inside the bound, the chroma cap and the sRGB gamut", () => {
     const rand = mulberry32(7);
     const misses: string[] = [];
     for (let i = 0; i < 4000; i++) {
-      const theme = themes[i % 2] ?? "dark";
-      const bound: Bound = boundFor(theme, regions[Math.floor(rand() * regions.length)] ?? "ground");
+      const bound = boundFor(themes[i % 2] ?? "dark");
       const cap = rand() * 0.2;
       const scale = rand() < 0.2 ? 8 : 1;
       const out = toneMap([rand() * scale, rand() * scale, rand() * rand() * scale], bound, cap);
@@ -29,17 +26,23 @@ describe("toneMap", () => {
     for (let i = 0; i < 500; i++) {
       const l = 0.1 + rand() * 0.15;
       const y = l ** 3;
-      const out = toneMap([y, y, y], boundFor("dark", "ground"), 0.06);
+      const out = toneMap([y, y, y], boundFor("dark"), 0.06);
       expect(linearToLab(...out).l).toBeCloseTo(l, 4);
     }
   });
 });
 
 describe("worstContrast", () => {
-  it("keeps muted text at 4.5:1 for every mix of the two axes", () => {
-    const low = colourReaches.flatMap((colour) =>
-      glassReaches.flatMap((glass) =>
-        themes.flatMap((theme) => textRoles.filter((role) => worstContrast(role, { colour, glass }, theme) < 4.5).map((role) => `${colour}/${glass}/${theme}/${role}`)),
+  it("keeps muted text at 4.5:1 on every surface, theme, tint and frost, with transparency full or reduced", () => {
+    const low = themes.flatMap((theme) =>
+      tints.flatMap((tint) =>
+        frosts.flatMap((frost) =>
+          [false, true].flatMap((reduceTransparency) =>
+            textSurfaces
+              .filter((surface) => worstContrast(surface, theme, { tint, frost, reduceTransparency }) < 4.5)
+              .map((surface) => `${theme}/${tint}/${frost}/${reduceTransparency ? "reduced" : "full"}/${surface}`),
+          ),
+        ),
       ),
     );
     expect(low).toEqual([]);
@@ -67,22 +70,58 @@ const number = (src: string, name: string): number => {
   return Number(m[1]);
 };
 
+const overlay = (src: string, name: string): { ink: number; alpha: number } => {
+  const m = new RegExp(`${name}:\\s*oklch\\(([\\d.]+) 0 0 / ([\\d.]+)\\)`).exec(src);
+  if (!m?.[1] || !m[2]) throw new Error(`No ${name}.`);
+  return { ink: Number(m[1]), alpha: Number(m[2]) };
+};
+
+const themeBlock = (theme: string): string => block(tokensCss, `:root[data-theme="${theme}"]`);
+const grey = (l: number): number => toGamma(l ** 3);
+
 describe("the CSS mirror", () => {
   it("matches the surface and ink tokens", () => {
     for (const theme of themes) {
-      const src = block(tokensCss, `:root[data-theme="${theme}"]`);
+      const src = themeBlock(theme);
       for (const [name, l] of Object.entries(surfaceTones[theme])) expect([name, number(src, `--${name}`)]).toEqual([name, l]);
       expect(number(src, "--muted")).toBe(mutedInk[theme]);
     }
   });
 
-  it("matches the glass alphas", () => {
-    for (const glass of glassReaches) {
-      const src = block(materialsCss, `:root[data-glass="${glass}"]`);
-      const a = glassAlpha[glass];
-      expect([number(src, "--glass-alpha"), number(src, "--glass-alpha-panel"), number(src, "--glass-alpha-tray"), number(src, "--glass-alpha-stage")]).toEqual([
-        a.alpha, a.panel, a.tray, a.stage,
-      ]);
+  it("lifts the panel to the band and content tones", () => {
+    for (const theme of themes)
+      for (const tone of ["band", "content"] as const) {
+        const css = overlay(themeBlock(theme), `--lift-${tone}`);
+        const lift = { ink: css.ink === 1 ? (1 as const) : (0 as const), alpha: css.alpha };
+        expect([theme, tone, lift.alpha]).toEqual([theme, tone, expect.closeTo(liftFor(theme, tone).alpha, 3)]);
+        expect([theme, tone, lifted(lift, grey(surfaceTones[theme].panel))]).toEqual([theme, tone, expect.closeTo(grey(surfaceTones[theme][tone]), 3)]);
+      }
+  });
+
+  it("matches the tint shares", () => {
+    for (const tint of tints) {
+      const selector = tint === "faint" ? ':root,\n  [data-tint="faint"]' : `[data-tint="${tint}"]`;
+      expect([tint, number(block(materialsCss, selector), "--tint")]).toEqual([tint, tintShare[tint]]);
+    }
+  });
+
+  it("matches the frost levels and their veils", () => {
+    const selectors: Readonly<Record<string, string>> = {
+      "dark/clear": ':root,\n  [data-frost="clear"]',
+      "dark/dense": '[data-frost="dense"]',
+      "dark/clearer": '[data-frost="clearer"]',
+      "light/clear": ':root[data-theme="light"],\n  :root[data-theme="light"] [data-frost="clear"]',
+      "light/dense": ':root[data-theme="light"][data-frost="dense"],\n  :root[data-theme="light"] [data-frost="dense"]',
+      "light/clearer": ':root[data-theme="light"][data-frost="clearer"],\n  :root[data-theme="light"] [data-frost="clearer"]',
+    };
+    for (const frost of frosts) {
+      const src = block(materialsCss, selectors[`dark/${frost}`] ?? "");
+      const spec = frostSpecs[frost];
+      expect([frost, number(src, "--frost-alpha"), number(src, "--frost-blur"), number(src, "--frost-saturate")]).toEqual([frost, spec.alpha, spec.blur, spec.saturate]);
+      for (const theme of themes) {
+        const veil = block(materialsCss, selectors[`${theme}/${frost}`] ?? "");
+        expect([theme, frost, number(veil, "--veil-contrast"), number(veil, "--veil-brightness")]).toEqual([theme, frost, veils[theme][frost].contrast, veils[theme][frost].brightness]);
+      }
     }
   });
 });

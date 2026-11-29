@@ -6,7 +6,6 @@ import {
 } from "@ui-sdk/react/alert-dialog";
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "./cx";
-import { useRole } from "./surface";
 import "./overlay.css";
 
 export { AlertDialog, AlertDialogClose, AlertDialogTrigger } from "@ui-sdk/react/alert-dialog";
@@ -14,11 +13,10 @@ export { AlertDialog, AlertDialogClose, AlertDialogTrigger } from "@ui-sdk/react
 type Cls = { className?: string };
 
 export function AlertDialogContent({ className, ...rest }: Omit<ComponentProps<typeof BaseContent>, "className"> & Cls): ReactNode {
-  const [ref, attrs] = useRole<HTMLDivElement>({ role: "dialog" });
   return (
     <>
       <AlertDialogBackdrop className="k-backdrop" />
-      <BaseContent ref={ref} className={cx("k-dialog", className)} {...attrs} {...rest} />
+      <BaseContent className={cx("k-dialog", className)} data-role="dialog" {...rest} />
     </>
   );
 }
