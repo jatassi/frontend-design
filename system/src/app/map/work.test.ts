@@ -80,13 +80,11 @@ describe("posterView", () => {
     expect([v.tone, v.line, v.label]).toEqual([tone, line, label]);
   });
 
-  it("splits every Work into met, moving, failed and wanted shares that never pass one", () => {
+  it("keeps every Work's met share, tone, line and progress in step", () => {
     for (const t of [0, 12, 30, 42, 60, 95])
       for (const w of worldAt(t, []).works) {
         const v = posterView(w);
-        const shares = [v.met, v.moving, v.failed];
-        expect(shares.every((s) => s >= 0 && s <= 1)).toBe(true);
-        expect(v.met + v.moving + v.failed).toBeLessThanOrEqual(1 + 1e-9);
+        expect(v.met >= 0 && v.met <= 1).toBe(true);
         expect(v.met === 1).toBe(v.tone === "complete");
         expect(v.line === null).toBe(v.tone === "complete");
         expect(v.progress !== null).toBe(v.line?.endsWith("%") ?? false);

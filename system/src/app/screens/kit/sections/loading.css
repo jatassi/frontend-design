@@ -26,7 +26,6 @@
   .ld-toast-text span { overflow: hidden; color: var(--muted); font-size: var(--fs-small); text-overflow: ellipsis; white-space: nowrap; }
 
   .ld-art { flex: none; width: 28px; height: 28px; border-radius: 4px; background: var(--band); box-shadow: inset 0 0 0 1px var(--line); }
-  .ld .k-skel .k-row > .k-bone:first-child { height: 28px; line-height: 28px; }
   .ld-size-col { flex: none; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 
   @media (max-width: 1100px) {

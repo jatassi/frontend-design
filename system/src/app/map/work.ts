@@ -37,8 +37,6 @@ function movieCells(work: Work & { kind: "movie" }): StripCell[] {
 }
 
 const movingStates = ["downloading", "importing", "converting"] as const;
-type Moving = (typeof movingStates)[number];
-const isMoving = (s: CellState): s is Moving => (movingStates as readonly CellState[]).includes(s);
 const isHad = (s: CellState): boolean => s === "met" || s === "upgradable";
 
 interface Counted {
@@ -96,8 +94,6 @@ export function posterView(work: Work): PosterView {
     art: work.art,
     tone,
     met,
-    moving: share(isMoving),
-    failed,
     progress,
     line,
     label: [work.title, String(work.year), ...facts.filter((f) => f !== null)].join(", "),

@@ -30,8 +30,6 @@ export interface PosterView {
   art: ArtworkId | null;
   tone: PosterTone;
   met: number;
-  moving: number;
-  failed: number;
   progress: number | null;
   line: string | null;
   label: string;
