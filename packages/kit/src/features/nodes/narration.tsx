@@ -3,7 +3,7 @@ import { settleIn } from "../../motion";
 
 const shapeOf = (text: string): string => text.replace(/\d[\d.,:]*/g, "#");
 
-function Line({ text, className, settle }: { text: string; className?: string; settle: boolean }): ReactNode {
+function Line({ text, className, settle }: { text: string; className?: string | undefined; settle: boolean }): ReactNode {
   const ref = useRef<HTMLSpanElement>(null);
   const atMount = useRef(settle);
   useLayoutEffect(() => {
@@ -16,7 +16,7 @@ function Line({ text, className, settle }: { text: string; className?: string; s
   );
 }
 
-export function Narration({ text, className }: { text: string; className?: string }): ReactNode {
+export function Narration({ text, className }: { text: string; className?: string | undefined }): ReactNode {
   const mounted = useRef(false);
   useLayoutEffect(() => {
     mounted.current = true;

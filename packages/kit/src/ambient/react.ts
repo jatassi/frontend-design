@@ -26,7 +26,7 @@ let ids = 0;
 
 const keyOf = (s: AmbientSource): string => (s.kind === "neutral" ? "neutral" : `${s.id}${s.failed ? ":failed" : ""}`);
 
-export function useAmbient(source: AmbientSource, opts?: AmbientOptions): void {
+export function useAmbient(source: AmbientSource, opts?: AmbientOptions | undefined): void {
   const [slot] = useState(() => ({ id: ++ids, rank: ++ranks }));
   const key = keyOf(source);
   const returnDelay = opts?.returnDelay ?? 0;

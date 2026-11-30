@@ -5,7 +5,7 @@ import { cx } from "./cx";
 
 export { Collapsible } from "@ui-sdk/react/collapsible";
 
-type Cls = { className?: string };
+type Cls = { className?: string | undefined };
 
 export function CollapsibleTrigger({ className, children, ...rest }: Omit<ComponentProps<typeof BaseTrigger>, "className" | "children"> & Cls & { children: ReactNode }): ReactNode {
   return (

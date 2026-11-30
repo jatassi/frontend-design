@@ -20,7 +20,7 @@ export interface Field {
   renderNow(): void;
   mode(): StageMode;
   active(): "gl" | "css" | "none";
-  probe(points?: readonly Point[]): StageProbe;
+  probe(points?: readonly Point[] | undefined): StageProbe;
   subscribe(fn: () => void): () => void;
 }
 

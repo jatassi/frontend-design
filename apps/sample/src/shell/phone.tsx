@@ -35,7 +35,7 @@ function Search(): ReactNode {
   );
 }
 
-function Bar({ title, compact, back }: { title: string; compact: boolean; back?: ScreenId }): ReactNode {
+function Bar({ title, compact, back }: { title: string; compact: boolean; back?: ScreenId | undefined }): ReactNode {
   return (
     <div className="m-bar" data-compact={compact || undefined}>
       <div className="m-bar-bg" data-role="m-topbar" />

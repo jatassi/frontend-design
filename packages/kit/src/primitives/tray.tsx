@@ -8,7 +8,7 @@ export interface TrayProps {
   count?: ReactNode;
   actions?: ReactNode;
   footer?: ReactNode;
-  className?: string;
+  className?: string | undefined;
   children?: ReactNode;
 }
 

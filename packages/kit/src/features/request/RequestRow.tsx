@@ -25,11 +25,11 @@ export interface RequestView {
 
 export interface RequestRowProps {
   view: RequestView;
-  flipKey?: string;
-  href?: string;
-  onOpen?: () => void;
-  onApprove?: () => void;
-  onDeny?: (reason: string) => void;
+  flipKey?: string | undefined;
+  href?: string | undefined;
+  onOpen?: (() => void) | undefined;
+  onApprove?: (() => void) | undefined;
+  onDeny?: ((reason: string) => void) | undefined;
 }
 
 function Deny({ view, onDeny }: { view: RequestView; onDeny: (reason: string) => void }): ReactNode {

@@ -12,11 +12,11 @@ import type { JourneyFailure, JourneyTone, JourneyView } from "./types";
 
 export interface JourneyRowProps {
   view: JourneyView;
-  flipKey?: string;
-  href?: string;
-  onOpen?: () => void;
-  onSearchAgain?: () => void;
-  onBlocklist?: () => void;
+  flipKey?: string | undefined;
+  href?: string | undefined;
+  onOpen?: (() => void) | undefined;
+  onSearchAgain?: (() => void) | undefined;
+  onBlocklist?: (() => void) | undefined;
 }
 
 export function useActionSize(): ButtonSize {

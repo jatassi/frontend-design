@@ -7,14 +7,14 @@ import type { SeasonView } from "./types";
 
 export interface SeasonSectionProps {
   view: SeasonView;
-  defaultOpen?: boolean;
-  onMonitorChange?: (on: boolean) => void;
+  defaultOpen?: boolean | undefined;
+  onMonitorChange?: ((on: boolean) => void) | undefined;
   actions?: ReactNode;
 }
 
 export function SeasonSection({ view, defaultOpen, onMonitorChange, actions }: SeasonSectionProps): ReactNode {
   return (
-    <Collapsible defaultOpen={defaultOpen}>
+    <Collapsible defaultOpen={defaultOpen ?? false}>
       <Tray
         className="wk-season-tray"
         title={

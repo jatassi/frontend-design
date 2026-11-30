@@ -130,7 +130,7 @@ function NodeRow({ node }: { node: NodeRowView }): ReactNode {
 
 export interface NodeRosterProps {
   nodes: readonly NodeRowView[];
-  title?: string;
+  title?: string | undefined;
 }
 
 export function NodeRoster({ nodes, title = "Nodes" }: NodeRosterProps): ReactNode {

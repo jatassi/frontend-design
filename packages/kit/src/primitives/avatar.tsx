@@ -10,8 +10,8 @@ export function initials(name: string): string {
 
 export interface AvatarProps {
   name: string;
-  src?: string;
-  size?: number;
+  src?: string | undefined;
+  size?: number | undefined;
 }
 
 export function Avatar({ name, src, size = 24 }: AvatarProps): ReactNode {

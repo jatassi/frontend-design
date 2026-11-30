@@ -4,7 +4,7 @@ import { cx } from "../../primitives/cx";
 
 export interface SwapProps {
   swapKey: string;
-  className?: string;
+  className?: string | undefined;
   children: ReactNode;
 }
 

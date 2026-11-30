@@ -7,12 +7,12 @@ export type PaletteLead = { kind: "icon"; icon: IconName } | { kind: "poster"; a
 export interface PaletteItem {
   id: string;
   label: string;
-  detail?: string;
-  keywords?: readonly string[];
-  lead?: PaletteLead;
-  state?: { word: string; status?: Exclude<Status, "wait"> };
-  current?: boolean;
-  keys?: readonly string[];
+  detail?: string | undefined;
+  keywords?: readonly string[] | undefined;
+  lead?: PaletteLead | undefined;
+  state?: { word: string; status?: Exclude<Status, "wait"> } | undefined;
+  current?: boolean | undefined;
+  keys?: readonly string[] | undefined;
 }
 
 export interface PaletteGroup {

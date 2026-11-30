@@ -2,8 +2,8 @@ import type { CSSProperties, ReactNode } from "react";
 import { cx } from "./cx";
 
 export interface SpinnerProps {
-  size?: number;
-  className?: string;
+  size?: number | undefined;
+  className?: string | undefined;
 }
 
 export function Spinner({ size = 12, className }: SpinnerProps): ReactNode {

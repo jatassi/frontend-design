@@ -46,7 +46,7 @@ function Detail({ open, children }: { open: boolean; children: ReactNode }): Rea
   );
 }
 
-export function StepTrail({ steps, className }: { steps: readonly Step[]; className?: string }): ReactNode {
+export function StepTrail({ steps, className }: { steps: readonly Step[]; className?: string | undefined }): ReactNode {
   return (
     <ol className={cx("k-steps", className)}>
       {steps.map((s) => {

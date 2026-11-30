@@ -4,7 +4,7 @@ export interface RoleChipView {
   key: string;
   label: string;
   state: "holding" | "covering" | "covered";
-  note?: string;
+  note?: string | undefined;
 }
 
 export interface NodeRowView {
@@ -15,7 +15,7 @@ export interface NodeRowView {
   line: string;
   activity: string;
   roles: readonly RoleChipView[];
-  notice?: { level: "warning" | "error"; text: string };
+  notice?: { level: "warning" | "error"; text: string } | undefined;
 }
 
 export type ExposureState = "exposed" | "fixing" | "safe";

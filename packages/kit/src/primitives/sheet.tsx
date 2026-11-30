@@ -26,8 +26,7 @@ export function Sheet({ snapPoints, defaultSnapPoint, ...rest }: SheetProps): Re
       side={phone ? "bottom" : "right"}
       physics={reduceMotion ? still : physics}
       themeColor
-      snapPoints={phone ? (snapPoints ?? [...phoneSnaps]) : undefined}
-      defaultSnapPoint={phone ? (defaultSnapPoint ?? phoneSnaps[0]) : undefined}
+      {...(phone ? { snapPoints: snapPoints ?? [...phoneSnaps], defaultSnapPoint: defaultSnapPoint ?? phoneSnaps[0] } : {})}
       {...rest}
     />
   );
@@ -37,7 +36,7 @@ export interface SheetContentProps extends Omit<ComponentProps<typeof DrawerCont
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
-  className?: string;
+  className?: string | undefined;
   children?: ReactNode;
 }
 

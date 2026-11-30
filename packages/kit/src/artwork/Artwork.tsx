@@ -6,8 +6,8 @@ import type { ArtKind, ArtworkId } from "./types";
 export interface ArtworkProps {
   id: ArtworkId | null;
   title: string;
-  kind?: ArtKind;
-  className?: string;
+  kind?: ArtKind | undefined;
+  className?: string | undefined;
 }
 
 type Status = "painting" | "ready" | "missing";
@@ -114,7 +114,7 @@ export function Artwork({ id, title, kind = "poster", className }: ArtworkProps)
   );
 }
 
-export function ArtworkSkeleton({ kind = "poster", className }: { kind?: ArtKind; className?: string }): ReactNode {
+export function ArtworkSkeleton({ kind = "poster", className }: { kind?: ArtKind | undefined; className?: string | undefined }): ReactNode {
   return (
     <div className={["kit-art", className].filter(Boolean).join(" ")} data-kind={kind} data-state="painting" aria-hidden="true">
       <span className="kit-art-skeleton">

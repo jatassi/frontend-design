@@ -34,7 +34,7 @@ function CopyCode({ code }: { code: string }): ReactNode {
   );
 }
 
-function Code({ code, used, expires }: { code: string; used: boolean; expires?: string }): ReactNode {
+function Code({ code, used, expires }: { code: string; used: boolean; expires?: string | undefined }): ReactNode {
   return (
     <div className="pc-code-block" data-used={used || undefined}>
       <span className="pc-label">Join Code</span>
@@ -137,8 +137,8 @@ function Body({ view, onStart, onChoose }: PairingCardProps): ReactNode {
 
 export interface PairingCardProps {
   view: PairingView;
-  onStart?: () => void;
-  onChoose?: (groups: readonly string[]) => void;
+  onStart?: (() => void) | undefined;
+  onChoose?: ((groups: readonly string[]) => void) | undefined;
 }
 
 export function PairingCard({ view, onStart, onChoose }: PairingCardProps): ReactNode {

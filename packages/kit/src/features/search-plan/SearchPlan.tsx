@@ -31,12 +31,12 @@ function Title({ text }: { text: string }): ReactNode {
   );
 }
 
-function Release({ r, picked, onPick, locked }: { r: PlanRelease; picked?: boolean; onPick?: (on: boolean) => void; locked: boolean }): ReactNode {
+function Release({ r, picked, onPick, locked }: { r: PlanRelease; picked?: boolean | undefined; onPick?: ((on: boolean) => void) | undefined; locked: boolean }): ReactNode {
   const pick = onPick !== undefined;
   return (
     <div className="sp-row" data-flip-key={r.id} data-rx="row">
       {pick ? (
-        <Checkbox checked={picked} onCheckedChange={(on) => onPick(on === true)} disabled={locked} aria-label={`Grab ${r.title}`} />
+        <Checkbox checked={picked === true} onCheckedChange={(on) => onPick(on === true)} disabled={locked} aria-label={`Grab ${r.title}`} />
       ) : null}
       <div className="sp-row-main">
         <div className="sp-row-top">

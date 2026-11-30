@@ -8,7 +8,7 @@ import type { CellStatus, StripGroup } from "./types";
 export interface EpisodeStripProps {
   groups: readonly StripGroup[];
   label: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 const live = (s: CellStatus): boolean => s === "downloading" || s === "converting";

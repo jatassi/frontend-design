@@ -9,7 +9,7 @@ import { cx } from "./cx";
 
 export { AlertDialog, AlertDialogClose, AlertDialogTrigger } from "@ui-sdk/react/alert-dialog";
 
-type Cls = { className?: string };
+type Cls = { className?: string | undefined };
 
 export function AlertDialogContent({ className, ...rest }: Omit<ComponentProps<typeof BaseContent>, "className"> & Cls): ReactNode {
   return (

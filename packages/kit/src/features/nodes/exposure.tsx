@@ -40,8 +40,8 @@ function Reveal({ open, children }: { open: boolean; children: ReactNode }): Rea
 
 export interface ExposureRouteProps {
   route: ExposureView;
-  primary?: boolean;
-  onFix?: () => void;
+  primary?: boolean | undefined;
+  onFix?: (() => void) | undefined;
 }
 
 export function ExposureRoute({ route, primary = false, onFix }: ExposureRouteProps): ReactNode {

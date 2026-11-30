@@ -29,9 +29,9 @@ function useLight(ref: RefObject<HTMLElement | null>, { kind, active, colour, fo
 export interface LightProps {
   kind: LightKind;
   active: boolean;
-  colour?: Oklch;
-  follow?: string;
-  className?: string;
+  colour?: Oklch | undefined;
+  follow?: string | undefined;
+  className?: string | undefined;
   children?: ReactNode;
 }
 

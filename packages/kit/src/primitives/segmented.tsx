@@ -4,17 +4,17 @@ import type { ComponentProps, ReactNode } from "react";
 export interface SegmentedOption<T extends string> {
   value: T;
   label: ReactNode;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 type BaseProps = ComponentProps<typeof SegmentedControl>;
 
 export interface SegmentedProps<T extends string> extends Omit<BaseProps, "children" | "className" | "value" | "defaultValue" | "onValueChange"> {
   options: readonly SegmentedOption<T>[];
-  value?: T;
-  defaultValue?: T;
-  onValueChange?: (value: T) => void;
-  size?: "md" | "sm";
+  value?: T | undefined;
+  defaultValue?: T | undefined;
+  onValueChange?: ((value: T) => void) | undefined;
+  size?: "md" | "sm" | undefined;
 }
 
 export function Segmented<T extends string>({
@@ -33,14 +33,14 @@ export function Segmented<T extends string>({
     <SegmentedControl
       className="k-seg"
       data-size={size}
-      value={value}
-      defaultValue={defaultValue}
+      {...(value === undefined ? {} : { value })}
+      {...(defaultValue === undefined ? {} : { defaultValue })}
       onValueChange={pick}
       {...rest}
     >
       <SegmentedControlIndicator className="k-seg-pill" />
       {options.map((o) => (
-        <SegmentedControlItem key={o.value} value={o.value} disabled={o.disabled} className="k-seg-item">
+        <SegmentedControlItem key={o.value} value={o.value} disabled={o.disabled ?? false} className="k-seg-item">
           {o.label}
         </SegmentedControlItem>
       ))}

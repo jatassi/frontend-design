@@ -46,7 +46,7 @@ export function EmptyState({ icon, title, children, action }: EmptyStateProps): 
 export interface StandaloneCardProps {
   title: ReactNode;
   count?: ReactNode;
-  className?: string;
+  className?: string | undefined;
   children: ReactNode;
 }
 
@@ -66,7 +66,7 @@ const numbers = new Intl.NumberFormat("en-US");
 
 export interface LiveNumberProps {
   value: number;
-  format?: (n: number) => string;
+  format?: ((n: number) => string) | undefined;
 }
 
 export function LiveNumber({ value, format }: LiveNumberProps): ReactNode {

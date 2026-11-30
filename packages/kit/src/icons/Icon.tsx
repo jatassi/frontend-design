@@ -3,9 +3,9 @@ import { iconPaths, type IconName } from "./paths";
 
 export interface IconProps {
   name: IconName;
-  size?: number;
-  label?: string;
-  className?: string;
+  size?: number | undefined;
+  label?: string | undefined;
+  className?: string | undefined;
 }
 
 export function Icon({ name, size = 16, label, className }: IconProps): ReactNode {

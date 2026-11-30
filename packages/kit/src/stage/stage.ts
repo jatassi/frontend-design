@@ -11,7 +11,7 @@ export interface Stage {
   attach(canvas: HTMLCanvasElement, cssHost: HTMLElement): () => void;
   setScene(scene: Scene): void;
   setSceneWithBitmap(palette: Palette, source: ArtSource | null): void;
-  probe(points?: readonly Point[]): StageProbe;
+  probe(points?: readonly Point[] | undefined): StageProbe;
 }
 
 const arts = new WeakMap<ArtSource, Art>();
