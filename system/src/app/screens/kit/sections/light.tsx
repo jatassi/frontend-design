@@ -12,10 +12,10 @@ import {
   Tray,
   TrayRow,
   useAmbient,
+  useAmbientPalette,
   type AmbientSource,
   type PairingView,
 } from "../../../../kit";
-import { useAmbientPalette } from "../../../../kit/ambient/react";
 import { getStageConfig, subscribeStageConfig } from "../../../../kit/stage";
 import { artEntries } from "../../../art";
 import { nodesView } from "../../../map/nodes";

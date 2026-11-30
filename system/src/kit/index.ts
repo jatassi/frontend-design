@@ -17,7 +17,7 @@ export { phoneQuery } from "./stage/env";
 export { probeStage } from "./stage/probe";
 export { configureStage, StageCanvas, useEnv } from "./stage/react";
 export { freezeLight, Light, lightStats, type LightStats } from "./light";
-export { useAmbient, type AmbientSource } from "./ambient/react";
+export { EdgeStrips, useAmbient, useAmbientPalette, type AmbientSource } from "./ambient";
 export { JourneyRow, StageTrack, type JourneyTone, type JourneyView, type Segment, type SegmentState } from "./features/journey";
 export { RequestRow, type RequestView } from "./features/request";
 export {

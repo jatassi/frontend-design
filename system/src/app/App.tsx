@@ -1,6 +1,5 @@
 import { useEffect, type ReactNode } from "react";
-import { StageCanvas, Toasts } from "../kit";
-import { EdgeStrips } from "../kit/ambient";
+import { EdgeStrips, StageCanvas, Toasts } from "../kit";
 import { Command } from "./command";
 import { Picker } from "./harness/picker";
 import { markReadyWhenSettled } from "./harness/ready";
