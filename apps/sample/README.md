@@ -1,6 +1,6 @@
 # Sample app
 
-The living reference for [`@jatassi/kit`](../../packages/kit/README.md). It has a desktop and a phone shell and five screens modelled on Slipstream's features: Home, Library, Work, Nodes, and Kit, which shows every component. It follows `../../taste/profile.md` for looks, motion, layout and copy. The kit's README and `docs/` describe the library itself.
+The living reference for [`@jatassi/kit`](../../packages/kit/README.md). It has a desktop and a phone shell and five screens modelled on SlipStream's features: Home, Library, Work, Nodes, and Kit, which shows every component. It follows `../../taste/profile.md` for looks, motion, layout and copy. The kit's README and `docs/` describe the library itself.
 
 The colour of the Work in view drifts into the field behind the page. The picker sets the theme, the screen and the story.
 

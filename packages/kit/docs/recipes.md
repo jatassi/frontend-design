@@ -1,6 +1,6 @@
 # Recipes
 
-Four parts of a Slipstream-style screen, each written out in full. Copy one and change the data. Every `tsx` and `ts` block here compiles under `bun run check:docs`, against the kit's own types.
+Four parts of a SlipStream-style screen, each written out in full. Copy one and change the data. Every `tsx` and `ts` block here compiles under `bun run check:docs`, against the kit's own types.
 
 The recipes build on the minimal app in the [README](../README.md#a-minimal-app). They reuse its `StageCanvas`, its `<Toasts />`, and the `.page` and `.page-head` classes from its `src/app.css`, and they put their own CSS in `@layer app`. Read [`guide.md`](guide.md) for the rules they follow and [`components.md`](components.md) for every prop.
 

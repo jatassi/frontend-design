@@ -137,7 +137,7 @@ export function App(): ReactNode {
 | Import | What it is for |
 | --- | --- |
 | `@jatassi/kit` | Primitives (buttons, fields, menus, dialogs, sheets, trays, toasts), the colour field, artwork, light, icons and motion helpers. |
-| `@jatassi/kit/features` | Composites for Slipstream screens: journey and request rows, posters, the Work hero, seasons, the search plan, Nodes and the command palette. |
+| `@jatassi/kit/features` | Composites for SlipStream screens: journey and request rows, posters, the Work hero, seasons, the search plan, Nodes and the command palette. |
 | `@jatassi/kit/styles.css` | Every style the kit needs, in CSS layers. Import it once, before your own CSS. |
 | `@jatassi/kit/tokens.css` | The design tokens alone, for a page that uses the kit's look without its components. `styles.css` already includes them. |
 | `@jatassi/kit/stage` | Internals of the colour field. The sample's Kit screen uses them to show the field. An app does not need them. |
@@ -158,7 +158,7 @@ The package ships its docs in `docs/`. An agent working in another repo reads th
 - [`docs/components.md`](docs/components.md): every export, with its props and an example.
 - [`docs/recipes.md`](docs/recipes.md): a page of trays, a job row, a poster grid and a float over the field.
 
-[`apps/sample`](https://github.com/jatassi/frontend-design/tree/main/apps/sample) is the living reference. Its Kit screen shows every component, and its other screens are full Slipstream pages built from the kit.
+[`apps/sample`](https://github.com/jatassi/frontend-design/tree/main/apps/sample) is the living reference. Its Kit screen shows every component, and its other screens are full SlipStream pages built from the kit.
 
 ## Develop and release
 

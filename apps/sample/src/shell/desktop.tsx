@@ -48,7 +48,7 @@ function TopBar({ screen }: { screen: ScreenId }): ReactNode {
   return (
     <header className="d-top">
       <span className="d-mark" aria-hidden="true" />
-      <span className="d-name">Slipstream sample</span>
+      <span className="d-name">SlipStream sample</span>
       <nav className="d-crumbs" aria-label="Breadcrumb">
         <span className="d-slash" aria-hidden="true">/</span>
         <Crumb>

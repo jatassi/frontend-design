@@ -186,7 +186,10 @@ These rules come from Jackson's taste profile, `taste/profile.md` in the [fronte
 
 ### Copy
 
-- Terse by default. Facts first, specific numbers, fragments allowed, parts joined with " · ": "Import failed · No video file in the download."
+The kit says nothing of its own. Every word a component shows, and every accessible name it sets, comes from your props: a view, a `label`, or a feature's `copy`. Your app's writing rules apply to all of it. Where your repo has a WRITING.md, it wins over this section.
+
+- Terse by default, with facts first and specific numbers. Labels, buttons, headings and status lines may be fragments, with parts joined with " · ": "Import failed · No video file".
+- Messages are whole sentences with their articles and verbs: "The import failed. The download has no video file."
 - Errors say what happened, why, and what to do next when there is something to do. Never "Something went wrong".
 - The more it costs to get wrong, the more words it earns. A destructive confirmation uses plain, full sentences that name the consequence. Its button names the verb and the object: "Remove member", never "Remove".
 - Sentence case. No jokes, no emoji, no cheering.
