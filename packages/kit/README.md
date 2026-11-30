@@ -180,6 +180,10 @@ bun run check:docs   # compiles every tsx and ts block in README.md and docs/
 bun run build        # dist/ with JS, CSS and declaration files
 ```
 
-To release, run the **Release kit** workflow on GitHub with a version such as `0.2.0`. It runs `scripts/release.mjs`, which builds, typechecks, tests and checks the docs, then commits the built package with this README and `docs/` to the `kit` branch and tags it `kit-v0.2.0`. Run `node scripts/release.mjs 0.2.0 --dry` to assemble the commit without pushing.
+To release, run the **Release kit** workflow on GitHub with a version such as `0.2.0`. It runs `scripts/release.mjs`, which builds, typechecks, tests and checks the docs, then commits the built package with this README, `LICENSE` and `docs/` to the `kit` branch and tags it `kit-v0.2.0`. Run `node scripts/release.mjs 0.2.0 --dry` to assemble the commit without pushing.
 
 `check:docs` writes each code block to `.docs-check/` and type-checks it against the kit's source under the kit's `tsconfig.json`, which is `strict`. The blocks of one file go into one folder, each at its `title="..."` path, so they can import each other and the minimal app above is checked as one app. A block that is a fragment on purpose says so in its fence: ` ```tsx fragment`. The check also fails when an export of `@jatassi/kit` or `@jatassi/kit/features` has no entry in `docs/components.md`.
+
+## License
+
+MIT, copyright Jackson Atassi. See [`LICENSE`](LICENSE).
