@@ -12,7 +12,9 @@
     transition: height var(--t-big) var(--ease);
   }
   .k-toasts[data-expanded] { height: calc(var(--toast-stack-height) + (var(--toast-count) - 1) * 8px); }
-  .k-toasts:has(.k-toast)::after { content: ""; position: absolute; inset: -12px -12px -24px; z-index: -1; }
+  @media (hover: hover) {
+    .k-toasts[data-expanded]:has(.k-toast)::after { content: ""; position: absolute; inset: -12px -12px -24px; z-index: -1; }
+  }
 
   .k-toast {
     --x: 0px;
