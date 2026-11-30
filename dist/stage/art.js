@@ -45,7 +45,7 @@ function downsample(source) {
 	out.ctx.drawImage(from, sx, sy, sw, sh, 0, 0, 64, 36);
 	return out.ctx.getImageData(0, 0, 64, 36);
 }
-function blurLinear(src, w, h, sigma) {
+function blur(src, w, h, sigma) {
 	const radius = Math.ceil(sigma * 3);
 	const kernel = Array.from({ length: radius * 2 + 1 }, (_, i) => Math.exp(-((i - radius) ** 2) / (2 * sigma * sigma)));
 	const total = kernel.reduce((a, b) => a + b, 0);
@@ -70,7 +70,7 @@ function artFromSource(source) {
 	const data = downsample(source).data;
 	const lin = /* @__PURE__ */ new Float32Array(9216);
 	for (let i = 0; i < data.length; i++) lin[i] = (i & 3) === 3 ? 1 : linearByte[data[i] ?? 0] ?? 0;
-	const blurred = blurLinear(lin, 64, 36, 2.6);
+	const blurred = blur(lin, 64, 36, 2.6);
 	const srgb = new Uint8ClampedArray(blurred.length);
 	for (let i = 0; i < blurred.length; i++) srgb[i] = (i & 3) === 3 ? 255 : Math.round(toGamma(blurred[i] ?? 0) * 255);
 	return {
@@ -78,4 +78,4 @@ function artFromSource(source) {
 		srgb
 	};
 }
-export { artFromSource };
+export { artFromSource, blur };
