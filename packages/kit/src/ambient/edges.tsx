@@ -1,0 +1,84 @@
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { artwork, peekArtwork } from "../artwork/store";
+import { getStageConfig, subscribeStageConfig } from "../stage/config";
+import { getEnv } from "../stage/env";
+import { paintField } from "../stage/css-stage";
+import { paletteMs, reducedMs, targetState } from "../stage/field-state";
+import { artFor } from "../stage/stage";
+import { ambient } from "./react";
+
+const cols = 12;
+const rows = 40;
+
+interface FieldEdges {
+  top: string;
+  bottom: string;
+}
+
+const hex = (px: Uint8ClampedArray, row: number): string => {
+  const sum = [0, 0, 0];
+  for (let i = 0; i < cols; i++)
+    for (let c = 0; c < 3; c++) sum[c] = (sum[c] ?? 0) + (px[(row * cols + i) * 4 + c] ?? 0);
+  return `#${sum.map((v) => Math.round(v / cols).toString(16).padStart(2, "0")).join("")}`;
+};
+
+function edgeColours(): FieldEdges {
+  const { palette, backdrop } = ambient().scene();
+  const { theme } = getStageConfig();
+  const bitmap = backdrop ? peekArtwork(backdrop, "backdrop") : undefined;
+  const state = targetState({ palette, art: bitmap ? artFor(bitmap) : null });
+  const px = paintField(state, theme, window.innerWidth, window.innerHeight, cols, rows, 0);
+  return { top: hex(px, 0), bottom: hex(px, rows - 1) };
+}
+
+function writeThemeColour(colour: string): void {
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", colour);
+}
+
+export function EdgeStrips(): ReactNode {
+  const [edges, setEdges] = useState<FieldEdges | null>(null);
+  useEffect(() => {
+    let settle = 0;
+    let frame = 0;
+    let live = true;
+    const refresh = (delay: number): void => {
+      const next = edgeColours();
+      setEdges(next);
+      clearTimeout(settle);
+      if (delay <= 0) writeThemeColour(next.top);
+      else settle = window.setTimeout(() => writeThemeColour(next.top), delay);
+    };
+    const onScene = (): void => {
+      const { backdrop } = ambient().scene();
+      const ms = getEnv().reduceMotion ? reducedMs : paletteMs;
+      if (!backdrop || peekArtwork(backdrop, "backdrop")) return refresh(ms);
+      artwork(backdrop, "backdrop").then(
+        () => live && ambient().scene().backdrop === backdrop && refresh(ms),
+        () => undefined,
+      );
+    };
+    const onResize = (): void => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => refresh(0));
+    };
+    const offScene = ambient().subscribe(onScene);
+    const offConfig = subscribeStageConfig(() => refresh(0));
+    window.addEventListener("resize", onResize);
+    refresh(0);
+    return () => {
+      live = false;
+      offScene();
+      offConfig();
+      window.removeEventListener("resize", onResize);
+      clearTimeout(settle);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  const style = (colour: string | undefined): CSSProperties | undefined => (colour ? ({ "--edge": colour } as CSSProperties) : undefined);
+  return (
+    <>
+      <div className="k-edge k-edge-top" style={style(edges?.top)} aria-hidden="true" />
+      <div className="k-edge k-edge-bottom" style={style(edges?.bottom)} aria-hidden="true" />
+    </>
+  );
+}

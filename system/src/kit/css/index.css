@@ -1,4 +1,0 @@
-@layer ui-sdk, reset, tokens, kit, app, reduce;
-@import "./tokens.css";
-@import "./base.css";
-@import "./materials.css";

@@ -1,0 +1,59 @@
+import type { MouseEvent, ReactNode } from "react";
+import { Artwork } from "../../artwork/Artwork";
+import type { PosterView } from "./types";
+
+export interface PosterProps {
+  view: PosterView;
+  href: string;
+  onOpen?: () => void;
+  markEdge?: "top" | "bottom";
+}
+
+const percent = (p: number): string => `${Math.floor(p * 100)}%`;
+
+function Fold({ shown, children }: { shown: "rest" | "more" | "both"; children: ReactNode }): ReactNode {
+  return (
+    <span className="wk-fold" data-shown={shown}>
+      <span>{children}</span>
+    </span>
+  );
+}
+
+function Mark({ view }: { view: PosterView }): ReactNode {
+  const value = view.progress ?? view.met;
+  const failed = view.tone === "failed";
+  const rest = failed ? view.line : view.progress !== null ? percent(view.progress) : null;
+  const more = failed ? null : view.line;
+  return (
+    <span className="wk-mark" aria-hidden="true">
+      {failed ? (
+        <span className="wk-mark-dot" />
+      ) : (
+        <svg className="wk-mark-ring" viewBox="0 0 12 12">
+          <circle cx="6" cy="6" r="4.4" pathLength="100" />
+          <circle cx="6" cy="6" r="4.4" pathLength="100" style={{ strokeDashoffset: 100 - value * 100 }} />
+        </svg>
+      )}
+      {rest ? <Fold shown={more ? "rest" : "both"}>{rest}</Fold> : null}
+      {more ? <Fold shown="more">{more}</Fold> : null}
+    </span>
+  );
+}
+
+export function Poster({ view, href, onOpen, markEdge = "top" }: PosterProps): ReactNode {
+  const open = (e: MouseEvent<HTMLAnchorElement>): void => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    onOpen?.();
+  };
+  return (
+    <a className="wk-poster" href={href} onClick={open} data-press="" data-tone={view.tone} data-mark={markEdge} aria-label={view.label}>
+      <span className="wk-poster-art">
+        <Artwork id={view.art} title={view.title} kind="poster" />
+        <Mark view={view} />
+      </span>
+      <span className="wk-poster-title" aria-hidden="true">
+        {view.title}
+      </span>
+    </a>
+  );
+}
