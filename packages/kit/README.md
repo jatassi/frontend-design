@@ -175,7 +175,7 @@ The library lives in `packages/kit/src`. It imports only React, UI SDK and Skull
 
 Frost is a `backdrop-filter` blur and saturation under the overlay tone at 70% opacity, with a hairline and a halo. At a lower opacity, bright or dark content behind a menu would fight its muted text, so the same filter also compresses what passes under it: in dark it dims highlights, and in light it lifts shadows. A quarter of the field shows through the page panel. Trays on the panel lift it with a white or black overlay instead of painting their own tone, so they carry the same tint and keep the surface steps. `src/stage/tone.ts` holds the numbers. A test checks that muted text keeps 4.5:1 against any content behind the frost and the tint, in both themes, and that the CSS matches the numbers.
 
-Without WebGL2, or after a lost context, the field is painted on the CPU and blurred by CSS, and the tint works the same over it.
+Without WebGL2, or after a lost context, the field is painted and blurred on the CPU once per palette change, with no CSS filter left for the compositor to rerun each frame, and the tint works the same over it.
 
 ```sh
 bun run typecheck
