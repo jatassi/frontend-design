@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const allScreens = ["home", "library", "work", "nodes", "kit"];
+const allScreens = ["home", "library", "work", "nodes", "history", "kit"];
 const allThemes = ["dark", "light"];
 const sizes = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },

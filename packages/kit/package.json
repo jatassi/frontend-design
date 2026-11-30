@@ -29,6 +29,10 @@
     "./tokens.css": {
       "source": "./src/css/tokens.css",
       "default": "./dist/tokens.css"
+    },
+    "./tailwind.css": {
+      "source": "./src/tailwind.css",
+      "default": "./dist/tailwind.css"
     }
   },
   "scripts": {
@@ -39,7 +43,13 @@
   },
   "peerDependencies": {
     "react": "^19",
-    "react-dom": "^19"
+    "react-dom": "^19",
+    "tailwindcss": "^4.3.0"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.19",

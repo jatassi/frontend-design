@@ -139,6 +139,7 @@ export function App(): ReactNode {
 | `@jatassi/kit` | Primitives (buttons, fields, menus, dialogs, sheets, trays, toasts), the colour field, artwork, light, icons and motion helpers. |
 | `@jatassi/kit/features` | Composites for SlipStream screens: journey and request rows, posters, the Work hero, seasons, the search plan, Nodes and the command palette. |
 | `@jatassi/kit/styles.css` | Every style the kit needs, in CSS layers. Import it once, before your own CSS. |
+| `@jatassi/kit/tailwind.css` | The kit's styles plus Tailwind 4's theme and utilities, with every token as a theme variable (`text-muted`, `bg-panel`, `rounded-card`), one layer order for both, no preflight and a `phone:` variant. Import it in place of `styles.css` in an app that uses Tailwind. [`docs/guide.md`](docs/guide.md#tailwind) lists the utilities. |
 | `@jatassi/kit/tokens.css` | The design tokens alone, for a page that uses the kit's look without its components. `styles.css` already includes them. |
 | `@jatassi/kit/stage` | Internals of the colour field. The sample's Kit screen uses them to show the field. An app does not need them. |
 

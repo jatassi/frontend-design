@@ -119,7 +119,7 @@
     position: fixed; inset: auto 0 0; z-index: 20;
     height: calc(var(--m-tabbar-h) + var(--safe-bottom));
     padding: 0 calc(4px + var(--safe-right)) var(--safe-bottom) calc(4px + var(--safe-left));
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: grid; grid-template-columns: repeat(var(--tabs), minmax(0, 1fr));
     transition: translate var(--t-state) var(--ease);
   }
   .m-tabs[data-hidden] { translate: 0 calc(100% + 24px); }
@@ -131,7 +131,7 @@
   .m-tab-pill {
     --inset: 10px;
     position: absolute; top: 4px; bottom: calc(var(--safe-bottom) + 4px);
-    left: calc(4px + var(--safe-left) + var(--inset)); width: calc((100% - 8px - var(--safe-left) - var(--safe-right)) / 4 - 2 * var(--inset));
+    left: calc(4px + var(--safe-left) + var(--inset)); width: calc((100% - 8px - var(--safe-left) - var(--safe-right)) / var(--tabs) - 2 * var(--inset));
     border-radius: var(--r-pill);
     translate: calc(var(--tab-i) * (100% + 2 * var(--inset))) 0;
     transition: translate var(--t-state) var(--ease);

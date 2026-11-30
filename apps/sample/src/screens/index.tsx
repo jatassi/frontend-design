@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { History } from "./history";
 import { Home } from "./home";
 import { KitScreen } from "./kit";
 import { Library } from "./library";
@@ -11,5 +12,6 @@ export const screenViews: Record<ScreenId, ComponentType> = {
   library: Library,
   work: Work,
   nodes: Nodes,
+  history: History,
   kit: KitScreen,
 };

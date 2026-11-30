@@ -64,7 +64,7 @@ function TabBar({ current, hidden }: { current: ScreenId; hidden: boolean }): Re
   return (
     <>
       <div className="m-edge m-edge-bottom" data-hidden={hidden || undefined} aria-hidden="true" />
-      <nav className="m-tabs" aria-label="Pages" data-hidden={hidden || undefined} inert={hidden} data-role="m-tabbar">
+      <nav className="m-tabs" aria-label="Pages" data-hidden={hidden || undefined} inert={hidden} data-role="m-tabbar" style={{ "--tabs": navScreens.length } as CSSProperties}>
         <span className="m-tab-pill" style={{ "--tab-i": index } as CSSProperties} aria-hidden="true" />
         {navScreens.map((id) => (
           <Tab key={id} id={id} active={id === current} />

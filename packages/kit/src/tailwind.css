@@ -1,0 +1,106 @@
+@layer theme, ui-sdk, reset, tokens, base, kit, components, app, utilities, reduce;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./styles.css";
+
+@custom-variant phone (&:where([data-device="phone"], [data-device="phone"] *));
+
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --font-weight-*: initial;
+  --tracking-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --ease-*: initial;
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-band: var(--band);
+  --color-content: var(--content);
+  --color-overlay: var(--overlay);
+  --color-well: var(--well);
+  --color-lift-band: var(--lift-band);
+  --color-lift-content: var(--lift-content);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-float: var(--line-float);
+  --color-hover: var(--hover);
+  --color-btn2: var(--btn2);
+  --color-btn2h: var(--btn2h);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+  --color-ink-hover: var(--ink-hover);
+  --color-scrim: var(--scrim);
+  --color-ok: var(--ok);
+  --color-bad: var(--bad);
+  --color-on-bad: var(--on-bad);
+  --color-run: var(--run);
+  --color-info: var(--info);
+  --color-ok-t: var(--ok-t);
+  --color-bad-t: var(--bad-t);
+  --color-run-t: var(--run-t);
+  --color-info-t: var(--info-t);
+  --color-switch-off: var(--switch-off);
+  --color-focus: var(--focus);
+  --color-focus-ring: var(--focus-ring);
+  --color-skel: var(--skel);
+
+  --font-sans: var(--font);
+  --font-mono: var(--mono);
+  --text-chip: var(--fs-chip);
+  --text-small: var(--fs-small);
+  --text-label: var(--fs-label);
+  --text-body: var(--fs-body);
+  --text-body--line-height: var(--lh-body);
+  --text-dialog-title: var(--fs-dialog-title);
+  --text-title: var(--fs-title);
+  --text-title--letter-spacing: var(--track-title);
+  --text-large-title: var(--fs-large-title);
+  --text-large-title--letter-spacing: var(--track-large-title);
+  --font-weight-body: var(--fw-body);
+  --font-weight-strong: var(--fw-strong);
+  --font-weight-title: var(--fw-title);
+  --leading-body: var(--lh-body);
+  --tracking-title: var(--track-title);
+  --tracking-large-title: var(--track-large-title);
+
+  --radius-surface: var(--r-surface);
+  --radius-card: var(--r-card);
+  --radius-menu: var(--r-menu);
+  --radius-dialog: var(--r-dialog);
+  --radius-toast: var(--r-toast);
+  --radius-field: var(--r-field);
+  --radius-tooltip: var(--r-tooltip);
+  --radius-slab: var(--r-slab);
+  --radius-pill: var(--r-pill);
+
+  --shadow-halo: var(--halo);
+  --ease-kit: var(--ease);
+  --ease-kit-fade: var(--ease-fade);
+
+  --spacing-row: var(--row);
+  --spacing-row-compact: var(--row-compact);
+  --spacing-gap: var(--gap);
+  --spacing-page-x: var(--page-pad-x);
+  --spacing-page-y: var(--page-pad-y);
+  --spacing-section: var(--section-gap);
+  --spacing-topbar: var(--topbar-h);
+  --spacing-sidebar: var(--sidebar-w);
+  --spacing-rail: var(--rail-w);
+  --spacing-inset: var(--panel-inset);
+  --spacing-m-bar: var(--m-bar-h);
+  --spacing-m-tabbar: var(--m-tabbar-h);
+  --spacing-m-gutter: var(--m-gutter);
+  --spacing-safe-top: var(--safe-top);
+  --spacing-safe-bottom: var(--safe-bottom);
+  --spacing-safe-left: var(--safe-left);
+  --spacing-safe-right: var(--safe-right);
+  --container-content: var(--content-max);
+  --container-narrow: var(--content-narrow);
+}

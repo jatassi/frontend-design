@@ -1,6 +1,6 @@
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
-import "@jatassi/kit/styles.css";
+import "@jatassi/kit/tailwind.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { phoneQuery } from "@jatassi/kit";
