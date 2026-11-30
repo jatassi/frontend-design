@@ -1,0 +1,87 @@
+import { Toast, ToastAction, ToastClose, ToastDescription, ToastRegion, ToastTitle, createToaster } from "@ui-sdk/react/toast";
+import { Icon } from "../icons/Icon.js";
+import { Spinner } from "./spinner.js";
+import { StatusMark } from "./status-mark.js";
+import { jsx, jsxs } from "react/jsx-runtime";
+// src/primitives/toast.tsx
+var types = {
+	ok: "success",
+	bad: "error",
+	run: "loading",
+	info: "info"
+};
+var toaster = createToaster();
+function toast({ title, description, status, icon, action, duration, id }) {
+	return toaster({
+		id,
+		title,
+		description,
+		type: status ? types[status] : "default",
+		data: { icon },
+		action,
+		duration: duration ?? (status === "run" ? 1e400 : 6e3)
+	});
+}
+function Lead({ type, icon }) {
+	if (type === "success") return /* @__PURE__ */ jsx(StatusMark, { status: "ok" });
+	if (type === "error") return /* @__PURE__ */ jsx(StatusMark, { status: "bad" });
+	if (type === "loading") return /* @__PURE__ */ jsx(Spinner, { className: "k-toast-spin" });
+	return /* @__PURE__ */ jsx(Icon, {
+		name: icon ?? (type === "info" ? "info" : "check"),
+		size: 16
+	});
+}
+function KitToast({ type, icon }) {
+	return /* @__PURE__ */ jsxs(Toast, {
+		"data-role": "toast",
+		render: (props, state) => /* @__PURE__ */ jsx("li", {
+			...props,
+			className: "k-toast",
+			"data-deep": state.index >= 3 ? "" : void 0,
+			inert: state.leaving || !state.expanded && state.index > 0 || void 0
+		}),
+		children: [
+			/* @__PURE__ */ jsx("span", {
+				className: "k-toast-lead",
+				"data-tile": type === "success" || type === "error" ? void 0 : "",
+				children: /* @__PURE__ */ jsx(Lead, {
+					type,
+					icon
+				})
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "k-toast-text",
+				children: [/* @__PURE__ */ jsx(ToastTitle, { className: "k-toast-title" }), /* @__PURE__ */ jsx(ToastDescription, { className: "k-toast-desc" })]
+			}),
+			/* @__PURE__ */ jsx(ToastAction, {
+				className: "k-btn",
+				"data-variant": "secondary",
+				"data-size": "sm"
+			}),
+			/* @__PURE__ */ jsx(ToastClose, {
+				className: "k-icon-btn",
+				"data-size": "sm",
+				"aria-label": "Dismiss",
+				children: /* @__PURE__ */ jsx(Icon, {
+					name: "close",
+					size: 12
+				})
+			})
+		]
+	});
+}
+function Toasts() {
+	return /* @__PURE__ */ jsx(ToastRegion, {
+		toaster,
+		side: "bottom",
+		align: "end",
+		maxVisible: 4,
+		className: "k-toasts",
+		"aria-label": "Notifications",
+		children: (t) => /* @__PURE__ */ jsx(KitToast, {
+			type: t.type,
+			icon: t.data.icon
+		})
+	});
+}
+export { Toasts, toast };
