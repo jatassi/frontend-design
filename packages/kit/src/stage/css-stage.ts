@@ -1,5 +1,6 @@
 import { toGamma } from "../palette/oklab";
 import type { Theme } from "../look";
+import { blur } from "./art";
 import { artAspect, artHeight, artWidth, cover, fieldGains, stain, stateAt, type FieldState, type Transition } from "./field-state";
 import { boundFor, fieldChroma, fitChroma, surfaceTones, toneMap } from "./tone";
 
@@ -10,6 +11,7 @@ export interface CssStage {
 
 const pad = 64;
 const columns = 96;
+const blurPx = 28;
 
 function sampleArt(art: Float32Array | null, u: number, v: number, out: number[]): void {
   if (!art) {
@@ -94,6 +96,7 @@ export function createCssStage(host: HTMLElement): CssStage {
   const top = make();
   let last: { tr: Transition; theme: Theme } | null = null;
   let seen = { w: 0, h: 0 };
+  let drop = 0;
   const ro = new ResizeObserver((entries) => {
     const r = entries[entries.length - 1]?.contentRect;
     if (!r || (r.width === seen.w && r.height === seen.h)) return;
@@ -113,16 +116,23 @@ export function createCssStage(host: HTMLElement): CssStage {
     if (canvas.height !== h) canvas.height = h;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    ctx.putImageData(new ImageData(paintField(state, theme, rect.width, rect.height, w, h, pad), w, h), 0, 0);
+    const sharp = Float32Array.from(paintField(state, theme, rect.width, rect.height, w, h, pad));
+    const soft = blur(sharp, w, h, (blurPx * w) / (rect.width + pad * 2));
+    ctx.putImageData(new ImageData(Uint8ClampedArray.from(soft, (v, i) => ((i & 3) === 3 ? 255 : v)), w, h), 0, 0);
   }
 
   function fade(ms: number): void {
+    clearTimeout(drop);
+    bottom.hidden = ms <= 0;
     top.style.transition = "none";
     top.style.opacity = ms > 0 ? "0" : "1";
     if (ms <= 0) return;
     void top.offsetWidth;
     top.style.transition = `opacity ${Math.round(ms)}ms ease`;
     top.style.opacity = "1";
+    drop = window.setTimeout(() => {
+      bottom.hidden = true;
+    }, ms);
   }
 
   return {
@@ -134,6 +144,7 @@ export function createCssStage(host: HTMLElement): CssStage {
       fade(remaining > 16 ? remaining : 0);
     },
     destroy() {
+      clearTimeout(drop);
       ro.disconnect();
       bottom.remove();
       top.remove();

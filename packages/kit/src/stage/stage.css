@@ -16,6 +16,5 @@
     inset: -64px;
     width: calc(100% + 128px);
     height: calc(100% + 128px);
-    filter: blur(28px);
   }
 }

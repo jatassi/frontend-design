@@ -123,7 +123,7 @@ Colour on the page means status and nothing else. The kit's `Status` type names 
 
 ### The colour field and artwork
 
-`<StageCanvas />` paints a field of colour behind the page. With WebGL2 it renders on the GPU. Without WebGL2, or after a lost context, it paints on the CPU and CSS blurs it. It is neutral until something claims it.
+`<StageCanvas />` paints a field of colour behind the page. With WebGL2 it renders on the GPU. Without WebGL2, or after a lost context, it paints and blurs a small bitmap on the CPU once per palette change, and the browser only scales it. It is neutral until something claims it.
 
 - `useAmbient(source)` claims the field for as long as the calling component is mounted. Pass `{ kind: "artwork", id }` to tint it with a Work's artwork, or `{ kind: "neutral" }`. When several components claim it, the one mounted last wins. A claim with `failed: true` shows the neutral field, so a failed Work never colours the page.
 - When the claim changes, the field glides to the new colour in 1100 ms (300 ms with reduced motion). On release, `returnDelay` holds the old colour for that many milliseconds first, which stops the field flickering as the pointer crosses gaps between items.
