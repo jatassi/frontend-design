@@ -2,11 +2,13 @@ import {
   Select as Base,
   SelectContent,
   SelectItem,
+  SelectItemIcon,
   SelectItemIndicator,
   SelectItemText,
   SelectList,
   SelectTrigger,
   SelectValue,
+  SelectValueIcon,
 } from "@ui-sdk/react/select";
 import type { ComponentProps, ReactNode } from "react";
 import { Icon } from "../icons";
@@ -15,6 +17,7 @@ export interface SelectOption<T extends string> {
   value: T;
   label: string;
   disabled?: boolean | undefined;
+  leading?: ReactNode;
 }
 
 type BaseProps = ComponentProps<typeof Base>;
@@ -45,6 +48,7 @@ export function Select<T extends string>({
   return (
     <Base items={items} {...(value === undefined ? {} : { value })} {...(defaultValue === undefined ? {} : { defaultValue })} onValueChange={pick} presentation="auto" {...rest}>
       <SelectTrigger className="k-select" aria-label={label}>
+        {options.some((o) => o.leading !== undefined) ? <SelectValueIcon className="k-select-lead" /> : null}
         <SelectValue className="k-select-value" {...(placeholder === undefined ? {} : { placeholder })} />
         <Icon name="chevron-updown" size={14} className="k-select-chevron" />
       </SelectTrigger>
@@ -52,6 +56,7 @@ export function Select<T extends string>({
         <SelectList>
           {options.map((o) => (
             <SelectItem key={o.value} value={o.value} label={o.label} disabled={o.disabled ?? false} className="k-item">
+              {o.leading !== undefined ? <SelectItemIcon className="k-item-icon">{o.leading}</SelectItemIcon> : null}
               <SelectItemText className="k-item-label" />
               <SelectItemIndicator className="k-item-check">
                 <Icon name="check" size={14} />

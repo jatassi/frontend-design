@@ -292,6 +292,11 @@ const qualities = [
   { value: "remux", label: "Remux", disabled: true },
 ] as const;
 
+const nodes = [
+  { value: "home", label: "home", leading: <StatusMark status="ok" shape="dot" /> },
+  { value: "seedbox", label: "seedbox", leading: <StatusMark status="bad" shape="dot" /> },
+];
+
 function Popups(): ReactNode {
   const [monitored, setMonitored] = useState(true);
   return (
@@ -347,6 +352,7 @@ function Popups(): ReactNode {
         <Spec label="Select">
           <Select options={qualities} defaultValue="hd" aria-label="Quality profile" />
           <Select options={qualities} placeholder="Quality" aria-label="Quality, empty" />
+          <Select options={nodes} defaultValue="home" aria-label="Node" />
         </Spec>
         <Spec label="Context">
           <Menu>

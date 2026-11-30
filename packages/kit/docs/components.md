@@ -544,7 +544,7 @@ export function SwitchExample({ on, set }: { on: boolean; set: (on: boolean) => 
 import { Select, type SelectOption, type SelectProps } from "@jatassi/kit";
 ```
 
-A rounded trigger that opens a frosted list. Wraps UI SDK `Select` (`select.md`) with `presentation="auto"`, so it opens as a sheet on small touch screens. `options` is a list of `SelectOption` with `value`, `label` and `disabled`. `value`, `defaultValue` and `onValueChange` are typed by the option values. `placeholder` shows while nothing is chosen, and the kit has no default for it. `label` is the trigger's accessible name when no `Field` labels it.
+A rounded trigger that opens a frosted list. Wraps UI SDK `Select` (`select.md`) with `presentation="auto"`, so it opens as a sheet on small touch screens. `options` is a list of `SelectOption` with `value`, `label`, `disabled` and `leading`, a mark or icon shown before the label in the list and on the trigger. `leading` is hidden from assistive tech, so the label stays the option's name: put a state the mark shows in the label too, or in the field's description. `value`, `defaultValue` and `onValueChange` are typed by the option values. `placeholder` shows while nothing is chosen, and the kit has no default for it. `label` is the trigger's accessible name when no `Field` labels it.
 
 ```tsx
 import type { ReactNode } from "react";
