@@ -4,9 +4,9 @@
   .k-step-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: var(--row-compact); padding: 0 16px; }
   .k-step-mark { display: grid; place-items: center; }
   .k-step-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--fw-strong); }
-  .k-step[data-status="waiting"] .k-step-label { color: var(--faint); font-weight: var(--fw-body); }
-  .k-step-meta { color: var(--faint); font-size: var(--fs-small); white-space: nowrap; }
-  .k-step[data-status="failed"] .k-step-meta { color: var(--bad); }
+  .k-step[data-status="waiting"] .k-step-label { color: var(--muted); font-weight: var(--fw-body); }
+  .k-step-meta { color: var(--muted); font-size: var(--fs-small); white-space: nowrap; }
+  .k-step[data-status="failed"] .k-step-meta { color: var(--bad-text); }
 
   .k-step-detail {
     display: grid;

@@ -51,7 +51,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .jr-facts { overflow: hidden; color: var(--faint); font-size: var(--fs-small); text-overflow: ellipsis; white-space: nowrap; }
+  .jr-facts { overflow: hidden; color: var(--muted); font-size: var(--fs-small); text-overflow: ellipsis; white-space: nowrap; }
   .jr-journey { grid-area: journey; display: grid; gap: 6px; align-content: center; min-width: 0; }
   .jr-side { grid-area: side; display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
 
@@ -66,7 +66,7 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .jr-line[data-tone="failed"] { color: var(--bad); font-weight: var(--fw-strong); }
+  .jr-line[data-tone="failed"] { color: var(--bad-text); font-weight: var(--fw-strong); }
   .jr-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .jr-text-brief { display: none; }
   .jr-mark { flex: none; display: grid; place-items: center; width: 14px; }
@@ -90,7 +90,7 @@
   .jr-window { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: var(--fs-label); font-variant-numeric: tabular-nums; }
   .jr-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .jr-actions:empty { display: none; }
-  .jr-from { margin-top: 2px; color: var(--faint); font-size: var(--fs-small); overflow-wrap: anywhere; }
+  .jr-from { margin-top: 2px; color: var(--muted); font-size: var(--fs-small); overflow-wrap: anywhere; }
   .jr-from .jr-release { color: inherit; }
   .jr-release { font-family: var(--mono); font-size: var(--fs-small); overflow-wrap: anywhere; color: var(--text); }
 

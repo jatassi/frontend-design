@@ -1,13 +1,19 @@
 import {
+  Dialog as Base,
   DialogBackdrop,
   DialogContent as BaseContent,
   DialogDescription as BaseDescription,
   DialogTitle as BaseTitle,
 } from "@ui-sdk/react/dialog";
 import type { ComponentProps, ReactNode } from "react";
+import { pageBody } from "./body";
 import { cx } from "./cx";
 
-export { Dialog, DialogClose, DialogTrigger } from "@ui-sdk/react/dialog";
+export { DialogClose, DialogTrigger } from "@ui-sdk/react/dialog";
+
+export function Dialog({ container = pageBody(), ...rest }: ComponentProps<typeof Base>): ReactNode {
+  return <Base container={container} {...rest} />;
+}
 
 type Cls = { className?: string | undefined };
 

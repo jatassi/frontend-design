@@ -292,6 +292,13 @@ const qualities = [
   { value: "remux", label: "Remux", disabled: true },
 ] as const;
 
+const languages = ["Arabic", "Catalan", "Chinese", "Czech", "Danish", "Dutch", "English", "Finnish", "French", "German", "Greek", "Hebrew", "Hindi", "Hungarian", "Indonesian", "Italian", "Japanese", "Korean", "Norwegian", "Polish", "Portuguese", "Romanian", "Russian", "Spanish", "Swedish", "Thai", "Turkish", "Ukrainian", "Vietnamese"].map((name) => ({ value: name.toLowerCase(), label: name }));
+
+const nodes = [
+  { value: "home", label: "home", leading: <StatusMark status="ok" shape="dot" /> },
+  { value: "seedbox", label: "seedbox", leading: <StatusMark status="bad" shape="dot" /> },
+];
+
 function Popups(): ReactNode {
   const [monitored, setMonitored] = useState(true);
   return (
@@ -347,6 +354,8 @@ function Popups(): ReactNode {
         <Spec label="Select">
           <Select options={qualities} defaultValue="hd" aria-label="Quality profile" />
           <Select options={qualities} placeholder="Quality" aria-label="Quality, empty" />
+          <Select options={nodes} defaultValue="home" label="Node" />
+          <Select options={languages} defaultValue="english" label="Audio language" />
         </Spec>
         <Spec label="Context">
           <Menu>
@@ -553,6 +562,7 @@ function Meters(): ReactNode {
       <div className="kp-pad kp-stack kp-readings">
         <Meter value={1.42} max={2} label="Disk" reading="1.42 TB of 2 TB" />
         <Meter value={1.86} max={2} label="Disk, near full" reading="1.86 TB of 2 TB" />
+        <Meter value={0.4} max={2} label="Disk, failing" reading="0.4 TB of 2 TB · 3 bad sectors" tone="bad" />
       </div>
     </Tray>
   );
@@ -791,7 +801,7 @@ function Primitives(): ReactNode {
       <Block title="Toasts" note="They slide in from the right edge and leave the same way, by timer, close or a swipe. Older ones tuck behind the newest. Hover fans them out.">
         <ToastsDemo />
       </Block>
-      <Block title="Meters" note="A meter turns amber near its limit.">
+      <Block title="Meters" note="A meter turns amber near its limit, and red when you say it has failed.">
         <Meters />
       </Block>
       <Block title="Marks" note="Colour means status. On frost, marks keep a ring of the surface tone.">

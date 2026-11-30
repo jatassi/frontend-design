@@ -12,6 +12,7 @@ import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle } from 
 import { memo, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Artwork } from "../../artwork/Artwork";
 import { Icon } from "../../icons";
+import { pageBody } from "../../primitives/body";
 import { Kbd } from "../../primitives/chip";
 import { StatusMark } from "../../primitives/status-mark";
 import { ms, reducedMotion } from "../../motion/timing";
@@ -27,13 +28,17 @@ export interface CommandPaletteProps {
   suggestions?: readonly PaletteGroup[] | undefined;
   onRun: (id: string) => void;
   origin?: PaletteOrigin | null | undefined;
+  query?: string | undefined;
+  onQueryChange?: ((query: string) => void) | undefined;
 }
+
+const holds = (groups: readonly PaletteGroup[], id: string | null): boolean => id !== null && groups.some((g) => g.items.some((i) => i.id === id));
 
 export function CommandPalette({ open, onOpenChange, ...rest }: CommandPaletteProps): ReactNode {
   const [session, setSession] = useState({ open, n: 0 });
   if (session.open !== open) setSession({ open, n: open ? session.n + 1 : session.n });
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange} container={pageBody()}>
       <DialogBackdrop className="kc-backdrop" />
       <Surface key={session.n} close={() => onOpenChange(false)} {...rest} />
     </Dialog>
@@ -44,14 +49,17 @@ interface SurfaceProps extends Omit<CommandPaletteProps, "open" | "onOpenChange"
   close: () => void;
 }
 
-function Surface({ copy, groups, suggestions, onRun, origin, close }: SurfaceProps): ReactNode {
+function Surface({ copy, groups, suggestions, onRun, origin, query: asked, onQueryChange, close }: SurfaceProps): ReactNode {
   const phone = useEnv().device === "phone";
   const ref = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const [query, setQuery] = useState("");
-  const results = useMemo(() => searchPalette(groups, suggestions ?? groups, query), [groups, suggestions, query]);
-  const [value, setValue] = useState<string | null>(() => firstItem(results)?.id ?? null);
+  const [own, setOwn] = useState("");
+  const query = asked ?? own;
+  const local = onQueryChange === undefined;
+  const results = useMemo(() => (local ? searchPalette(groups, suggestions ?? groups, query) : groups), [local, groups, suggestions, query]);
+  const [picked, setPicked] = useState<string | null>(null);
+  const value = holds(results, picked) ? picked : (firstItem(results)?.id ?? null);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -67,21 +75,30 @@ function Surface({ copy, groups, suggestions, onRun, origin, close }: SurfacePro
     const el = ref.current;
     const box = list.current;
     if (!el || !box || phone) return;
-    const last = box.lastElementChild;
-    const content = last instanceof HTMLElement ? last.offsetTop + last.offsetHeight + Number.parseFloat(getComputedStyle(box).paddingBottom) : 0;
-    const before = el.offsetHeight;
-    el.style.setProperty("--kc-h", `${before - box.offsetHeight + content}px`);
-    if (el.dataset.sized === undefined) {
-      void el.offsetHeight;
-      el.dataset.sized = "";
-      return;
-    }
-    if (reducedMotion() && el.offsetHeight !== before) box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms.label, easing: "ease" });
-  }, [ref, results, phone]);
+    const size = (): void => {
+      const bottom = Math.max(0, ...[...box.children].map((child) => (child instanceof HTMLElement ? child.offsetTop + child.offsetHeight : 0)));
+      const content = bottom > 0 ? bottom + Number.parseFloat(getComputedStyle(box).paddingBottom) : 0;
+      const height = `${box.offsetTop + content}px`;
+      if (el.style.getPropertyValue("--kc-h") === height) return;
+      const before = el.offsetHeight;
+      el.style.setProperty("--kc-h", height);
+      if (el.dataset.sized === undefined) {
+        void el.offsetHeight;
+        el.dataset.sized = "";
+        return;
+      }
+      if (reducedMotion() && el.offsetHeight !== before) box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms.label, easing: "ease" });
+    };
+    size();
+    const rendered = new MutationObserver(size);
+    rendered.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    return () => rendered.disconnect();
+  }, [ref, phone]);
 
   const changeQuery = (next: string): void => {
-    setQuery(next);
-    setValue(firstItem(searchPalette(groups, suggestions ?? groups, next))?.id ?? null);
+    setOwn(next);
+    if (local) setPicked(firstItem(searchPalette(groups, suggestions ?? groups, next))?.id ?? null);
+    else onQueryChange(next);
   };
 
   const escape = (e: KeyboardEvent<HTMLInputElement>): void => {
@@ -101,7 +118,7 @@ function Surface({ copy, groups, suggestions, onRun, origin, close }: SurfacePro
         query={query}
         onQueryChange={changeQuery}
         value={value}
-        onValueChange={setValue}
+        onValueChange={setPicked}
         onAction={(id) => {
           close();
           onRun(id);

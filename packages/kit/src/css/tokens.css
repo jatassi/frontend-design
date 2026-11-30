@@ -29,6 +29,7 @@
 
     --ok: #4cc38a;
     --bad: #e5615a;
+    --bad-solid: oklch(.56 .19 25);
     --on-bad: oklch(.99 0 0);
     --run: #d9a24a;
     --info: #6f93f0;
@@ -36,6 +37,10 @@
     --bad-t: oklch(.65 .17 25 / .16);
     --run-t: oklch(.75 .13 75 / .16);
     --info-t: oklch(.68 .13 260 / .16);
+    --ok-text: oklch(.79 .13 159);
+    --bad-text: oklch(.79 .12 25);
+    --run-text: oklch(.81 .12 77);
+    --info-text: oklch(.79 .1 267);
 
     --switch-off: oklch(1 0 0 / .14);
     --focus: oklch(1 0 0 / .4);
@@ -74,6 +79,7 @@
 
     --ok: oklch(.6 .14 155);
     --bad: oklch(.58 .19 25);
+    --bad-solid: oklch(.58 .19 25);
     --on-bad: oklch(.99 0 0);
     --run: oklch(.68 .15 70);
     --info: oklch(.55 .15 260);
@@ -81,6 +87,10 @@
     --bad-t: oklch(.58 .19 25 / .1);
     --run-t: oklch(.7 .15 70 / .14);
     --info-t: oklch(.55 .15 260 / .1);
+    --ok-text: oklch(.41 .1 155);
+    --bad-text: oklch(.44 .16 25);
+    --run-text: oklch(.43 .09 70);
+    --info-text: oklch(.42 .14 260);
 
     --switch-off: oklch(0 0 0 / .14);
     --focus: oklch(0 0 0 / .45);

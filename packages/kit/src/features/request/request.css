@@ -3,7 +3,7 @@
   .rq-cell[data-kind="approved"] { gap: 6px; }
   .rq-line { overflow: hidden; height: 18px; color: var(--muted); font-size: var(--fs-label); line-height: 18px; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
   .rq-strong { color: var(--text); font-weight: var(--fw-strong); }
-  .rq-note { overflow: hidden; color: var(--faint); font-size: var(--fs-small); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+  .rq-note { overflow: hidden; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
   .rq-side { justify-items: end; }
   .rq-decide { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 

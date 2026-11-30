@@ -1,5 +1,6 @@
 import type { Theme } from "../look";
-import { clamp01, labToLinear, linearToLab, toGamma, toLinear, type Rgb } from "../palette/oklab";
+import { clamp01, labToLinear, lchToLinear, linearToLab, toGamma, toLinear, type Rgb } from "../palette/oklab";
+import type { Oklch } from "../palette/palette";
 
 export interface Bound {
   kind: "ceiling" | "floor";
@@ -112,35 +113,96 @@ const layers: Readonly<Record<TextSurface, Layer>> = {
 
 export const textSurfaces = Object.keys(layers) as readonly TextSurface[];
 
-function fieldValues(theme: Theme): number[] {
+export type StatusTone = "ok" | "bad" | "run" | "info";
+
+export const statusTones = ["ok", "bad", "run", "info"] as const satisfies readonly StatusTone[];
+
+export interface Tint extends Oklch {
+  alpha: number;
+}
+
+export const statusTint: Readonly<Record<Theme, Readonly<Record<StatusTone, Tint>>>> = {
+  dark: {
+    ok: { l: 0.72, c: 0.12, h: 155, alpha: 0.16 },
+    bad: { l: 0.65, c: 0.17, h: 25, alpha: 0.16 },
+    run: { l: 0.75, c: 0.13, h: 75, alpha: 0.16 },
+    info: { l: 0.68, c: 0.13, h: 260, alpha: 0.16 },
+  },
+  light: {
+    ok: { l: 0.6, c: 0.14, h: 155, alpha: 0.12 },
+    bad: { l: 0.58, c: 0.19, h: 25, alpha: 0.1 },
+    run: { l: 0.7, c: 0.15, h: 70, alpha: 0.14 },
+    info: { l: 0.55, c: 0.15, h: 260, alpha: 0.1 },
+  },
+};
+
+export const statusText: Readonly<Record<Theme, Readonly<Record<StatusTone, Oklch>>>> = {
+  dark: {
+    ok: { l: 0.79, c: 0.13, h: 159 },
+    bad: { l: 0.79, c: 0.12, h: 25 },
+    run: { l: 0.81, c: 0.12, h: 77 },
+    info: { l: 0.79, c: 0.1, h: 267 },
+  },
+  light: {
+    ok: { l: 0.41, c: 0.1, h: 155 },
+    bad: { l: 0.44, c: 0.16, h: 25 },
+    run: { l: 0.43, c: 0.09, h: 70 },
+    info: { l: 0.42, c: 0.14, h: 260 },
+  },
+};
+
+export const badSolid: Readonly<Record<Theme, Oklch>> = {
+  dark: { l: 0.56, c: 0.19, h: 25 },
+  light: { l: 0.58, c: 0.19, h: 25 },
+};
+
+export const onBad: Oklch = { l: 0.99, c: 0, h: 0 };
+
+type Gamma = readonly [number, number, number];
+
+const flat = (v: number): Gamma => [v, v, v];
+const mix = (top: Gamma, alpha: number, under: Gamma): Gamma => [over(top[0], alpha, under[0]), over(top[1], alpha, under[1]), over(top[2], alpha, under[2])];
+const gammaOf = (colour: Oklch): Gamma => {
+  const [r, g, b] = lchToLinear(colour);
+  return [toGamma(r), toGamma(g), toGamma(b)];
+};
+const luminance = ([r, g, b]: Gamma): number => 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+
+function fieldValues(theme: Theme): Gamma[] {
   const bound = boundFor(theme);
   const cap = fieldChroma[theme];
-  const values: number[] = [];
+  const values: Gamma[] = [];
   for (let h = 0; h < 360; h += 3) {
     const r = (h * Math.PI) / 180;
     const [red, green, blue] = fitChroma(bound.at, cap * Math.cos(r), cap * Math.sin(r));
-    values.push(toGamma(0.2126 * red + 0.7152 * green + 0.0722 * blue));
+    values.push([toGamma(red), toGamma(green), toGamma(blue)]);
   }
   return values;
 }
 
 const contentValues = Array.from({ length: 21 }, (_, i) => i / 20);
 
-function behind(surface: TextSurface, theme: Theme, reduceTransparency: boolean): number[] {
+function behind(surface: TextSurface, theme: Theme, reduceTransparency: boolean): Gamma[] {
   const { kind, tone } = layers[surface];
-  const top = grey(surfaceTones[theme][tone]);
+  const top = flat(grey(surfaceTones[theme][tone]));
   const share = reduceTransparency ? 0 : tintShare;
-  const tinted = (t: number): number[] => fieldValues(theme).map((f) => over(t, 1 - share, f));
+  const tinted = (t: Gamma): Gamma[] => fieldValues(theme).map((f) => mix(t, 1 - share, f));
   if (kind === "solid") return [top];
   if (kind === "tinted") return tinted(top);
-  if (kind === "lift") return tinted(grey(surfaceTones[theme].panel)).map((p) => lifted(liftFor(theme, tone), p));
+  if (kind === "lift") {
+    const lift = liftFor(theme, tone);
+    return tinted(flat(grey(surfaceTones[theme].panel))).map((p) => mix(flat(lift.ink), lift.alpha, p));
+  }
   if (reduceTransparency) return [top];
-  return contentValues.map((c) => over(top, frostSpec.alpha, veiled(c, veils[theme])));
+  return contentValues.map((c) => mix(top, frostSpec.alpha, flat(veiled(c, veils[theme]))));
 }
 
-const contrast = (y1: number, y2: number): number => (Math.max(y1, y2) + 0.05) / (Math.min(y1, y2) + 0.05);
+const ratio = (y1: number, y2: number): number => (Math.max(y1, y2) + 0.05) / (Math.min(y1, y2) + 0.05);
 
-export function worstContrast(surface: TextSurface, theme: Theme, reduceTransparency: boolean): number {
-  const ink = mutedInk[theme] ** 3;
-  return Math.min(...behind(surface, theme, reduceTransparency).map((v) => contrast(ink, toLinear(v))));
+export const contrast = (a: Oklch, b: Oklch): number => ratio(luminance(gammaOf(a)), luminance(gammaOf(b)));
+
+export function worstContrast(surface: TextSurface, theme: Theme, reduceTransparency: boolean, ink: Oklch = { l: mutedInk[theme], c: 0, h: 0 }, tint?: Tint): number {
+  const text = luminance(gammaOf(ink));
+  const wash = tint === undefined ? null : { colour: gammaOf(tint), alpha: tint.alpha };
+  return Math.min(...behind(surface, theme, reduceTransparency).map((v) => ratio(text, luminance(wash ? mix(wash.colour, wash.alpha, v) : v))));
 }

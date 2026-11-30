@@ -8,7 +8,7 @@
   .k-bar-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; font-size: var(--fs-small); color: var(--muted); }
   .k-bar-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .k-bar-reading { flex: none; color: var(--text); font-weight: var(--fw-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .k-bar-reading :where(span) { color: var(--faint); font-weight: var(--fw-body); }
+  .k-bar-reading :where(span) { color: var(--muted); font-weight: var(--fw-body); }
   .k-bar-track { position: relative; height: 6px; overflow: hidden; border-radius: var(--r-pill); background: var(--hover); container-type: inline-size; }
   .k-bar-fill {
     position: relative;

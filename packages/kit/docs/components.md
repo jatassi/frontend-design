@@ -50,7 +50,7 @@ export function TrayExample(): ReactNode {
 import { Stats, type Stat } from "@jatassi/kit";
 ```
 
-A band of summary numbers that sits flat on the page, with a hairline between neighbours. Each `Stat` has a 12 px `label`, a 20 px `value` and an optional faint `fact` line. Below 720 px it drops to two columns.
+A band of summary numbers that sits flat on the page, with a hairline between neighbours. Each `Stat` has a 12 px `label`, a 20 px `value` and an optional muted `fact` line. Below 720 px it drops to two columns.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -381,7 +381,7 @@ import {
 
 A frosted menu that grows from its trigger. Wraps UI SDK `Menu` (`menu.md`), whose page covers submenus, shortcuts and controlled state.
 
-- `Menu` defaults `presentation` to `"auto"`: a popover on desktop and a bottom sheet on small touch screens. Handle choices with `onAction={(value) => ...}`.
+- `Menu` defaults `presentation` to `"auto"`: a popover on desktop and a bottom sheet on small touch screens. A long menu's sheet stops below the top of the screen and scrolls inside. Handle choices with `onAction={(value) => ...}`.
 - `MenuTrigger` and `MenuGroup` are UI SDK's own. Give `MenuTrigger` a `render` element, usually a `Button` or `IconButton`.
 - `MenuContent` is the float, 6 px from the trigger. It takes UI SDK's `side` and `align`.
 - `MenuItem` takes a `value` and an optional `icon`. `MenuCheckboxItem` takes `checked` and `onCheckedChange` and shows a check.
@@ -419,7 +419,7 @@ export function MenuExample({ run }: { run: (action: string) => void }): ReactNo
 import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@jatassi/kit";
 ```
 
-A frosted float anchored to a trigger, for a short form or a detail. Wraps UI SDK `Popover` (`popover.md`). `Popover`, `PopoverTrigger` and `PopoverClose` are UI SDK's own. `PopoverContent` is the float, 6 px from the trigger, and takes `side` and `align`. `PopoverTitle` and `PopoverDescription` set the type. `PopoverClose` closes the popover it sits in, and takes a `render` element like the trigger.
+A frosted float anchored to a trigger, for a short form or a detail. Wraps UI SDK `Popover` (`popover.md`). `Popover` is UI SDK's root with the kit's `container`, and `PopoverTrigger` and `PopoverClose` are UI SDK's own. `PopoverContent` is the float, 6 px from the trigger, and takes `side` and `align`. `PopoverTitle` and `PopoverDescription` set the type. `PopoverClose` closes the popover it sits in, and takes a `render` element like the trigger.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -456,7 +456,7 @@ import { Field, Input, Textarea, type FieldProps, type InputProps } from "@jatas
 
 `Field` labels one control and shows its help or its error. Wraps UI SDK `Field` (`field.md`), which connects the label, the description and the error to the control.
 
-- `label`: shown above the control. `help`: a faint line below it.
+- `label`: shown above the control. `help`: a muted line below it.
 - `error`: replaces `help`, turns the control's hairline red and marks it invalid. Write it as an actionable message.
 - `Input` wraps UI SDK `Input` (`input.md`). `icon` adds an `IconName` at the start and `end` adds a node at the end.
 - `Textarea` wraps UI SDK `Textarea` (`textarea.md`).
@@ -544,7 +544,7 @@ export function SwitchExample({ on, set }: { on: boolean; set: (on: boolean) => 
 import { Select, type SelectOption, type SelectProps } from "@jatassi/kit";
 ```
 
-A rounded trigger that opens a frosted list. Wraps UI SDK `Select` (`select.md`) with `presentation="auto"`, so it opens as a sheet on small touch screens. `options` is a list of `SelectOption` with `value`, `label` and `disabled`. `value`, `defaultValue` and `onValueChange` are typed by the option values. `placeholder` shows while nothing is chosen, and the kit has no default for it. `label` is the trigger's accessible name when no `Field` labels it.
+A rounded trigger that opens a frosted list. Wraps UI SDK `Select` (`select.md`) with `presentation="auto"`, so it opens as a sheet on small touch screens, and a long list's sheet stops below the top of the screen and scrolls inside. `options` is a list of `SelectOption` with `value`, `label`, `disabled` and `leading`, a mark or icon shown before the label in the list and on the trigger. `leading` is hidden from assistive tech, so the label stays the option's name: put a state the mark shows in the label too, or in the field's description. `value`, `defaultValue` and `onValueChange` are typed by the option values. `placeholder` shows while nothing is chosen, and the kit has no default for it. `label` is the trigger's accessible name when no `Field` labels it.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -666,7 +666,7 @@ export function ProgressExample({ percent }: { percent: number }): ReactNode {
 import { Meter, type MeterProps } from "@jatassi/kit";
 ```
 
-A bar for usage against a limit. Wraps UI SDK `Meter` (`meter.md`). `value`, `max` and `label` are required, and `reading` sits on the right. When `value / max` reaches `warnAt` (0.85 by default), the fill turns amber. Say the limit plainly in `reading`.
+A bar for usage against a limit. Wraps UI SDK `Meter` (`meter.md`). `value`, `max` and `label` are required, and `reading` sits on the right. When `value / max` reaches `warnAt` (0.85 by default), the fill turns amber. `tone` (`ink`, `warn` or `bad`) sets the fill instead, for a state the share can't show, such as a failing disk. Say the limit plainly in `reading`.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -772,6 +772,8 @@ export function SkeletonExample({ found }: { found: readonly Release[] | undefin
 
 ## Overlays
 
+`Dialog`, `AlertDialog`, `Sheet`, `Popover`, `Menu`, `Select` and `CommandPalette` render their popup into the page's body, in the top layer, so where you place one never changes the page's structure: a sheet placed in a `<ul>` stays out of the list. Pass `container` to render elsewhere, or `null` to render in place. Inside a popup, `--available-height` and `--available-width` are the room it has, and every element in it can read them. As a popup closes, the page takes presses at once.
+
 ### Dialog
 
 ```ts
@@ -780,7 +782,7 @@ import {
 } from "@jatassi/kit";
 ```
 
-A frosted dialog that grows from the centre over a dimming scrim, for a focused task. Wraps UI SDK `Dialog` (`dialog.md`). `Dialog`, `DialogTrigger` and `DialogClose` are UI SDK's own. `DialogContent` adds the scrim, and its `size` is `md` (420 px) or `wide`. `DialogTitle` and `DialogDescription` set the type. `DialogBody` stacks the content, and `DialogActions` right-aligns the buttons, cancel first.
+A frosted dialog that grows from the centre over a dimming scrim, for a focused task. Wraps UI SDK `Dialog` (`dialog.md`). `Dialog` is UI SDK's root with the kit's `container`, and `DialogTrigger` and `DialogClose` are UI SDK's own. `DialogContent` adds the scrim, and its `size` is `md` (420 px) or `wide`. `DialogTitle` and `DialogDescription` set the type. `DialogBody` stacks the content, and `DialogActions` right-aligns the buttons, cancel first.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -846,6 +848,8 @@ import { Sheet, SheetClose, SheetContent, SheetTrigger, type SheetContentProps, 
 ```
 
 A frosted panel from the edge, for detail that belongs beside the page. Wraps UI SDK `Drawer` (`drawer.md`). `Sheet` picks the side: the right edge on desktop, the bottom on phones with snap points at 55% and full height (override them with `snapPoints` and `defaultSnapPoint`). It takes `open`, `defaultOpen` and `onOpenChange`. `SheetContent` takes a `title`, the `handleLabel` that names the drag handle on phones, an optional `description`, `actions` for the header's right end, and the body as `children`. `SheetTrigger` and `SheetClose` take a `render` element.
+
+On a phone, a sheet moves by scrolling the viewport it sits in. Scrolling an element in it into view with `block: "start"` or `"end"` moves the sheet too, and can close it, so use `block: "nearest"`. A tap lands where the sheet is when the finger lifts, so a test that taps into a sheet waits for it to rest first.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -1646,6 +1650,8 @@ The ⌘K palette: a search field over grouped commands, a float on desktop and a
 - A `PaletteItem` has `id`, `label`, and optional `detail`, `keywords` (matched at half weight), `lead` (`PaletteLead`: an icon or a poster), `state` (a word and a status dot), `current` (a check) and `keys` (shortcut keycaps).
 - `origin` (`PaletteOrigin`, `{ x, y }` in viewport pixels) makes the palette grow from that point, such as the centre of the search button.
 - `searchPalette(groups, suggestions, query)` is the ranking the palette uses, for tests or another surface.
+- `query` and `onQueryChange` hand the search to you, such as a server that searches per query. With `onQueryChange`, the palette shows `groups` exactly as you pass them, with no ranking or filtering, and `suggestions` is unused. `query` controls the field's text, and without it the palette keeps its own.
+- The highlight stays on its item while that item's id is in the results, so results that arrive or change under it don't move it. When the item leaves, the highlight moves to the first item.
 - `copy` (`PaletteCopy`): the dialog's hidden `title`, the field's `search` name and `placeholder`, the phone `cancel` button, the `escape` keycap, `empty(query)` when nothing matches, and `current`, the name of the check on the current item.
 
 ```tsx
@@ -1686,5 +1692,26 @@ export function Commands({ go }: { go: (id: string) => void }): ReactNode {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   return <CommandPalette copy={paletteCopy} open={open} onOpenChange={setOpen} groups={groups} onRun={go} />;
+}
+```
+
+When a server searches, keep the query and the results yourself and pass `onQueryChange`:
+
+```tsx
+import { useEffect, useState, type ReactNode } from "react";
+import { CommandPalette, type PaletteCopy, type PaletteGroup } from "@jatassi/kit/features";
+
+export function ServerCommands({ copy, search, go }: { copy: PaletteCopy; search: (query: string) => Promise<PaletteGroup[]>; go: (id: string) => void }): ReactNode {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [groups, setGroups] = useState<readonly PaletteGroup[]>([]);
+  useEffect(() => {
+    let live = true;
+    void search(query).then((found) => live && setGroups(found));
+    return () => {
+      live = false;
+    };
+  }, [search, query]);
+  return <CommandPalette copy={copy} open={open} onOpenChange={setOpen} groups={groups} query={query} onQueryChange={setQuery} onRun={go} />;
 }
 ```

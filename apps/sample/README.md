@@ -36,3 +36,5 @@ node scripts/artifact.mjs --out=page.html            # body-only page for a sand
 ```
 
 `shoot.mjs` writes files such as `home-dark-desktop.png`. It takes `--screens`, `--themes`, `--sizes`, `--t` (story time), `--css` (force the CSS stage), `--motion=reduce`, `--stage`, `--single` (check `dist-single` instead), `--dist` and `--out`. Headless Chromium draws the stage with SwiftShader. Safari and Firefox are not covered by it.
+
+`node scripts/check.mjs` drives the built sample in Chromium and checks what the kit's unit tests can't see: layout, the top layer and touch. `--only=<words>` runs the checks whose names contain them.

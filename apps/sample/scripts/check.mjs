@@ -1,0 +1,143 @@
+import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { serve } from "./serve.mjs";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const sizes = {
+  desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
+  phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+};
+
+const still = (page, selector) =>
+  page.waitForFunction((s) => [...document.querySelectorAll(s)].every((el) => el.getAnimations({ subtree: true }).every((a) => a.playState !== "running" || a.timeline !== document.timeline || a.effect?.getComputedTiming().iterations === Infinity)), selector, { polling: 50 });
+
+const checks = [
+  {
+    name: "the palette grows and shrinks to its results, and to its empty line",
+    size: "desktop",
+    async run(page) {
+      const problems = [];
+      await page.keyboard.press("Control+k");
+      await page.waitForSelector(".kc-input");
+      for (const query of ["", "q", "zzz", "li", "zzzz", "w"]) {
+        await page.locator(".kc-input").fill(query);
+        await page.waitForTimeout(50);
+        await still(page, ".kc");
+        const fit = await page.evaluate(() => {
+          const kc = document.querySelector(".kc");
+          const list = document.querySelector(".kc-list");
+          const empty = document.querySelector(".kc-empty:not([hidden])");
+          const capped = kc.offsetHeight >= 400;
+          return { scrolls: !capped && list.scrollHeight > list.clientHeight + 1, cut: empty !== null && empty.getBoundingClientRect().bottom > kc.getBoundingClientRect().bottom + 1 };
+        });
+        if (fit.scrolls) problems.push(`"${query}": the list scrolls under the cap`);
+        if (fit.cut) problems.push(`"${query}": the empty line is cut off`);
+      }
+      return problems;
+    },
+  },
+  {
+    name: "a closing dialog lets the page take a press",
+    size: "desktop",
+    async run(page) {
+      const trigger = page.getByRole("button", { name: "Edit Work" });
+      await trigger.scrollIntoViewIfNeeded();
+      await trigger.click();
+      await page.getByRole("dialog").waitFor();
+      await still(page, '[role="dialog"]');
+      await page.getByRole("button", { name: "Cancel" }).click();
+      const box = await trigger.boundingBox();
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await page.waitForTimeout(300);
+      return (await page.locator('[role="dialog"][data-open]').count()) === 1 ? [] : ["a press on the trigger while the dialog closed did not reopen it"];
+    },
+  },
+  ...[
+    ["a closing sheet lets the page take a tap", "Release details", '[role="dialog"]'],
+    ["a closing menu sheet lets the page take a tap", "Actions", '[role="menu"]'],
+  ].map(([name, label, popup]) => ({
+    name,
+    size: "phone",
+    async run(page) {
+      const trigger = page.getByRole("button", { name: label, exact: true });
+      await trigger.scrollIntoViewIfNeeded();
+      await trigger.click();
+      await page.locator(popup).waitFor();
+      await still(page, popup);
+      await page.keyboard.press("Escape");
+      const box = await trigger.boundingBox();
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await page.waitForTimeout(300);
+      return (await page.locator(`${popup}[data-open]`).count()) === 1 ? [] : ["a tap on the trigger while the sheet closed did not reopen it"];
+    },
+  })),
+  {
+    name: "a long select on a phone scrolls inside its sheet, below the top of the screen",
+    size: "phone",
+    async run(page) {
+      const trigger = page.getByRole("combobox", { name: "Audio language" });
+      await trigger.scrollIntoViewIfNeeded();
+      await trigger.click();
+      await page.getByRole("listbox", { name: "Audio language" }).waitFor();
+      await still(page, '[role="listbox"][aria-label="Audio language"]');
+      const sheet = await page.evaluate(() => {
+        const list = document.querySelector('[role="listbox"][aria-label="Audio language"]').closest('[data-presentation="sheet"]');
+        return { top: list.getBoundingClientRect().top, scrolls: list.scrollHeight > list.clientHeight };
+      });
+      return [...(sheet.top < 0 ? [`the sheet starts ${Math.round(-sheet.top)} px above the screen`] : []), ...(sheet.scrolls ? [] : ["the sheet does not scroll"])];
+    },
+  },
+  {
+    name: "what a sheet holds reads the room it has",
+    size: "phone",
+    async run(page) {
+      const trigger = page.getByRole("button", { name: "Release details" });
+      await trigger.scrollIntoViewIfNeeded();
+      await trigger.click();
+      await page.getByRole("dialog").waitFor();
+      await still(page, '[role="dialog"]');
+      const [sheet, body] = await page.evaluate(() => [".k-sheet", ".k-sheet-body"].map((s) => getComputedStyle(document.querySelector(s)).getPropertyValue("--available-height").trim()));
+      return sheet !== "" && body === sheet ? [] : [`the sheet's body reads --available-height as "${body}", the sheet as "${sheet}"`];
+    },
+  },
+];
+
+async function main() {
+  const dist = join(root, "dist");
+  if (!existsSync(join(dist, "index.html"))) throw new Error("dist/index.html is missing. Run bun run build first.");
+  const only = process.argv.slice(2).find((a) => a.startsWith("--only="))?.slice(7);
+  const server = await serve(dist);
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  let failed = 0;
+  try {
+    for (const check of checks.filter((c) => !only || c.name.includes(only))) {
+      const context = await browser.newContext(sizes[check.size]);
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+      await page.goto(`${base}#dark-kit`);
+      await page.waitForSelector("html[data-kit-ready]", { timeout: 45000 });
+      await page.evaluate(() => window.__kit.set({ picker: "hidden" }));
+      const problems = [...(await check.run(page)), ...errors];
+      await context.close();
+      console.log(`${problems.length ? "fail" : "ok  "} ${check.name} (${check.size})`);
+      for (const p of problems) console.log(`     ${p}`);
+      if (problems.length) failed++;
+    }
+  } finally {
+    await browser.close();
+    server.close();
+  }
+  if (failed) process.exit(1);
+}
+
+main().catch((e) => {
+  console.error(e.message);
+  process.exit(1);
+});

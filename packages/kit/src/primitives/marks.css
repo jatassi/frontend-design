@@ -1,10 +1,10 @@
 @layer kit {
   :is(.k-dot, .k-mark, .k-chip) { --c: var(--faint); --t: var(--hover); }
-  :is(.k-dot, .k-mark, .k-chip)[data-status="ok"] { --c: var(--ok); --t: var(--ok-t); }
-  :is(.k-dot, .k-mark, .k-chip)[data-status="bad"] { --c: var(--bad); --t: var(--bad-t); }
+  :is(.k-dot, .k-mark, .k-chip)[data-status="ok"] { --c: var(--ok); --t: var(--ok-t); --ct: var(--ok-text); }
+  :is(.k-dot, .k-mark, .k-chip)[data-status="bad"] { --c: var(--bad); --t: var(--bad-t); --ct: var(--bad-text); }
   :is(.k-dot, .k-mark, .k-chip)[data-status="run"],
-  :is(.k-dot, .k-mark, .k-chip)[data-status="warn"] { --c: var(--run); --t: var(--run-t); }
-  :is(.k-dot, .k-mark, .k-chip)[data-status="info"] { --c: var(--info); --t: var(--info-t); }
+  :is(.k-dot, .k-mark, .k-chip)[data-status="warn"] { --c: var(--run); --t: var(--run-t); --ct: var(--run-text); }
+  :is(.k-dot, .k-mark, .k-chip)[data-status="info"] { --c: var(--info); --t: var(--info-t); --ct: var(--info-text); }
 
   .k-dot { flex: none; display: inline-block; width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--c); }
 
@@ -31,7 +31,7 @@
     font-weight: var(--fw-strong);
     white-space: nowrap;
   }
-  .k-chip[data-status] { color: var(--c); }
+  .k-chip[data-status] { color: var(--ct); }
   .k-chip-dot { width: 6px; height: 6px; border-radius: var(--r-pill); background: var(--c); }
   .k-chip[data-variant="count"] { height: auto; padding: 2px 8px; background: var(--hover); color: var(--muted); font-size: var(--fs-chip); font-weight: var(--fw-body); }
 
@@ -40,7 +40,7 @@
     padding: 1px 5px;
     border-radius: 5px;
     background: var(--hover);
-    color: var(--faint);
+    color: var(--muted);
     font: var(--fw-strong) var(--fs-chip) / 1.45 var(--font);
     white-space: nowrap;
   }
