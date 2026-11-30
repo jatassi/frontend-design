@@ -5,10 +5,13 @@ Jackson's design system as a React 19 component library. It builds on [UI SDK](h
 ## Install
 
 ```sh
-bun add github:jatassi/frontend-design#kit-v0.1.0
+bun add github:jatassi/frontend-design#kit-v0.2.0
+bun add @fontsource-variable/geist @fontsource-variable/geist-mono
 ```
 
-Put the release you want after `#kit-v`. Each release is a tag `kit-v<version>` on the `kit` branch. The package needs `react` and `react-dom` 19, a bundler that reads `exports` (Vite), and `"moduleResolution": "bundler"` in `tsconfig.json`.
+Put the release you want after `#kit-v`. Each release is a tag `kit-v<version>` on the `kit` branch. The package needs `react` and `react-dom` 19, a bundler that reads `exports` (Vite), and `"moduleResolution": "bundler"` in `tsconfig.json`. Its types also check under `exactOptionalPropertyTypes`.
+
+The kit ships no font files and loads nothing from another origin. Self-host Geist and Geist Mono, for example with the Fontsource packages above. The kit's `--font` and `--mono` tokens name both `Geist` and `Geist Variable`, so either build works without a change.
 
 ## A minimal app
 
@@ -21,9 +24,6 @@ These four files are a complete screen: the field, a page panel, a tray of rows,
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0b0b0b" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
   </head>
   <body>
     <div id="root"></div>
@@ -118,6 +118,9 @@ export function App(): ReactNode {
 ```
 
 ```css title="src/app.css"
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
 @layer app {
   .app { position: relative; z-index: 1; min-height: 100dvh; padding: var(--panel-inset); }
   .page { display: grid; align-content: start; gap: var(--section-gap); max-width: var(--content-max); min-height: calc(100dvh - 2 * var(--panel-inset)); margin: 0 auto; padding: var(--page-pad-y) var(--page-pad-x); border-radius: var(--r-surface); }

@@ -1,3 +1,4 @@
+import { fontStack } from "./font";
 import { artSize, paint, type ArtSize } from "./paint";
 import type { ArtKind, ArtRecipe, ArtworkId, Stop } from "./types";
 
@@ -16,7 +17,7 @@ let fonts: Promise<void> | null = null;
 
 function fontGate(): Promise<void> {
   fonts ??= Promise.race([
-    Promise.all(([400, 500, 600] as const).map((w) => document.fonts.load(`${w} 64px Geist`))),
+    Promise.all(([400, 500, 600] as const).map((w) => document.fonts.load(`${w} 64px ${fontStack()}`))),
     new Promise((resolve) => setTimeout(resolve, FONT_TIMEOUT)),
   ]).then(
     () => undefined,

@@ -12,7 +12,6 @@ const html = readFileSync(source, "utf8");
 
 const all = (re) => [...html.matchAll(re)].map((m) => m[0]);
 const title = html.match(/<title>[\s\S]*?<\/title>/)?.[0];
-const fonts = all(/<link[^>]+fonts\.googleapis\.com\/css2[^>]*>/g);
 const styles = all(/<style[\s\S]*?<\/style>/g);
 const scripts = all(/<script[\s\S]*?<\/script>/g);
 if (!title || styles.length === 0 || scripts.length === 0) throw new Error("The single-file build has no title, style or script.");
@@ -31,13 +30,12 @@ ${stills.join("\n")}
 
 const page = `${title}
 <meta name="claude:viewport-fit-sides" content="cover">
-${fonts.join("\n")}
 <style>
 :root { padding: 0; }
 :root[data-theme="dark"] { color-scheme: dark; }
 :root[data-theme="light"] { color-scheme: light; }
 body { background: var(--ground); color: var(--text); font: var(--fw-body) var(--fs-body) / var(--lh-body) var(--font); }
-.still { display: grid; gap: 16px; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); font: 13px/1.5 Geist, system-ui, sans-serif; color: var(--muted); opacity: 0; animation: still-in 300ms ease 4s forwards; }
+.still { display: grid; gap: 16px; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); font: 13px/1.5 var(--font); color: var(--muted); opacity: 0; animation: still-in 300ms ease 4s forwards; }
 .still img { width: 100%; max-width: 1200px; border-radius: 10px; }
 @keyframes still-in { to { opacity: 1; } }
 </style>
