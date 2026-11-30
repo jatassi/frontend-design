@@ -11,6 +11,7 @@ import {
 } from "@ui-sdk/react/menu";
 import type { ComponentProps, ReactNode } from "react";
 import { Icon, type IconName } from "../icons";
+import { pageBody } from "./body";
 import { cx } from "./cx";
 import "./room";
 
@@ -18,8 +19,8 @@ export { MenuGroup, MenuTrigger } from "@ui-sdk/react/menu";
 
 type Cls = { className?: string | undefined };
 
-export function Menu({ presentation = "auto", ...rest }: ComponentProps<typeof Base>): ReactNode {
-  return <Base presentation={presentation} {...rest} />;
+export function Menu({ presentation = "auto", container = pageBody(), ...rest }: ComponentProps<typeof Base>): ReactNode {
+  return <Base presentation={presentation} container={container} {...rest} />;
 }
 
 export function MenuContextTrigger({ className, ...rest }: Omit<ComponentProps<typeof BaseContextTrigger>, "className"> & Cls): ReactNode {

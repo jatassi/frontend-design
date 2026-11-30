@@ -12,6 +12,7 @@ import {
 } from "@ui-sdk/react/select";
 import type { ComponentProps, ReactNode } from "react";
 import { Icon } from "../icons";
+import { pageBody } from "./body";
 import "./room";
 
 export interface SelectOption<T extends string> {
@@ -30,6 +31,7 @@ export interface SelectProps<T extends string> extends Omit<BaseProps, "children
   onValueChange?: ((value: T) => void) | undefined;
   placeholder?: string | undefined;
   label?: string | undefined;
+  container?: Element | DocumentFragment | null | undefined;
 }
 
 export function Select<T extends string>({
@@ -39,6 +41,7 @@ export function Select<T extends string>({
   onValueChange,
   placeholder,
   label,
+  container = pageBody(),
   ...rest
 }: SelectProps<T>): ReactNode {
   const pick = (next: unknown): void => {
@@ -47,7 +50,7 @@ export function Select<T extends string>({
   };
   const items = options.map((o) => ({ value: o.value, label: o.label, disabled: o.disabled ?? false }));
   return (
-    <Base items={items} {...(value === undefined ? {} : { value })} {...(defaultValue === undefined ? {} : { defaultValue })} onValueChange={pick} presentation="auto" {...rest}>
+    <Base items={items} {...(value === undefined ? {} : { value })} {...(defaultValue === undefined ? {} : { defaultValue })} onValueChange={pick} presentation="auto" container={container} {...rest}>
       <SelectTrigger className="k-select" aria-label={label}>
         {options.some((o) => o.leading !== undefined) ? <SelectValueIcon className="k-select-lead" /> : null}
         <SelectValue className="k-select-value" {...(placeholder === undefined ? {} : { placeholder })} />

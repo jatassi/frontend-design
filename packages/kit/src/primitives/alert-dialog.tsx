@@ -1,13 +1,19 @@
 import {
+  AlertDialog as Base,
   AlertDialogBackdrop,
   AlertDialogContent as BaseContent,
   AlertDialogDescription as BaseDescription,
   AlertDialogTitle as BaseTitle,
 } from "@ui-sdk/react/alert-dialog";
 import type { ComponentProps, ReactNode } from "react";
+import { pageBody } from "./body";
 import { cx } from "./cx";
 
-export { AlertDialog, AlertDialogClose, AlertDialogTrigger } from "@ui-sdk/react/alert-dialog";
+export { AlertDialogClose, AlertDialogTrigger } from "@ui-sdk/react/alert-dialog";
+
+export function AlertDialog({ container = pageBody(), ...rest }: ComponentProps<typeof Base>): ReactNode {
+  return <Base container={container} {...rest} />;
+}
 
 type Cls = { className?: string | undefined };
 

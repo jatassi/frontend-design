@@ -419,7 +419,7 @@ export function MenuExample({ run }: { run: (action: string) => void }): ReactNo
 import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@jatassi/kit";
 ```
 
-A frosted float anchored to a trigger, for a short form or a detail. Wraps UI SDK `Popover` (`popover.md`). `Popover`, `PopoverTrigger` and `PopoverClose` are UI SDK's own. `PopoverContent` is the float, 6 px from the trigger, and takes `side` and `align`. `PopoverTitle` and `PopoverDescription` set the type. `PopoverClose` closes the popover it sits in, and takes a `render` element like the trigger.
+A frosted float anchored to a trigger, for a short form or a detail. Wraps UI SDK `Popover` (`popover.md`). `Popover` is UI SDK's root with the kit's `container`, and `PopoverTrigger` and `PopoverClose` are UI SDK's own. `PopoverContent` is the float, 6 px from the trigger, and takes `side` and `align`. `PopoverTitle` and `PopoverDescription` set the type. `PopoverClose` closes the popover it sits in, and takes a `render` element like the trigger.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -772,7 +772,7 @@ export function SkeletonExample({ found }: { found: readonly Release[] | undefin
 
 ## Overlays
 
-Inside a popup, `--available-height` and `--available-width` are the room it has, and every element in it can read them. As a popup closes, the page takes presses at once.
+`Dialog`, `AlertDialog`, `Sheet`, `Popover`, `Menu`, `Select` and `CommandPalette` render their popup into the page's body, in the top layer, so where you place one never changes the page's structure: a sheet placed in a `<ul>` stays out of the list. Pass `container` to render elsewhere, or `null` to render in place. Inside a popup, `--available-height` and `--available-width` are the room it has, and every element in it can read them. As a popup closes, the page takes presses at once.
 
 ### Dialog
 
@@ -782,7 +782,7 @@ import {
 } from "@jatassi/kit";
 ```
 
-A frosted dialog that grows from the centre over a dimming scrim, for a focused task. Wraps UI SDK `Dialog` (`dialog.md`). `Dialog`, `DialogTrigger` and `DialogClose` are UI SDK's own. `DialogContent` adds the scrim, and its `size` is `md` (420 px) or `wide`. `DialogTitle` and `DialogDescription` set the type. `DialogBody` stacks the content, and `DialogActions` right-aligns the buttons, cancel first.
+A frosted dialog that grows from the centre over a dimming scrim, for a focused task. Wraps UI SDK `Dialog` (`dialog.md`). `Dialog` is UI SDK's root with the kit's `container`, and `DialogTrigger` and `DialogClose` are UI SDK's own. `DialogContent` adds the scrim, and its `size` is `md` (420 px) or `wide`. `DialogTitle` and `DialogDescription` set the type. `DialogBody` stacks the content, and `DialogActions` right-aligns the buttons, cancel first.
 
 ```tsx
 import type { ReactNode } from "react";

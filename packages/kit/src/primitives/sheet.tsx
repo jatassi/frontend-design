@@ -8,6 +8,7 @@ import {
 } from "@ui-sdk/react/drawer";
 import type { ComponentProps, ReactNode } from "react";
 import { useEnv } from "../stage/react";
+import { pageBody } from "./body";
 import { cx } from "./cx";
 import "./room";
 
@@ -19,7 +20,7 @@ const phoneSnaps = [0.55, 1] as const;
 
 export type SheetProps = Omit<ComponentProps<typeof Drawer>, "side" | "physics">;
 
-export function Sheet({ snapPoints, defaultSnapPoint, ...rest }: SheetProps): ReactNode {
+export function Sheet({ snapPoints, defaultSnapPoint, container = pageBody(), ...rest }: SheetProps): ReactNode {
   const { device, reduceMotion } = useEnv();
   const phone = device === "phone";
   return (
@@ -27,6 +28,7 @@ export function Sheet({ snapPoints, defaultSnapPoint, ...rest }: SheetProps): Re
       side={phone ? "bottom" : "right"}
       physics={reduceMotion ? still : physics}
       themeColor
+      container={container}
       {...(phone ? { snapPoints: snapPoints ?? [...phoneSnaps], defaultSnapPoint: defaultSnapPoint ?? phoneSnaps[0] } : {})}
       {...rest}
     />

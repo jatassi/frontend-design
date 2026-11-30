@@ -1,9 +1,14 @@
-import { PopoverContent as BaseContent, PopoverDescription as BaseDescription, PopoverTitle as BaseTitle } from "@ui-sdk/react/popover";
+import { Popover as Base, PopoverContent as BaseContent, PopoverDescription as BaseDescription, PopoverTitle as BaseTitle } from "@ui-sdk/react/popover";
 import type { ComponentProps, ReactNode } from "react";
+import { pageBody } from "./body";
 import { cx } from "./cx";
 import "./room";
 
-export { Popover, PopoverClose, PopoverTrigger } from "@ui-sdk/react/popover";
+export { PopoverClose, PopoverTrigger } from "@ui-sdk/react/popover";
+
+export function Popover({ container = pageBody(), ...rest }: ComponentProps<typeof Base>): ReactNode {
+  return <Base container={container} {...rest} />;
+}
 
 type Cls = { className?: string | undefined };
 

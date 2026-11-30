@@ -13,6 +13,7 @@ import { memo, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, t
 import { Artwork } from "../../artwork/Artwork";
 import { Icon } from "../../icons";
 import { Kbd } from "../../primitives/chip";
+import { pageBody } from "../../primitives/body";
 import { StatusMark } from "../../primitives/status-mark";
 import { ms, reducedMotion } from "../../motion/timing";
 import { useEnv } from "../../stage/react";
@@ -37,7 +38,7 @@ export function CommandPalette({ open, onOpenChange, ...rest }: CommandPalettePr
   const [session, setSession] = useState({ open, n: 0 });
   if (session.open !== open) setSession({ open, n: open ? session.n + 1 : session.n });
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange} container={pageBody()}>
       <DialogBackdrop className="kc-backdrop" />
       <Surface key={session.n} close={() => onOpenChange(false)} {...rest} />
     </Dialog>
