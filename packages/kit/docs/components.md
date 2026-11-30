@@ -544,7 +544,7 @@ export function SwitchExample({ on, set }: { on: boolean; set: (on: boolean) => 
 import { Select, type SelectOption, type SelectProps } from "@jatassi/kit";
 ```
 
-A rounded trigger that opens a frosted list. Wraps UI SDK `Select` (`select.md`) with `presentation="auto"`, so it opens as a sheet on small touch screens. `options` is a list of `SelectOption` with `value`, `label` and `disabled`. `value`, `defaultValue` and `onValueChange` are typed by the option values. `placeholder` defaults to "Choose". `label` is the trigger's accessible name when no `Field` labels it.
+A rounded trigger that opens a frosted list. Wraps UI SDK `Select` (`select.md`) with `presentation="auto"`, so it opens as a sheet on small touch screens. `options` is a list of `SelectOption` with `value`, `label` and `disabled`. `value`, `defaultValue` and `onValueChange` are typed by the option values. `placeholder` shows while nothing is chosen, and the kit has no default for it. `label` is the trigger's accessible name when no `Field` labels it.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -845,7 +845,7 @@ export function AlertDialogExample({ remove }: { remove: () => void }): ReactNod
 import { Sheet, SheetClose, SheetContent, SheetTrigger, type SheetContentProps, type SheetProps } from "@jatassi/kit";
 ```
 
-A frosted panel from the edge, for detail that belongs beside the page. Wraps UI SDK `Drawer` (`drawer.md`). `Sheet` picks the side: the right edge on desktop, the bottom on phones with snap points at 55% and full height (override them with `snapPoints` and `defaultSnapPoint`). It takes `open`, `defaultOpen` and `onOpenChange`. `SheetContent` takes a `title`, an optional `description`, `actions` for the header's right end, and the body as `children`. `SheetTrigger` and `SheetClose` take a `render` element.
+A frosted panel from the edge, for detail that belongs beside the page. Wraps UI SDK `Drawer` (`drawer.md`). `Sheet` picks the side: the right edge on desktop, the bottom on phones with snap points at 55% and full height (override them with `snapPoints` and `defaultSnapPoint`). It takes `open`, `defaultOpen` and `onOpenChange`. `SheetContent` takes a `title`, the `handleLabel` that names the drag handle on phones, an optional `description`, `actions` for the header's right end, and the body as `children`. `SheetTrigger` and `SheetClose` take a `render` element.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -857,6 +857,7 @@ export function SheetExample(): ReactNode {
       <SheetTrigger render={<IconButton icon="info" label="Release details" />} />
       <SheetContent
         title="Low.Tide.Country.2023.2160p.WEB-DL"
+        handleLabel="Resize"
         description="Northwind · 14.2 GB · 412 seeders"
         actions={<SheetClose render={<IconButton icon="close" label="Close" size="sm" />} />}
       >
@@ -891,10 +892,10 @@ export function TooltipExample(): ReactNode {
 ### toast and Toasts
 
 ```ts
-import { toast, Toasts, type ToastSpec, type ToastStatus } from "@jatassi/kit";
+import { toast, Toasts, type ToastSpec, type ToastsProps, type ToastStatus } from "@jatassi/kit";
 ```
 
-Frosted toasts at the bottom right that pile into a stack and fan out on hover. Built on UI SDK `Toast` (`toast.md`). Render `<Toasts />` once near the root. Call `toast(spec)` from anywhere. It returns the toast's id, and `toast.dismiss(id)` closes that toast.
+Frosted toasts at the bottom right that pile into a stack and fan out on hover. Built on UI SDK `Toast` (`toast.md`). Render `<Toasts label="Notifications" dismissLabel="Dismiss" />` once near the root: `label` names the region and `dismissLabel` names each close button. Call `toast(spec)` from anywhere. It returns the toast's id, and `toast.dismiss(id)` closes that toast.
 
 - `title`: terse, sentence case. `description`: one fact line.
 - `status` (`ToastStatus`): `ok` and `bad` show a status mark, `run` shows a spinner and stays until updated, `info` shows an info icon. Without a status, `icon` picks the icon.
@@ -1219,12 +1220,14 @@ export async function readyForShot(): Promise<boolean> {
 
 ## Features
 
-Composites for Slipstream screens, from `@jatassi/kit/features`. Each takes a view: a plain object of display-ready strings and states. Build views from your own data in one function per screen, and keep formatting out of the components. Each entry's view type names every field.
+Composites for SlipStream screens, from `@jatassi/kit/features`. Each takes a view: a plain object of display-ready strings and states. Build views from your own data in one function per screen, and keep formatting out of the components. Each entry's view type names every field.
+
+Each feature that says something of its own, such as a button label, a dialog or an accessible name, takes it in a `copy` prop. The kit has no English of its own: every word on screen comes from the view or the copy, so the consumer's copy rules and lints see it. Copy is one constant per feature, and a function where the words take a value. The examples show copy a SlipStream screen might pass.
 
 ### JourneyRow
 
 ```ts
-import { JourneyRow, type JourneyFailure, type JourneyRowProps, type JourneyTone, type JourneyView, type Segment, type SegmentState } from "@jatassi/kit/features";
+import { JourneyRow, type JourneyCopy, type JourneyFailure, type JourneyRowProps, type JourneyTone, type JourneyView, type Segment, type SegmentState } from "@jatassi/kit/features";
 ```
 
 One Grab's journey in a row: the poster, the title and facts, the narrated current step over a stage track, and the Node it runs on. On failure, the same row grows to show the cause with **Search again** and **Blocklist release** actions. Put rows straight in a `Tray`, inside a `useFlipList` container.
@@ -1234,11 +1237,24 @@ One Grab's journey in a row: the poster, the title and facts, the narrated curre
 - A `Segment` has a `stop` name, a `state` (`SegmentState`: `done`, `current`, `ahead`, `skip` or `failed`), `progress` from 0 to 1 for the current stop, `waiting`, and the `tip` its tooltip shows.
 - `JourneyFailure` has the `cause`, the time `window`, the `release`, the `indexer` and whether it is `blocklisted`.
 - `flipKey` defaults to `view.key`. `href` and `onOpen` make the title a link. `onSearchAgain` and `onBlocklist` show the failure actions.
+- `copy` (`JourneyCopy`): `searchAgain` and `blocklist` (the button labels), `blocklisted` (the chip), `source(release, indexer)` (the failed Release and where it came from), and `confirm` with the blocklist dialog's `title`, `body(release, indexer)` and `cancel`. `release` arrives styled as a Release name.
 
 ```tsx
 import type { ReactNode } from "react";
 import { Tray } from "@jatassi/kit";
-import { JourneyRow, type JourneyView } from "@jatassi/kit/features";
+import { JourneyRow, type JourneyCopy, type JourneyView } from "@jatassi/kit/features";
+
+export const journeyCopy: JourneyCopy = {
+  searchAgain: "Search again",
+  blocklist: "Blocklist release",
+  blocklisted: "Release blocklisted",
+  source: (release, indexer) => <>{release} from {indexer}</>,
+  confirm: {
+    title: "Blocklist this release?",
+    body: (release, indexer) => <>SlipStream won't download {release} from {indexer} again.</>,
+    cancel: "Cancel",
+  },
+};
 
 const downloading: JourneyView = {
   key: "grab-low-tide",
@@ -1261,7 +1277,7 @@ const downloading: JourneyView = {
 export function JourneyRowExample(): ReactNode {
   return (
     <Tray title="Jobs" count={1}>
-      <JourneyRow view={downloading} href="#/work/low-tide-country" />
+      <JourneyRow view={downloading} copy={journeyCopy} href="#/work/low-tide-country" />
     </Tray>
   );
 }
@@ -1287,7 +1303,7 @@ export function StageTrackExample({ segments }: { segments: readonly Segment[] }
 ### RequestRow
 
 ```ts
-import { RequestRow, type RequestRowProps, type RequestState, type RequestView } from "@jatassi/kit/features";
+import { RequestRow, type RequestCopy, type RequestRowProps, type RequestState, type RequestView } from "@jatassi/kit/features";
 ```
 
 A portal user's Request in a row that is decided inline. Pending, it shows who asked and the limit, with **Deny** (a popover that asks for a reason) and **Approve**. Approved, it becomes the Grab's journey. Denied, it shows the reason. It sits in a `Tray` beside `JourneyRow`s.
@@ -1295,10 +1311,25 @@ A portal user's Request in a row that is decided inline. Pending, it shows who a
 - `view` (`RequestView`): `key`, `title`, `art`, `facts`, `requester`, `asked` ("Requested by Ana · 2 h ago"), `limit` ("Request limit · 3 of 5 this week"), and `state`.
 - `state` (`RequestState`): `{ kind: "pending" }`, `{ kind: "approved", journey }` with a `JourneyView`, or `{ kind: "denied", reason }`.
 - `onApprove` and `onDeny(reason)` show the buttons. `flipKey`, `href` and `onOpen` work as on `JourneyRow`.
+- `copy` (`RequestCopy`): `approve` and `deny` (the buttons), `denied` (the denied state's word), and `denyForm` with the popover's `title(view)` and `note(view)`, the `reason` field's label and `placeholder`, and the `cancel` and `submit` buttons.
 
 ```tsx
 import type { ReactNode } from "react";
-import { RequestRow, type RequestView } from "@jatassi/kit/features";
+import { RequestRow, type RequestCopy, type RequestView } from "@jatassi/kit/features";
+
+const requestCopy: RequestCopy = {
+  approve: "Approve",
+  deny: "Deny",
+  denied: "Denied",
+  denyForm: {
+    title: (view) => `Deny ${view.title}`,
+    note: (view) => `${view.requester} sees the reason with the Request.`,
+    reason: "Reason",
+    placeholder: "Already in the library in 2160p.",
+    cancel: "Cancel",
+    submit: "Deny request",
+  },
+};
 
 const pending: RequestView = {
   key: "req-harbour",
@@ -1312,7 +1343,7 @@ const pending: RequestView = {
 };
 
 export function RequestRowExample({ approve, deny }: { approve: () => void; deny: (reason: string) => void }): ReactNode {
-  return <RequestRow view={pending} onApprove={approve} onDeny={deny} />;
+  return <RequestRow view={pending} copy={requestCopy} onApprove={approve} onDeny={deny} />;
 }
 ```
 
@@ -1386,14 +1417,19 @@ export function WorkHeroExample(): ReactNode {
 ### SeasonSection
 
 ```ts
-import { SeasonSection, type EpisodeRow, type SeasonSectionProps, type SeasonView } from "@jatassi/kit/features";
+import { SeasonSection, type EpisodeRow, type SeasonCopy, type SeasonSectionProps, type SeasonView } from "@jatassi/kit/features";
 ```
 
-One season in a collapsible tray: a header with its tally and a monitor switch, an episode strip, and the episode rows inside the fold. `view` (`SeasonView`) has `number`, `label`, `count`, `tally`, `monitored`, `cells` (the strip's `StripCell`s) and `rows` (`EpisodeRow`: `key`, `code`, `title`, `airs`, `status`, `word`, `progress`, `monitored`). `onMonitorChange` shows the switch. `defaultOpen` opens the fold. `actions` adds header buttons.
+One season in a collapsible tray: a header with its tally and a monitor switch, an episode strip, and the episode rows inside the fold. `view` (`SeasonView`) has `number`, `label`, `count`, `tally`, `monitored`, `cells` (the strip's `StripCell`s) and `rows` (`EpisodeRow`: `key`, `code`, `title`, `airs`, `status`, `word`, `progress`, `monitored`). `onMonitorChange` shows the switch. `defaultOpen` opens the fold. `actions` adds header buttons. `copy` (`SeasonCopy`) has `monitor(season)`, the switch's accessible name, and `strip`, the `StripCopy` its episode strip takes.
 
 ```tsx
 import type { ReactNode } from "react";
-import { SeasonSection, type SeasonView } from "@jatassi/kit/features";
+import { SeasonSection, type SeasonCopy, type SeasonView } from "@jatassi/kit/features";
+
+const seasonCopy: SeasonCopy = {
+  monitor: (season) => `Monitor ${season.label}`,
+  strip: { range: (first, last) => `${first.code} to ${last.code}`, count: (cells, word) => `${cells} episodes · ${word}` },
+};
 
 const season: SeasonView = {
   number: 1,
@@ -1412,21 +1448,23 @@ const season: SeasonView = {
 };
 
 export function SeasonExample({ monitor }: { monitor: (on: boolean) => void }): ReactNode {
-  return <SeasonSection view={season} onMonitorChange={monitor} />;
+  return <SeasonSection view={season} copy={seasonCopy} onMonitorChange={monitor} />;
 }
 ```
 
 ### EpisodeStrip
 
 ```ts
-import { EpisodeStrip, type CellStatus, type EpisodeStripProps, type StripCell, type StripGroup } from "@jatassi/kit/features";
+import { EpisodeStrip, type CellStatus, type EpisodeStripProps, type StripCell, type StripCopy, type StripGroup } from "@jatassi/kit/features";
 ```
 
-A strip of cells, one per episode, coloured by status. In a group of more than 24 cells, a run of 4 or more with the same status folds into one segment. Each segment has a tooltip. `groups` is a list of `StripGroup` (a list of `StripCell`), drawn side by side with a gap between groups. A `StripCell` has `key`, `code`, `title`, `status` (`CellStatus`: `failed`, `missing`, `downloading`, `importing`, `converting`, `upgradable`, `unreleased` or `met`), `word`, `progress` and `monitored`. `label` is the strip's accessible name. Changed cells ripple.
+A strip of cells, one per episode, coloured by status. In a group of more than 24 cells, a run of 4 or more with the same status folds into one segment. Each segment has a tooltip. `groups` is a list of `StripGroup` (a list of `StripCell`), drawn side by side with a gap between groups. A `StripCell` has `key`, `code`, `title`, `status` (`CellStatus`: `failed`, `missing`, `downloading`, `importing`, `converting`, `upgradable`, `unreleased` or `met`), `word`, `progress` and `monitored`. `label` is the strip's accessible name. Changed cells ripple. `copy` (`StripCopy`) names a folded segment: `range(first, last)` is its heading and `count(cells, word)` its status.
 
 ```tsx
 import type { ReactNode } from "react";
-import { EpisodeStrip, type StripCell } from "@jatassi/kit/features";
+import { EpisodeStrip, type StripCell, type StripCopy } from "@jatassi/kit/features";
+
+const stripCopy: StripCopy = { range: (first, last) => `${first.code} to ${last.code}`, count: (cells, word) => `${cells} episodes · ${word}` };
 
 const cells: readonly StripCell[] = [
   { key: "e1", code: "S1E1", status: "met", word: "Met", monitored: true },
@@ -1436,7 +1474,7 @@ const cells: readonly StripCell[] = [
 ];
 
 export function StripExample(): ReactNode {
-  return <EpisodeStrip groups={[cells]} label="Season 1, 2 of 4 met" />;
+  return <EpisodeStrip groups={[cells]} label="Season 1, 2 of 4 met" copy={stripCopy} />;
 }
 ```
 
@@ -1444,7 +1482,7 @@ export function StripExample(): ReactNode {
 
 ```ts
 import {
-  SearchPlan, type IndexerState, type PlanIndexer, type PlanRelease, type PlanStatus, type PlanView, type SearchPlanProps,
+  SearchPlan, type IndexerState, type PlanIndexer, type PlanRelease, type PlanStatus, type PlanView, type SearchPlanCopy, type SearchPlanProps,
 } from "@jatassi/kit/features";
 ```
 
@@ -1455,10 +1493,25 @@ A manual search in a sheet. Indexers report as they answer, the plan names the R
 - A `PlanIndexer` has a `name`, a `state` (`IndexerState`: `searching`, `found`, `none` or `limit`) and a `line`.
 - A `PlanRelease` has `id`, `title`, `quality`, `facts`, optional `fills`, `why` and `verdict`, and `refused` and `freeleech`.
 - Picks start ticked. `onGrab(ids)` receives the ticked picks.
+- `copy` (`SearchPlanCopy`): the sheet's `title` before a plan arrives, the `close` button, the phone drag `handle`, the `indexers` and `plan` region names, the `freeleech` mark, `pick(release)` (a checkbox's name), `grab(count)` (the button), and the footer's `picked(count, of)`, `none` (nothing ticked) and `grabbed`.
 
 ```tsx
 import type { ReactNode } from "react";
-import { SearchPlan, type PlanView } from "@jatassi/kit/features";
+import { SearchPlan, type PlanView, type SearchPlanCopy } from "@jatassi/kit/features";
+
+const planCopy: SearchPlanCopy = {
+  title: "Manual search",
+  close: "Close",
+  handle: "Resize",
+  indexers: "Indexers",
+  plan: "Plan",
+  freeleech: "Freeleech",
+  pick: (release) => `Grab ${release.title}`,
+  grab: (count) => (count === 0 ? "Grab" : `Grab ${count}`),
+  picked: (count, of) => `${count} of ${of} picked`,
+  none: "Pick a release to download.",
+  grabbed: "The downloads start on home.",
+};
 
 const plan: PlanView = {
   id: "search-low-tide",
@@ -1477,17 +1530,17 @@ const plan: PlanView = {
 };
 
 export function SearchPlanExample({ open, setOpen, grab }: { open: boolean; setOpen: (open: boolean) => void; grab: (ids: readonly string[]) => void }): ReactNode {
-  return <SearchPlan open={open} onOpenChange={setOpen} plan={plan} onGrab={grab} />;
+  return <SearchPlan copy={planCopy} open={open} onOpenChange={setOpen} plan={plan} onGrab={grab} />;
 }
 ```
 
 ### NodeRoster
 
 ```ts
-import { NodeRoster, type NodeRosterProps, type NodeRowView, type NodeStanding, type RoleChipView } from "@jatassi/kit/features";
+import { NodeRoster, type NodeRosterCopy, type NodeRosterProps, type NodeRowView, type NodeStanding, type RoleChipView } from "@jatassi/kit/features";
 ```
 
-A tray of Nodes, one row each: a status dot, the name, its standing word and line, what it is doing now, an optional notice, and its role chips. Rows reorder with `useFlipList`, and role chips grow in and out. `nodes` is a list of `NodeRowView`: `id`, `name`, `standing` (`NodeStanding`: `online`, `reconnecting`, `offline`, `lapsed` or `restarting`), `word`, `line`, `activity`, `roles` and an optional `notice` (`{ level: "warning" | "error", text }`). A `RoleChipView` has `key`, `label`, a `state` (`holding`, `covering` or `covered`) and an optional `note` for its tooltip. `title` defaults to "Nodes".
+A tray of Nodes, one row each: a status dot, the name, its standing word and line, what it is doing now, an optional notice, and its role chips. Rows reorder with `useFlipList`, and role chips grow in and out. `nodes` is a list of `NodeRowView`: `id`, `name`, `standing` (`NodeStanding`: `online`, `reconnecting`, `offline`, `lapsed` or `restarting`), `word`, `line`, `activity`, `roles` and an optional `notice` (`{ level: "warning" | "error", text }`). A `RoleChipView` has `key`, `label`, a `state` (`holding`, `covering` or `covered`) and an optional `note` for its tooltip. `copy` (`NodeRosterCopy`) has the tray's `title` and `roles`, the accessible name of each row's role chips.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -1496,6 +1549,7 @@ import { NodeRoster } from "@jatassi/kit/features";
 export function NodeRosterExample(): ReactNode {
   return (
     <NodeRoster
+      copy={{ title: "Nodes", roles: "Roles" }}
       nodes={[
         {
           id: "tower",
@@ -1504,7 +1558,7 @@ export function NodeRosterExample(): ReactNode {
           word: "Online",
           line: "12 ms",
           activity: "Converting Glasswater · 1.8× real time",
-          roles: [{ key: "convert", label: "Conversion", state: "holding" }],
+          roles: [{ key: "convert", label: "Converting", state: "holding" }],
         },
       ]}
     />
@@ -1518,7 +1572,7 @@ export function NodeRosterExample(): ReactNode {
 import { ExposureRoute, type ExposureRouteProps, type ExposureState, type ExposureView } from "@jatassi/kit/features";
 ```
 
-A `TrayRow` that shows how a service is reachable, as a path of hops with a verdict chip. While exposed, it opens to the risk in a sentence and a fix button. This is the pattern for a standing risk: danger status, the specific fact and the fix, with no light. `route` (`ExposureView`) has `id`, `title`, `hops`, `state` (`ExposureState`: `exposed`, `fixing` or `safe`), `verdict`, `risk` and `fix` (the button's label). `onFix` enables the button. `primary` makes it the view's ink button. Put it in a `Tray`.
+A `TrayRow` that shows how a service is reachable, as a path of hops with a verdict chip. While exposed, it opens to the risk in a sentence and a fix button. This is the pattern for a standing risk: danger status, the specific fact and the fix, with no light. `route` (`ExposureView`) has `id`, `title`, `hops`, `path` (the hops read as one accessible name), `state` (`ExposureState`: `exposed`, `fixing` or `safe`), `verdict`, `risk` and `fix` (the button's label). `onFix` enables the button. `primary` makes it the view's ink button. Put it in a `Tray`.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -1535,6 +1589,7 @@ export function ExposureExample({ fix }: { fix: () => void }): ReactNode {
           id: "web",
           title: "Web UI",
           hops: ["Internet", "Router", "tower:8080"],
+          path: "Internet to Router to tower:8080",
           state: "exposed",
           verdict: "Open to the internet",
           risk: "Anyone can reach the sign-in page on port 8080.",
@@ -1549,24 +1604,39 @@ export function ExposureExample({ fix }: { fix: () => void }): ReactNode {
 ### PairingCard
 
 ```ts
-import { PairingCard, type PairingCardProps, type PairingView, type RoleGroupView } from "@jatassi/kit/features";
+import { PairingCard, type PairingCardProps, type PairingCopy, type PairingView, type RoleGroupView } from "@jatassi/kit/features";
 ```
 
 A standalone card that pairs a new Node, through the stages of `PairingView`: `idle` (a **Create join code** button), `waiting` (the code to copy and its expiry), `dialing`, `paired` (the key, the link and the time it took) and `choosing` (Role Groups to pick, each a `RoleGroupView` with a `group` name and its `roles`). Light is alive while it listens and precious when it pairs. `onStart` creates the code and `onChoose(groups)` adds the Node. It is a `StandaloneCard`, so place it on open space, not in the page panel.
 
+`copy` (`PairingCopy`) has the card's `title`; `idle` with `lead(host)` and the `start` button; `code` with the code's `label` and the copy button's `copy` and `copied` names; `facts` with the `key`, `link` and `took` labels; and `choose` with `paired(node)`, the `groups` name of the Role Group picker, `summary(node, roles)` for the picked Roles (`roles` is empty until a group is picked), and `add(node)` for the button.
+
 ```tsx
 import type { ReactNode } from "react";
-import { PairingCard } from "@jatassi/kit/features";
+import { PairingCard, type PairingCopy } from "@jatassi/kit/features";
+
+const pairingCopy: PairingCopy = {
+  title: "Pair a Node",
+  idle: { lead: (host) => `Start SlipStream on the new machine and enter a Join Code there. It pairs with ${host}.`, start: "Create join code" },
+  code: { label: "Join Code", copy: "Copy join code", copied: "Copied" },
+  facts: { key: "Key", link: "Link", took: "Took" },
+  choose: {
+    paired: (node) => `${node} paired`,
+    groups: "Roles",
+    summary: (node, roles) => (roles.length === 0 ? "Pick at least one of Acquire, Store, Process, Connect or Reach." : `${node} runs ${roles.join(", ")}.`),
+    add: (node) => `Add ${node}`,
+  },
+};
 
 export function PairingExample({ start }: { start: () => void }): ReactNode {
-  return <PairingCard view={{ stage: "idle", host: "tower" }} onStart={start} />;
+  return <PairingCard view={{ stage: "idle", host: "tower" }} copy={pairingCopy} onStart={start} />;
 }
 ```
 
 ### CommandPalette and searchPalette
 
 ```ts
-import { CommandPalette, searchPalette, type CommandPaletteProps, type PaletteGroup, type PaletteItem, type PaletteLead, type PaletteOrigin } from "@jatassi/kit/features";
+import { CommandPalette, searchPalette, type CommandPaletteProps, type PaletteCopy, type PaletteGroup, type PaletteItem, type PaletteLead, type PaletteOrigin } from "@jatassi/kit/features";
 ```
 
 The ⌘K palette: a search field over grouped commands, a float on desktop and a sheet on phones. You own the keyboard shortcut and the open state.
@@ -1576,10 +1646,21 @@ The ⌘K palette: a search field over grouped commands, a float on desktop and a
 - A `PaletteItem` has `id`, `label`, and optional `detail`, `keywords` (matched at half weight), `lead` (`PaletteLead`: an icon or a poster), `state` (a word and a status dot), `current` (a check) and `keys` (shortcut keycaps).
 - `origin` (`PaletteOrigin`, `{ x, y }` in viewport pixels) makes the palette grow from that point, such as the centre of the search button.
 - `searchPalette(groups, suggestions, query)` is the ranking the palette uses, for tests or another surface.
+- `copy` (`PaletteCopy`): the dialog's hidden `title`, the field's `search` name and `placeholder`, the phone `cancel` button, the `escape` keycap, `empty(query)` when nothing matches, and `current`, the name of the check on the current item.
 
 ```tsx
 import { useEffect, useState, type ReactNode } from "react";
-import { CommandPalette, type PaletteGroup } from "@jatassi/kit/features";
+import { CommandPalette, type PaletteCopy, type PaletteGroup } from "@jatassi/kit/features";
+
+const paletteCopy: PaletteCopy = {
+  title: "Commands",
+  search: "Search commands",
+  placeholder: "Search Works, screens and settings",
+  cancel: "Cancel",
+  escape: "esc",
+  empty: (query) => `No match for "${query}".`,
+  current: "Current",
+};
 
 const groups: readonly PaletteGroup[] = [
   {
@@ -1604,6 +1685,6 @@ export function Commands({ go }: { go: (id: string) => void }): ReactNode {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  return <CommandPalette open={open} onOpenChange={setOpen} groups={groups} onRun={go} />;
+  return <CommandPalette copy={paletteCopy} open={open} onOpenChange={setOpen} groups={groups} onRun={go} />;
 }
 ```

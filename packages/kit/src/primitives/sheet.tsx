@@ -34,19 +34,20 @@ export function Sheet({ snapPoints, defaultSnapPoint, ...rest }: SheetProps): Re
 
 export interface SheetContentProps extends Omit<ComponentProps<typeof DrawerContent>, "className" | "title"> {
   title: ReactNode;
+  handleLabel: string;
   description?: ReactNode;
   actions?: ReactNode;
   className?: string | undefined;
   children?: ReactNode;
 }
 
-export function SheetContent({ title, description, actions, className, children, ...rest }: SheetContentProps): ReactNode {
+export function SheetContent({ title, handleLabel, description, actions, className, children, ...rest }: SheetContentProps): ReactNode {
   const { device } = useEnv();
   return (
     <>
       <DrawerBackdrop className="k-sheet-backdrop" />
       <DrawerContent className={cx("k-sheet", className)} data-role="sheet" data-rx="card" {...rest}>
-        {device === "phone" ? <DrawerHandle className="k-sheet-handle" aria-label="Resize" /> : null}
+        {device === "phone" ? <DrawerHandle className="k-sheet-handle" aria-label={handleLabel} /> : null}
         <header className="k-sheet-head">
           <div>
             <DrawerTitle className="k-dialog-title">{title}</DrawerTitle>

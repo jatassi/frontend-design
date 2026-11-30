@@ -4,6 +4,7 @@ import { CommandPalette, searchPalette, type PaletteOrigin } from "@jatassi/kit/
 import { paletteGroups } from "../../../command/groups";
 import { useHarness } from "../../../harness/store";
 import { useWorks } from "../../../world";
+import { paletteCopy } from "../../../map/copy";
 import type { KitSection } from "../section";
 import "./command.css";
 
@@ -97,6 +98,8 @@ function CommandSpecimen(): ReactNode {
       </div>
 
       <CommandPalette
+
+        copy={paletteCopy}
         open={open !== null}
         onOpenChange={(next) => {
           if (!next) setOpen(null);

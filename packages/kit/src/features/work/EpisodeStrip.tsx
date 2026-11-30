@@ -3,28 +3,34 @@ import { rippleDelay } from "../../motion/timing";
 import { cx } from "../../primitives/cx";
 import { Tooltip } from "../../primitives/tooltip";
 import { fold, type Segment } from "./fold";
-import type { CellStatus, StripGroup } from "./types";
+import type { CellStatus, StripCell, StripGroup } from "./types";
 
 export interface EpisodeStripProps {
   groups: readonly StripGroup[];
   label: string;
+  copy: StripCopy;
   className?: string | undefined;
+}
+
+export interface StripCopy {
+  range: (first: StripCell, last: StripCell) => string;
+  count: (cells: number, word: string) => string;
 }
 
 const live = (s: CellStatus): boolean => s === "downloading" || s === "converting";
 
-function head(seg: Segment): string {
+function head(seg: Segment, copy: StripCopy): string {
   const first = seg.cells[0];
   const last = seg.cells[seg.cells.length - 1];
   if (!first || !last) return "";
-  if (seg.cells.length > 1) return `${first.code} to ${last.code}`;
+  if (seg.cells.length > 1) return copy.range(first, last);
   return first.title ? `${first.code} · ${first.title}` : first.code;
 }
 
-function word(seg: Segment): string {
+function word(seg: Segment, copy: StripCopy): string {
   const first = seg.cells[0];
   if (!first) return "";
-  return seg.cells.length > 1 ? `${seg.cells.length} episodes · ${first.word}` : first.word;
+  return seg.cells.length > 1 ? copy.count(seg.cells.length, first.word) : first.word;
 }
 
 function Bar({ seg, delay }: { seg: Segment; delay: number }): ReactNode {
@@ -58,7 +64,7 @@ function useRipple(groups: readonly Segment[][]): Map<string, number> {
   return delays;
 }
 
-export function EpisodeStrip({ groups, label, className }: EpisodeStripProps): ReactNode {
+export function EpisodeStrip({ groups, label, copy, className }: EpisodeStripProps): ReactNode {
   const segs = groups.map((g) => fold(g));
   const delays = useRipple(segs);
   const span = (seg: Segment): CSSProperties => ({ flexGrow: seg.cells.length });
@@ -73,12 +79,12 @@ export function EpisodeStrip({ groups, label, className }: EpisodeStripProps): R
               content={
                 <span className="wk-tip">
                   <span className="wk-tip-dot" data-status={seg.status} />
-                  <b>{head(seg)}</b>
-                  <span>{word(seg)}</span>
+                  <b>{head(seg, copy)}</b>
+                  <span>{word(seg, copy)}</span>
                 </span>
               }
             >
-              <span className="wk-hit" style={span(seg)} aria-label={`${head(seg)}, ${word(seg)}`}>
+              <span className="wk-hit" style={span(seg)} aria-label={`${head(seg, copy)}, ${word(seg, copy)}`}>
                 <Bar seg={seg} delay={delays.get(seg.key) ?? 0} />
               </span>
             </Tooltip>

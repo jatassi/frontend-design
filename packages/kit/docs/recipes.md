@@ -234,9 +234,21 @@ export function journeyOf(grab: Grab): JourneyView {
 ```tsx title="src/jobs/JobsTray.tsx"
 import { useRef, type ReactNode } from "react";
 import { EmptyState, Tray, useFlipList } from "@jatassi/kit";
-import { JourneyRow } from "@jatassi/kit/features";
+import { JourneyRow, type JourneyCopy } from "@jatassi/kit/features";
 import { journeyOf, type Grab } from "./journey";
 import "./jobs.css";
+
+const journeyCopy: JourneyCopy = {
+  searchAgain: "Search again",
+  blocklist: "Blocklist release",
+  blocklisted: "Release blocklisted",
+  source: (release, indexer) => <>{release} from {indexer}</>,
+  confirm: {
+    title: "Blocklist this release?",
+    body: (release, indexer) => <>SlipStream won't download {release} from {indexer} again.</>,
+    cancel: "Cancel",
+  },
+};
 
 interface JobsTrayProps {
   grabs: readonly Grab[];
@@ -254,6 +266,7 @@ export function JobsTray({ grabs, searchAgain, blocklist }: JobsTrayProps): Reac
           <JourneyRow
             key={grab.id}
             view={journeyOf(grab)}
+            copy={journeyCopy}
             flipKey={`jobs:${grab.id}`}
             href={`#/work/${grab.id}`}
             onSearchAgain={() => searchAgain(grab.id)}
@@ -543,7 +556,7 @@ export function ReleaseRow({ release, grab, blocklist }: ReleaseRowProps): React
         </MenuContent>
       </Menu>
       <Sheet open={details} onOpenChange={setDetails}>
-        <SheetContent title={release.name} description={facts} actions={<SheetClose render={<IconButton icon="close" label="Close" size="sm" />} />}>
+        <SheetContent title={release.name} handleLabel="Resize" description={facts} actions={<SheetClose render={<IconButton icon="close" label="Close" size="sm" />} />}>
           <div className="rl-sheet">
             <p>{release.meetsCutoff ? "Meets the cutoff of the quality profile." : "Below the cutoff of the quality profile."}</p>
             <Button variant="ink" pendingLabel="Grabbing" onClick={() => grab(release.id).then(() => setDetails(false))}>

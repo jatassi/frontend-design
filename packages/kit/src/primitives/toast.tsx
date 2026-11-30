@@ -53,7 +53,7 @@ function Lead({ type, icon }: { type: string | undefined; icon: IconName | undef
   return <Icon name={icon ?? (type === "info" ? "info" : "check")} size={16} />;
 }
 
-function KitToast({ type, icon }: { type: string | undefined; icon: IconName | undefined }): ReactNode {
+function KitToast({ type, icon, dismissLabel }: { type: string | undefined; icon: IconName | undefined; dismissLabel: string }): ReactNode {
   return (
     <Base
       data-role="toast"
@@ -74,17 +74,22 @@ function KitToast({ type, icon }: { type: string | undefined; icon: IconName | u
         <ToastDescription className="k-toast-desc" />
       </div>
       <ToastAction className="k-btn" data-variant="secondary" data-size="sm" />
-      <ToastClose className="k-icon-btn" data-size="sm" aria-label="Dismiss">
+      <ToastClose className="k-icon-btn" data-size="sm" aria-label={dismissLabel}>
         <Icon name="close" size={12} />
       </ToastClose>
     </Base>
   );
 }
 
-export function Toasts(): ReactNode {
+export interface ToastsProps {
+  label: string;
+  dismissLabel: string;
+}
+
+export function Toasts({ label, dismissLabel }: ToastsProps): ReactNode {
   return (
-    <ToastRegion toaster={toaster} side="bottom" align="end" maxVisible={4} className="k-toasts" aria-label="Notifications">
-      {(t) => <KitToast type={t.type} icon={(t.data as { icon?: IconName | undefined }).icon} />}
+    <ToastRegion toaster={toaster} side="bottom" align="end" maxVisible={4} className="k-toasts" aria-label={label}>
+      {(t) => <KitToast type={t.type} icon={(t.data as { icon?: IconName | undefined }).icon} dismissLabel={dismissLabel} />}
     </ToastRegion>
   );
 }

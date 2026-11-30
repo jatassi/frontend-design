@@ -32,3 +32,17 @@ export interface PlanView {
   fold: string;
   button: string;
 }
+
+export interface SearchPlanCopy {
+  title: string;
+  close: string;
+  handle: string;
+  indexers: string;
+  plan: string;
+  freeleech: string;
+  pick: (release: PlanRelease) => string;
+  grab: (count: number) => string;
+  picked: (count: number, of: number) => string;
+  none: string;
+  grabbed: string;
+}

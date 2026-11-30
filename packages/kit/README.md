@@ -111,7 +111,7 @@ export function App(): ReactNode {
           </Tray>
         </main>
       </div>
-      <Toasts />
+      <Toasts label="Notifications" dismissLabel="Dismiss" />
     </>
   );
 }

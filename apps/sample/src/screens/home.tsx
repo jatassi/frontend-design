@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { EmptyState, Tray, useAmbient, useEnv, useFlipList, type AmbientSource, type Device, type IconName } from "@jatassi/kit";
 import { JourneyRow, RequestRow, type JourneyView } from "@jatassi/kit/features";
+import { journeyCopy, requestCopy } from "../map/copy";
 import { homeView, type HomeView, type JobItem, type NeedsItem } from "../map/home";
 import { openWork, workHref } from "../map/open";
 import { dispatch, getActions, useWorld, type World } from "../world";
@@ -109,6 +110,7 @@ function Job({ tray, item }: { tray: string; item: JobItem }): ReactNode {
   return (
     <JourneyRow
       view={item.view}
+      copy={journeyCopy}
       flipKey={`${tray}:${item.view.key}`}
       href={workHref()}
       onOpen={open(item)}
@@ -123,6 +125,7 @@ function Need({ item }: { item: NeedsItem }): ReactNode {
   return (
     <RequestRow
       view={item.view}
+      copy={requestCopy}
       flipKey={`needs:${item.view.key}`}
       href={workHref()}
       onOpen={open(item)}

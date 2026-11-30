@@ -18,6 +18,7 @@ import { getStageConfig, subscribeStageConfig } from "@jatassi/kit/stage";
 import { artEntries } from "../../../art";
 import { nodesView } from "../../../map/nodes";
 import { pairingTimes, seconds, worldAt, type Action } from "../../../world";
+import { pairingCopy, rosterCopy } from "../../../map/copy";
 import type { KitSection } from "../section";
 import "./light.css";
 
@@ -82,9 +83,9 @@ function PairingScene(): ReactNode {
         </div>
       </div>
       <div className="kl-scene">
-        <NodeRoster nodes={roster} />
+        <NodeRoster copy={rosterCopy} nodes={roster} />
         <div className="kl-side">
-          <PairingCard view={views[stage]} onStart={() => setStage("waiting")} />
+          <PairingCard copy={pairingCopy} view={views[stage]} onStart={() => setStage("waiting")} />
           <Tray title="This Node" footer={<span className="kl-buttons"><Button size="sm">Rename</Button><Button size="sm">Logs</Button></span>}>
             <TrayRow className="kl-kv">
               <span>Name</span>

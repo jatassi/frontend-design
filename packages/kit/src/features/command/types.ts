@@ -25,3 +25,13 @@ export interface PaletteOrigin {
   x: number;
   y: number;
 }
+
+export interface PaletteCopy {
+  title: string;
+  search: string;
+  placeholder: string;
+  cancel: string;
+  escape: string;
+  empty: (query: string) => string;
+  current: string;
+}

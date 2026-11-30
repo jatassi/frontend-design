@@ -24,6 +24,7 @@ export interface ExposureView {
   id: string;
   title: string;
   hops: readonly string[];
+  path: string;
   state: ExposureState;
   verdict: string;
   risk: string;
@@ -41,3 +42,16 @@ export type PairingView =
   | { stage: "dialing"; code: string; line: string }
   | { stage: "paired"; node: string; line: string; key: string; link: string; took: string }
   | { stage: "choosing"; node: string; line: string; groups: readonly RoleGroupView[] };
+
+export interface PairingCopy {
+  title: string;
+  idle: { lead: (host: string) => string; start: string };
+  code: { label: string; copy: string; copied: string };
+  facts: { key: string; link: string; took: string };
+  choose: { paired: (node: string) => string; groups: string; summary: (node: string, roles: readonly string[]) => string; add: (node: string) => string };
+}
+
+export interface NodeRosterCopy {
+  title: string;
+  roles: string;
+}

@@ -16,7 +16,7 @@ export {
   type EmptyStateProps, type FieldProps, type IconButtonProps, type InputProps, type LiveNumberProps, type MenuItemProps, type MeterProps,
   type ProgressProps, type RadioProps, type ScrollAreaProps, type SegmentedOption, type SegmentedProps, type SelectOption, type SelectProps,
   type SheetContentProps, type SheetProps, type SkeletonProps, type SpinnerProps, type StandaloneCardProps, type Stat, type Status,
-  type StatusMarkProps, type Step, type StepStatus, type SwitchProps, type ToastSpec, type ToastStatus, type TooltipProps, type TrayProps,
+  type StatusMarkProps, type Step, type StepStatus, type SwitchProps, type ToastSpec, type ToastsProps, type ToastStatus, type TooltipProps, type TrayProps,
 } from "./primitives";
 export { MorphText, useFlipList, type MorphTextProps } from "./motion";
 export type { Device, Env, EnvOverrides, Point, StageConfig, StageMode, StageProbe } from "./stage/model";

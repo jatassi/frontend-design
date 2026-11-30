@@ -41,7 +41,7 @@ export {
   AlertDialogTrigger,
 } from "./alert-dialog";
 export { Sheet, SheetClose, SheetContent, SheetTrigger, type SheetContentProps, type SheetProps } from "./sheet";
-export { toast, Toasts, type ToastSpec, type ToastStatus } from "./toast";
+export { toast, Toasts, type ToastSpec, type ToastsProps, type ToastStatus } from "./toast";
 export { Progress, type ProgressProps } from "./progress";
 export { Meter, type MeterProps } from "./meter";
 export { ScrollArea, type ScrollAreaProps } from "./scroll-area";

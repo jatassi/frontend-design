@@ -2,6 +2,7 @@ import { useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react"
 import { CommandPalette, type PaletteOrigin } from "@jatassi/kit/features";
 import { replay } from "../harness/clock";
 import { setHarness, useHarness } from "../harness/store";
+import { paletteCopy } from "../map/copy";
 import { openWork } from "../map/open";
 import { useWorks } from "../world";
 import { paletteGroups, type Cmd } from "./groups";
@@ -84,6 +85,7 @@ export function Command(): ReactNode {
 
   return (
     <CommandPalette
+      copy={paletteCopy}
       open={open}
       onOpenChange={(next) => (next ? openCommand() : closeCommand())}
       groups={palette.groups}

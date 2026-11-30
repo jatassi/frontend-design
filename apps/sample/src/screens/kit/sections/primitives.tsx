@@ -77,6 +77,7 @@ import {
 } from "@jatassi/kit";
 import { EpisodeStrip, type StripCell } from "@jatassi/kit/features";
 import { useState, type ReactNode } from "react";
+import { sheetHandle, stripCopy } from "../../../map/copy";
 import type { KitSection } from "../section";
 import "./primitives.css";
 
@@ -436,7 +437,7 @@ function Tooltips(): ReactNode {
           </div>
         </Spec>
         <Spec label="Cells">
-          <EpisodeStrip groups={[cells]} label="Season 2, 22 episodes" className="kp-cells" />
+          <EpisodeStrip copy={stripCopy} groups={[cells]} label="Season 2, 22 episodes" className="kp-cells" />
         </Spec>
       </div>
     </Tray>
@@ -479,6 +480,7 @@ function Overlays(): ReactNode {
           <Sheet>
             <SheetTrigger render={<Button icon="sidebar">Release details</Button>} />
             <SheetContent
+              handleLabel={sheetHandle}
               title="The.Copper.Coast.S02E04.1080p"
               description="From 2 Indexers · 2.9 GB"
               actions={<SheetClose render={<IconButton icon="close" label="Close" size="sm" />} />}
