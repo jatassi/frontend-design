@@ -1,0 +1,1491 @@
+# Component index
+
+Every export of `@jatassi/kit` and `@jatassi/kit/features`, grouped by job. Each entry gives the import, what it is for, the props that matter and one example. Read [`guide.md`](guide.md) first for setup and the rules.
+
+Many primitives wrap a UI SDK component and pass its props through. For those, the entry names the UI SDK component, and its page in `node_modules/@ui-sdk/react/docs/components/` describes behaviour, keyboard handling, controlled state and every prop. The kit adds the look, and the props listed here.
+
+Every `*Props` type named below is exported from the same entry as its component.
+
+## Page structure
+
+### Tray and TrayRow
+
+```ts
+import { Tray, TrayRow, type TrayProps } from "@jatassi/kit";
+```
+
+A `Tray` holds one collection: a header band with a title and a count, a flush body, and an optional footer band. `TrayRow` is one row in it: a flex row about 52 px tall, with a hairline between rows and an instant hover fill. Put a list, a feed, a table or a form in a tray.
+
+- `title`: the tray's name. `lead`: a node before the title, such as an icon.
+- `count`: shown as a count chip after the title.
+- `actions`: nodes at the right end of the header, such as a small button.
+- `footer`: a band below the rows, for a selection count or paging.
+- `TrayRow` takes any `div` attribute, `data-*` included, so a row can carry `data-flip-key` for `useFlipList`.
+
+```tsx
+import type { ReactNode } from "react";
+import { Button, Chip, StatusMark, Tray, TrayRow } from "@jatassi/kit";
+
+export function TrayExample(): ReactNode {
+  return (
+    <Tray title="Indexers" count={2} actions={<Button size="sm">Add indexer</Button>} footer="Searched 4 min ago">
+      <TrayRow>
+        <StatusMark status="ok" shape="dot" />
+        <b>Northwind</b>
+        <Chip>412 results</Chip>
+      </TrayRow>
+      <TrayRow>
+        <StatusMark status="warn" shape="dot" />
+        <b>Harbour</b>
+        <Chip status="warn">98 of 100 calls today</Chip>
+      </TrayRow>
+    </Tray>
+  );
+}
+```
+
+### Stats
+
+```ts
+import { Stats, type Stat } from "@jatassi/kit";
+```
+
+A band of summary numbers that sits flat on the page, with a hairline between neighbours. Each `Stat` has a 12 px `label`, a 20 px `value` and an optional faint `fact` line. Below 720 px it drops to two columns.
+
+```tsx
+import type { ReactNode } from "react";
+import { LiveNumber, Stats } from "@jatassi/kit";
+
+export function StatsExample(): ReactNode {
+  return (
+    <Stats
+      items={[
+        { label: "Works", value: <LiveNumber value={1284} />, fact: "36 wanted" },
+        { label: "Downloading", value: "3", fact: "41 MB/s" },
+        { label: "Disk", value: "71%", fact: "2.1 TB free" },
+      ]}
+    />
+  );
+}
+```
+
+### EmptyState
+
+```ts
+import { EmptyState, type EmptyStateProps } from "@jatassi/kit";
+```
+
+The body of an empty collection, centred in its container: a neutral icon tile, a terse `title`, one line as `children` that says how to start, and one `action`, usually an ink `Button`. `icon` takes an `IconName`.
+
+```tsx
+import type { ReactNode } from "react";
+import { Button, EmptyState, Tray } from "@jatassi/kit";
+
+export function EmptyStateExample(): ReactNode {
+  return (
+    <Tray title="Jobs" count={0}>
+      <EmptyState icon="activity" title="Nothing moving" action={<Button variant="ink">Search wanted</Button>}>
+        Grabs, imports and conversions show up here while they run.
+      </EmptyState>
+    </Tray>
+  );
+}
+```
+
+### StandaloneCard
+
+```ts
+import { StandaloneCard, type StandaloneCardProps } from "@jatassi/kit";
+```
+
+A card with a band rim around an inner content card, for one widget alone on open space, such as a pairing card. Never put it inside the page panel: a rim inside a panel reads as boxes in boxes. Props: `title`, `count`, `className`, `children`.
+
+```tsx
+import type { ReactNode } from "react";
+import { StandaloneCard } from "@jatassi/kit";
+
+export function StandaloneCardExample(): ReactNode {
+  return (
+    <StandaloneCard title="Status" count="All systems">
+      <p style={{ padding: 16 }}>3 Nodes online · last check 12 s ago</p>
+    </StandaloneCard>
+  );
+}
+```
+
+### ScrollArea
+
+```ts
+import { ScrollArea, type ScrollAreaProps } from "@jatassi/kit";
+```
+
+A scrolling region with the kit's thin scrollbar. Wraps UI SDK `ScrollArea` (`scroll-area.md`). `maxHeight` takes pixels or any CSS length. Give it an `aria-label` when it holds a list.
+
+```tsx
+import type { ReactNode } from "react";
+import { ScrollArea, TrayRow } from "@jatassi/kit";
+
+export function ScrollAreaExample({ lines }: { lines: readonly string[] }): ReactNode {
+  return (
+    <ScrollArea maxHeight={240} aria-label="Import log">
+      {lines.map((line, i) => (
+        <TrayRow key={i}>{line}</TrayRow>
+      ))}
+    </ScrollArea>
+  );
+}
+```
+
+### Collapsible, CollapsibleTrigger and CollapsiblePanel
+
+```ts
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@jatassi/kit";
+```
+
+A panel that opens and closes in place, with a chevron on its trigger. Wraps UI SDK `Collapsible` (`collapsible.md`): `Collapsible` is passed through unchanged and takes `open`, `defaultOpen` and `onOpenChange`. `CollapsibleTrigger` adds the chevron. `CollapsiblePanel` animates its height.
+
+```tsx
+import type { ReactNode } from "react";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@jatassi/kit";
+
+export function CollapsibleExample(): ReactNode {
+  return (
+    <Collapsible>
+      <CollapsibleTrigger>4 Releases below your cutoff</CollapsibleTrigger>
+      <CollapsiblePanel>
+        <p>Low.Tide.Country.2023.720p.WEB · 2.1 GB</p>
+      </CollapsiblePanel>
+    </Collapsible>
+  );
+}
+```
+
+### Tabs, TabsList, Tab and TabsPanel
+
+```ts
+import { Tab, Tabs, TabsList, TabsPanel } from "@jatassi/kit";
+```
+
+Text tabs on a hairline with a sliding ink underline, for views within one page. Page navigation belongs in the sidebar, not in tabs. Wraps UI SDK `Tabs` (`tabs.md`): `Tabs` takes `value`, `defaultValue` and `onValueChange`, and each `Tab` pairs with the `TabsPanel` of the same `value`.
+
+```tsx
+import type { ReactNode } from "react";
+import { Tab, Tabs, TabsList, TabsPanel } from "@jatassi/kit";
+
+export function TabsExample(): ReactNode {
+  return (
+    <Tabs defaultValue="files">
+      <TabsList>
+        <Tab value="files">Files</Tab>
+        <Tab value="history">History</Tab>
+      </TabsList>
+      <TabsPanel value="files">2 files · 14.2 GB</TabsPanel>
+      <TabsPanel value="history">Imported 3 days ago</TabsPanel>
+    </Tabs>
+  );
+}
+```
+
+## Actions
+
+### Button and IconButton
+
+```ts
+import { Button, IconButton, type ButtonProps, type ButtonSize, type ButtonVariant, type IconButtonProps } from "@jatassi/kit";
+```
+
+A pill button. Wraps UI SDK `Button` (`button.md`) and takes its props, `onClick` and `disabled` included.
+
+- `variant` (`ButtonVariant`): `ink` for the one primary action in a view, `secondary` (the default), `ghost`, `danger` for a destructive trigger, and `danger-solid` only for the confirm inside a destructive `AlertDialog`.
+- `size` (`ButtonSize`): `md` (30 px, the default) or `sm` (26 px).
+- `icon`: an `IconName` before the label. `lead`: any node in its place.
+- When `onClick` returns a promise and `pendingLabel` is set, the same button shows a spinner and `pendingLabel` until the promise settles, and its width morphs between the two labels.
+- `morphKey`: change it to morph the button's width when the label is not a plain string.
+
+`IconButton` is a round icon-only button. `icon` and `label` are required, and `label` becomes its accessible name.
+
+```tsx
+import type { ReactNode } from "react";
+import { Button, IconButton } from "@jatassi/kit";
+
+export function ButtonExample({ search }: { search: () => Promise<void> }): ReactNode {
+  return (
+    <>
+      <Button variant="ink" icon="search" pendingLabel="Searching" onClick={search}>
+        Search
+      </Button>
+      <Button variant="ghost">Skip</Button>
+      <IconButton icon="more" label="More actions" />
+    </>
+  );
+}
+```
+
+### Segmented
+
+```ts
+import { Segmented, type SegmentedOption, type SegmentedProps } from "@jatassi/kit";
+```
+
+A pill track with a sliding raised pill, for modes, views and the theme switch. Wraps UI SDK `SegmentedControl` (`segmented-control.md`). `options` is a list of `SegmentedOption` with `value`, `label` and `disabled`. `value`, `defaultValue` and `onValueChange` are typed by the option values. `size` is `md` or `sm`. Give it an `aria-label`.
+
+```tsx
+import { useState, type ReactNode } from "react";
+import { Segmented } from "@jatassi/kit";
+
+type Show = "all" | "wanted" | "met";
+
+export function SegmentedExample(): ReactNode {
+  const [show, setShow] = useState<Show>("all");
+  return (
+    <Segmented
+      size="sm"
+      aria-label="Show"
+      value={show}
+      onValueChange={setShow}
+      options={[
+        { value: "all", label: "All" },
+        { value: "wanted", label: "Wanted" },
+        { value: "met", label: "Met" },
+      ]}
+    />
+  );
+}
+```
+
+### Menu
+
+```ts
+import {
+  Menu, MenuCheckboxItem, MenuContent, MenuContextTrigger, MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator, MenuTrigger, type MenuItemProps,
+} from "@jatassi/kit";
+```
+
+A frosted menu that grows from its trigger. Wraps UI SDK `Menu` (`menu.md`), whose page covers submenus, shortcuts and controlled state.
+
+- `Menu` defaults `presentation` to `"auto"`: a popover on desktop and a bottom sheet on small touch screens. Handle choices with `onAction={(value) => ...}`.
+- `MenuTrigger` and `MenuGroup` are UI SDK's own. Give `MenuTrigger` a `render` element, usually a `Button` or `IconButton`.
+- `MenuContent` is the float, 6 px from the trigger. It takes UI SDK's `side` and `align`.
+- `MenuItem` takes a `value` and an optional `icon`. `MenuCheckboxItem` takes `checked` and `onCheckedChange` and shows a check.
+- `MenuGroupLabel` heads a `MenuGroup`. `MenuSeparator` divides items. Put a destructive item last, below a separator.
+- `MenuContextTrigger` wraps an area that opens the menu on right-click or long press.
+
+```tsx
+import type { ReactNode } from "react";
+import { IconButton, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@jatassi/kit";
+
+export function MenuExample({ run }: { run: (action: string) => void }): ReactNode {
+  return (
+    <Menu onAction={run}>
+      <MenuTrigger render={<IconButton icon="more" label="Actions" />} />
+      <MenuContent align="end">
+        <MenuItem value="search" icon="search">
+          Search now
+        </MenuItem>
+        <MenuItem value="refresh" icon="retry">
+          Refresh metadata
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem value="remove" icon="trash">
+          Remove from library
+        </MenuItem>
+      </MenuContent>
+    </Menu>
+  );
+}
+```
+
+### Popover
+
+```ts
+import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@jatassi/kit";
+```
+
+A frosted float anchored to a trigger, for a short form or a detail. Wraps UI SDK `Popover` (`popover.md`). `Popover` and `PopoverTrigger` are UI SDK's own. `PopoverContent` is the float, 6 px from the trigger, and takes `side` and `align`. `PopoverTitle` and `PopoverDescription` set the type. The kit does not export `PopoverClose`, so close a popover from inside by controlling `open`.
+
+```tsx
+import { useState, type ReactNode } from "react";
+import { Button, Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@jatassi/kit";
+
+export function PopoverExample({ onDeny }: { onDeny: () => void }): ReactNode {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger render={<Button variant="ghost">Deny</Button>} />
+      <PopoverContent side="bottom" align="end">
+        <PopoverTitle>Deny Low Tide Country</PopoverTitle>
+        <PopoverDescription>Ana sees the reason with the Request.</PopoverDescription>
+        <Button
+          size="sm"
+          variant="ink"
+          onClick={() => {
+            setOpen(false);
+            onDeny();
+          }}
+        >
+          Deny request
+        </Button>
+      </PopoverContent>
+    </Popover>
+  );
+}
+```
+
+## Forms
+
+### Field, Input and Textarea
+
+```ts
+import { Field, Input, Textarea, type FieldProps, type InputProps } from "@jatassi/kit";
+```
+
+`Field` labels one control and shows its help or its error. Wraps UI SDK `Field` (`field.md`), which connects the label, the description and the error to the control.
+
+- `label`: shown above the control. `help`: a faint line below it.
+- `error`: replaces `help`, turns the control's hairline red and marks it invalid. Write it as an actionable message.
+- `Input` wraps UI SDK `Input` (`input.md`). `icon` adds an `IconName` at the start and `end` adds a node at the end.
+- `Textarea` wraps UI SDK `Textarea` (`textarea.md`).
+
+```tsx
+import type { ReactNode } from "react";
+import { Field, Input } from "@jatassi/kit";
+
+export function FieldExample({ error }: { error?: string }): ReactNode {
+  return (
+    <Field label="Indexer URL" help="The address Prowlarr shows for this indexer." error={error}>
+      <Input icon="link" placeholder="https://" />
+    </Field>
+  );
+}
+```
+
+### Checkbox
+
+```ts
+import { Checkbox, type CheckboxProps } from "@jatassi/kit";
+```
+
+An ink checkbox. Wraps UI SDK `Checkbox` (`checkbox.md`): `checked`, `defaultChecked`, `onCheckedChange` and `indeterminate` behave as documented there. With `children`, it renders as a label beside the box. Without them, give it an `aria-label`.
+
+```tsx
+import type { ReactNode } from "react";
+import { Checkbox } from "@jatassi/kit";
+
+export function CheckboxExample({ on, set }: { on: boolean; set: (on: boolean) => void }): ReactNode {
+  return (
+    <Checkbox checked={on} onCheckedChange={(next) => set(next === true)}>
+      Prefer freeleech
+    </Checkbox>
+  );
+}
+```
+
+### Radio and RadioGroup
+
+```ts
+import { Radio, RadioGroup, type RadioProps } from "@jatassi/kit";
+```
+
+Ink radio buttons. Wrap UI SDK `RadioGroup` and `Radio` (`radio.md`). The group takes `value`, `defaultValue` and `onValueChange`. Each `Radio` takes a `value` and its label as `children`.
+
+```tsx
+import type { ReactNode } from "react";
+import { Radio, RadioGroup } from "@jatassi/kit";
+
+export function RadioExample(): ReactNode {
+  return (
+    <RadioGroup defaultValue="best" aria-label="Upgrade policy">
+      <Radio value="best">Upgrade to the best Release</Radio>
+      <Radio value="first">Keep the first Release that meets the cutoff</Radio>
+    </RadioGroup>
+  );
+}
+```
+
+### Switch
+
+```ts
+import { Switch, type SwitchProps } from "@jatassi/kit";
+```
+
+An ink switch for a setting that applies at once. Wraps UI SDK `Switch` (`switch.md`): `checked`, `defaultChecked` and `onCheckedChange`. With `children`, the label sits on the left and the switch on the right.
+
+```tsx
+import type { ReactNode } from "react";
+import { Switch } from "@jatassi/kit";
+
+export function SwitchExample({ on, set }: { on: boolean; set: (on: boolean) => void }): ReactNode {
+  return (
+    <Switch checked={on} onCheckedChange={set}>
+      Monitor new seasons
+    </Switch>
+  );
+}
+```
+
+### Select
+
+```ts
+import { Select, type SelectOption, type SelectProps } from "@jatassi/kit";
+```
+
+A rounded trigger that opens a frosted list. Wraps UI SDK `Select` (`select.md`) with `presentation="auto"`, so it opens as a sheet on small touch screens. `options` is a list of `SelectOption` with `value`, `label` and `disabled`. `value`, `defaultValue` and `onValueChange` are typed by the option values. `placeholder` defaults to "Choose". `label` is the trigger's accessible name when no `Field` labels it.
+
+```tsx
+import type { ReactNode } from "react";
+import { Field, Select } from "@jatassi/kit";
+
+type Profile = "any" | "hd" | "uhd";
+
+export function SelectExample({ onChange }: { onChange: (p: Profile) => void }): ReactNode {
+  return (
+    <Field label="Quality profile">
+      <Select<Profile>
+        defaultValue="hd"
+        onValueChange={onChange}
+        options={[
+          { value: "any", label: "Any" },
+          { value: "hd", label: "HD 1080p" },
+          { value: "uhd", label: "Ultra HD" },
+        ]}
+      />
+    </Field>
+  );
+}
+```
+
+## Status and progress
+
+### StatusMark
+
+```ts
+import { StatusMark, type Status, type StatusMarkProps } from "@jatassi/kit";
+```
+
+The small coloured mark that carries a status. `status` is a `Status`: `ok` (a check), `bad` (a cross), `warn` (an exclamation), `info`, `run` (a spinner) or `wait` (a faint ring). `shape="dot"` draws an 8 px dot instead. `size` defaults to 18. With `label`, the mark is announced as an image with that name. Without it, the mark is hidden from screen readers, so put the status in words beside it.
+
+```tsx
+import type { ReactNode } from "react";
+import { StatusMark } from "@jatassi/kit";
+
+export function StatusMarkExample(): ReactNode {
+  return (
+    <p>
+      <StatusMark status="bad" size={14} /> Import failed · No video file in the download
+    </p>
+  );
+}
+```
+
+### Chip and Kbd
+
+```ts
+import { Chip, Kbd, type ChipProps } from "@jatassi/kit";
+```
+
+`Chip` is a small pill for a fact: a quality, a count, a state. Without `status` it is neutral. With `status` (`ok`, `bad`, `run`, `warn` or `info`) it takes that status's tint and colour, and `dot` adds a coloured dot. `variant="count"` is the count style `Tray` uses. `Kbd` is a keycap for a shortcut.
+
+```tsx
+import type { ReactNode } from "react";
+import { Chip, Kbd } from "@jatassi/kit";
+
+export function ChipExample(): ReactNode {
+  return (
+    <>
+      <Chip>2160p</Chip>
+      <Chip status="run" dot>
+        Converting
+      </Chip>
+      <Kbd>⌘K</Kbd>
+    </>
+  );
+}
+```
+
+### Spinner
+
+```ts
+import { Spinner, type SpinnerProps } from "@jatassi/kit";
+```
+
+The comet spinner, 12 px by default (`size`). It is hidden from screen readers and is never the whole message: put the current step and its numbers beside it.
+
+```tsx
+import type { ReactNode } from "react";
+import { Spinner } from "@jatassi/kit";
+
+export function SpinnerExample(): ReactNode {
+  return (
+    <span>
+      <Spinner /> Searching 4 Indexers · 2 have responded
+    </span>
+  );
+}
+```
+
+### Progress
+
+```ts
+import { Progress, type ProgressProps } from "@jatassi/kit";
+```
+
+A 6 px bar with an ink fill and a shimmer while it runs. Wraps UI SDK `Progress` (`progress.md`).
+
+- `value` out of `max` (100 by default). `null` means the amount is not known yet.
+- `label` on the left and `reading` on the right, above the bar. Without a label, pass `aria-label`.
+- `tone`: `ink` (the default), `warn` or `bad`.
+- `glide`: how long the fill takes to reach a new value, 1000 ms by default, so a bar fed once a second moves continuously.
+
+```tsx
+import type { ReactNode } from "react";
+import { Progress } from "@jatassi/kit";
+
+export function ProgressExample({ percent }: { percent: number }): ReactNode {
+  return <Progress value={percent} label="Downloading" reading={`${percent}% · 41 MB/s · 3 min left`} />;
+}
+```
+
+### Meter
+
+```ts
+import { Meter, type MeterProps } from "@jatassi/kit";
+```
+
+A bar for usage against a limit. Wraps UI SDK `Meter` (`meter.md`). `value`, `max` and `label` are required, and `reading` sits on the right. When `value / max` reaches `warnAt` (0.85 by default), the fill turns amber. Say the limit plainly in `reading`.
+
+```tsx
+import type { ReactNode } from "react";
+import { Meter } from "@jatassi/kit";
+
+export function MeterExample(): ReactNode {
+  return <Meter value={5400} max={6000} label="API calls today" reading="5,400 of 6,000 · resets in 9 h" />;
+}
+```
+
+### StepTrail
+
+```ts
+import { StepTrail, type Step, type StepStatus } from "@jatassi/kit";
+```
+
+A trail of steps for a focused view of running work. Each `Step` has an `id`, a `label`, a `status` (`StepStatus`: `done`, `running`, `failed` or `waiting`), an optional `meta` on the right (a duration) and an optional `detail`. The detail opens under a running or failed step and folds away when the step finishes. A changed status settles its mark in.
+
+```tsx
+import type { ReactNode } from "react";
+import { Button, StepTrail } from "@jatassi/kit";
+
+export function StepTrailExample({ retry }: { retry: () => void }): ReactNode {
+  return (
+    <StepTrail
+      steps={[
+        { id: "search", label: "Search", status: "done", meta: "4 s" },
+        { id: "download", label: "Download", status: "done", meta: "6 min" },
+        {
+          id: "import",
+          label: "Import",
+          status: "failed",
+          detail: (
+            <>
+              <p>No video file in the download. The folder holds 3 .nfo files.</p>
+              <Button size="sm" icon="retry" onClick={retry}>
+                Retry
+              </Button>
+            </>
+          ),
+        },
+        { id: "convert", label: "Convert", status: "waiting" },
+      ]}
+    />
+  );
+}
+```
+
+### LiveNumber
+
+```ts
+import { LiveNumber, type LiveNumberProps } from "@jatassi/kit";
+```
+
+A number that snaps to each new value, grouped with `en-US` separators unless you pass `format`. Use it for live counters.
+
+```tsx
+import type { ReactNode } from "react";
+import { LiveNumber } from "@jatassi/kit";
+
+export function LiveNumberExample({ bytes }: { bytes: number }): ReactNode {
+  return <LiveNumber value={bytes} format={(n) => `${(n / 1e9).toFixed(1)} GB`} />;
+}
+```
+
+### Skeleton
+
+```ts
+import { Skeleton, type SkeletonProps } from "@jatassi/kit";
+```
+
+A loading state cut to the shape of the real content. It is [Skullet](https://skullet.lochie.me) with the kit's timing: it appears only after 150 ms, then gives way to the content row by row. Pass `data` (loading while `null` or `undefined`), a `sample` of the same shape to measure, a `label` for screen readers, and a function as `children` that renders the data. Without `data`, pass `loading` and ordinary children.
+
+```tsx
+import type { ReactNode } from "react";
+import { Skeleton, TrayRow } from "@jatassi/kit";
+
+interface Release {
+  title: string;
+  size: string;
+}
+
+const sample: readonly Release[] = [
+  { title: "Low.Tide.Country.2023.2160p.WEB-DL", size: "14.2 GB" },
+  { title: "Low.Tide.Country.2023.1080p.BluRay", size: "9.8 GB" },
+];
+
+export function SkeletonExample({ found }: { found: readonly Release[] | undefined }): ReactNode {
+  return (
+    <Skeleton data={found} sample={sample} label="Searching for Releases">
+      {(rows) =>
+        rows.map((r) => (
+          <TrayRow key={r.title}>
+            <b>{r.title}</b>
+            <span>{r.size}</span>
+          </TrayRow>
+        ))
+      }
+    </Skeleton>
+  );
+}
+```
+
+## Overlays
+
+### Dialog
+
+```ts
+import {
+  Dialog, DialogActions, DialogBody, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger, type DialogContentProps,
+} from "@jatassi/kit";
+```
+
+A frosted dialog that grows from the centre over a dimming scrim, for a focused task. Wraps UI SDK `Dialog` (`dialog.md`). `Dialog`, `DialogTrigger` and `DialogClose` are UI SDK's own. `DialogContent` adds the scrim, and its `size` is `md` (420 px) or `wide`. `DialogTitle` and `DialogDescription` set the type. `DialogBody` stacks the content, and `DialogActions` right-aligns the buttons, cancel first.
+
+```tsx
+import type { ReactNode } from "react";
+import { Button, Dialog, DialogActions, DialogBody, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger, Field, Input } from "@jatassi/kit";
+
+export function DialogExample(): ReactNode {
+  return (
+    <Dialog>
+      <DialogTrigger render={<Button icon="plus">Add root folder</Button>} />
+      <DialogContent>
+        <DialogTitle>Add root folder</DialogTitle>
+        <DialogDescription>SlipStream scans it for Works and imports new files here.</DialogDescription>
+        <DialogBody>
+          <Field label="Path">
+            <Input placeholder="/media/movies" />
+          </Field>
+        </DialogBody>
+        <DialogActions>
+          <DialogClose render={<Button>Cancel</Button>} />
+          <DialogClose render={<Button variant="ink">Add folder</Button>} />
+        </DialogActions>
+      </DialogContent>
+    </Dialog>
+  );
+}
+```
+
+### AlertDialog
+
+```ts
+import { AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger } from "@jatassi/kit";
+```
+
+A dialog that asks for a decision and stays open on a click outside. Wraps UI SDK `AlertDialog` (`alert-dialog.md`). Use it for every destructive action: plain full sentences that name the consequence, a cancel button first, and a `danger-solid` confirm that names the verb and the object. Lay out the buttons with `DialogActions`.
+
+```tsx
+import type { ReactNode } from "react";
+import {
+  AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, Button, DialogActions,
+} from "@jatassi/kit";
+
+export function AlertDialogExample({ remove }: { remove: () => void }): ReactNode {
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger render={<Button variant="danger">Remove Work</Button>} />
+      <AlertDialogContent>
+        <AlertDialogTitle>Remove Low Tide Country?</AlertDialogTitle>
+        <AlertDialogDescription>SlipStream stops monitoring it and deletes its 2 files, 14.2 GB, from disk. This cannot be undone.</AlertDialogDescription>
+        <DialogActions>
+          <AlertDialogClose render={<Button>Cancel</Button>} />
+          <AlertDialogClose render={<Button variant="danger-solid" onClick={remove}>Remove Work</Button>} />
+        </DialogActions>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+```
+
+### Sheet
+
+```ts
+import { Sheet, SheetClose, SheetContent, SheetTrigger, type SheetContentProps, type SheetProps } from "@jatassi/kit";
+```
+
+A frosted panel from the edge, for detail that belongs beside the page. Wraps UI SDK `Drawer` (`drawer.md`). `Sheet` picks the side: the right edge on desktop, the bottom on phones with snap points at 55% and full height (override them with `snapPoints` and `defaultSnapPoint`). It takes `open`, `defaultOpen` and `onOpenChange`. `SheetContent` takes a `title`, an optional `description`, `actions` for the header's right end, and the body as `children`. `SheetTrigger` and `SheetClose` take a `render` element.
+
+```tsx
+import type { ReactNode } from "react";
+import { IconButton, Sheet, SheetClose, SheetContent, SheetTrigger } from "@jatassi/kit";
+
+export function SheetExample(): ReactNode {
+  return (
+    <Sheet>
+      <SheetTrigger render={<IconButton icon="info" label="Release details" />} />
+      <SheetContent
+        title="Low.Tide.Country.2023.2160p.WEB-DL"
+        description="Northwind · 14.2 GB · 412 seeders"
+        actions={<SheetClose render={<IconButton icon="close" label="Close" size="sm" />} />}
+      >
+        <p>Meets the cutoff for Ultra HD. Grabbed 3 days ago.</p>
+      </SheetContent>
+    </Sheet>
+  );
+}
+```
+
+### Tooltip
+
+```ts
+import { Tooltip, type TooltipProps } from "@jatassi/kit";
+```
+
+A small label on hover or focus. The first one waits 450 ms. One tooltip is shared across the page, so it glides to a neighbour hovered right after, with no delay. `content` is the label, `side` is `top` (the default), `right`, `bottom` or `left`, and `disabled` turns it off, such as for a nav item whose label is visible. `children` must be one element that takes a ref, such as a `Button`. Built on UI SDK `Tooltip` (`tooltip.md`).
+
+```tsx
+import type { ReactNode } from "react";
+import { IconButton, Tooltip } from "@jatassi/kit";
+
+export function TooltipExample(): ReactNode {
+  return (
+    <Tooltip content="Search every Indexer now">
+      <IconButton icon="search" label="Search" />
+    </Tooltip>
+  );
+}
+```
+
+### toast and Toasts
+
+```ts
+import { toast, Toasts, type ToastSpec, type ToastStatus } from "@jatassi/kit";
+```
+
+Frosted toasts at the bottom right that pile into a stack and fan out on hover. Built on UI SDK `Toast` (`toast.md`). Render `<Toasts />` once near the root. Call `toast(spec)` from anywhere. It returns the toast's id.
+
+- `title`: terse, sentence case. `description`: one fact line.
+- `status` (`ToastStatus`): `ok` and `bad` show a status mark, `run` shows a spinner and stays until updated, `info` shows an info icon. Without a status, `icon` picks the icon.
+- `action`: one button, `{ label, onAction }`.
+- `duration`: 6000 ms by default, and `Infinity` for `run`.
+- `id`: calling `toast` again with the same `id` updates that toast in place. Use it to turn a running toast into its result. The kit exports no way to dismiss a toast from code.
+
+```tsx
+import type { ReactNode } from "react";
+import { Button, toast } from "@jatassi/kit";
+
+export function ToastExample({ search }: { search: () => Promise<number> }): ReactNode {
+  const run = async (): Promise<void> => {
+    toast({ id: "search", title: "Searching 4 Indexers", status: "run" });
+    const found = await search();
+    toast({ id: "search", title: `Found ${found} Releases`, description: "Best match WEBDL-2160p", status: "ok" });
+  };
+  return <Button onClick={run}>Search</Button>;
+}
+```
+
+## Identity
+
+### Avatar
+
+```ts
+import { Avatar, type AvatarProps } from "@jatassi/kit";
+```
+
+A round avatar that shows `src` once it loads and the initials of `name` until then or if it fails. `size` is the diameter in pixels, 24 by default. Wraps UI SDK `Avatar` (`avatar.md`).
+
+```tsx
+import type { ReactNode } from "react";
+import { Avatar } from "@jatassi/kit";
+
+export function AvatarExample(): ReactNode {
+  return <Avatar name="Ana Lima" size={28} />;
+}
+```
+
+### Icon
+
+```ts
+import { Icon, iconNames, type IconName, type IconProps } from "@jatassi/kit";
+```
+
+A thin outline icon on a 16 px grid, drawn in `currentColor`. `name` is an `IconName`, `size` defaults to 16, and `label` makes it an announced image. Without `label` it is hidden from screen readers. `iconNames` lists every name: `home`, `library`, `work`, `nodes`, `kit`, `activity`, `sidebar`, `search`, `more`, `plus`, `close`, `check`, `chevron-down`, `chevron-up`, `chevron-left`, `chevron-right`, `chevron-updown`, `arrow-right`, `external`, `retry`, `play`, `pause`, `copy`, `download`, `trash`, `filter`, `sort`, `sliders`, `swap`, `link`, `lock`, `unlock`, `shield`, `globe`, `signal`, `drive`, `eye`, `user`, `sun`, `moon`, `info`, `alert`, `clock`, `exclamation`, `info-letter`, `pending` and `blocked`.
+
+```tsx
+import type { ReactNode } from "react";
+import { Icon } from "@jatassi/kit";
+
+export function IconExample(): ReactNode {
+  return (
+    <span>
+      <Icon name="drive" /> 2.1 TB free
+    </span>
+  );
+}
+```
+
+## Motion
+
+### MorphText
+
+```ts
+import { MorphText, type MorphTextProps } from "@jatassi/kit";
+```
+
+A line of text that changes in place: its box morphs to the new width and the new words settle in while the old ones leave. Use it for a status line that updates, such as "Searching" to "Found 2 Releases". `children` must be a string.
+
+```tsx
+import type { ReactNode } from "react";
+import { MorphText } from "@jatassi/kit";
+
+export function MorphTextExample({ found }: { found: number | null }): ReactNode {
+  return <MorphText>{found === null ? "Searching 4 Indexers" : `Found ${found} Releases`}</MorphText>;
+}
+```
+
+### useFlipList
+
+```ts
+import { useFlipList } from "@jatassi/kit";
+```
+
+`useFlipList(ref)` animates a list as its children change. Each direct child with a `data-flip-key` glides to its new place, new children rise in with a 30 ms ripple, and removed children fade out where they were. Give the container `position: relative`, because leaving children are drawn there. Keys are shared across every list on the page: an item whose key leaves one list and appears in another glides between them. Prefix keys with the list's name unless you want that.
+
+```tsx
+import { useRef, type ReactNode } from "react";
+import { TrayRow, useFlipList } from "@jatassi/kit";
+
+export function FlipListExample({ titles }: { titles: readonly string[] }): ReactNode {
+  const list = useRef<HTMLDivElement>(null);
+  useFlipList(list);
+  return (
+    <div ref={list} style={{ position: "relative" }}>
+      {titles.map((t) => (
+        <TrayRow key={t} data-flip-key={`queue:${t}`}>
+          {t}
+        </TrayRow>
+      ))}
+    </div>
+  );
+}
+```
+
+## The field, artwork and light
+
+### StageCanvas and configureStage
+
+```ts
+import { configureStage, StageCanvas, themes, type EnvOverrides, type StageConfig, type Theme } from "@jatassi/kit";
+```
+
+`<StageCanvas />` renders the colour field behind the page and writes `data-stage`, `data-motion`, `data-transparency` and `data-device` on `<html>`. Render it once, before your content. `configureStage(config)` sets the `StageConfig`: the `theme` (`Theme`, `"dark"` or `"light"`, and `themes` lists both) and optional `overrides` (`EnvOverrides`) that force `reduceMotion`, `reduceTransparency`, `device` or `forceMode: "css"` (the CPU field). Call it with the same theme as `data-theme` on `<html>`, before the first render and on every change. Each call replaces the whole config.
+
+```tsx
+import type { ReactNode } from "react";
+import { configureStage, StageCanvas, themes, type Theme } from "@jatassi/kit";
+
+export const savedTheme = (): Theme => themes.find((t) => t === localStorage.getItem("theme")) ?? "dark";
+
+export function setTheme(theme: Theme): void {
+  document.documentElement.dataset.theme = theme;
+  configureStage({ theme, overrides: { reduceMotion: localStorage.getItem("motion") === "reduce" } });
+}
+
+export function Root({ children }: { children: ReactNode }): ReactNode {
+  return (
+    <>
+      <StageCanvas />
+      <div style={{ position: "relative", zIndex: 1 }}>{children}</div>
+    </>
+  );
+}
+```
+
+### useEnv and phoneQuery
+
+```ts
+import { phoneQuery, useEnv, type Device, type Env, type StageMode } from "@jatassi/kit";
+```
+
+`useEnv()` returns the `Env` the kit renders for, and re-renders when it changes: `device` (`Device`, `"desktop"` or `"phone"`), `reduceMotion`, `reduceTransparency` and `mode` (`StageMode`: `"gl"`, `"css"`, or `"lost"` after a lost WebGL context). Overrides from `configureStage` apply. `phoneQuery` is the media query behind `device`, `"(max-width: 720px)"`, for code that runs before React.
+
+```tsx
+import type { ReactNode } from "react";
+import { phoneQuery, useEnv } from "@jatassi/kit";
+
+export const startsOnPhone = (): boolean => window.matchMedia(phoneQuery).matches;
+
+export function Shell({ desktop, phone }: { desktop: ReactNode; phone: ReactNode }): ReactNode {
+  return useEnv().device === "phone" ? phone : desktop;
+}
+```
+
+### useAmbient and useAmbientPalette
+
+```ts
+import { useAmbient, useAmbientPalette, type AmbientOptions, type AmbientSource } from "@jatassi/kit";
+```
+
+`useAmbient(source, options)` claims the field's colour while the calling component is mounted. `source` (`AmbientSource`) is `{ kind: "neutral" }` or `{ kind: "artwork", id, failed }`. A failed artwork source shows the neutral field. The claim mounted last wins, and it releases on unmount. `options.returnDelay` (`AmbientOptions`) holds the colour for that many milliseconds after release. `useAmbientPalette()` returns the `Palette` the field shows now.
+
+```tsx
+import type { ReactNode } from "react";
+import { useAmbient, useAmbientPalette, type ArtworkId } from "@jatassi/kit";
+
+export function WorkPage({ art, failed }: { art: ArtworkId | null; failed: boolean }): ReactNode {
+  useAmbient(art ? { kind: "artwork", id: art, failed } : { kind: "neutral" }, { returnDelay: 450 });
+  const palette = useAmbientPalette();
+  return <p>{palette.colourless ? "Neutral field" : "Tinted by the artwork"}</p>;
+}
+```
+
+### EdgeStrips
+
+```ts
+import { EdgeStrips } from "@jatassi/kit";
+```
+
+Two fixed 1 px strips at the top and bottom edges, painted in the field's edge colours, which also set `<meta name="theme-color">` so a phone browser's bars match the field. Render it once beside `StageCanvas`. It changes nothing in the meta tag when `index.html` has none.
+
+```tsx
+import type { ReactNode } from "react";
+import { EdgeStrips, StageCanvas } from "@jatassi/kit";
+
+export function Backdrop(): ReactNode {
+  return (
+    <>
+      <StageCanvas />
+      <EdgeStrips />
+    </>
+  );
+}
+```
+
+### registerArtwork and artworkId
+
+```ts
+import { artworkId, registerArtwork, type ArtKind, type ArtRecipe, type ArtworkId } from "@jatassi/kit";
+```
+
+Artwork is painted from a recipe. `artworkId(string)` makes an `ArtworkId`. `registerArtwork(id, recipe)` stores an `ArtRecipe`: a `title`, a random `seed`, a list of `layers` painted in order, and a `type` block that sets the title's place, size, weight and colour. Layer kinds include `sky` (gradient stops), `glow`, `disc` (a sun or a moon), `ridges`, `water`, `stars`, `fog` and `rain`, and the `ArtRecipe` type lists every kind and field. Colours are `Oklch`. Register at module load, before anything renders the id. An `ArtKind` is `"poster"` (2:3) or `"backdrop"` (16:9).
+
+```ts
+import { artworkId, registerArtwork, type Oklch } from "@jatassi/kit";
+
+const c = (l: number, chroma: number, h: number): Oklch => ({ l, c: chroma, h });
+
+export const lowTide = artworkId("low-tide-country");
+
+registerArtwork(lowTide, {
+  title: "Low Tide Country",
+  seed: 11,
+  layers: [
+    { kind: "sky", stops: [[0, c(0.3, 0.035, 150)], [0.55, c(0.78, 0.09, 102)], [1, c(0.4, 0.05, 120)]] },
+    { kind: "glow", at: { x: 0.08, y: 0.585 }, r: 0.6, color: c(0.9, 0.09, 95), strength: 0.45, squash: 0.42 },
+    { kind: "disc", disc: { kind: "sun", at: { x: 0.08, y: 0.574 }, r: 0.03, color: c(0.97, 0.045, 98), halo: 5, haloColor: c(0.88, 0.1, 95) } },
+  ],
+  type: { place: "bottom", align: "start", size: 0.112, weight: 600, color: c(0.97, 0.03, 100), lines: ["Low Tide", "Country"] },
+});
+```
+
+### Artwork and ArtworkSkeleton
+
+```ts
+import { Artwork, ArtworkSkeleton, type ArtworkProps } from "@jatassi/kit";
+```
+
+`Artwork` paints a registered recipe at the size it is shown, once it comes within 320 px of the viewport, with a skeleton while it paints. `id` is the `ArtworkId`, or `null` for a grey title card. `title` is its accessible name and the title card's text. `kind` is `"poster"` (the default) or `"backdrop"`. The element fills its container's width at a 2:3 or 16:9 ratio, with `--art-radius` as its corner radius. `ArtworkSkeleton` is the placeholder alone, for a slot whose Work is not known yet.
+
+```tsx
+import type { ReactNode } from "react";
+import { Artwork, ArtworkSkeleton, type ArtworkId } from "@jatassi/kit";
+
+export function Cover({ art, title }: { art: ArtworkId | null | undefined; title: string }): ReactNode {
+  return <div style={{ width: 120 }}>{art === undefined ? <ArtworkSkeleton /> : <Artwork id={art} title={title} />}</div>;
+}
+```
+
+### Light
+
+```ts
+import { Light, type LightKind, type LightProps } from "@jatassi/kit";
+```
+
+Signature light around its children. `kind` (`LightKind`) is `"precious"` or `"alive"`, and `active` switches it. A precious light plays once, for about 2.6 s, when `active` turns from `false` to `true`. It does not play if it mounts already active. An alive light stays on while `active` is `true`. `follow` is a CSS selector that the source glides to. `colour` (`Oklch`) overrides the field's tint. Light paints nearby elements marked with `data-rx`, as [Light in the guide](guide.md#light) describes.
+
+```tsx
+import type { ReactNode } from "react";
+import { Light, Tray, TrayRow } from "@jatassi/kit";
+
+export function SearchingTray({ searching, results }: { searching: boolean; results: readonly string[] }): ReactNode {
+  const last = results.length - 1;
+  return (
+    <Light kind="alive" active={searching} follow={last >= 0 ? `[data-result="${last}"]` : undefined}>
+      <Tray title="Results" count={results.length}>
+        {results.map((r, i) => (
+          <TrayRow key={r} data-result={String(i)}>
+            {r}
+          </TrayRow>
+        ))}
+      </Tray>
+    </Light>
+  );
+}
+```
+
+### Colour helpers
+
+```ts
+import {
+  artworkPalette, lightColour, neutralPalette, oklchCss, peekPalette, samplePixels, type LightColour, type Oklch, type Palette, type Swatch,
+} from "@jatassi/kit";
+```
+
+Most screens need none of these. They read the colours the field and light use.
+
+- `Oklch` is `{ l, c, h }`. `oklchCss(colour, alpha)` writes it as a CSS `oklch()` string.
+- A `Palette` is what the field shows: its `source`, a `key` colour, weighted `swatches` (`Swatch`: `color`, `weight`, `at`), the mean lightness `meanL`, and `colourless` when the art has no real hue. `neutralPalette` is the neutral field's palette.
+- `artworkPalette(id)` resolves to an artwork's palette, sampled from its painted backdrop. `peekPalette(id)` returns it if it has already been sampled. `samplePixels(rgba, width, height)` samples a palette from raw pixels.
+- `lightColour(source, theme)` returns the `LightColour` (`wash`, `rim`, `hot`) that light takes from a palette or a colour in a theme.
+
+```tsx
+import type { ReactNode } from "react";
+import { lightColour, oklchCss, useAmbientPalette } from "@jatassi/kit";
+
+export function LightSwatch(): ReactNode {
+  const palette = useAmbientPalette();
+  const light = lightColour(palette, "dark");
+  return <span style={{ display: "inline-block", width: 12, height: 12, borderRadius: 999, background: oklchCss(light.rim) }} />;
+}
+```
+
+### Test helpers
+
+```ts
+import { artwork, artworkSettled, freezeLight, lightStats, probeStage, type LightStats, type Point, type StageProbe } from "@jatassi/kit";
+```
+
+For screenshot tests and performance checks. The sample's harness exposes them on `window`.
+
+- `artworkSettled()` resolves once every artwork that has started painting is on screen. `artwork(id, kind)` resolves to the painted `ImageBitmap`.
+- `probeStage(points)` returns a `StageProbe`: the field's `mode`, its frame count, whether its transition has `settled`, its lightness on a fixed grid (`samples`) and at each `Point` you pass (`at`).
+- `freezeLight(seconds)` stops every light at that many seconds after its latest start, and `freezeLight(null)` lets it run again. `lightStats()` returns `LightStats`: frames, sources, lit receivers and recent script and paint times.
+
+```ts
+import { artworkSettled, freezeLight, lightStats, probeStage } from "@jatassi/kit";
+
+export async function readyForShot(): Promise<boolean> {
+  await artworkSettled();
+  freezeLight(1.2);
+  const probe = probeStage([{ x: 40, y: 40 }]);
+  return probe.settled && lightStats().frames >= 0;
+}
+```
+
+## Features
+
+Composites for Slipstream screens, from `@jatassi/kit/features`. Each takes a view: a plain object of display-ready strings and states. Build views from your own data in one function per screen, and keep formatting out of the components. Each entry's view type names every field.
+
+### JourneyRow
+
+```ts
+import { JourneyRow, type JourneyFailure, type JourneyRowProps, type JourneyTone, type JourneyView, type Segment, type SegmentState } from "@jatassi/kit/features";
+```
+
+One Grab's journey in a row: the poster, the title and facts, the narrated current step over a stage track, and the Node it runs on. On failure, the same row grows to show the cause with **Search again** and **Blocklist release** actions. Put rows straight in a `Tray`, inside a `useFlipList` container.
+
+- `view` (`JourneyView`): `key`, `title`, `art`, `facts` ("2023 · WEBDL-2160p"), `track` (one `Segment` per stop), `tone` (`JourneyTone`: `run`, `wait`, `failed` or `done`), `step`, `line` (the full narration, starting with the step: "Downloading 42% · ..."), `brief` (a shorter one for narrow rows), `node` (a chip such as "on tower", or `null`), and `failure` (`JourneyFailure` or `null`).
+- `step` is a key for the current narration. Change it when the step changes, and the line swaps with a settle. Keep it when only the numbers change.
+- A `Segment` has a `stop` name, a `state` (`SegmentState`: `done`, `current`, `ahead`, `skip` or `failed`), `progress` from 0 to 1 for the current stop, `waiting`, and the `tip` its tooltip shows.
+- `JourneyFailure` has the `cause`, the time `window`, the `release`, the `indexer` and whether it is `blocklisted`.
+- `flipKey` defaults to `view.key`. `href` and `onOpen` make the title a link. `onSearchAgain` and `onBlocklist` show the failure actions.
+
+```tsx
+import type { ReactNode } from "react";
+import { Tray } from "@jatassi/kit";
+import { JourneyRow, type JourneyView } from "@jatassi/kit/features";
+
+const downloading: JourneyView = {
+  key: "grab-low-tide",
+  title: "Low Tide Country",
+  art: null,
+  facts: "2023 · WEBDL-2160p",
+  track: [
+    { stop: "Searching", state: "done", progress: 1, waiting: false, tip: "Searching · done" },
+    { stop: "Downloading", state: "current", progress: 0.42, waiting: false, tip: "Downloading · 42%" },
+    { stop: "Import", state: "ahead", progress: 0, waiting: false, tip: "Import" },
+  ],
+  tone: "run",
+  step: "Downloading:run",
+  line: "Downloading 42% · 6.0 of 14.2 GB · 41 MB/s · 3 min left",
+  brief: "Downloading 42% · 3 min left",
+  node: "on tower",
+  failure: null,
+};
+
+export function JourneyRowExample(): ReactNode {
+  return (
+    <Tray title="Jobs" count={1}>
+      <JourneyRow view={downloading} href="#/work/low-tide-country" />
+    </Tray>
+  );
+}
+```
+
+### StageTrack
+
+```ts
+import { StageTrack, type StageTrackProps } from "@jatassi/kit/features";
+```
+
+The stage track alone: one short bar per stop, filled to its progress, with a shimmer on the running one and a tooltip on each. `segments` is a list of `Segment`. Its accessible name is the tip of the failed or current stop.
+
+```tsx
+import type { ReactNode } from "react";
+import { StageTrack, type Segment } from "@jatassi/kit/features";
+
+export function StageTrackExample({ segments }: { segments: readonly Segment[] }): ReactNode {
+  return <StageTrack segments={segments} />;
+}
+```
+
+### RequestRow
+
+```ts
+import { RequestRow, type RequestRowProps, type RequestState, type RequestView } from "@jatassi/kit/features";
+```
+
+A portal user's Request in a row that is decided inline. Pending, it shows who asked and the limit, with **Deny** (a popover that asks for a reason) and **Approve**. Approved, it becomes the Grab's journey. Denied, it shows the reason. It sits in a `Tray` beside `JourneyRow`s.
+
+- `view` (`RequestView`): `key`, `title`, `art`, `facts`, `requester`, `asked` ("Requested by Ana · 2 h ago"), `limit` ("Request limit · 3 of 5 this week"), and `state`.
+- `state` (`RequestState`): `{ kind: "pending" }`, `{ kind: "approved", journey }` with a `JourneyView`, or `{ kind: "denied", reason }`.
+- `onApprove` and `onDeny(reason)` show the buttons. `flipKey`, `href` and `onOpen` work as on `JourneyRow`.
+
+```tsx
+import type { ReactNode } from "react";
+import { RequestRow, type RequestView } from "@jatassi/kit/features";
+
+const pending: RequestView = {
+  key: "req-harbour",
+  title: "Harbour Weather",
+  art: null,
+  facts: "Season 1",
+  requester: "Ana Lima",
+  asked: "Requested by Ana Lima · 2 h ago",
+  limit: "Request limit · 3 of 5 this week",
+  state: { kind: "pending" },
+};
+
+export function RequestRowExample({ approve, deny }: { approve: () => void; deny: (reason: string) => void }): ReactNode {
+  return <RequestRow view={pending} onApprove={approve} onDeny={deny} />;
+}
+```
+
+### Poster
+
+```ts
+import { Poster, type PosterProps, type PosterView } from "@jatassi/kit/features";
+```
+
+A Library poster that is a link, with a mark on the art that says what the Work needs. The mark is a ring filled to the progress or to the share met, with the percent while something runs. A failed Work shows a red dot and its failure. Hover or focus opens the mark to the full line. A complete Work shows no mark.
+
+- `view` (`PosterView`): `id`, `title`, `year`, `art`, `tone` (`failed`, `downloading`, `importing`, `converting`, `missing` or `complete`), `met` (the share met, 0 to 1), `progress` (0 to 1 while something runs, else `null`), `line` (the full line the mark opens to, such as "Downloading 42%" or "Import failed", or `null`), and `label` (the link's accessible name, which carries the status).
+- `href` is required. `onOpen` runs on a plain click.
+- `markEdge` is `"top"` (the default) or `"bottom"`. Put the mark on the edge away from the artwork's title. The grey title card for `art: null` has its title at the top.
+
+```tsx
+import type { ReactNode } from "react";
+import { Poster, type PosterView } from "@jatassi/kit/features";
+
+const view: PosterView = {
+  id: "low-tide",
+  title: "Low Tide Country",
+  year: 2023,
+  art: null,
+  tone: "downloading",
+  met: 0,
+  progress: 0.42,
+  line: "Downloading 42%",
+  label: "Low Tide Country, downloading 42%",
+};
+
+export function PosterExample(): ReactNode {
+  return (
+    <div style={{ width: 140 }}>
+      <Poster view={view} href="#/work/low-tide" />
+    </div>
+  );
+}
+```
+
+### WorkHero
+
+```ts
+import { WorkHero, type ChipTone, type HeroView, type WorkChip, type WorkHeroProps } from "@jatassi/kit/features";
+```
+
+The header of a Work page: the poster, the title, a facts line, status chips, the overview and actions. `view` (`HeroView`) has `title`, `facts`, `overview`, `art`, `failed` and `chips`. Each `WorkChip` has a `label` and an optional `tone` (`ChipTone`: `bad`, `run`, `info` or `ok`). `actions` sits below the text.
+
+```tsx
+import type { ReactNode } from "react";
+import { Button } from "@jatassi/kit";
+import { WorkHero } from "@jatassi/kit/features";
+
+export function WorkHeroExample(): ReactNode {
+  return (
+    <WorkHero
+      view={{
+        title: "Low Tide Country",
+        facts: "2023 · 1 h 52 min · Drama",
+        overview: "A ferry pilot returns to the delta town she left.",
+        art: null,
+        failed: false,
+        chips: [{ label: "Downloading 42%", tone: "run" }, { label: "Ultra HD" }],
+      }}
+      actions={<Button icon="search">Search</Button>}
+    />
+  );
+}
+```
+
+### SeasonSection
+
+```ts
+import { SeasonSection, type EpisodeRow, type SeasonSectionProps, type SeasonView } from "@jatassi/kit/features";
+```
+
+One season in a collapsible tray: a header with its tally and a monitor switch, an episode strip, and the episode rows inside the fold. `view` (`SeasonView`) has `number`, `label`, `count`, `tally`, `monitored`, `cells` (the strip's `StripCell`s) and `rows` (`EpisodeRow`: `key`, `code`, `title`, `airs`, `status`, `word`, `progress`, `monitored`). `onMonitorChange` shows the switch. `defaultOpen` opens the fold. `actions` adds header buttons.
+
+```tsx
+import type { ReactNode } from "react";
+import { SeasonSection, type SeasonView } from "@jatassi/kit/features";
+
+const season: SeasonView = {
+  number: 1,
+  label: "Season 1",
+  count: "2 episodes",
+  tally: "1 of 2 met",
+  monitored: true,
+  cells: [
+    { key: "s1e1", code: "S1E1", title: "Slack Water", status: "met", word: "Met", monitored: true },
+    { key: "s1e2", code: "S1E2", title: "Neap", status: "downloading", word: "Downloading 30%", progress: 0.3, monitored: true },
+  ],
+  rows: [
+    { key: "s1e1", code: "S1E1", title: "Slack Water", airs: "Mar 3", status: "met", word: "Met", monitored: true },
+    { key: "s1e2", code: "S1E2", title: "Neap", airs: "Mar 10", status: "downloading", word: "Downloading 30%", progress: 0.3, monitored: true },
+  ],
+};
+
+export function SeasonExample({ monitor }: { monitor: (on: boolean) => void }): ReactNode {
+  return <SeasonSection view={season} onMonitorChange={monitor} />;
+}
+```
+
+### EpisodeStrip
+
+```ts
+import { EpisodeStrip, type CellStatus, type EpisodeStripProps, type StripCell, type StripGroup } from "@jatassi/kit/features";
+```
+
+A strip of cells, one per episode, coloured by status. In a group of more than 24 cells, a run of 4 or more with the same status folds into one segment. Each segment has a tooltip. `groups` is a list of `StripGroup` (a list of `StripCell`), drawn side by side with a gap between groups. A `StripCell` has `key`, `code`, `title`, `status` (`CellStatus`: `failed`, `missing`, `downloading`, `importing`, `converting`, `upgradable`, `unreleased` or `met`), `word`, `progress` and `monitored`. `label` is the strip's accessible name. Changed cells ripple.
+
+```tsx
+import type { ReactNode } from "react";
+import { EpisodeStrip, type StripCell } from "@jatassi/kit/features";
+
+const cells: readonly StripCell[] = [
+  { key: "e1", code: "S1E1", status: "met", word: "Met", monitored: true },
+  { key: "e2", code: "S1E2", status: "met", word: "Met", monitored: true },
+  { key: "e3", code: "S1E3", status: "failed", word: "Import failed", monitored: true },
+  { key: "e4", code: "S1E4", status: "unreleased", word: "Airs Apr 2", monitored: true },
+];
+
+export function StripExample(): ReactNode {
+  return <EpisodeStrip groups={[cells]} label="Season 1, 2 of 4 met" />;
+}
+```
+
+### SearchPlan
+
+```ts
+import {
+  SearchPlan, type IndexerState, type PlanIndexer, type PlanRelease, type PlanStatus, type PlanView, type SearchPlanProps,
+} from "@jatassi/kit/features";
+```
+
+A manual search in a sheet. Indexers report as they answer, the plan names the Releases it would grab, the rest sit in a fold, and one ink button grabs the ticked picks. An alive light follows the newest result while the search streams.
+
+- `open` and `onOpenChange` control the sheet. `plan` is the `PlanView`, or `null` before the search starts.
+- `PlanView`: `id`, `title`, `status` (`PlanStatus`: `streaming`, `settled`, `grabbing` or `grabbed`), `narration` (the sheet's description), `indexers`, `plan` (one sentence), `picks`, `others`, `fold` (the fold's label) and `button` (the button's label while grabbing or grabbed).
+- A `PlanIndexer` has a `name`, a `state` (`IndexerState`: `searching`, `found`, `none` or `limit`) and a `line`.
+- A `PlanRelease` has `id`, `title`, `quality`, `facts`, optional `fills`, `why` and `verdict`, and `refused` and `freeleech`.
+- Picks start ticked. `onGrab(ids)` receives the ticked picks.
+
+```tsx
+import type { ReactNode } from "react";
+import { SearchPlan, type PlanView } from "@jatassi/kit/features";
+
+const plan: PlanView = {
+  id: "search-low-tide",
+  title: "Low Tide Country",
+  status: "settled",
+  narration: "4 Indexers answered · 23 Releases",
+  indexers: [
+    { name: "Northwind", state: "found", line: "18 Releases" },
+    { name: "Harbour", state: "limit", line: "Daily limit reached" },
+  ],
+  plan: "Grab 1 Release that meets the Ultra HD cutoff.",
+  picks: [{ id: "r1", title: "Low.Tide.Country.2023.2160p.WEB-DL", quality: "2160p", facts: "14.2 GB · 412 seeders", refused: false, freeleech: true }],
+  others: [{ id: "r2", title: "Low.Tide.Country.2023.720p.WEB", quality: "720p", facts: "2.1 GB", verdict: "Below the cutoff", refused: true, freeleech: false }],
+  fold: "22 other Releases",
+  button: "Grabbing",
+};
+
+export function SearchPlanExample({ open, setOpen, grab }: { open: boolean; setOpen: (open: boolean) => void; grab: (ids: readonly string[]) => void }): ReactNode {
+  return <SearchPlan open={open} onOpenChange={setOpen} plan={plan} onGrab={grab} />;
+}
+```
+
+### NodeRoster
+
+```ts
+import { NodeRoster, type NodeRosterProps, type NodeRowView, type NodeStanding, type RoleChipView } from "@jatassi/kit/features";
+```
+
+A tray of Nodes, one row each: a status dot, the name, its standing word and line, what it is doing now, an optional notice, and its role chips. Rows reorder with `useFlipList`, and role chips grow in and out. `nodes` is a list of `NodeRowView`: `id`, `name`, `standing` (`NodeStanding`: `online`, `reconnecting`, `offline`, `lapsed` or `restarting`), `word`, `line`, `activity`, `roles` and an optional `notice` (`{ level: "warning" | "error", text }`). A `RoleChipView` has `key`, `label`, a `state` (`holding`, `covering` or `covered`) and an optional `note` for its tooltip. `title` defaults to "Nodes".
+
+```tsx
+import type { ReactNode } from "react";
+import { NodeRoster } from "@jatassi/kit/features";
+
+export function NodeRosterExample(): ReactNode {
+  return (
+    <NodeRoster
+      nodes={[
+        {
+          id: "tower",
+          name: "tower",
+          standing: "online",
+          word: "Online",
+          line: "12 ms",
+          activity: "Converting Glasswater · 1.8× real time",
+          roles: [{ key: "convert", label: "Conversion", state: "holding" }],
+        },
+      ]}
+    />
+  );
+}
+```
+
+### ExposureRoute
+
+```ts
+import { ExposureRoute, type ExposureRouteProps, type ExposureState, type ExposureView } from "@jatassi/kit/features";
+```
+
+A `TrayRow` that shows how a service is reachable, as a path of hops with a verdict chip. While exposed, it opens to the risk in a sentence and a fix button. This is the pattern for a standing risk: danger status, the specific fact and the fix, with no light. `route` (`ExposureView`) has `id`, `title`, `hops`, `state` (`ExposureState`: `exposed`, `fixing` or `safe`), `verdict`, `risk` and `fix` (the button's label). `onFix` enables the button. `primary` makes it the view's ink button. Put it in a `Tray`.
+
+```tsx
+import type { ReactNode } from "react";
+import { Tray } from "@jatassi/kit";
+import { ExposureRoute } from "@jatassi/kit/features";
+
+export function ExposureExample({ fix }: { fix: () => void }): ReactNode {
+  return (
+    <Tray title="Reachability">
+      <ExposureRoute
+        primary
+        onFix={fix}
+        route={{
+          id: "web",
+          title: "Web UI",
+          hops: ["Internet", "Router", "tower:8080"],
+          state: "exposed",
+          verdict: "Open to the internet",
+          risk: "Anyone can reach the sign-in page on port 8080.",
+          fix: "Close port 8080",
+        }}
+      />
+    </Tray>
+  );
+}
+```
+
+### PairingCard
+
+```ts
+import { PairingCard, type PairingCardProps, type PairingView, type RoleGroupView } from "@jatassi/kit/features";
+```
+
+A standalone card that pairs a new Node, through the stages of `PairingView`: `idle` (a **Create join code** button), `waiting` (the code to copy and its expiry), `dialing`, `paired` (the key, the link and the time it took) and `choosing` (Role Groups to pick, each a `RoleGroupView` with a `group` name and its `roles`). Light is alive while it listens and precious when it pairs. `onStart` creates the code and `onChoose(groups)` adds the Node. It is a `StandaloneCard`, so place it on open space, not in the page panel.
+
+```tsx
+import type { ReactNode } from "react";
+import { PairingCard } from "@jatassi/kit/features";
+
+export function PairingExample({ start }: { start: () => void }): ReactNode {
+  return <PairingCard view={{ stage: "idle", host: "tower" }} onStart={start} />;
+}
+```
+
+### CommandPalette and searchPalette
+
+```ts
+import { CommandPalette, searchPalette, type CommandPaletteProps, type PaletteGroup, type PaletteItem, type PaletteLead, type PaletteOrigin } from "@jatassi/kit/features";
+```
+
+The ⌘K palette: a search field over grouped commands, a float on desktop and a sheet on phones. You own the keyboard shortcut and the open state.
+
+- `open` and `onOpenChange` control it. `onRun(id)` runs the chosen item after the palette closes.
+- `groups` is every `PaletteGroup` (`id`, `label`, `items`) the search covers. `suggestions` is what shows before the user types, and defaults to `groups`.
+- A `PaletteItem` has `id`, `label`, and optional `detail`, `keywords` (matched at half weight), `lead` (`PaletteLead`: an icon or a poster), `state` (a word and a status dot), `current` (a check) and `keys` (shortcut keycaps).
+- `origin` (`PaletteOrigin`, `{ x, y }` in viewport pixels) makes the palette grow from that point, such as the centre of the search button.
+- `searchPalette(groups, suggestions, query)` is the ranking the palette uses, for tests or another surface.
+
+```tsx
+import { useEffect, useState, type ReactNode } from "react";
+import { CommandPalette, type PaletteGroup } from "@jatassi/kit/features";
+
+const groups: readonly PaletteGroup[] = [
+  {
+    id: "screens",
+    label: "Screens",
+    items: [
+      { id: "home", label: "Home", lead: { kind: "icon", icon: "home" } },
+      { id: "library", label: "Library", lead: { kind: "icon", icon: "library" }, keywords: ["movies", "series"] },
+    ],
+  },
+];
+
+export function Commands({ go }: { go: (id: string) => void }): ReactNode {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setOpen((o) => !o);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  return <CommandPalette open={open} onOpenChange={setOpen} groups={groups} onRun={go} />;
+}
+```

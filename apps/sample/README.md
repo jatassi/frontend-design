@@ -1,12 +1,8 @@
-# System
+# Sample app
 
-A component library on [UI SDK](https://github.com/vercel-labs/ui) with a WebGL colour field behind the page, frosted floats and signature light, shown in a sample app modelled on Slipstream's features. It follows `../../taste/profile.md` for looks, motion, layout and copy.
+The living reference for [`@jatassi/kit`](../../packages/kit/README.md). It has a desktop and a phone shell and five screens modelled on Slipstream's features: Home, Library, Work, Nodes, and Kit, which shows every component. It follows `../../taste/profile.md` for looks, motion, layout and copy. The kit's README and `docs/` describe the library itself.
 
-The colour of the Work in view drifts into the field behind the page. The page panel lets a trace of that field through, and floats (menus, popovers, selects, toasts, dialogs, sheets, the command palette and the phone bars) are frost over whatever passes under them. Everything else is solid.
-
-A quarter of the field shows through the page panel. Floats are frost at 70% overlay, blur 12 and saturate 2. The spinner is the comet, progress is the bar with its shimmer, and a Library poster says what its Work needs with a mark on the art. The mark sits on the edge of the art clear of its title (`markEdge`), shows the percent while a download runs and the failure when one failed, and reads out in full on hover or focus.
-
-The picker sets the theme, the screen and the story.
+The colour of the Work in view drifts into the field behind the page. The picker sets the theme, the screen and the story.
 
 ## Run
 
@@ -21,24 +17,15 @@ Keys: `t` theme, `h` `l` `w` `n` `k` screen, space plays or pauses the story, `r
 
 ## Layout
 
-- `../../packages/kit/src` is the library. It imports UI SDK and never the app (a test checks this).
-  - `look.ts` themes and the colour of light
-  - `css` tokens, reset and materials: each surface names a `data-role`, and the role sets its material
-  - `primitives`, `motion` and `icons` the components, shared motion helpers and the icon set
-  - `Skeleton` is [Skullet](https://skullet.lochie.me): it measures the real content into bones, themed from the kit's tokens in `primitives/skeleton.css`
-  - `stage` the colour field and the tone map that keeps text readable over it, with a CSS fallback
-  - `light` precious and alive light: a source moves along its host's rim, and each receiver (`data-rx`) paints its own response in CSS
-  - `palette`, `artwork`, `ambient` colour sampling, poster painting and which Work tints the field
-  - `features` components for Slipstream features: journey, request, work, search-plan, nodes, command
-- `src` is the sample: shells for desktop and phone, five screens, a mock world that is a pure function of time and actions, and the picker.
+- `src/shell`: the desktop and phone shells and the `Page` header.
+- `src/screens`: the five screens. `screens/kit` holds the Kit screen's sections.
+- `src/world`: a mock world that is a pure function of time and actions.
+- `src/map`: functions that turn the world into the views the kit's features take.
+- `src/art`: the artwork recipes, registered at start.
+- `src/command`: the command palette's groups.
+- `src/harness`: the picker, keys, the clock and the hash.
 
-## Frost and tint
-
-Frost is `backdrop-filter` blur and saturation under the overlay tone at 70% opacity, with a hairline and a halo. A lower opacity would let bright or dark content behind a menu fight its muted text, so the same filter also compresses what passes under it: in dark it dims highlights, in light it lifts shadows. `../../packages/kit/src/stage/tone.ts` holds the numbers and a test checks muted text keeps 4.5:1 against any content behind the frost and the tint in both themes, and that the CSS matches them.
-
-The tint makes the page panel partly transparent over the fixed field. Trays on the panel lift it with a white or black overlay rather than painting their own tone, so they carry the same tint and keep the surface steps.
-
-Without WebGL2, or after a lost context, the field is painted on the CPU and blurred by CSS; the tint works the same over it. Reduced transparency turns frost solid and the tint off. Reduced motion replaces morphs with crossfades.
+The sample imports the kit only through its package entries, and a test checks that.
 
 ## Screenshots and the single-file build
 

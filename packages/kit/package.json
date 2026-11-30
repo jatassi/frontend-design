@@ -33,7 +33,8 @@
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:docs": "node scripts/check-docs.mjs"
   },
   "peerDependencies": {
     "react": "^19",

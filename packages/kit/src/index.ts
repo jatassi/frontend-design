@@ -1,7 +1,9 @@
-export { lightColour, themes, type Theme } from "./look";
-export { Icon, iconNames, type IconName } from "./icons";
-export { artworkPalette, neutralPalette, oklchCss, peekPalette, samplePixels, type Oklch, type Palette } from "./palette";
-export { artwork, Artwork, artworkId, artworkSettled, ArtworkSkeleton, registerArtwork, type ArtRecipe, type ArtworkId } from "./artwork";
+export { lightColour, themes, type LightColour, type LightKind, type Theme } from "./look";
+export { Icon, iconNames, type IconName, type IconProps } from "./icons";
+export { artworkPalette, neutralPalette, oklchCss, peekPalette, samplePixels, type Oklch, type Palette, type Swatch } from "./palette";
+export {
+  artwork, Artwork, artworkId, artworkSettled, ArtworkSkeleton, registerArtwork, type ArtKind, type ArtRecipe, type ArtworkId, type ArtworkProps,
+} from "./artwork";
 export {
   AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, Avatar, Button, Checkbox,
   Chip, Collapsible, CollapsiblePanel, CollapsibleTrigger, Dialog, DialogActions, DialogBody, DialogClose, DialogContent, DialogDescription,
@@ -9,12 +11,16 @@ export {
   MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator, MenuTrigger, Meter, Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger,
   Progress, Radio, RadioGroup, ScrollArea, Segmented, Select, Sheet, SheetClose, SheetContent, SheetTrigger, Skeleton, Spinner,
   StandaloneCard, Stats, StatusMark, StepTrail, Switch, Tab, Tabs, TabsList, TabsPanel, Textarea, toast, Toasts, Tooltip, Tray,
-  TrayRow, type ButtonVariant, type Status, type Step, type StepStatus, type ToastSpec,
+  TrayRow, type AvatarProps, type ButtonProps, type ButtonSize, type ButtonVariant, type CheckboxProps, type ChipProps, type DialogContentProps,
+  type EmptyStateProps, type FieldProps, type IconButtonProps, type InputProps, type LiveNumberProps, type MenuItemProps, type MeterProps,
+  type ProgressProps, type RadioProps, type ScrollAreaProps, type SegmentedOption, type SegmentedProps, type SelectOption, type SelectProps,
+  type SheetContentProps, type SheetProps, type SkeletonProps, type SpinnerProps, type StandaloneCardProps, type Stat, type Status,
+  type StatusMarkProps, type Step, type StepStatus, type SwitchProps, type ToastSpec, type ToastStatus, type TooltipProps, type TrayProps,
 } from "./primitives";
-export { MorphText, useFlipList } from "./motion";
-export type { Device, EnvOverrides, Point, StageProbe } from "./stage/model";
+export { MorphText, useFlipList, type MorphTextProps } from "./motion";
+export type { Device, Env, EnvOverrides, Point, StageConfig, StageMode, StageProbe } from "./stage/model";
 export { phoneQuery } from "./stage/env";
 export { probeStage } from "./stage/probe";
 export { configureStage, StageCanvas, useEnv } from "./stage/react";
-export { freezeLight, Light, lightStats, type LightStats } from "./light";
-export { EdgeStrips, useAmbient, useAmbientPalette, type AmbientSource } from "./ambient";
+export { freezeLight, Light, lightStats, type LightProps, type LightStats } from "./light";
+export { EdgeStrips, useAmbient, useAmbientPalette, type AmbientOptions, type AmbientSource } from "./ambient";

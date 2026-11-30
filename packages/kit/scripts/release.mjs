@@ -52,7 +52,7 @@ const tag = `kit-v${opts.version}`;
 
 if (remoteRef(opts.remote, `refs/tags/${tag}`)) throw new Error(`${tag} already exists on ${opts.remote}.`);
 
-for (const script of ["build", "typecheck", "test"]) execFileSync("bun", ["run", script], { cwd: kit, stdio: "inherit" });
+for (const script of ["build", "typecheck", "test", "check:docs"]) execFileSync("bun", ["run", script], { cwd: kit, stdio: "inherit" });
 
 const work = mkdtempSync(join(tmpdir(), "kit-release-"));
 const tree = join(work, "tree");
