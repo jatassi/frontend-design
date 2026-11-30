@@ -39,7 +39,7 @@ function assemble(dir, version) {
   manifest.exports = stripSource(manifest.exports);
   writeFileSync(join(dir, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
   cpSync(join(kit, "dist"), join(dir, "dist"), { recursive: true });
-  for (const extra of ["README.md", "docs"]) if (existsSync(join(kit, extra))) cpSync(join(kit, extra), join(dir, extra), { recursive: true });
+  for (const extra of ["README.md", "LICENSE", "docs"]) if (existsSync(join(kit, extra))) cpSync(join(kit, extra), join(dir, extra), { recursive: true });
 }
 
 function remoteRef(remote, ref) {

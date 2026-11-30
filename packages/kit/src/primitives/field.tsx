@@ -9,15 +9,15 @@ export interface FieldProps {
   label: ReactNode;
   help?: ReactNode;
   error?: ReactNode;
-  disabled?: boolean;
-  className?: string;
+  disabled?: boolean | undefined;
+  className?: string | undefined;
   children: ReactNode;
 }
 
 export function Field({ label, help, error, disabled, className, children }: FieldProps): ReactNode {
   const invalid = error !== undefined && error !== null && error !== false;
   return (
-    <Base className={cx("k-field", className)} invalid={invalid} disabled={disabled}>
+    <Base className={cx("k-field", className)} invalid={invalid} disabled={disabled ?? false}>
       <FieldLabel className="k-field-label">{label}</FieldLabel>
       {children}
       {invalid ? (
@@ -34,9 +34,9 @@ export function Field({ label, help, error, disabled, className, children }: Fie
 type InputBaseProps = ComponentProps<typeof BaseInput>;
 
 export interface InputProps extends Omit<InputBaseProps, "className"> {
-  icon?: IconName;
+  icon?: IconName | undefined;
   end?: ReactNode;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function Input({ icon, end, className, ...rest }: InputProps): ReactNode {
@@ -52,6 +52,6 @@ export function Input({ icon, end, className, ...rest }: InputProps): ReactNode 
 
 type TextareaBaseProps = ComponentProps<typeof BaseTextarea>;
 
-export function Textarea({ className, ...rest }: Omit<TextareaBaseProps, "className"> & { className?: string }): ReactNode {
+export function Textarea({ className, ...rest }: Omit<TextareaBaseProps, "className"> & { className?: string | undefined }): ReactNode {
   return <BaseTextarea className={cx("k-input k-textarea", className)} {...rest} />;
 }

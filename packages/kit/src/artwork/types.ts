@@ -4,6 +4,10 @@ declare const artworkBrand: unique symbol;
 export type ArtworkId = string & { readonly [artworkBrand]: "ArtworkId" };
 export const artworkId = (id: string): ArtworkId => id as ArtworkId;
 
+const imagePrefix = "image:";
+export const imageArtwork = (src: string): ArtworkId => artworkId(`${imagePrefix}${src}`);
+export const imageSource = (id: ArtworkId): string | null => (id.startsWith(imagePrefix) ? id.slice(imagePrefix.length) : null);
+
 export type ArtKind = "poster" | "backdrop";
 
 export interface At {
@@ -18,13 +22,13 @@ export interface ArtDisc {
   color: Oklch;
   at: At;
   r: number;
-  halo?: number;
-  haloColor?: Oklch;
+  halo?: number | undefined;
+  haloColor?: Oklch | undefined;
 }
 
 export type ArtLayer =
   | { kind: "sky"; stops: readonly Stop[] }
-  | { kind: "glow"; at: At; r: number; color: Oklch; strength: number; squash?: number }
+  | { kind: "glow"; at: At; r: number; color: Oklch; strength: number; squash?: number | undefined }
   | { kind: "disc"; disc: ArtDisc }
   | { kind: "stars"; count: number; color: Oklch; top: number; bottom: number }
   | {
@@ -37,7 +41,7 @@ export type ArtLayer =
       haze: Oklch;
       roughness: number;
       amplitude: number;
-      rim?: Oklch;
+      rim?: Oklch | undefined;
     }
   | {
       kind: "water";
@@ -45,12 +49,12 @@ export type ArtLayer =
       far: Oklch;
       near: Oklch;
       shimmer: Oklch;
-      glint?: { x: number; width: number; color: Oklch };
-      bars?: { count: number; color: Oklch };
+      glint?: { x: number; width: number; color: Oklch } | undefined;
+      bars?: { count: number; color: Oklch } | undefined;
     }
   | { kind: "posts"; from: At; to: At; count: number; color: Oklch }
   | { kind: "planet"; at: At; r: number; body: Oklch; limb: Oklch; light: number; glow: number }
-  | { kind: "orbit"; at: At; rx: number; ry: number; tilt: number; color: Oklch; dash?: number; body?: { t: number; r: number; color: Oklch } }
+  | { kind: "orbit"; at: At; rx: number; ry: number; tilt: number; color: Oklch; dash?: number | undefined; body?: { t: number; r: number; color: Oklch } | undefined }
   | { kind: "trajectory"; from: At; apex: At; color: Oklch; body: { r: number; color: Oklch } }
   | { kind: "ripples"; at: At; count: number; spacing: number; color: Oklch; wobble: number }
   | { kind: "lanterns"; count: number; top: number; bottom: number; core: Oklch; edge: Oklch; glow: Oklch }
@@ -59,10 +63,10 @@ export type ArtLayer =
   | { kind: "rain"; count: number; angle: number; color: Oklch; length: number }
   | { kind: "fog"; y: number; height: number; color: Oklch; density: number }
   | { kind: "bulb"; at: At; r: number; color: Oklch; cord: Oklch; glow: number }
-  | { kind: "floor"; y: number; color: Oklch; edge: Oklch; light?: { x: number; width: number; color: Oklch } }
+  | { kind: "floor"; y: number; color: Oklch; edge: Oklch; light?: { x: number; width: number; color: Oklch } | undefined }
   | { kind: "dots"; at: At; cols: number; rows: number; gap: number; r: number; color: Oklch; fill: Oklch; filled: (col: number, row: number) => boolean }
-  | { kind: "ruled"; gap: number; color: Oklch; margin?: { x: number; color: Oklch } }
-  | { kind: "sketch"; y: number; color: Oklch; marks: number; sprig?: Oklch }
+  | { kind: "ruled"; gap: number; color: Oklch; margin?: { x: number; color: Oklch } | undefined }
+  | { kind: "sketch"; y: number; color: Oklch; marks: number; sprig?: Oklch | undefined }
   | { kind: "road"; vanish: At; width: number; surface: Oklch; line: Oklch; lamps: { count: number; head: Oklch; post: Oklch; glow: number } }
   | { kind: "arch"; at: At; w: number; h: number; wall: Oklch; opening: Oklch; spill: Oklch }
   | { kind: "shafts"; from: At; count: number; spread: number; color: Oklch; length: number }
@@ -78,10 +82,10 @@ export interface ArtTitle {
   size: number;
   weight: 400 | 500 | 600;
   color: Oklch;
-  upper?: boolean;
-  track?: number;
-  lines?: readonly string[];
-  credit?: string;
+  upper?: boolean | undefined;
+  track?: number | undefined;
+  lines?: readonly string[] | undefined;
+  credit?: string | undefined;
 }
 
 export interface ArtRecipe {
@@ -89,7 +93,7 @@ export interface ArtRecipe {
   seed: number;
   layers: readonly ArtLayer[];
   type: ArtTitle;
-  wideCentre?: number;
-  grain?: number;
-  vignette?: number;
+  wideCentre?: number | undefined;
+  grain?: number | undefined;
+  vignette?: number | undefined;
 }

@@ -23,26 +23,41 @@ export interface RequestView {
   state: RequestState;
 }
 
-export interface RequestRowProps {
-  view: RequestView;
-  flipKey?: string;
-  href?: string;
-  onOpen?: () => void;
-  onApprove?: () => void;
-  onDeny?: (reason: string) => void;
+export interface RequestCopy {
+  approve: string;
+  deny: string;
+  denied: string;
+  denyForm: {
+    title: (view: RequestView) => string;
+    note: (view: RequestView) => string;
+    reason: string;
+    placeholder: string;
+    cancel: string;
+    submit: string;
+  };
 }
 
-function Deny({ view, onDeny }: { view: RequestView; onDeny: (reason: string) => void }): ReactNode {
+export interface RequestRowProps {
+  view: RequestView;
+  copy: RequestCopy;
+  flipKey?: string | undefined;
+  href?: string | undefined;
+  onOpen?: (() => void) | undefined;
+  onApprove?: (() => void) | undefined;
+  onDeny?: ((reason: string) => void) | undefined;
+}
+
+function Deny({ view, copy, onDeny }: { view: RequestView; copy: RequestCopy; onDeny: (reason: string) => void }): ReactNode {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const size = useActionSize();
-  const first = view.requester.split(" ")[0] ?? view.requester;
+  const form = copy.denyForm;
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger render={<Button variant="ghost" size={size}>Deny</Button>} />
+      <PopoverTrigger render={<Button variant="ghost" size={size}>{copy.deny}</Button>} />
       <PopoverContent className="rq-pop" side="bottom" align="end">
-        <PopoverTitle>Deny {view.title}</PopoverTitle>
-        <PopoverDescription>{first} sees the reason with the Request.</PopoverDescription>
+        <PopoverTitle>{form.title(view)}</PopoverTitle>
+        <PopoverDescription>{form.note(view)}</PopoverDescription>
         <form
           className="rq-form"
           onSubmit={(event) => {
@@ -53,13 +68,13 @@ function Deny({ view, onDeny }: { view: RequestView; onDeny: (reason: string) =>
             onDeny(text);
           }}
         >
-          <Field label="Reason">
-            <Textarea value={reason} onChange={(e) => setReason(e.currentTarget.value)} rows={3} placeholder="Already in the library in 2160p." />
+          <Field label={form.reason}>
+            <Textarea value={reason} onChange={(e) => setReason(e.currentTarget.value)} rows={3} placeholder={form.placeholder} />
           </Field>
           <div className="rq-form-actions">
-            <PopoverClose render={<Button size="sm">Cancel</Button>} />
+            <PopoverClose render={<Button size="sm">{form.cancel}</Button>} />
             <Button variant="ink" size="sm" type="submit" disabled={reason.trim() === ""}>
-              Deny request
+              {form.submit}
             </Button>
           </div>
         </form>
@@ -68,7 +83,7 @@ function Deny({ view, onDeny }: { view: RequestView; onDeny: (reason: string) =>
   );
 }
 
-function Journey({ view }: { view: RequestView }): ReactNode {
+function Journey({ view, copy }: { view: RequestView; copy: RequestCopy }): ReactNode {
   const s = view.state;
   if (s.kind === "approved")
     return (
@@ -80,7 +95,7 @@ function Journey({ view }: { view: RequestView }): ReactNode {
   if (s.kind === "denied")
     return (
       <span className="rq-cell" data-kind={s.kind}>
-        <span className="rq-line rq-strong">Denied</span>
+        <span className="rq-line rq-strong">{copy.denied}</span>
         <span className="rq-note">{s.reason}</span>
       </span>
     );
@@ -92,24 +107,24 @@ function Journey({ view }: { view: RequestView }): ReactNode {
   );
 }
 
-function Side({ view, onApprove, onDeny }: Pick<RequestRowProps, "view" | "onApprove" | "onDeny">): ReactNode {
+function Side({ view, copy, onApprove, onDeny }: Pick<RequestRowProps, "view" | "copy" | "onApprove" | "onDeny">): ReactNode {
   const size = useActionSize();
   const s = view.state;
   if (s.kind === "approved") return s.journey.node ? <Chip>{s.journey.node}</Chip> : <span />;
   if (s.kind === "denied") return <span />;
   return (
     <span className="rq-decide">
-      {onDeny ? <Deny view={view} onDeny={onDeny} /> : null}
+      {onDeny ? <Deny view={view} copy={copy} onDeny={onDeny} /> : null}
       {onApprove ? (
         <Button size={size} onClick={onApprove}>
-          Approve
+          {copy.approve}
         </Button>
       ) : null}
     </span>
   );
 }
 
-export function RequestRow({ view, flipKey = view.key, href, onOpen, onApprove, onDeny }: RequestRowProps): ReactNode {
+export function RequestRow({ view, copy, flipKey = view.key, href, onOpen, onApprove, onDeny }: RequestRowProps): ReactNode {
   return (
     <div className="jr rq" data-flip-key={flipKey} data-state={view.state.kind}>
       <div className="jr-top">
@@ -120,12 +135,12 @@ export function RequestRow({ view, flipKey = view.key, href, onOpen, onApprove, 
         </div>
         <div className="jr-journey">
           <Swap swapKey={view.state.kind}>
-            <Journey view={view} />
+            <Journey view={view} copy={copy} />
           </Swap>
         </div>
         <div className="jr-side">
           <Swap swapKey={view.state.kind} className="rq-side">
-            <Side view={view} onApprove={onApprove} onDeny={onDeny} />
+            <Side view={view} copy={copy} onApprove={onApprove} onDeny={onDeny} />
           </Swap>
         </div>
       </div>

@@ -69,9 +69,15 @@ import {
   type Status,
   type Step,
   type ToastSpec,
+  Facts,
+  sortRows,
+  Table,
+  type TableColumns,
+  type TableSort,
 } from "@jatassi/kit";
 import { EpisodeStrip, type StripCell } from "@jatassi/kit/features";
 import { useState, type ReactNode } from "react";
+import { sheetHandle, stripCopy } from "../../../map/copy";
 import type { KitSection } from "../section";
 import "./primitives.css";
 
@@ -431,7 +437,7 @@ function Tooltips(): ReactNode {
           </div>
         </Spec>
         <Spec label="Cells">
-          <EpisodeStrip groups={[cells]} label="Season 2, 22 episodes" className="kp-cells" />
+          <EpisodeStrip copy={stripCopy} groups={[cells]} label="Season 2, 22 episodes" className="kp-cells" />
         </Spec>
       </div>
     </Tray>
@@ -474,6 +480,7 @@ function Overlays(): ReactNode {
           <Sheet>
             <SheetTrigger render={<Button icon="sidebar">Release details</Button>} />
             <SheetContent
+              handleLabel={sheetHandle}
               title="The.Copper.Coast.S02E04.1080p"
               description="From 2 Indexers · 2.9 GB"
               actions={<SheetClose render={<IconButton icon="close" label="Close" size="sm" />} />}
@@ -593,6 +600,55 @@ const grabs = [
   { title: "Low Tide Country", meta: "Bluray-2160p · 41%", status: "run" as const, word: "Downloading" },
   { title: "The Copper Coast S02E04", meta: "HDTV-720p · disk full", status: "bad" as const, word: "Failed" },
 ];
+
+interface Release {
+  id: string;
+  title: string;
+  quality: string;
+  size: number;
+  seeders: number;
+}
+
+const releases: readonly Release[] = [
+  { id: "r1", title: "Low.Tide.Country.S01.2160p.WEB-DL", quality: "2160p", size: 48.2, seeders: 112 },
+  { id: "r2", title: "Low.Tide.Country.S01.1080p.BluRay", quality: "1080p", size: 21.7, seeders: 340 },
+  { id: "r3", title: "Low.Tide.Country.S01.1080p.WEB-DL", quality: "1080p", size: 14.9, seeders: 58 },
+  { id: "r4", title: "Low.Tide.Country.S01.720p.HDTV", quality: "720p", size: 6.1, seeders: 9 },
+];
+
+const releaseColumns: TableColumns<Release> = [
+  { id: "title", header: "Release", cell: (r) => r.title, width: "minmax(0, 3fr)", compare: (a, b) => a.title.localeCompare(b.title) },
+  { id: "quality", header: "Quality", cell: (r) => <Chip>{r.quality}</Chip>, width: "minmax(0, 1fr)" },
+  { id: "size", header: "Size", cell: (r) => `${r.size} GB`, width: "84px", align: "end", compare: (a, b) => a.size - b.size },
+  { id: "seeders", header: "Seeders", cell: (r) => r.seeders, width: "84px", align: "end", compare: (a, b) => a.seeders - b.seeders },
+];
+
+function Tables(): ReactNode {
+  const [sort, setSort] = useState<TableSort | null>({ column: "seeders", direction: "descending" });
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(["r2"]));
+  return (
+    <div className="kp-stack-lg">
+      <Tray title="Releases" count={releases.length}>
+        <Table
+          label="Releases"
+          columns={releaseColumns}
+          rows={sortRows(releases, releaseColumns, sort)}
+          rowKey={(r) => r.id}
+          sort={sort}
+          onSortChange={setSort}
+          selection={{ selected, onSelectedChange: setSelected, rowLabel: (r) => `Pick ${r.title}`, allLabel: "Pick every release" }}
+        />
+      </Tray>
+      <Facts
+        items={[
+          { label: "Name", value: "Basement NAS", action: <Button size="sm" variant="ghost">Rename</Button> },
+          { label: "Address", value: "10.0.4.12:8080" },
+          { label: "Free", value: "2.1 TB of 8 TB" },
+        ]}
+      />
+    </div>
+  );
+}
 
 function Containers(): ReactNode {
   const [count, setCount] = useState(1284);
@@ -743,6 +799,9 @@ function Primitives(): ReactNode {
       </Block>
       <Block title="Containers" note="Trays hold rows under a band. Stats sit flush, cards keep a rim.">
         <Containers />
+      </Block>
+      <Block title="Tables and facts" note="Headers sort, boxes pick, and every word comes from the screen. Facts line their labels up.">
+        <Tables />
       </Block>
       <Block title="Disclosure" note="Long lists fade at the edge. Panels open to their height.">
         <Disclosure />

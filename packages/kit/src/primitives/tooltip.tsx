@@ -7,8 +7,8 @@ type TooltipSide = "top" | "right" | "bottom" | "left";
 
 export interface TooltipProps {
   content: ReactNode;
-  side?: TooltipSide;
-  disabled?: boolean;
+  side?: TooltipSide | undefined;
+  disabled?: boolean | undefined;
   children: ReactElement;
 }
 
@@ -18,7 +18,7 @@ interface Tip {
 }
 
 interface Details {
-  event?: Event;
+  event?: Event | undefined;
   cancel: () => void;
 }
 

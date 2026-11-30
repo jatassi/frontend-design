@@ -4,6 +4,7 @@ import { JourneyRow, RequestRow, StageTrack, type JourneyView, type RequestView 
 import { homeView, journeyOf } from "../../../map/home";
 import { seconds, worldAt, type Action, type GrabId } from "../../../world";
 import { ids } from "../../../world/story";
+import { journeyCopy, requestCopy } from "../../../map/copy";
 import type { KitSection } from "../section";
 import "./journey.css";
 
@@ -49,7 +50,7 @@ function Rows(): ReactNode {
   return (
     <Tray title="Journey row" count={`${states.length} states`}>
       {states.map((s) => (
-        <JourneyRow key={s.name} view={{ ...s.view, key: s.name }} href="#kit-journey" />
+        <JourneyRow key={s.name} view={{ ...s.view, key: s.name }} copy={journeyCopy} href="#kit-journey" />
       ))}
     </Tray>
   );
@@ -84,7 +85,7 @@ function Played(): ReactNode {
         </Button>
       }
     >
-      <JourneyRow view={moment(t >= playTo && !running ? playTo : t, ids.lowTide)} href="#kit-journey" />
+      <JourneyRow copy={journeyCopy} view={moment(t >= playTo && !running ? playTo : t, ids.lowTide)} href="#kit-journey" />
     </Tray>
   );
 }
@@ -106,7 +107,7 @@ function Failure(): ReactNode {
         </Button>
       }
     >
-      <JourneyRow view={view} href="#kit-journey" onSearchAgain={() => setState("retrying")} onBlocklist={() => setState("failed")} />
+      <JourneyRow copy={journeyCopy} view={view} href="#kit-journey" onSearchAgain={() => setState("retrying")} onBlocklist={() => setState("failed")} />
     </Tray>
   );
 }
@@ -136,13 +137,14 @@ function Requests(): ReactNode {
       }
     >
       <RequestRow
+        copy={requestCopy}
         view={view}
         href="#kit-journey"
         onApprove={() => setState(approvedView.state)}
         onDeny={(reason) => setState({ kind: "denied", reason })}
       />
-      <RequestRow view={{ ...approvedView, key: "approved" }} href="#kit-journey" />
-      <RequestRow view={{ ...pendingView, key: "denied", state: { kind: "denied", reason: "Already in the library in 2160p." } }} href="#kit-journey" />
+      <RequestRow copy={requestCopy} view={{ ...approvedView, key: "approved" }} href="#kit-journey" />
+      <RequestRow copy={requestCopy} view={{ ...pendingView, key: "denied", state: { kind: "denied", reason: "Already in the library in 2160p." } }} href="#kit-journey" />
     </Tray>
   );
 }

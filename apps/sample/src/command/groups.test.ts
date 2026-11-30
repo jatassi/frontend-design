@@ -38,7 +38,7 @@ describe("palette search", () => {
 
   test("an empty query shows suggestions, with active Works failed first", () => {
     expect(search("  ")).toEqual([
-      { group: "Go to", labels: ["Home", "Library", "Nodes", "Kit"] },
+      { group: "Go to", labels: ["Home", "Library", "Nodes", "History", "Kit"] },
       { group: "Active", labels: ["North of Ember", "Low Tide Country", "The Long Orbit", "Glasswater"] },
       { group: "Appearance", labels: ["Dark theme", "Light theme"] },
       { group: "Story", labels: ["Replay the story"] },

@@ -17,15 +17,16 @@ import { StatusMark } from "../../primitives/status-mark";
 import { ms, reducedMotion } from "../../motion/timing";
 import { useEnv } from "../../stage/react";
 import { firstItem, searchPalette } from "./search";
-import type { PaletteGroup, PaletteItem, PaletteOrigin } from "./types";
+import type { PaletteCopy, PaletteGroup, PaletteItem, PaletteOrigin } from "./types";
 
 export interface CommandPaletteProps {
+  copy: PaletteCopy;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   groups: readonly PaletteGroup[];
-  suggestions?: readonly PaletteGroup[];
+  suggestions?: readonly PaletteGroup[] | undefined;
   onRun: (id: string) => void;
-  origin?: PaletteOrigin | null;
+  origin?: PaletteOrigin | null | undefined;
 }
 
 export function CommandPalette({ open, onOpenChange, ...rest }: CommandPaletteProps): ReactNode {
@@ -43,7 +44,7 @@ interface SurfaceProps extends Omit<CommandPaletteProps, "open" | "onOpenChange"
   close: () => void;
 }
 
-function Surface({ groups, suggestions, onRun, origin, close }: SurfaceProps): ReactNode {
+function Surface({ copy, groups, suggestions, onRun, origin, close }: SurfaceProps): ReactNode {
   const phone = useEnv().device === "phone";
   const ref = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -92,7 +93,7 @@ function Surface({ groups, suggestions, onRun, origin, close }: SurfaceProps): R
 
   return (
     <DialogContent ref={ref} className="kc" data-device={phone ? "phone" : "desktop"} initialFocus={() => input.current} data-role={phone ? "sheet" : "float"}>
-      <DialogTitle className="kc-sr">Commands</DialogTitle>
+      <DialogTitle className="kc-sr">{copy.title}</DialogTitle>
       <Command
         className="kc-command"
         filter={false}
@@ -108,22 +109,22 @@ function Surface({ groups, suggestions, onRun, origin, close }: SurfaceProps): R
       >
         <div className="kc-field">
           <Icon name="search" size={14} />
-          <CommandInput ref={input} className="kc-input" aria-label="Search commands" placeholder="Search Works, screens and settings" autoComplete="off" spellCheck={false} onKeyDown={escape} />
+          <CommandInput ref={input} className="kc-input" aria-label={copy.search} placeholder={copy.placeholder} autoComplete="off" spellCheck={false} onKeyDown={escape} />
           {phone ? (
-            <DialogClose className="kc-cancel">Cancel</DialogClose>
+            <DialogClose className="kc-cancel">{copy.cancel}</DialogClose>
           ) : (
             <span className="kc-esc" aria-hidden="true">
-              <Kbd>esc</Kbd>
+              <Kbd>{copy.escape}</Kbd>
             </span>
           )}
         </div>
-        <CommandEmpty className="kc-empty">{`No match for “${query.trim()}”.`}</CommandEmpty>
+        <CommandEmpty className="kc-empty">{copy.empty(query.trim())}</CommandEmpty>
         <CommandList ref={list} className="kc-list">
           {results.map((group) => (
             <CommandGroup key={group.id} className="kc-group">
               <CommandGroupLabel className="kc-group-label">{group.label}</CommandGroupLabel>
               {group.items.map((item) => (
-                <Row key={item.id} item={item} />
+                <Row key={item.id} item={item} current={copy.current} />
               ))}
             </CommandGroup>
           ))}
@@ -133,7 +134,7 @@ function Surface({ groups, suggestions, onRun, origin, close }: SurfaceProps): R
   );
 }
 
-const Row = memo(function Row({ item }: { item: PaletteItem }): ReactNode {
+const Row = memo(function Row({ item, current }: { item: PaletteItem; current: string }): ReactNode {
   const { lead, state, keys } = item;
   return (
     <CommandItem value={item.id} label={item.label} className="kc-item" data-lead={lead?.kind}>
@@ -157,7 +158,7 @@ const Row = memo(function Row({ item }: { item: PaletteItem }): ReactNode {
         </span>
       ) : null}
       {item.current ? (
-        <span className="kc-current" aria-label="Current">
+        <span className="kc-current" aria-label={current}>
           <Icon name="check" size={14} />
         </span>
       ) : null}

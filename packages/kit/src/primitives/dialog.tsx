@@ -9,11 +9,11 @@ import { cx } from "./cx";
 
 export { Dialog, DialogClose, DialogTrigger } from "@ui-sdk/react/dialog";
 
-type Cls = { className?: string };
+type Cls = { className?: string | undefined };
 
 export interface DialogContentProps extends Omit<ComponentProps<typeof BaseContent>, "className"> {
-  size?: "md" | "wide";
-  className?: string;
+  size?: "md" | "wide" | undefined;
+  className?: string | undefined;
 }
 
 export function DialogContent({ size = "md", className, ...rest }: DialogContentProps): ReactNode {

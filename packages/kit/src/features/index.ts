@@ -1,15 +1,20 @@
 export {
-  JourneyRow, StageTrack, type JourneyFailure, type JourneyRowProps, type JourneyTone, type JourneyView, type Segment, type SegmentState,
-  type StageTrackProps,
+  JourneyRow, StageTrack, type JourneyCopy, type JourneyFailure, type JourneyRowProps, type JourneyTone, type JourneyView, type Segment,
+  type SegmentState, type StageTrackProps,
 } from "./journey";
-export { RequestRow, type RequestRowProps, type RequestState, type RequestView } from "./request";
+export { RequestRow, type RequestCopy, type RequestRowProps, type RequestState, type RequestView } from "./request";
 export {
   EpisodeStrip, Poster, SeasonSection, WorkHero, type CellStatus, type ChipTone, type EpisodeRow, type EpisodeStripProps, type HeroView,
-  type PosterProps, type PosterView, type SeasonSectionProps, type SeasonView, type StripCell, type StripGroup, type WorkChip, type WorkHeroProps,
+  type PosterProps, type PosterView, type SeasonCopy, type SeasonSectionProps, type SeasonView, type StripCell, type StripCopy, type StripGroup,
+  type WorkChip, type WorkHeroProps,
 } from "./work";
-export { SearchPlan, type IndexerState, type PlanIndexer, type PlanRelease, type PlanStatus, type PlanView, type SearchPlanProps } from "./search-plan";
 export {
-  ExposureRoute, NodeRoster, PairingCard, type ExposureRouteProps, type ExposureState, type ExposureView, type NodeRosterProps, type NodeRowView,
-  type NodeStanding, type PairingCardProps, type PairingView, type RoleChipView, type RoleGroupView,
+  SearchPlan, type IndexerState, type PlanIndexer, type PlanRelease, type PlanStatus, type PlanView, type SearchPlanCopy, type SearchPlanProps,
+} from "./search-plan";
+export {
+  ExposureRoute, NodeRoster, PairingCard, type ExposureRouteProps, type ExposureState, type ExposureView, type NodeRosterCopy, type NodeRosterProps,
+  type NodeRowView, type NodeStanding, type PairingCardProps, type PairingCopy, type PairingView, type RoleChipView, type RoleGroupView,
 } from "./nodes";
-export { CommandPalette, searchPalette, type CommandPaletteProps, type PaletteGroup, type PaletteItem, type PaletteLead, type PaletteOrigin } from "./command";
+export {
+  CommandPalette, searchPalette, type CommandPaletteProps, type PaletteCopy, type PaletteGroup, type PaletteItem, type PaletteLead, type PaletteOrigin,
+} from "./command";

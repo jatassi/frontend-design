@@ -53,6 +53,7 @@ function exposureOf(r: Route): ExposureView {
     id: r.id,
     title: `${r.exposure} on ${r.node}`,
     hops: r.path.split(" → "),
+    path: r.path.split(" → ").join(" to "),
     state,
     verdict: r.tls ? "TLS on" : "TLS off",
     risk: `${r.node}'s ${r.exposure} is open to the internet without TLS. Its password and API key cross the internet in plain text.`,

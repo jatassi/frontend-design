@@ -14,18 +14,18 @@ import { Icon } from "../icons";
 export interface SelectOption<T extends string> {
   value: T;
   label: string;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 type BaseProps = ComponentProps<typeof Base>;
 
 export interface SelectProps<T extends string> extends Omit<BaseProps, "children" | "value" | "defaultValue" | "onValueChange" | "multiple"> {
   options: readonly SelectOption<T>[];
-  value?: T | null;
-  defaultValue?: T | null;
-  onValueChange?: (value: T) => void;
-  placeholder?: string;
-  label?: string;
+  value?: T | null | undefined;
+  defaultValue?: T | null | undefined;
+  onValueChange?: ((value: T) => void) | undefined;
+  placeholder?: string | undefined;
+  label?: string | undefined;
 }
 
 export function Select<T extends string>({
@@ -33,7 +33,7 @@ export function Select<T extends string>({
   value,
   defaultValue,
   onValueChange,
-  placeholder = "Choose",
+  placeholder,
   label,
   ...rest
 }: SelectProps<T>): ReactNode {
@@ -41,17 +41,18 @@ export function Select<T extends string>({
     const hit = options.find((o) => o.value === next);
     if (hit) onValueChange?.(hit.value);
   };
+  const items = options.map((o) => ({ value: o.value, label: o.label, disabled: o.disabled ?? false }));
   return (
-    <Base value={value} defaultValue={defaultValue} onValueChange={pick} presentation="auto" {...rest}>
+    <Base items={items} {...(value === undefined ? {} : { value })} {...(defaultValue === undefined ? {} : { defaultValue })} onValueChange={pick} presentation="auto" {...rest}>
       <SelectTrigger className="k-select" aria-label={label}>
-        <SelectValue className="k-select-value" placeholder={placeholder} />
+        <SelectValue className="k-select-value" {...(placeholder === undefined ? {} : { placeholder })} />
         <Icon name="chevron-updown" size={14} className="k-select-chevron" />
       </SelectTrigger>
       <SelectContent className="k-float k-list k-select-list" sideOffset={6} data-role="float">
         <SelectList>
           {options.map((o) => (
-            <SelectItem key={o.value} value={o.value} disabled={o.disabled} className="k-item">
-              <SelectItemText className="k-item-label">{o.label}</SelectItemText>
+            <SelectItem key={o.value} value={o.value} label={o.label} disabled={o.disabled ?? false} className="k-item">
+              <SelectItemText className="k-item-label" />
               <SelectItemIndicator className="k-item-check">
                 <Icon name="check" size={14} />
               </SelectItemIndicator>

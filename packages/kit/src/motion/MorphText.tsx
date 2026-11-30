@@ -3,7 +3,7 @@ import { useMorph } from "./morph";
 
 export interface MorphTextProps {
   children: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function MorphText({ children: text, className }: MorphTextProps): ReactNode {

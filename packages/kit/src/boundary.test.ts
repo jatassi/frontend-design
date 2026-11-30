@@ -9,7 +9,7 @@ function specifiers(source: string): string[] {
   const found = new Set<string>();
   const patterns = [
     /\b(?:import|export)\s[^"';]*?\sfrom\s*["']([^"']+)["']/g,
-    /\bimport\s*["']([^"']+)["']/g,
+    /^\s*import\s*["']([^"']+)["']/gm,
     /\bimport\(\s*["']([^"']+)["']\s*\)/g,
     /@import\s+(?:url\()?["']([^"']+)["']/g,
   ];

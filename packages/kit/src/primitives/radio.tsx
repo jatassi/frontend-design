@@ -2,7 +2,7 @@ import { Radio as Base, RadioGroup as BaseGroup, RadioIndicator } from "@ui-sdk/
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "./cx";
 
-export function RadioGroup({ className, ...rest }: Omit<ComponentProps<typeof BaseGroup>, "className"> & { className?: string }): ReactNode {
+export function RadioGroup({ className, ...rest }: Omit<ComponentProps<typeof BaseGroup>, "className"> & { className?: string | undefined }): ReactNode {
   return <BaseGroup className={cx("k-radio-group", className)} {...rest} />;
 }
 

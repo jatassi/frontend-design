@@ -15,7 +15,7 @@ import { cx } from "./cx";
 
 export { MenuGroup, MenuTrigger } from "@ui-sdk/react/menu";
 
-type Cls = { className?: string };
+type Cls = { className?: string | undefined };
 
 export function Menu({ presentation = "auto", ...rest }: ComponentProps<typeof Base>): ReactNode {
   return <Base presentation={presentation} {...rest} />;
@@ -30,9 +30,9 @@ export function MenuContent({ className, sideOffset = 6, ...rest }: Omit<Compone
 }
 
 export interface MenuItemProps extends Omit<ComponentProps<typeof BaseItem>, "className" | "children"> {
-  icon?: IconName;
+  icon?: IconName | undefined;
   children: ReactNode;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function MenuItem({ icon, children, className, ...rest }: MenuItemProps): ReactNode {

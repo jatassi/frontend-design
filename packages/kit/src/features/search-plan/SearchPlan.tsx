@@ -10,9 +10,10 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../../primiti
 import { Sheet, SheetClose, SheetContent } from "../../primitives/sheet";
 import { StatusMark, type Status } from "../../primitives/status-mark";
 import { Light } from "../../light";
-import type { IndexerState, PlanRelease, PlanView } from "./types";
+import type { IndexerState, PlanRelease, PlanView, SearchPlanCopy } from "./types";
 
 export interface SearchPlanProps {
+  copy: SearchPlanCopy;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   plan: PlanView | null;
@@ -31,12 +32,12 @@ function Title({ text }: { text: string }): ReactNode {
   );
 }
 
-function Release({ r, picked, onPick, locked }: { r: PlanRelease; picked?: boolean; onPick?: (on: boolean) => void; locked: boolean }): ReactNode {
+function Release({ r, copy, picked, onPick, locked }: { r: PlanRelease; copy: SearchPlanCopy; picked?: boolean | undefined; onPick?: ((on: boolean) => void) | undefined; locked: boolean }): ReactNode {
   const pick = onPick !== undefined;
   return (
     <div className="sp-row" data-flip-key={r.id} data-rx="row">
       {pick ? (
-        <Checkbox checked={picked} onCheckedChange={(on) => onPick(on === true)} disabled={locked} aria-label={`Grab ${r.title}`} />
+        <Checkbox checked={picked === true} onCheckedChange={(on) => onPick(on === true)} disabled={locked} aria-label={copy.pick(r)} />
       ) : null}
       <div className="sp-row-main">
         <div className="sp-row-top">
@@ -46,7 +47,7 @@ function Release({ r, picked, onPick, locked }: { r: PlanRelease; picked?: boole
         <p className="sp-row-facts">
           {r.fills ? <span className="sp-fills">{r.fills}</span> : null}
           <span>{r.facts}</span>
-          {r.freeleech ? <span className="sp-free">Freeleech</span> : null}
+          {r.freeleech ? <span className="sp-free">{copy.freeleech}</span> : null}
         </p>
         {r.why ? <p className="sp-row-why">{r.why}</p> : null}
         {r.verdict ? <p className="sp-row-verdict" data-refused={r.refused || undefined}>{r.verdict}</p> : null}
@@ -55,7 +56,7 @@ function Release({ r, picked, onPick, locked }: { r: PlanRelease; picked?: boole
   );
 }
 
-function Body({ plan, onGrab }: { plan: PlanView; onGrab: (ids: readonly string[]) => void }): ReactNode {
+function Body({ plan, copy, onGrab }: { plan: PlanView; copy: SearchPlanCopy; onGrab: (ids: readonly string[]) => void }): ReactNode {
   const [ticks, setTicks] = useState<ReadonlyMap<string, boolean>>(new Map());
   const picks = useRef<HTMLDivElement>(null);
   const others = useRef<HTMLDivElement>(null);
@@ -63,12 +64,12 @@ function Body({ plan, onGrab }: { plan: PlanView; onGrab: (ids: readonly string[
   useFlipList(others);
   const locked = plan.status === "grabbing" || plan.status === "grabbed";
   const chosen = plan.picks.filter((r) => ticks.get(r.id) ?? true);
-  const label = locked ? plan.button : chosen.length === 0 ? "Grab" : `Grab ${chosen.length}`;
+  const label = locked ? plan.button : copy.grab(chosen.length);
   const lead = plan.status === "grabbing" ? <Spinner /> : plan.status === "grabbed" ? <Icon name="check" size={14} /> : undefined;
 
   return (
     <div className="sp-body" data-status={plan.status}>
-      <ul className="sp-indexers" aria-label="Indexers">
+      <ul className="sp-indexers" aria-label={copy.indexers}>
         {plan.indexers.map((i) => (
           <li key={i.name} className="sp-indexer" data-state={i.state}>
             <StatusMark status={indexerMark[i.state]} size={16} />
@@ -78,7 +79,7 @@ function Body({ plan, onGrab }: { plan: PlanView; onGrab: (ids: readonly string[
         ))}
       </ul>
 
-      <section className="sp-plan" aria-label="Plan">
+      <section className="sp-plan" aria-label={copy.plan}>
         <h3 className="sp-plan-line">
           <MorphText>{plan.plan}</MorphText>
         </h3>
@@ -87,6 +88,7 @@ function Body({ plan, onGrab }: { plan: PlanView; onGrab: (ids: readonly string[
             <Release
               key={r.id}
               r={r}
+              copy={copy}
               picked={ticks.get(r.id) ?? true}
               locked={locked}
               onPick={(on) => setTicks((m) => new Map(m).set(r.id, on))}
@@ -101,7 +103,7 @@ function Body({ plan, onGrab }: { plan: PlanView; onGrab: (ids: readonly string[
           <CollapsiblePanel>
             <div ref={others} className="sp-list sp-others" data-rx="card">
               {plan.others.map((r) => (
-                <Release key={r.id} r={r} locked={locked} />
+                <Release key={r.id} r={r} copy={copy} locked={locked} />
               ))}
             </div>
           </CollapsiblePanel>
@@ -110,7 +112,7 @@ function Body({ plan, onGrab }: { plan: PlanView; onGrab: (ids: readonly string[
 
       <footer className="sp-foot">
         <span className="sp-foot-note">
-          {plan.status === "grabbed" ? "Grabs start on home." : chosen.length === 0 ? "Pick a Release to grab." : `${chosen.length} of ${plan.picks.length} picked`}
+          {plan.status === "grabbed" ? copy.grabbed : chosen.length === 0 ? copy.none : copy.picked(chosen.length, plan.picks.length)}
         </span>
         <Button
           variant="ink"
@@ -140,19 +142,20 @@ function useNewest(plan: PlanView | null): string {
   return picks.includes(newest) ? `.sp-row[data-flip-key=${JSON.stringify(newest)}]` : ".sp-fold-toggle";
 }
 
-export function SearchPlan({ open, onOpenChange, plan, onGrab }: SearchPlanProps): ReactNode {
+export function SearchPlan({ copy, open, onOpenChange, plan, onGrab }: SearchPlanProps): ReactNode {
   const searching = open && plan?.status === "streaming";
   const follow = useNewest(plan);
   return (
     <Sheet open={open} onOpenChange={onOpenChange} snapPoints={[1]} defaultSnapPoint={1}>
       <SheetContent
         className="sp-sheet"
-        title={plan?.title ?? "Manual search"}
+        title={plan?.title ?? copy.title}
+        handleLabel={copy.handle}
         description={plan ? <MorphText>{plan.narration}</MorphText> : undefined}
-        actions={<SheetClose render={<IconButton icon="close" label="Close" size="sm" />} />}
+        actions={<SheetClose render={<IconButton icon="close" label={copy.close} size="sm" />} />}
       >
         <Light kind="alive" active={searching} follow={follow} className="sp-light" />
-        {plan ? <Body key={plan.id} plan={plan} onGrab={onGrab} /> : null}
+        {plan ? <Body key={plan.id} plan={plan} copy={copy} onGrab={onGrab} /> : null}
       </SheetContent>
     </Sheet>
   );

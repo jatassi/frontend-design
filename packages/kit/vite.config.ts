@@ -1,6 +1,15 @@
-import { defineConfig } from "vite";
+import { readFileSync } from "node:fs";
+import { defineConfig, type Plugin } from "vite";
+
+const tailwindEntry: Plugin = {
+  name: "kit-tailwind-entry",
+  generateBundle() {
+    this.emitFile({ type: "asset", fileName: "tailwind.css", source: readFileSync(new URL("src/tailwind.css", import.meta.url), "utf8") });
+  },
+};
 
 export default defineConfig({
+  plugins: [tailwindEntry],
   build: {
     target: "es2022",
     minify: false,

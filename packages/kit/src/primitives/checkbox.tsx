@@ -4,7 +4,7 @@ import { cx } from "./cx";
 
 export interface CheckboxProps extends Omit<ComponentProps<typeof Base>, "children" | "className"> {
   children?: ReactNode;
-  className?: string;
+  className?: string | undefined;
 }
 
 const tick = "M3.5 8.5l3 3 6-7";

@@ -10,8 +10,8 @@ import { begin, easeOut, lit, release, resume, sample, timing, type Box, type Em
 export interface LightOptions {
   kind: LightKind;
   active: boolean;
-  colour?: Oklch;
-  follow?: string;
+  colour?: Oklch | undefined;
+  follow?: string | undefined;
 }
 
 export interface LightHandle {

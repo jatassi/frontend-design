@@ -40,8 +40,8 @@ function Reveal({ open, children }: { open: boolean; children: ReactNode }): Rea
 
 export interface ExposureRouteProps {
   route: ExposureView;
-  primary?: boolean;
-  onFix?: () => void;
+  primary?: boolean | undefined;
+  onFix?: (() => void) | undefined;
 }
 
 export function ExposureRoute({ route, primary = false, onFix }: ExposureRouteProps): ReactNode {
@@ -54,7 +54,7 @@ export function ExposureRoute({ route, primary = false, onFix }: ExposureRoutePr
       <div className="er-top">
         <b className="er-title">{route.title}</b>
         <div className="er-route">
-          <div ref={path} className="er-path" role="img" aria-label={route.hops.join(" to ")}>
+          <div ref={path} className="er-path" role="img" aria-label={route.path}>
             <svg className="er-line" aria-hidden="true">
               <polyline points={points.map((p) => `${p.x},${p.y}`).join(" ")} />
             </svg>

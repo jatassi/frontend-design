@@ -5,12 +5,12 @@ type Tone = "ink" | "warn" | "bad";
 
 export interface ProgressProps {
   value: number | null;
-  max?: number;
+  max?: number | undefined;
   label?: ReactNode;
   reading?: ReactNode;
-  tone?: Tone;
-  glide?: number;
-  "aria-label"?: string;
+  tone?: Tone | undefined;
+  glide?: number | undefined;
+  "aria-label"?: string | undefined;
 }
 
 type Shimmer = "run" | "last" | "off";

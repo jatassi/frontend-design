@@ -3,6 +3,7 @@ import { Button, Segmented, Tray } from "@jatassi/kit";
 import { ExposureRoute, NodeRoster, PairingCard, type ExposureView, type NodeRowView, type PairingView } from "@jatassi/kit/features";
 import { nodesView } from "../../../map/nodes";
 import { pairingTimes, seconds, storyIds, tlsTakes, worldAt, type Action } from "../../../world";
+import { pairingCopy, rosterCopy } from "../../../map/copy";
 import type { KitSection } from "../section";
 import "./nodes.css";
 
@@ -50,7 +51,7 @@ function LiveRoster(): ReactNode {
           {paired ? "Remove den" : "Add den"}
         </Button>
       </div>
-      <NodeRoster nodes={roster} />
+      <NodeRoster copy={rosterCopy} nodes={roster} />
     </div>
   );
 }
@@ -121,7 +122,7 @@ function LivePairing(): ReactNode {
     return () => clearTimeout(id);
   }, [stage]);
   const view = pairingAt(stage);
-  return <PairingCard view={view} onStart={() => setStage("waiting")} onChoose={() => setStage("idle")} />;
+  return <PairingCard copy={pairingCopy} view={view} onStart={() => setStage("waiting")} onChoose={() => setStage("idle")} />;
 }
 
 function Block({ title, note, children }: { title: string; note: string; children: ReactNode }): ReactNode {
@@ -139,7 +140,7 @@ function NodesSection(): ReactNode {
   return (
     <div className="fd">
       <Block title="Node roster" note="One row per Node. The lamp carries the standing, the second line says what the Node is doing right now.">
-        <NodeRoster title="Standings" nodes={fixtures.standings} />
+        <NodeRoster copy={{ ...rosterCopy, title: "Standings" }} nodes={fixtures.standings} />
       </Block>
       <Block title="The offline story" note="Step through the story. Lamps change colour without a pulse, the Covering chip grows onto home, the notice opens in place.">
         <LiveRoster />
@@ -158,7 +159,7 @@ function NodesSection(): ReactNode {
         <div className="kn-cards">
           {fixtures.stages.map((s) => (
             <figure key={s.name} className="kn-card">
-              <PairingCard view={s.view} onStart={() => {}} onChoose={() => {}} />
+              <PairingCard copy={pairingCopy} view={s.view} onStart={() => {}} onChoose={() => {}} />
               <figcaption>{s.name}</figcaption>
             </figure>
           ))}

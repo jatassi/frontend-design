@@ -2,19 +2,25 @@ import type { ReactNode } from "react";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../../primitives/collapsible";
 import { Switch } from "../../primitives/switch";
 import { Tray, TrayRow } from "../../primitives/tray";
-import { EpisodeStrip } from "./EpisodeStrip";
+import { EpisodeStrip, type StripCopy } from "./EpisodeStrip";
 import type { SeasonView } from "./types";
+
+export interface SeasonCopy {
+  monitor: (season: SeasonView) => string;
+  strip: StripCopy;
+}
 
 export interface SeasonSectionProps {
   view: SeasonView;
-  defaultOpen?: boolean;
-  onMonitorChange?: (on: boolean) => void;
+  copy: SeasonCopy;
+  defaultOpen?: boolean | undefined;
+  onMonitorChange?: ((on: boolean) => void) | undefined;
   actions?: ReactNode;
 }
 
-export function SeasonSection({ view, defaultOpen, onMonitorChange, actions }: SeasonSectionProps): ReactNode {
+export function SeasonSection({ view, copy, defaultOpen, onMonitorChange, actions }: SeasonSectionProps): ReactNode {
   return (
-    <Collapsible defaultOpen={defaultOpen}>
+    <Collapsible defaultOpen={defaultOpen ?? false}>
       <Tray
         className="wk-season-tray"
         title={
@@ -28,14 +34,14 @@ export function SeasonSection({ view, defaultOpen, onMonitorChange, actions }: S
         actions={
           <span className="wk-season-actions">
             {onMonitorChange ? (
-              <Switch checked={view.monitored} onCheckedChange={onMonitorChange} aria-label={`Monitor ${view.label}`} />
+              <Switch checked={view.monitored} onCheckedChange={onMonitorChange} aria-label={copy.monitor(view)} />
             ) : null}
             {actions}
           </span>
         }
       >
         <div className="wk-season-strip">
-          <EpisodeStrip groups={[view.cells]} label={`${view.label}, ${view.tally}`} />
+          <EpisodeStrip groups={[view.cells]} label={`${view.label}, ${view.tally}`} copy={copy.strip} />
         </div>
         <CollapsiblePanel className="wk-season-panel">
           {view.rows.map((r) => (

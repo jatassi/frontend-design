@@ -3,6 +3,7 @@ import { Button, Tray, TrayRow } from "@jatassi/kit";
 import { SearchPlan } from "@jatassi/kit/features";
 import { planView } from "../../../map/work";
 import { seconds, worldAt, type Action, type ReleaseId, type SearchId, type WorkId } from "../../../world";
+import { planCopy } from "../../../map/copy";
 import type { KitSection } from "../section";
 
 const start = 10;
@@ -69,6 +70,7 @@ function SearchPlanSpecimen(): ReactNode {
         </Tray>
       </div>
       <SearchPlan
+        copy={planCopy}
         open={plan !== null}
         onOpenChange={(next) => {
           if (!next) close();

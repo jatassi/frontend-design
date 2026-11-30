@@ -11,14 +11,15 @@ type Press = NonNullable<BaseProps["onClick"]>;
 export type ButtonVariant = "ink" | "secondary" | "ghost" | "danger" | "danger-solid";
 export type ButtonSize = "md" | "sm";
 
-export interface ButtonProps extends Omit<BaseProps, "children" | "className"> {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-  icon?: IconName;
+export interface ButtonProps extends Omit<BaseProps, "children" | "className" | "onClick"> {
+  onClick?: Press | undefined;
+  variant?: ButtonVariant | undefined;
+  size?: ButtonSize | undefined;
+  icon?: IconName | undefined;
   lead?: ReactNode;
   pendingLabel?: ReactNode;
-  morphKey?: string | number;
-  className?: string;
+  morphKey?: string | number | undefined;
+  className?: string | undefined;
   children?: ReactNode;
 }
 
@@ -79,7 +80,7 @@ export function Button({
       data-size={size}
       data-press=""
       data-rx="raised"
-      onClick={press}
+      {...(press ? { onClick: press } : {})}
       {...rest}
     >
       <span className="k-btn-in" data-morph-content="">
@@ -93,8 +94,8 @@ export function Button({
 export interface IconButtonProps extends Omit<BaseProps, "children" | "className" | "aria-label"> {
   icon: IconName;
   label: string;
-  size?: ButtonSize;
-  className?: string;
+  size?: ButtonSize | undefined;
+  className?: string | undefined;
 }
 
 export function IconButton({ icon, label, size = "md", className, ...rest }: IconButtonProps): ReactNode {

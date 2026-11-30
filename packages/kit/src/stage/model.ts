@@ -13,15 +13,15 @@ export interface Env {
 }
 
 export interface EnvOverrides {
-  forceMode?: "css";
-  device?: Device;
-  reduceMotion?: boolean;
-  reduceTransparency?: boolean;
+  forceMode?: "css" | undefined;
+  device?: Device | undefined;
+  reduceMotion?: boolean | undefined;
+  reduceTransparency?: boolean | undefined;
 }
 
 export interface StageConfig {
   theme: Theme;
-  overrides?: EnvOverrides;
+  overrides?: EnvOverrides | undefined;
 }
 
 export interface Scene {

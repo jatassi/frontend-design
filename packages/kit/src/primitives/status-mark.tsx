@@ -8,9 +8,9 @@ const glyph: Partial<Record<Status, IconName>> = { ok: "check", bad: "close", wa
 
 export interface StatusMarkProps {
   status: Status;
-  shape?: "mark" | "dot";
-  size?: number;
-  label?: string;
+  shape?: "mark" | "dot" | undefined;
+  size?: number | undefined;
+  label?: string | undefined;
 }
 
 export function StatusMark({ status, shape = "mark", size = 18, label }: StatusMarkProps): ReactNode {

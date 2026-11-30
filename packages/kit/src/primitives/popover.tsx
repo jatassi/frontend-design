@@ -4,7 +4,7 @@ import { cx } from "./cx";
 
 export { Popover, PopoverClose, PopoverTrigger } from "@ui-sdk/react/popover";
 
-type Cls = { className?: string };
+type Cls = { className?: string | undefined };
 
 export function PopoverContent({ className, sideOffset = 6, ...rest }: Omit<ComponentProps<typeof BaseContent>, "className"> & Cls): ReactNode {
   return <BaseContent className={cx("k-float k-pop", className)} sideOffset={sideOffset} data-role="float" data-rx="card" {...rest} />;

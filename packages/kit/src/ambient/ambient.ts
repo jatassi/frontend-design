@@ -2,10 +2,10 @@ import type { ArtworkId } from "../artwork/types";
 import { neutralPalette, type Palette } from "../palette/palette";
 import type { Scene } from "../stage/model";
 
-export type AmbientSource = { kind: "neutral" } | { kind: "artwork"; id: ArtworkId; failed?: boolean };
+export type AmbientSource = { kind: "neutral" } | { kind: "artwork"; id: ArtworkId; failed?: boolean | undefined };
 
 export interface AmbientOptions {
-  returnDelay?: number;
+  returnDelay?: number | undefined;
 }
 
 export interface AmbientDeps {

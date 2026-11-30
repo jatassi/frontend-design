@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Chip, StatusMark, Tray, TrayRow, useAmbient, type Status } from "@jatassi/kit";
 import { SearchPlan, SeasonSection, WorkHero } from "@jatassi/kit/features";
+import { planCopy, seasonCopy } from "../map/copy";
 import { useOpenWork } from "../map/open";
 import { autoSearch, heroView, openGrabs, openSeason, planView, searchLabel, seasonViews, type Monitoring } from "../map/work";
 import { Page } from "../shell";
@@ -150,6 +151,7 @@ export function Work(): ReactNode {
               <SeasonSection
                 key={`${work.id}-${s.number}`}
                 view={s}
+                copy={seasonCopy}
                 defaultOpen={s.number === busy}
                 onMonitorChange={work.kind === "series" ? (on) => setMonitoring((m) => new Map(m).set(s.number, on)) : undefined}
                 actions={
@@ -171,6 +173,7 @@ export function Work(): ReactNode {
         </div>
       </div>
       <SearchPlan
+        copy={planCopy}
         open={manual !== null}
         onOpenChange={(open) => {
           if (!open) setManual(null);

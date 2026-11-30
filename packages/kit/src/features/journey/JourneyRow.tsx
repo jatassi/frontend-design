@@ -8,15 +8,16 @@ import { StatusMark } from "../../primitives/status-mark";
 import { useEnv } from "../../stage/react";
 import { StageTrack } from "./StageTrack";
 import { Swap } from "./Swap";
-import type { JourneyFailure, JourneyTone, JourneyView } from "./types";
+import type { JourneyCopy, JourneyFailure, JourneyTone, JourneyView } from "./types";
 
 export interface JourneyRowProps {
   view: JourneyView;
-  flipKey?: string;
-  href?: string;
-  onOpen?: () => void;
-  onSearchAgain?: () => void;
-  onBlocklist?: () => void;
+  copy: JourneyCopy;
+  flipKey?: string | undefined;
+  href?: string | undefined;
+  onOpen?: (() => void) | undefined;
+  onSearchAgain?: (() => void) | undefined;
+  onBlocklist?: (() => void) | undefined;
 }
 
 export function useActionSize(): ButtonSize {
@@ -52,25 +53,25 @@ export function Narration({ view }: { view: JourneyView }): ReactNode {
   );
 }
 
-function Blocklist({ failure, onBlocklist, size }: { failure: JourneyFailure; onBlocklist: () => void; size: ButtonSize }): ReactNode {
+const release = (failure: JourneyFailure): ReactNode => <span className="jr-release">{failure.release}</span>;
+
+function Blocklist({ failure, copy, onBlocklist, size }: { failure: JourneyFailure; copy: JourneyCopy; onBlocklist: () => void; size: ButtonSize }): ReactNode {
   return (
     <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="ghost" size={size}>Blocklist release</Button>} />
+      <AlertDialogTrigger render={<Button variant="ghost" size={size}>{copy.blocklist}</Button>} />
       <AlertDialogContent>
-        <AlertDialogTitle>Blocklist this Release?</AlertDialogTitle>
-        <AlertDialogDescription>
-          SlipStream won't grab <span className="jr-release">{failure.release}</span> from {failure.indexer} again. The failed download stays in Pending imports.
-        </AlertDialogDescription>
+        <AlertDialogTitle>{copy.confirm.title}</AlertDialogTitle>
+        <AlertDialogDescription>{copy.confirm.body(release(failure), failure.indexer)}</AlertDialogDescription>
         <DialogActions>
-          <AlertDialogClose render={<Button>Cancel</Button>} />
-          <AlertDialogClose render={<Button variant="danger-solid" onClick={onBlocklist}>Blocklist release</Button>} />
+          <AlertDialogClose render={<Button>{copy.confirm.cancel}</Button>} />
+          <AlertDialogClose render={<Button variant="danger-solid" onClick={onBlocklist}>{copy.blocklist}</Button>} />
         </DialogActions>
       </AlertDialogContent>
     </AlertDialog>
   );
 }
 
-function Failure({ open, failure, onSearchAgain, onBlocklist }: { open: boolean; failure: JourneyFailure | null; onSearchAgain?: (() => void) | undefined; onBlocklist?: (() => void) | undefined }): ReactNode {
+function Failure({ open, failure, copy, onSearchAgain, onBlocklist }: { open: boolean; failure: JourneyFailure | null; copy: JourneyCopy; onSearchAgain?: (() => void) | undefined; onBlocklist?: (() => void) | undefined }): ReactNode {
   const shown = useRef<JourneyFailure | null>(failure);
   if (failure) shown.current = failure;
   const f = shown.current;
@@ -84,18 +85,16 @@ function Failure({ open, failure, onSearchAgain, onBlocklist }: { open: boolean;
               <p className="jr-cause">{f.cause}</p>
               <p className="jr-window">
                 {f.window}
-                {f.blocklisted ? <Chip>Release blocklisted</Chip> : null}
+                {f.blocklisted ? <Chip>{copy.blocklisted}</Chip> : null}
               </p>
-              <p className="jr-from">
-                <span className="jr-release">{f.release}</span> from {f.indexer}
-              </p>
+              <p className="jr-from">{copy.source(release(f), f.indexer)}</p>
               <div className="jr-actions">
                 {onSearchAgain ? (
                   <Button size={size} icon="retry" onClick={onSearchAgain}>
-                    Search again
+                    {copy.searchAgain}
                   </Button>
                 ) : null}
-                {onBlocklist && !f.blocklisted ? <Blocklist failure={f} onBlocklist={onBlocklist} size={size} /> : null}
+                {onBlocklist && !f.blocklisted ? <Blocklist failure={f} copy={copy} onBlocklist={onBlocklist} size={size} /> : null}
               </div>
             </>
           ) : null}
@@ -105,7 +104,7 @@ function Failure({ open, failure, onSearchAgain, onBlocklist }: { open: boolean;
   );
 }
 
-export function JourneyRow({ view, flipKey = view.key, href, onOpen, onSearchAgain, onBlocklist }: JourneyRowProps): ReactNode {
+export function JourneyRow({ view, copy, flipKey = view.key, href, onOpen, onSearchAgain, onBlocklist }: JourneyRowProps): ReactNode {
   const open = view.tone === "failed" && view.failure !== null;
   return (
     <div className="jr" data-flip-key={flipKey} data-tone={view.tone} data-open={open || undefined}>
@@ -121,7 +120,7 @@ export function JourneyRow({ view, flipKey = view.key, href, onOpen, onSearchAga
         </div>
         <div className="jr-side">{view.node ? <Chip>{view.node}</Chip> : null}</div>
       </div>
-      <Failure open={open} failure={view.failure} onSearchAgain={onSearchAgain} onBlocklist={onBlocklist} />
+      <Failure open={open} failure={view.failure} copy={copy} onSearchAgain={onSearchAgain} onBlocklist={onBlocklist} />
     </div>
   );
 }

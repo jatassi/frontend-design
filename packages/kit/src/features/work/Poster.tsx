@@ -5,8 +5,8 @@ import type { PosterView } from "./types";
 export interface PosterProps {
   view: PosterView;
   href: string;
-  onOpen?: () => void;
-  markEdge?: "top" | "bottom";
+  onOpen?: (() => void) | undefined;
+  markEdge?: "top" | "bottom" | undefined;
 }
 
 const percent = (p: number): string => `${Math.floor(p * 100)}%`;

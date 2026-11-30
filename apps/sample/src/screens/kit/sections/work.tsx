@@ -4,6 +4,7 @@ import { EpisodeStrip, Poster, SeasonSection, WorkHero, type CellStatus, type St
 import { heroView, posterView, seasonViews, type Monitoring } from "../../../map/work";
 import { worldAt, type Work } from "../../../world";
 import { markEdge } from "../../library";
+import { seasonCopy, stripCopy } from "../../../map/copy";
 import type { KitSection } from "../section";
 import "./work.css";
 
@@ -70,7 +71,7 @@ function Strips(): ReactNode {
       <div className="wks-pad">
         <div className="wks-spec">
           <span>States</span>
-          <EpisodeStrip groups={[specimen]} label="Every cell state" />
+          <EpisodeStrip copy={stripCopy} groups={[specimen]} label="Every cell state" />
         </div>
         <ul className="wks-legend">
           {states.map((s, i) => (
@@ -82,11 +83,11 @@ function Strips(): ReactNode {
         </ul>
         <div className="wks-spec">
           <span>Season pack</span>
-          {lowTide ? <EpisodeStrip groups={[lowTide.cells]} label={`Low Tide Country Season 2, ${lowTide.tally}`} /> : null}
+          {lowTide ? <EpisodeStrip copy={stripCopy} groups={[lowTide.cells]} label={`Low Tide Country Season 2, ${lowTide.tally}`} /> : null}
         </div>
         <div className="wks-spec">
           <span>60 episodes</span>
-          <EpisodeStrip groups={[longSeason]} label="A long season, folded" />
+          <EpisodeStrip copy={stripCopy} groups={[longSeason]} label="A long season, folded" />
         </div>
       </div>
     </Tray>
@@ -102,6 +103,7 @@ function Seasons(): ReactNode {
     <div className="wks-stack">
       {lowTide.map((s) => (
         <SeasonSection
+          copy={seasonCopy}
           key={s.number}
           view={s}
           defaultOpen={s.number === 2}
@@ -114,7 +116,7 @@ function Seasons(): ReactNode {
         />
       ))}
       {glass.map((s) => (
-        <SeasonSection key="targets" view={s} defaultOpen />
+        <SeasonSection key="targets" view={s} copy={seasonCopy} defaultOpen />
       ))}
     </div>
   );

@@ -3,7 +3,7 @@ import { ease, ms, MorphText, reducedMotion, useFlipList, useMorph } from "../..
 import { Chip, StatusMark, Tooltip, Tray, TrayRow, type Status } from "../../primitives";
 import { Narration } from "./narration";
 import { usePresence } from "./presence";
-import type { NodeRowView, NodeStanding, RoleChipView } from "./types";
+import type { NodeRosterCopy, NodeRowView, NodeStanding, RoleChipView } from "./types";
 
 const lamp: Record<NodeStanding, Status> = {
   online: "ok",
@@ -70,7 +70,7 @@ function RoleChip({ role, leaving, live, onGone }: { role: RoleChipView; leaving
   );
 }
 
-function RoleChips({ roles }: { roles: readonly RoleChipView[] }): ReactNode {
+function RoleChips({ roles, label }: { roles: readonly RoleChipView[]; label: string }): ReactNode {
   const live = useRef(false);
   const [shown, gone] = usePresence(roles, roleKey);
   useLayoutEffect(() => {
@@ -79,7 +79,7 @@ function RoleChips({ roles }: { roles: readonly RoleChipView[] }): ReactNode {
   const held = roles.filter((r) => r.state !== "covering");
   return (
     <div className="nr-roles">
-      <div className="nr-chips" aria-label="Roles">
+      <div className="nr-chips" aria-label={label}>
         {shown.map(({ item, leaving }) => (
           <RoleChip key={item.key} role={item} leaving={leaving} live={live} onGone={gone} />
         ))}
@@ -96,7 +96,7 @@ function RoleChips({ roles }: { roles: readonly RoleChipView[] }): ReactNode {
   );
 }
 
-function NodeRow({ node }: { node: NodeRowView }): ReactNode {
+function NodeRow({ node, copy }: { node: NodeRowView; copy: NodeRosterCopy }): ReactNode {
   const main = useRef<HTMLDivElement>(null);
   useMorph(main, node.notice?.text ?? "");
   return (
@@ -123,24 +123,24 @@ function NodeRow({ node }: { node: NodeRowView }): ReactNode {
           </p>
         ) : null}
       </div>
-      <RoleChips roles={node.roles} />
+      <RoleChips roles={node.roles} label={copy.roles} />
     </TrayRow>
   );
 }
 
 export interface NodeRosterProps {
   nodes: readonly NodeRowView[];
-  title?: string;
+  copy: NodeRosterCopy;
 }
 
-export function NodeRoster({ nodes, title = "Nodes" }: NodeRosterProps): ReactNode {
+export function NodeRoster({ nodes, copy }: NodeRosterProps): ReactNode {
   const list = useRef<HTMLDivElement>(null);
   useFlipList(list);
   return (
-    <Tray title={title} count={nodes.length}>
+    <Tray title={copy.title} count={nodes.length}>
       <div ref={list} className="nr-list">
         {nodes.map((n) => (
-          <NodeRow key={n.id} node={n} />
+          <NodeRow key={n.id} node={n} copy={copy} />
         ))}
       </div>
     </Tray>
