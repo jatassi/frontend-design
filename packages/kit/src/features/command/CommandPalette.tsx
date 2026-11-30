@@ -74,17 +74,25 @@ function Surface({ copy, groups, suggestions, onRun, origin, query: asked, onQue
     const el = ref.current;
     const box = list.current;
     if (!el || !box || phone) return;
-    const last = box.lastElementChild;
-    const content = last instanceof HTMLElement ? last.offsetTop + last.offsetHeight + Number.parseFloat(getComputedStyle(box).paddingBottom) : 0;
-    const before = el.offsetHeight;
-    el.style.setProperty("--kc-h", `${before - box.offsetHeight + content}px`);
-    if (el.dataset.sized === undefined) {
-      void el.offsetHeight;
-      el.dataset.sized = "";
-      return;
-    }
-    if (reducedMotion() && el.offsetHeight !== before) box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms.label, easing: "ease" });
-  }, [ref, results, phone]);
+    const size = (): void => {
+      const bottom = Math.max(0, ...[...box.children].map((child) => (child instanceof HTMLElement ? child.offsetTop + child.offsetHeight : 0)));
+      const content = bottom > 0 ? bottom + Number.parseFloat(getComputedStyle(box).paddingBottom) : 0;
+      const height = `${box.offsetTop + content}px`;
+      if (el.style.getPropertyValue("--kc-h") === height) return;
+      const before = el.offsetHeight;
+      el.style.setProperty("--kc-h", height);
+      if (el.dataset.sized === undefined) {
+        void el.offsetHeight;
+        el.dataset.sized = "";
+        return;
+      }
+      if (reducedMotion() && el.offsetHeight !== before) box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms.label, easing: "ease" });
+    };
+    size();
+    const rendered = new MutationObserver(size);
+    rendered.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    return () => rendered.disconnect();
+  }, [ref, phone]);
 
   const changeQuery = (next: string): void => {
     setOwn(next);
