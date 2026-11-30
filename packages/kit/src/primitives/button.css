@@ -22,8 +22,8 @@
 
   .k-btn[data-variant="ink"] { background: var(--ink); color: var(--on-ink); }
   .k-btn[data-variant="ghost"] { background: transparent; color: var(--muted); }
-  .k-btn[data-variant="danger"] { background: var(--bad-t); color: var(--bad); }
-  .k-btn[data-variant="danger-solid"] { background: var(--bad); color: var(--on-bad); }
+  .k-btn[data-variant="danger"] { background: var(--bad-t); color: var(--bad-text); }
+  .k-btn[data-variant="danger-solid"] { background: var(--bad-solid); color: var(--on-bad); }
 
   .k-btn[data-disabled] { opacity: .45; }
   .k-btn[data-pending] { cursor: progress; }
@@ -33,7 +33,7 @@
     .k-btn[data-variant="ink"]:not([data-disabled], [data-pending]):hover { background: var(--ink-hover); }
     .k-btn[data-variant="ghost"]:not([data-disabled], [data-pending]):hover { background: var(--hover); color: var(--text); }
     .k-btn[data-variant="danger"]:not([data-disabled], [data-pending]):hover { background: color-mix(in oklch, var(--bad) 26%, transparent); }
-    .k-btn[data-variant="danger-solid"]:not([data-disabled], [data-pending]):hover { background: color-mix(in oklch, var(--bad) 86%, var(--ink)); }
+    .k-btn[data-variant="danger-solid"]:not([data-disabled], [data-pending]):hover { background: color-mix(in oklch, var(--bad-solid) 88%, black); }
   }
 
   .k-icon-btn {

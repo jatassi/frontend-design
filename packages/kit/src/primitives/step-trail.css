@@ -6,7 +6,7 @@
   .k-step-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--fw-strong); }
   .k-step[data-status="waiting"] .k-step-label { color: var(--faint); font-weight: var(--fw-body); }
   .k-step-meta { color: var(--faint); font-size: var(--fs-small); white-space: nowrap; }
-  .k-step[data-status="failed"] .k-step-meta { color: var(--bad); }
+  .k-step[data-status="failed"] .k-step-meta { color: var(--bad-text); }
 
   .k-step-detail {
     display: grid;

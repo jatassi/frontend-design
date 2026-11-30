@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mulberry32 } from "../artwork/noise";
 import { themes } from "../look";
 import { linearToLab, toGamma } from "../palette/oklab";
-import { boundFor, frostSpec, lifted, liftFor, mutedInk, surfaceTones, textSurfaces, tintShare, toneMap, veils, worstContrast } from "./tone";
+import { badSolid, boundFor, contrast, frostSpec, lifted, liftFor, mutedInk, onBad, statusText, statusTint, statusTones, surfaceTones, textSurfaces, tintShare, toneMap, veils, worstContrast } from "./tone";
 
 describe("toneMap", () => {
   it("always lands inside the bound, the chroma cap and the sRGB gamut", () => {
@@ -43,6 +43,25 @@ describe("worstContrast", () => {
     );
     expect(low).toEqual([]);
   });
+
+  it("keeps status text at 4.5:1 on every surface and theme, on its tint or without it", () => {
+    const low = themes.flatMap((theme) =>
+      statusTones.flatMap((tone) =>
+        [false, true].flatMap((reduceTransparency) =>
+          [undefined, statusTint[theme][tone]].flatMap((tint) =>
+            textSurfaces
+              .filter((surface) => worstContrast(surface, theme, reduceTransparency, statusText[theme][tone], tint) < 4.5)
+              .map((surface) => `${theme}/${tone}/${tint ? "tint" : "bare"}/${reduceTransparency ? "reduced" : "full"}/${surface}`),
+          ),
+        ),
+      ),
+    );
+    expect(low).toEqual([]);
+  });
+
+  it("keeps text on the solid danger fill at 4.5:1", () => {
+    expect(themes.filter((theme) => contrast(onBad, badSolid[theme]) < 4.5)).toEqual([]);
+  });
 });
 
 interface Fs {
@@ -72,6 +91,13 @@ const overlay = (src: string, name: string): { ink: number; alpha: number } => {
   return { ink: Number(m[1]), alpha: Number(m[2]) };
 };
 
+const colour = (src: string, name: string): { l: number; c: number; h: number; alpha?: number } => {
+  const m = new RegExp(`${name}:\\s*oklch\\(([\\d.]+) ([\\d.]+) ([\\d.]+)(?: / ([\\d.]+))?\\)`).exec(src);
+  if (!m?.[1] || !m[2] || !m[3]) throw new Error(`No ${name}.`);
+  const lch = { l: Number(m[1]), c: Number(m[2]), h: Number(m[3]) };
+  return m[4] ? { ...lch, alpha: Number(m[4]) } : lch;
+};
+
 const themeBlock = (theme: string): string => block(tokensCss, `:root[data-theme="${theme}"]`);
 const grey = (l: number): number => toGamma(l ** 3);
 
@@ -81,6 +107,17 @@ describe("the CSS mirror", () => {
       const src = themeBlock(theme);
       for (const [name, l] of Object.entries(surfaceTones[theme])) expect([name, number(src, `--${name}`)]).toEqual([name, l]);
       expect(number(src, "--muted")).toBe(mutedInk[theme]);
+    }
+  });
+
+  it("matches the status text, tints and the solid danger fill", () => {
+    for (const theme of themes) {
+      const src = themeBlock(theme);
+      for (const tone of statusTones) {
+        expect([theme, tone, colour(src, `--${tone}-text`)]).toEqual([theme, tone, statusText[theme][tone]]);
+        expect([theme, tone, colour(src, `--${tone}-t`)]).toEqual([theme, tone, statusTint[theme][tone]]);
+      }
+      expect([theme, colour(src, "--bad-solid"), colour(src, "--on-bad")]).toEqual([theme, badSolid[theme], onBad]);
     }
   });
 

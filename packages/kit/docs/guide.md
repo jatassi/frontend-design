@@ -54,7 +54,7 @@ Use these custom properties for your own elements. Each colour token has a dark 
 - **Text.** `--text`, `--muted` for secondary lines and labels, `--faint` for hints and meta.
 - **Lines and fills.** `--line` is the hairline on the page, `--line-float` the hairline on floats. `--hover` is the hover fill, `--btn2` and `--btn2h` the secondary fill and its hover. `--halo` is the shadow under floats, `--scrim` the dimming behind dialogs. `--focus` and `--focus-ring` draw the focus ring.
 - **Ink.** `--ink` is the text colour as a fill for the primary action, `--on-ink` is text on it, `--ink-hover` its hover.
-- **Status.** `--ok`, `--bad`, `--run` (running and warning), `--info`, each with a tint for its mark's background: `--ok-t`, `--bad-t`, `--run-t`, `--info-t`. `--on-bad` is text on a solid danger fill.
+- **Status.** `--ok`, `--bad`, `--run` (running and warning), `--info`, each with a tint for its mark's background: `--ok-t`, `--bad-t`, `--run-t`, `--info-t`. Words in a status colour use its text tone, `--ok-text`, `--bad-text`, `--run-text` or `--info-text`, which keeps 4.5:1 on every surface and on its tint. `--bad-solid` is the solid danger fill and `--on-bad` the text on it.
 - **Radius.** `--r-pill` (999 px) for things you act on. `--r-surface` and `--r-card` (10 px) for page surfaces, `--r-menu` (8 px), `--r-dialog` (12 px), `--r-toast` (10 px), `--r-field` and `--r-tooltip` (6 px), and `--r-slab` (12 px) for a phone page slab.
 - **Type.** `--font` (Geist, or Geist Variable from Fontsource), `--mono` (Geist Mono, or Geist Mono Variable). Artwork titles are set in `--font` too. Sizes `--fs-chip` 11 px, `--fs-small` 12 px, `--fs-label` 12.5 px, `--fs-body` 13 px, `--fs-dialog-title` 15 px, `--fs-title` 20 px, `--fs-large-title` 28 px for a phone page title. Weights `--fw-body` 400, `--fw-strong` 500, `--fw-title` 600. `--track-title` and `--track-large-title` are the only letter spacing. The body already uses tabular figures.
 - **Spacing.** `--row` 52 px and `--row-compact` 42 px, `--gap` 16 px, `--page-pad-x` 32 px, `--page-pad-y` 28 px, `--section-gap` 28 px, `--content-max` 1200 px, `--content-narrow` 880 px for settings pages, `--topbar-h` 52 px, `--sidebar-w` 208 px, `--rail-w` 56 px for a collapsed sidebar, `--panel-inset` 8 px.
@@ -88,7 +88,8 @@ Three attributes give your own elements the kit's feedback:
 | `--line`, `--line-float` | `border-line`, `border-line-float`, `divide-line` |
 | `--hover`, `--btn2`, `--btn2h`, `--scrim`, `--skel`, `--switch-off` | `bg-hover`, `bg-btn2`, `bg-btn2h`, `bg-scrim`, `bg-skel`, `bg-switch-off` |
 | `--ink`, `--on-ink`, `--ink-hover` | `bg-ink`, `text-on-ink`, `hover:bg-ink-hover` |
-| `--ok`, `--bad`, `--run`, `--info`, `--on-bad` | `text-ok`, `bg-bad`, `text-on-bad` and the rest, with any colour utility |
+| `--ok`, `--bad`, `--run`, `--info`, `--bad-solid`, `--on-bad` | `text-ok`, `bg-bad-solid`, `text-on-bad` and the rest, with any colour utility |
+| `--ok-text`, `--bad-text`, `--run-text`, `--info-text` | `text-ok-text`, `text-bad-text`, `text-run-text`, `text-info-text` |
 | `--ok-t`, `--bad-t`, `--run-t`, `--info-t` | `bg-ok-t`, `bg-bad-t`, `bg-run-t`, `bg-info-t` |
 | `--focus`, `--focus-ring` | `outline-focus`, `ring-focus-ring` |
 | Every colour token above | Any colour utility: `bg-`, `text-`, `border-`, `outline-`, `ring-`, `fill-`, `stroke-`, `from-` and so on |
@@ -119,7 +120,7 @@ Colour on the page means status and nothing else. The kit's `Status` type names 
 | `info` | `--info`, blue | Neutral information, such as converting. |
 | `wait` | none | Queued or not started. A faint ring. |
 
-`StatusMark` and `Chip` take these values. `StepTrail` has its own `done`, `running`, `failed` and `waiting`. `toast` takes `ok`, `bad`, `run` and `info`. `Progress` takes the tones `ink`, `warn` and `bad`. For your own mark, use the status token as the mark's colour and its `-t` tint as the background. Never use a status colour on a surface, a row, a button that is not destructive, or text that has no status.
+`StatusMark` and `Chip` take these values. `StepTrail` has its own `done`, `running`, `failed` and `waiting`. `toast` takes `ok`, `bad`, `run` and `info`. `Progress` takes the tones `ink`, `warn` and `bad`. For your own mark, use the status token as the mark's colour and its `-t` tint as the background. For your own status words, use its `-text` tone. Never use a status colour on a surface, a row, a button that is not destructive, or text that has no status.
 
 ### The colour field and artwork
 

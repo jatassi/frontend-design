@@ -47,7 +47,7 @@
   .k-list[data-presentation="sheet"] .k-item { min-height: 44px; padding: 0 12px; }
   .k-item[data-highlighted] { background: var(--hover); }
   .k-item[data-disabled] { opacity: .45; }
-  .k-item[data-destructive] { color: var(--bad); }
+  .k-item[data-destructive] { color: var(--bad-text); }
   .k-item[data-pending] { cursor: progress; }
   .k-item-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .k-item-icon { display: grid; place-items: center; color: var(--muted); }

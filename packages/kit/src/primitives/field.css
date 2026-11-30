@@ -2,7 +2,7 @@
   .k-field { display: grid; gap: 6px; min-width: 0; }
   .k-field-label { font-size: var(--fs-small); font-weight: var(--fw-strong); color: var(--muted); }
   .k-field-help { font-size: var(--fs-small); color: var(--faint); }
-  .k-field-error { font-size: var(--fs-small); color: var(--bad); }
+  .k-field-error { font-size: var(--fs-small); color: var(--bad-text); }
   .k-field[data-disabled] { opacity: .55; }
 
   .k-input {
