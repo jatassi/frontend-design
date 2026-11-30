@@ -1,6 +1,7 @@
 import { PopoverContent as BaseContent, PopoverDescription as BaseDescription, PopoverTitle as BaseTitle } from "@ui-sdk/react/popover";
 import type { ComponentProps, ReactNode } from "react";
 import { cx } from "./cx";
+import "./room";
 
 export { Popover, PopoverClose, PopoverTrigger } from "@ui-sdk/react/popover";
 

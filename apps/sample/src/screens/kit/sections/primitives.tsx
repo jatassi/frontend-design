@@ -292,6 +292,8 @@ const qualities = [
   { value: "remux", label: "Remux", disabled: true },
 ] as const;
 
+const languages = ["Arabic", "Catalan", "Chinese", "Czech", "Danish", "Dutch", "English", "Finnish", "French", "German", "Greek", "Hebrew", "Hindi", "Hungarian", "Indonesian", "Italian", "Japanese", "Korean", "Norwegian", "Polish", "Portuguese", "Romanian", "Russian", "Spanish", "Swedish", "Thai", "Turkish", "Ukrainian", "Vietnamese"].map((name) => ({ value: name.toLowerCase(), label: name }));
+
 const nodes = [
   { value: "home", label: "home", leading: <StatusMark status="ok" shape="dot" /> },
   { value: "seedbox", label: "seedbox", leading: <StatusMark status="bad" shape="dot" /> },
@@ -352,7 +354,8 @@ function Popups(): ReactNode {
         <Spec label="Select">
           <Select options={qualities} defaultValue="hd" aria-label="Quality profile" />
           <Select options={qualities} placeholder="Quality" aria-label="Quality, empty" />
-          <Select options={nodes} defaultValue="home" aria-label="Node" />
+          <Select options={nodes} defaultValue="home" label="Node" />
+          <Select options={languages} defaultValue="english" label="Audio language" />
         </Spec>
         <Spec label="Context">
           <Menu>

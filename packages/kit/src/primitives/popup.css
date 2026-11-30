@@ -24,7 +24,7 @@
   }
   .k-list[data-presentation="sheet"] {
     width: 100%;
-    max-height: none;
+    max-height: calc(var(--available-height, 100dvh) - var(--safe-top) - 12px);
     padding: 6px 8px calc(10px + var(--safe-bottom));
     border-radius: var(--r-dialog) var(--r-dialog) 0 0;
     font-size: var(--fs-body);

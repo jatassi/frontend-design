@@ -4,7 +4,9 @@
   "type": "module",
   "license": "MIT",
   "sideEffects": [
-    "*.css"
+    "*.css",
+    "./src/primitives/room.ts",
+    "./dist/primitives/room.js"
   ],
   "exports": {
     ".": {

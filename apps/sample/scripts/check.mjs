@@ -14,7 +14,7 @@ const sizes = {
 };
 
 const still = (page, selector) =>
-  page.waitForFunction((s) => [...document.querySelectorAll(s)].every((el) => el.getAnimations({ subtree: true }).every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity)), selector, { polling: 50 });
+  page.waitForFunction((s) => [...document.querySelectorAll(s)].every((el) => el.getAnimations({ subtree: true }).every((a) => a.playState !== "running" || a.timeline !== document.timeline || a.effect?.getComputedTiming().iterations === Infinity)), selector, { polling: 50 });
 
 const checks = [
   {
@@ -39,6 +39,54 @@ const checks = [
         if (fit.cut) problems.push(`"${query}": the empty line is cut off`);
       }
       return problems;
+    },
+  },
+  ...[
+    ["a closing sheet lets the page take a tap", "Release details", '[role="dialog"]'],
+    ["a closing menu sheet lets the page take a tap", "Actions", '[role="menu"]'],
+  ].map(([name, label, popup]) => ({
+    name,
+    size: "phone",
+    async run(page) {
+      const trigger = page.getByRole("button", { name: label, exact: true });
+      await trigger.scrollIntoViewIfNeeded();
+      await trigger.click();
+      await page.locator(popup).waitFor();
+      await still(page, popup);
+      await page.keyboard.press("Escape");
+      const box = await trigger.boundingBox();
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await page.waitForTimeout(300);
+      return (await page.locator(`${popup}[data-open]`).count()) === 1 ? [] : ["a tap on the trigger while the sheet closed did not reopen it"];
+    },
+  })),
+  {
+    name: "a long select on a phone scrolls inside its sheet, below the top of the screen",
+    size: "phone",
+    async run(page) {
+      const trigger = page.getByRole("combobox", { name: "Audio language" });
+      await trigger.scrollIntoViewIfNeeded();
+      await trigger.click();
+      await page.getByRole("listbox", { name: "Audio language" }).waitFor();
+      await still(page, '[role="listbox"][aria-label="Audio language"]');
+      const sheet = await page.evaluate(() => {
+        const list = document.querySelector('[role="listbox"][aria-label="Audio language"]').closest('[data-presentation="sheet"]');
+        return { top: list.getBoundingClientRect().top, scrolls: list.scrollHeight > list.clientHeight };
+      });
+      return [...(sheet.top < 0 ? [`the sheet starts ${Math.round(-sheet.top)} px above the screen`] : []), ...(sheet.scrolls ? [] : ["the sheet does not scroll"])];
+    },
+  },
+  {
+    name: "what a sheet holds reads the room it has",
+    size: "phone",
+    async run(page) {
+      const trigger = page.getByRole("button", { name: "Release details" });
+      await trigger.scrollIntoViewIfNeeded();
+      await trigger.click();
+      await page.getByRole("dialog").waitFor();
+      await still(page, '[role="dialog"]');
+      const [sheet, body] = await page.evaluate(() => [".k-sheet", ".k-sheet-body"].map((s) => getComputedStyle(document.querySelector(s)).getPropertyValue("--available-height").trim()));
+      return sheet !== "" && body === sheet ? [] : [`the sheet's body reads --available-height as "${body}", the sheet as "${sheet}"`];
     },
   },
 ];

@@ -381,7 +381,7 @@ import {
 
 A frosted menu that grows from its trigger. Wraps UI SDK `Menu` (`menu.md`), whose page covers submenus, shortcuts and controlled state.
 
-- `Menu` defaults `presentation` to `"auto"`: a popover on desktop and a bottom sheet on small touch screens. Handle choices with `onAction={(value) => ...}`.
+- `Menu` defaults `presentation` to `"auto"`: a popover on desktop and a bottom sheet on small touch screens. A long menu's sheet stops below the top of the screen and scrolls inside. Handle choices with `onAction={(value) => ...}`.
 - `MenuTrigger` and `MenuGroup` are UI SDK's own. Give `MenuTrigger` a `render` element, usually a `Button` or `IconButton`.
 - `MenuContent` is the float, 6 px from the trigger. It takes UI SDK's `side` and `align`.
 - `MenuItem` takes a `value` and an optional `icon`. `MenuCheckboxItem` takes `checked` and `onCheckedChange` and shows a check.
@@ -544,7 +544,7 @@ export function SwitchExample({ on, set }: { on: boolean; set: (on: boolean) => 
 import { Select, type SelectOption, type SelectProps } from "@jatassi/kit";
 ```
 
-A rounded trigger that opens a frosted list. Wraps UI SDK `Select` (`select.md`) with `presentation="auto"`, so it opens as a sheet on small touch screens. `options` is a list of `SelectOption` with `value`, `label`, `disabled` and `leading`, a mark or icon shown before the label in the list and on the trigger. `leading` is hidden from assistive tech, so the label stays the option's name: put a state the mark shows in the label too, or in the field's description. `value`, `defaultValue` and `onValueChange` are typed by the option values. `placeholder` shows while nothing is chosen, and the kit has no default for it. `label` is the trigger's accessible name when no `Field` labels it.
+A rounded trigger that opens a frosted list. Wraps UI SDK `Select` (`select.md`) with `presentation="auto"`, so it opens as a sheet on small touch screens, and a long list's sheet stops below the top of the screen and scrolls inside. `options` is a list of `SelectOption` with `value`, `label`, `disabled` and `leading`, a mark or icon shown before the label in the list and on the trigger. `leading` is hidden from assistive tech, so the label stays the option's name: put a state the mark shows in the label too, or in the field's description. `value`, `defaultValue` and `onValueChange` are typed by the option values. `placeholder` shows while nothing is chosen, and the kit has no default for it. `label` is the trigger's accessible name when no `Field` labels it.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -772,6 +772,8 @@ export function SkeletonExample({ found }: { found: readonly Release[] | undefin
 
 ## Overlays
 
+Inside a popup, `--available-height` and `--available-width` are the room it has, and every element in it can read them. As a popup closes, the page takes presses at once.
+
 ### Dialog
 
 ```ts
@@ -846,6 +848,8 @@ import { Sheet, SheetClose, SheetContent, SheetTrigger, type SheetContentProps, 
 ```
 
 A frosted panel from the edge, for detail that belongs beside the page. Wraps UI SDK `Drawer` (`drawer.md`). `Sheet` picks the side: the right edge on desktop, the bottom on phones with snap points at 55% and full height (override them with `snapPoints` and `defaultSnapPoint`). It takes `open`, `defaultOpen` and `onOpenChange`. `SheetContent` takes a `title`, the `handleLabel` that names the drag handle on phones, an optional `description`, `actions` for the header's right end, and the body as `children`. `SheetTrigger` and `SheetClose` take a `render` element.
+
+On a phone, a sheet moves by scrolling the viewport it sits in. Scrolling an element in it into view with `block: "start"` or `"end"` moves the sheet too, and can close it, so use `block: "nearest"`. A tap lands where the sheet is when the finger lifts, so a test that taps into a sheet waits for it to rest first.
 
 ```tsx
 import type { ReactNode } from "react";

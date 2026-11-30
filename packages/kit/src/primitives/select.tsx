@@ -12,6 +12,7 @@ import {
 } from "@ui-sdk/react/select";
 import type { ComponentProps, ReactNode } from "react";
 import { Icon } from "../icons";
+import "./room";
 
 export interface SelectOption<T extends string> {
   value: T;

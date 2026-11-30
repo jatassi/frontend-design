@@ -12,6 +12,7 @@ import {
 import type { ComponentProps, ReactNode } from "react";
 import { Icon, type IconName } from "../icons";
 import { cx } from "./cx";
+import "./room";
 
 export { MenuGroup, MenuTrigger } from "@ui-sdk/react/menu";
 

@@ -9,6 +9,7 @@ import {
 import type { ComponentProps, ReactNode } from "react";
 import { useEnv } from "../stage/react";
 import { cx } from "./cx";
+import "./room";
 
 export { DrawerClose as SheetClose, DrawerTrigger as SheetTrigger } from "@ui-sdk/react/drawer";
 
