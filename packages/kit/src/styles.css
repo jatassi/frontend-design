@@ -22,6 +22,7 @@
 @import "./primitives/collapsible.css";
 @import "./primitives/avatar.css";
 @import "./primitives/containers.css";
+@import "./primitives/table.css";
 @import "./primitives/skeleton.css";
 @import "./primitives/step-trail.css";
 @import "./motion/motion.css";

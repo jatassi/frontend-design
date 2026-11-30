@@ -69,6 +69,124 @@ export function StatsExample(): ReactNode {
 }
 ```
 
+### Table
+
+```ts
+import { sortRows, Table, tableTracks, type SortDirection, type TableColumn, type TableColumns, type TableLayout, type TableProps, type TableRowProps, type TableSelection, type TableSort } from "@jatassi/kit";
+```
+
+A dense table of rows in the kit's look, for a list too wide for `TrayRow`. Put it in a `Tray` as the tray's body. Every string it shows comes from you.
+
+- `columns` is a typed table of `TableColumn`: `id`, `header`, `cell(row)`, an optional grid track `width` (`minmax(0, 1fr)` by default), `align` (`"end"` for numbers) and `compare`, which makes the header a sort button.
+- `label` is the table's accessible name. `rowKey` gives each row a stable key.
+- `sort` and `onSortChange` are controlled. The table never reorders `rows`. Pass `sortRows(rows, columns, sort)`, so a virtual list can sort everything before it windows it. A header press sorts its column ascending, then descending.
+- `selection` adds a checkbox column: `selected` (a set of row keys), `onSelectedChange`, `rowLabel(row)` and `allLabel` for the checkboxes' accessible names, and `all`, the keys the select-all box covers when `rows` is only a window of them.
+- `layout` (`TableLayout`) is `{ kind: "rows" }` by default: every row lays out the column tracks on its own. `{ kind: "subgrid" }` makes the table a subgrid of its parent, so tables under one grid share tracks sized to their widest cell. Give the parent `display: grid` and `grid-template-columns: tableTracks(columns)`. `{ kind: "virtual", height }` is for a virtualiser you run: the body is `height` pixels tall, and each row is placed at the top for you to move with `rowProps`.
+- `rowProps(row, index)` returns attributes for a row's `tr` (`TableRowProps`): a `ref` to measure it, a `style` to place it, an `id` to link to it.
+
+```tsx
+import { useState, type ReactNode } from "react";
+import { sortRows, Table, Tray, type TableColumns, type TableSort } from "@jatassi/kit";
+
+interface Torrent {
+  id: string;
+  name: string;
+  size: number;
+  state: string;
+}
+
+const columns: TableColumns<Torrent> = [
+  { id: "name", header: "Name", cell: (t) => t.name, width: "minmax(0, 3fr)", compare: (a, b) => a.name.localeCompare(b.name) },
+  { id: "state", header: "State", cell: (t) => t.state },
+  { id: "size", header: "Size", cell: (t) => `${t.size} GB`, width: "88px", align: "end", compare: (a, b) => a.size - b.size },
+];
+
+export function TableExample({ torrents }: { torrents: readonly Torrent[] }): ReactNode {
+  const [sort, setSort] = useState<TableSort | null>({ column: "name", direction: "ascending" });
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  return (
+    <Tray title="Torrents" count={torrents.length}>
+      <Table
+        label="Torrents"
+        columns={columns}
+        rows={sortRows(torrents, columns, sort)}
+        rowKey={(t) => t.id}
+        sort={sort}
+        onSortChange={setSort}
+        selection={{ selected, onSelectedChange: setSelected, rowLabel: (t) => `Select ${t.name}`, allLabel: "Select all torrents" }}
+      />
+    </Tray>
+  );
+}
+```
+
+Two tables that share columns, and a virtual body:
+
+```tsx
+import type { ReactNode } from "react";
+import { Table, tableTracks, type SortDirection, type TableColumn, type TableColumns, type TableLayout, type TableProps, type TableRowProps, type TableSelection } from "@jatassi/kit";
+
+interface Line {
+  id: string;
+  text: string;
+  at: number;
+}
+
+const text: TableColumn<Line> = { id: "text", header: "Line", cell: (l) => l.text };
+const columns: TableColumns<Line> = [text, { id: "at", header: "At", cell: (l) => l.at, width: "max-content", align: "end" }];
+
+export const newestFirst: SortDirection = "descending";
+
+export function SharedColumns({ today, earlier }: { today: readonly Line[]; earlier: readonly Line[] }): ReactNode {
+  const shared: TableLayout = { kind: "subgrid" };
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: tableTracks(columns) }}>
+      <Table label="Today" columns={columns} rows={today} rowKey={(l) => l.id} layout={shared} />
+      <Table label="Earlier" columns={columns} rows={earlier} rowKey={(l) => l.id} layout={shared} />
+    </div>
+  );
+}
+
+export function VirtualBody({ window, total, rowHeight, selection }: { window: readonly { line: Line; index: number }[]; total: number; rowHeight: number; selection?: TableSelection<Line> }): ReactNode {
+  const place = (_: Line, i: number): TableRowProps => {
+    const at = window[i]?.index ?? 0;
+    return { style: { transform: `translateY(${at * rowHeight}px)` }, "data-index": String(at) };
+  };
+  const props: TableProps<Line> = {
+    label: "Log",
+    columns,
+    rows: window.map((w) => w.line),
+    rowKey: (l) => l.id,
+    layout: { kind: "virtual", height: total * rowHeight },
+    rowProps: place,
+    selection,
+  };
+  return <Table {...props} />;
+}
+```
+
+### Facts
+
+```ts
+import { Facts, type Fact, type FactsProps } from "@jatassi/kit";
+```
+
+Label and value rows as a `dl`, with the labels lined up down the list and an optional `action` at the end of a row. `items` is a list of `Fact`: `label`, `value` and `action`, each a node you pass. On phones each label sits over its value.
+
+```tsx
+import type { ReactNode } from "react";
+import { Button, Facts, type Fact } from "@jatassi/kit";
+
+export function FactsExample({ onRename }: { onRename: () => void }): ReactNode {
+  const items: readonly Fact[] = [
+    { label: "Name", value: "Basement NAS", action: <Button size="sm" variant="ghost" onClick={onRename}>Rename</Button> },
+    { label: "Address", value: "10.0.4.12:8080" },
+    { label: "Free", value: "2.1 TB of 8 TB" },
+  ];
+  return <Facts items={items} />;
+}
+```
+
 ### EmptyState
 
 ```ts
