@@ -1,5 +1,6 @@
 import type { Theme } from "../look";
 import { type Rgb } from "../palette/oklab";
+import type { Oklch } from "../palette/palette";
 export interface Bound {
     kind: "ceiling" | "floor";
     at: number;
@@ -32,5 +33,15 @@ export declare function liftFor(theme: Theme, tone: ToneName): Lift;
 export declare const lifted: (lift: Lift, under: number) => number;
 type TextSurface = "panel" | "tray head" | "tray body" | "phone tray head" | "phone tray body" | "float" | "phone bar" | "tooltip";
 export declare const textSurfaces: readonly TextSurface[];
-export declare function worstContrast(surface: TextSurface, theme: Theme, reduceTransparency: boolean): number;
+export type StatusTone = "ok" | "bad" | "run" | "info";
+export declare const statusTones: readonly ["ok", "bad", "run", "info"];
+export interface Tint extends Oklch {
+    alpha: number;
+}
+export declare const statusTint: Readonly<Record<Theme, Readonly<Record<StatusTone, Tint>>>>;
+export declare const statusText: Readonly<Record<Theme, Readonly<Record<StatusTone, Oklch>>>>;
+export declare const badSolid: Readonly<Record<Theme, Oklch>>;
+export declare const onBad: Oklch;
+export declare const contrast: (a: Oklch, b: Oklch) => number;
+export declare function worstContrast(surface: TextSurface, theme: Theme, reduceTransparency: boolean, ink?: Oklch, tint?: Tint): number;
 export {};

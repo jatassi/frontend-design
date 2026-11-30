@@ -8,5 +8,7 @@ export interface CommandPaletteProps {
     suggestions?: readonly PaletteGroup[] | undefined;
     onRun: (id: string) => void;
     origin?: PaletteOrigin | null | undefined;
+    query?: string | undefined;
+    onQueryChange?: ((query: string) => void) | undefined;
 }
 export declare function CommandPalette({ open, onOpenChange, ...rest }: CommandPaletteProps): ReactNode;

@@ -39,6 +39,7 @@
   --color-scrim: var(--scrim);
   --color-ok: var(--ok);
   --color-bad: var(--bad);
+  --color-bad-solid: var(--bad-solid);
   --color-on-bad: var(--on-bad);
   --color-run: var(--run);
   --color-info: var(--info);
@@ -46,6 +47,10 @@
   --color-bad-t: var(--bad-t);
   --color-run-t: var(--run-t);
   --color-info-t: var(--info-t);
+  --color-ok-text: var(--ok-text);
+  --color-bad-text: var(--bad-text);
+  --color-run-text: var(--run-text);
+  --color-info-text: var(--info-text);
   --color-switch-off: var(--switch-off);
   --color-focus: var(--focus);
   --color-focus-ring: var(--focus-ring);

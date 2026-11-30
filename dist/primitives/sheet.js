@@ -1,6 +1,8 @@
 import { Drawer, DrawerBackdrop, DrawerClose as SheetClose, DrawerContent, DrawerDescription, DrawerHandle, DrawerTitle, DrawerTrigger as SheetTrigger } from "@ui-sdk/react/drawer";
 import { useEnv } from "../stage/react.js";
+import { pageBody } from "./body.js";
 import { cx } from "./cx.js";
+import "./room.js";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 // src/primitives/sheet.tsx
 var physics = {
@@ -12,13 +14,14 @@ var still = {
 	dampingRatio: 1
 };
 var phoneSnaps = [.55, 1];
-function Sheet({ snapPoints, defaultSnapPoint, ...rest }) {
+function Sheet({ snapPoints, defaultSnapPoint, container = pageBody(), ...rest }) {
 	const { device, reduceMotion } = useEnv();
 	const phone = device === "phone";
 	return /* @__PURE__ */ jsx(Drawer, {
 		side: phone ? "bottom" : "right",
 		physics: reduceMotion ? still : physics,
 		themeColor: true,
+		container,
 		...phone ? {
 			snapPoints: snapPoints ?? [...phoneSnaps],
 			defaultSnapPoint: defaultSnapPoint ?? phoneSnaps[0]

@@ -1,13 +1,13 @@
 import { Meter as Meter$1, MeterIndicator, MeterLabel, MeterTrack } from "@ui-sdk/react/meter";
 import { jsx, jsxs } from "react/jsx-runtime";
 // src/primitives/meter.tsx
-function Meter({ value, max, label, reading, warnAt = .85 }) {
+function Meter({ value, max, label, reading, warnAt = .85, tone }) {
 	const warn = max > 0 && value / max >= warnAt;
 	return /* @__PURE__ */ jsxs(Meter$1, {
 		className: "k-bar",
 		value,
 		max,
-		"data-tone": warn ? "warn" : "ink",
+		"data-tone": tone ?? (warn ? "warn" : "ink"),
 		children: [/* @__PURE__ */ jsxs("div", {
 			className: "k-bar-head",
 			children: [/* @__PURE__ */ jsx(MeterLabel, {

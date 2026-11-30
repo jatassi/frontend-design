@@ -1,6 +1,7 @@
-import { DialogContent as BaseContent, DialogDescription as BaseDescription, DialogTitle as BaseTitle } from "@ui-sdk/react/dialog";
+import { Dialog as Base, DialogContent as BaseContent, DialogDescription as BaseDescription, DialogTitle as BaseTitle } from "@ui-sdk/react/dialog";
 import type { ComponentProps, ReactNode } from "react";
-export { Dialog, DialogClose, DialogTrigger } from "@ui-sdk/react/dialog";
+export { DialogClose, DialogTrigger } from "@ui-sdk/react/dialog";
+export declare function Dialog({ container, ...rest }: ComponentProps<typeof Base>): ReactNode;
 type Cls = {
     className?: string | undefined;
 };

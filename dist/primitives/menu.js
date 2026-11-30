@@ -1,11 +1,14 @@
 import { Menu as Menu$1, MenuCheckboxItem as MenuCheckboxItem$1, MenuContent as MenuContent$1, MenuContextTrigger as MenuContextTrigger$1, MenuGroup, MenuGroupLabel as MenuGroupLabel$1, MenuItem as MenuItem$1, MenuItemIcon, MenuItemIndicator, MenuSeparator as MenuSeparator$1, MenuTrigger } from "@ui-sdk/react/menu";
 import { Icon } from "../icons/Icon.js";
+import { pageBody } from "./body.js";
 import { cx } from "./cx.js";
+import "./room.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // src/primitives/menu.tsx
-function Menu({ presentation = "auto", ...rest }) {
+function Menu({ presentation = "auto", container = pageBody(), ...rest }) {
 	return /* @__PURE__ */ jsx(Menu$1, {
 		presentation,
+		container,
 		...rest
 	});
 }

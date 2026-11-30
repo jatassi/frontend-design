@@ -3,6 +3,7 @@ import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle } from 
 import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Artwork } from "../../artwork/Artwork.js";
 import { Icon } from "../../icons/Icon.js";
+import { pageBody } from "../../primitives/body.js";
 import { Kbd } from "../../primitives/chip.js";
 import { StatusMark } from "../../primitives/status-mark.js";
 import { ms, reducedMotion } from "../../motion/timing.js";
@@ -10,6 +11,7 @@ import { useEnv } from "../../stage/react.js";
 import { firstItem, searchPalette } from "./search.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // src/features/command/CommandPalette.tsx
+var holds = (groups, id) => id !== null && groups.some((g) => g.items.some((i) => i.id === id));
 function CommandPalette({ open, onOpenChange, ...rest }) {
 	const [session, setSession] = useState({
 		open,
@@ -22,24 +24,29 @@ function CommandPalette({ open, onOpenChange, ...rest }) {
 	return /* @__PURE__ */ jsxs(Dialog, {
 		open,
 		onOpenChange,
+		container: pageBody(),
 		children: [/* @__PURE__ */ jsx(DialogBackdrop, { className: "kc-backdrop" }), /* @__PURE__ */ jsx(Surface, {
 			close: () => onOpenChange(false),
 			...rest
 		}, session.n)]
 	});
 }
-function Surface({ copy, groups, suggestions, onRun, origin, close }) {
+function Surface({ copy, groups, suggestions, onRun, origin, query: asked, onQueryChange, close }) {
 	const phone = useEnv().device === "phone";
 	const ref = useRef(null);
 	const input = useRef(null);
 	const list = useRef(null);
-	const [query, setQuery] = useState("");
-	const results = useMemo(() => searchPalette(groups, suggestions ?? groups, query), [
+	const [own, setOwn] = useState("");
+	const query = asked ?? own;
+	const local = onQueryChange === void 0;
+	const results = useMemo(() => local ? searchPalette(groups, suggestions ?? groups, query) : groups, [
+		local,
 		groups,
 		suggestions,
 		query
 	]);
-	const [value, setValue] = useState(() => firstItem(results)?.id ?? null);
+	const [picked, setPicked] = useState(null);
+	const value = holds(results, picked) ? picked : firstItem(results)?.id ?? null;
 	useLayoutEffect(() => {
 		const el = ref.current;
 		if (!el) return;
@@ -57,27 +64,37 @@ function Surface({ copy, groups, suggestions, onRun, origin, close }) {
 		const el = ref.current;
 		const box = list.current;
 		if (!el || !box || phone) return;
-		const last = box.lastElementChild;
-		const content = last instanceof HTMLElement ? last.offsetTop + last.offsetHeight + Number.parseFloat(getComputedStyle(box).paddingBottom) : 0;
-		const before = el.offsetHeight;
-		el.style.setProperty("--kc-h", `${before - box.offsetHeight + content}px`);
-		if (el.dataset.sized === void 0) {
-			el.offsetHeight;
-			el.dataset.sized = "";
-			return;
-		}
-		if (reducedMotion() && el.offsetHeight !== before) box.animate([{ opacity: 0 }, { opacity: 1 }], {
-			duration: ms.label,
-			easing: "ease"
+		const size = () => {
+			const bottom = Math.max(0, ...[...box.children].map((child) => child instanceof HTMLElement ? child.offsetTop + child.offsetHeight : 0));
+			const content = bottom > 0 ? bottom + Number.parseFloat(getComputedStyle(box).paddingBottom) : 0;
+			const height = `${box.offsetTop + content}px`;
+			if (el.style.getPropertyValue("--kc-h") === height) return;
+			const before = el.offsetHeight;
+			el.style.setProperty("--kc-h", height);
+			if (el.dataset.sized === void 0) {
+				el.offsetHeight;
+				el.dataset.sized = "";
+				return;
+			}
+			if (reducedMotion() && el.offsetHeight !== before) box.animate([{ opacity: 0 }, { opacity: 1 }], {
+				duration: ms.label,
+				easing: "ease"
+			});
+		};
+		size();
+		const rendered = new MutationObserver(size);
+		rendered.observe(el, {
+			childList: true,
+			subtree: true,
+			attributes: true,
+			attributeFilter: ["hidden"]
 		});
-	}, [
-		ref,
-		results,
-		phone
-	]);
+		return () => rendered.disconnect();
+	}, [ref, phone]);
 	const changeQuery = (next) => {
-		setQuery(next);
-		setValue(firstItem(searchPalette(groups, suggestions ?? groups, next))?.id ?? null);
+		setOwn(next);
+		if (local) setPicked(firstItem(searchPalette(groups, suggestions ?? groups, next))?.id ?? null);
+		else onQueryChange(next);
 	};
 	const escape = (e) => {
 		if (e.key !== "Escape") return;
@@ -101,7 +118,7 @@ function Surface({ copy, groups, suggestions, onRun, origin, close }) {
 			query,
 			onQueryChange: changeQuery,
 			value,
-			onValueChange: setValue,
+			onValueChange: setPicked,
 			onAction: (id) => {
 				close();
 				onRun(id);
