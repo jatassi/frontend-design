@@ -1651,7 +1651,7 @@ The ⌘K palette: a search field over grouped commands, a float on desktop and a
 - `origin` (`PaletteOrigin`, `{ x, y }` in viewport pixels) makes the palette grow from that point, such as the centre of the search button.
 - `searchPalette(groups, suggestions, query)` is the ranking the palette uses, for tests or another surface.
 - `query` and `onQueryChange` hand the search to you, such as a server that searches per query. With `onQueryChange`, the palette shows `groups` exactly as you pass them, with no ranking or filtering, and `suggestions` is unused. `query` controls the field's text, and without it the palette keeps its own.
-- The highlight stays on its item while that item's id is in the results, so results that arrive or change under it don't move it. When the item leaves, the highlight moves to the first item.
+- Each new query highlights the first result shown for it. The highlight then stays on its item while that item's id is in the results, so groups that arrive later, above it or below, don't move it. Only the arrow keys, the pointer and the next query move it. When the item leaves, the highlight moves to the first item.
 - `copy` (`PaletteCopy`): the dialog's hidden `title`, the field's `search` name and `placeholder`, the phone `cancel` button, the `escape` keycap, `empty(query)` when nothing matches, and `current`, the name of the check on the current item.
 
 ```tsx
