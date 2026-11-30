@@ -1,0 +1,39 @@
+@layer app {
+  .ld-cell { display: grid; gap: 10px; align-content: start; min-width: 0; }
+  .ld-cell > figcaption { color: var(--faint); font-size: var(--fs-small); }
+
+  .ld-bars,
+  .ld-spins { display: grid; gap: 20px 24px; padding: 16px; }
+  .ld-bars { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ld-spins { grid-template-columns: auto auto minmax(0, 1fr); justify-content: start; column-gap: 40px; }
+  .ld-job { padding: 16px; box-shadow: 0 -1px 0 var(--line); }
+  .ld-staged-line { color: var(--muted); font-size: var(--fs-label); font-variant-numeric: tabular-nums; }
+  .ld-sizes { display: flex; align-items: center; gap: 16px; height: 26px; color: var(--text); }
+  .ld-spins + .k-row { box-shadow: 0 -1px 0 var(--line); }
+
+  .ld-toast {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    max-width: 260px;
+    padding: 8px 14px 8px 8px;
+    border-radius: var(--r-toast);
+    background: var(--overlay);
+    box-shadow: inset 0 0 0 1px var(--line-float), var(--halo);
+  }
+  .ld-toast-text { display: grid; min-width: 0; }
+  .ld-toast-text b { font-size: var(--fs-label); font-weight: var(--fw-title); }
+  .ld-toast-text span { overflow: hidden; color: var(--muted); font-size: var(--fs-small); text-overflow: ellipsis; white-space: nowrap; }
+
+  .ld-art { flex: none; width: 28px; height: 28px; border-radius: 4px; background: var(--band); box-shadow: inset 0 0 0 1px var(--line); }
+  .ld-size-col { flex: none; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 1100px) {
+    .ld-bars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .ld-bars,
+    .ld-spins { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+    .ld-job { padding: 14px; }
+  }
+}

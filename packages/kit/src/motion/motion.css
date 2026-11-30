@@ -1,0 +1,21 @@
+@layer kit {
+  [data-morphing] { overflow: clip; }
+
+  .k-morph-text {
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+  .k-morph-text > [data-morph-content] { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .k-morph-text-old {
+    position: absolute;
+    inset: 0 auto 0 0;
+    pointer-events: none;
+    animation: k-morph-out 110ms ease forwards;
+  }
+  @keyframes k-morph-out {
+    to { opacity: 0; filter: blur(2px); }
+  }
+}

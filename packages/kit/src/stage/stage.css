@@ -1,0 +1,21 @@
+@layer kit {
+  .kit-stage-css {
+    position: fixed;
+    inset: 0;
+    height: 100lvh;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--ground);
+  }
+  :root[data-stage="gl"] .kit-stage-css { display: none; }
+  :root:not([data-stage="gl"]) .kit-stage { visibility: hidden; }
+
+  .kit-css-layer {
+    position: absolute;
+    inset: -64px;
+    width: calc(100% + 128px);
+    height: calc(100% + 128px);
+    filter: blur(28px);
+  }
+}

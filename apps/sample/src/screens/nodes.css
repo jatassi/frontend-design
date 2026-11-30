@@ -1,0 +1,13 @@
+@layer app {
+  .nodes { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--gap); align-items: start; }
+  .nodes-main { display: grid; gap: var(--section-gap); min-width: 0; }
+  .nodes-side { position: sticky; top: 0; }
+
+  @media (max-width: 1080px) {
+    .nodes { grid-template-columns: minmax(0, 1fr); gap: var(--section-gap); }
+    .nodes-side { position: static; max-width: 420px; }
+  }
+  @media (max-width: 720px) {
+    .nodes-side { max-width: none; }
+  }
+}

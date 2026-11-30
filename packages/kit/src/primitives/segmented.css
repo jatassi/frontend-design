@@ -1,0 +1,44 @@
+@layer kit {
+  .k-seg {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    padding: 2px;
+    border-radius: var(--r-pill);
+    background: var(--btn2);
+  }
+  .k-seg-pill {
+    position: absolute;
+    top: var(--segmented-control-indicator-top);
+    left: 0;
+    width: var(--segmented-control-indicator-width);
+    height: var(--segmented-control-indicator-height);
+    translate: var(--segmented-control-indicator-left) 0;
+    border-radius: var(--r-pill);
+    background: var(--content);
+    box-shadow: 0 0 0 1px var(--line);
+    transition: translate var(--t-state) var(--ease), width var(--t-state) var(--ease);
+  }
+  :root[data-theme="light"] .k-seg-pill { box-shadow: 0 0 0 1px var(--line), 0 1px 2px var(--line-float); }
+  .k-seg-pill[data-activation-direction="none"] { transition: none; }
+  .k-seg-pill:not([data-visible]) { visibility: hidden; }
+
+  .k-seg-item {
+    position: relative;
+    z-index: 1;
+    height: 26px;
+    padding: 0 12px;
+    border-radius: var(--r-pill);
+    color: var(--muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-strong);
+    white-space: nowrap;
+  }
+  .k-seg[data-size="sm"] .k-seg-item { height: 22px; padding: 0 10px; font-size: var(--fs-chip); }
+  .k-seg-item[data-checked] { color: var(--text); }
+  .k-seg-item[data-disabled] { opacity: .45; }
+  .k-seg-item:focus-visible { box-shadow: 0 0 0 1px var(--focus), 0 0 0 3px var(--focus-ring); }
+  @media (hover: hover) and (pointer: fine) {
+    .k-seg-item:not([data-checked], [data-disabled]):hover { color: var(--text); }
+  }
+}

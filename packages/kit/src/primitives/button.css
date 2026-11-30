@@ -1,0 +1,54 @@
+@layer kit {
+  .k-btn {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    padding: 0 14px;
+    border-radius: var(--r-pill);
+    background: var(--btn2);
+    color: var(--text);
+    font-size: var(--fs-label);
+    font-weight: var(--fw-strong);
+    white-space: nowrap;
+  }
+  .k-btn-in { display: inline-flex; align-items: center; gap: 7px; }
+  .k-btn-label { display: inline-flex; align-items: center; gap: 4px; }
+  .k-btn .kit-icon { flex: none; }
+  .k-btn[data-size="sm"] { height: 26px; padding: 0 11px; font-size: var(--fs-small); }
+  .k-btn[data-size="sm"] .k-btn-in { gap: 6px; }
+
+  .k-btn[data-variant="ink"] { background: var(--ink); color: var(--on-ink); }
+  .k-btn[data-variant="ghost"] { background: transparent; color: var(--muted); }
+  .k-btn[data-variant="danger"] { background: var(--bad-t); color: var(--bad); }
+  .k-btn[data-variant="danger-solid"] { background: var(--bad); color: var(--on-bad); }
+
+  .k-btn[data-disabled] { opacity: .45; }
+  .k-btn[data-pending] { cursor: progress; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .k-btn:not([data-disabled], [data-pending]):hover { background: var(--btn2h); }
+    .k-btn[data-variant="ink"]:not([data-disabled], [data-pending]):hover { background: var(--ink-hover); }
+    .k-btn[data-variant="ghost"]:not([data-disabled], [data-pending]):hover { background: var(--hover); color: var(--text); }
+    .k-btn[data-variant="danger"]:not([data-disabled], [data-pending]):hover { background: color-mix(in oklch, var(--bad) 26%, transparent); }
+    .k-btn[data-variant="danger-solid"]:not([data-disabled], [data-pending]):hover { background: color-mix(in oklch, var(--bad) 86%, var(--ink)); }
+  }
+
+  .k-icon-btn {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--r-pill);
+    color: var(--muted);
+  }
+  .k-icon-btn[data-size="sm"] { width: 24px; height: 24px; }
+  .k-icon-btn[data-open] { background: var(--hover); color: var(--text); }
+  .k-icon-btn[data-disabled] { opacity: .45; }
+  @media (hover: hover) and (pointer: fine) {
+    .k-icon-btn:not([data-disabled]):hover { background: var(--hover); color: var(--text); }
+  }
+}

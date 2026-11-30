@@ -1,0 +1,18 @@
+@layer kit {
+  .k-edge {
+    position: fixed;
+    left: 0;
+    right: 0;
+    height: 1px;
+    z-index: 3;
+    pointer-events: none;
+    background-color: var(--edge, var(--ground));
+    transition: background-color var(--t-palette) ease;
+  }
+  .k-edge-top { top: 0; }
+  .k-edge-bottom { bottom: 0; }
+  :root[data-motion="reduce"] .k-edge { transition-duration: var(--t-reduced) !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .k-edge { transition-duration: var(--t-reduced) !important; }
+  }
+}

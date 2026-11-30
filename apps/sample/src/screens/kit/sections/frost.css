@@ -1,0 +1,43 @@
+@layer app {
+  .fs-panes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+  .fs-pane { display: grid; gap: 10px; align-content: start; }
+  .fs-pane figcaption { display: grid; gap: 1px; font-size: var(--fs-small); color: var(--muted); }
+  .fs-pane figcaption b { color: var(--text); font-weight: var(--fw-strong); font-size: var(--fs-label); }
+
+  .fs-view {
+    position: relative; aspect-ratio: 16 / 8; overflow: hidden; isolation: isolate;
+    border-radius: var(--r-surface); background: var(--panel);
+  }
+  .fs-view::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+
+  .fs-busy { position: absolute; inset: 0; display: grid; align-content: start; gap: 6px; padding: 14px; }
+  .fs-posters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
+  .fs-poster { width: 100%; }
+  .fs-line { font-size: var(--fs-label); font-weight: var(--fw-strong); color: var(--text); white-space: nowrap; }
+  .fs-line:nth-child(odd) { color: var(--muted); font-weight: 400; }
+
+  .fs-float {
+    position: absolute; left: 28%; top: 40px; width: min(64%, 220px);
+    display: grid; padding: 4px; border-radius: var(--r-menu); font-size: var(--fs-label);
+  }
+  .fs-item { display: flex; align-items: center; justify-content: space-between; gap: 9px; min-height: 30px; padding: 0 10px; }
+  .fs-item b { font-weight: 400; color: var(--text); }
+  .fs-item span { color: var(--muted); font-family: var(--mono); font-size: var(--fs-small); }
+
+  .fs-ground { background: var(--ground); }
+  .fs-field { position: absolute; inset: 0; overflow: hidden; }
+  .fs-panel {
+    position: absolute; inset: 12px 12px 0 22%;
+    display: grid; align-content: start; gap: 10px; padding: 14px;
+    border-radius: var(--r-surface) var(--r-surface) 0 0;
+  }
+  .fs-title { font-size: var(--fs-body); font-weight: var(--fw-title); }
+  .fs-row { display: grid; min-width: 0; font-size: var(--fs-label); }
+  .fs-row b { font-weight: var(--fw-strong); }
+  .fs-row span { color: var(--muted); font-size: var(--fs-small); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fs-panel .k-row { min-height: 44px; }
+
+  @media (max-width: 720px) {
+    .fs-panes { grid-template-columns: 1fr; }
+  }
+}

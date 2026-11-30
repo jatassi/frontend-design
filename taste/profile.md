@@ -16,7 +16,7 @@ It was distilled in one long session (2026-11-28) from 18 bookmarked pieces (see
 
 ## In one breath
 
-**Interfaces that show their work and stay calm while they do it.** A near-black, colourless frame. Small, precise Geist type. Colour only where something has a status. Objects that change shape instead of being swapped. Light appears only when something is precious, alive or dangerous.
+**Interfaces that show their work and stay calm while they do it.** A near-black, colourless frame. Small, precise Geist type. Colour only where something has a status. Objects that change shape instead of being swapped. Light appears only when something is precious or alive.
 
 ## Everyday feel vs. signature moments
 
@@ -30,10 +30,11 @@ This is the most important split in the system. Get it wrong and everything feel
 - Running work reports itself with live, specific numbers.
 - Completion and failure are *quiet*: a mark, a fact, a next step.
 
-**Signature: rare, earned, never ambient. Light is the signature material.** Light (a glow, a sweep, a beam, particles) appears in exactly three kinds of moment:
+**Signature: rare, earned, never ambient. Light is the signature material.** Light (a glow, a sweep, a beam, particles) appears in exactly two kinds of moment:
 1. **Precious.** A rare, consequential completion: money moved, a first-ever launch. It plays once and leaves.
 2. **Alive.** The system is acting for you right now: thinking, listening. It lasts exactly as long as the state, then fades as the result arrives.
-3. **Dangerous.** A standing, ongoing risk: something exposed that shouldn't be. It persists until fixed.
+
+A standing risk, such as something exposed that shouldn't be, is **not** a light moment. It gets the danger status colour, a specific fact and the fix. (Revised 2026-11-29. Jackson, on seeing a light for danger built: *"I also don't love the association between light and danger."*)
 
 Never light for:
 - routine success (a deploy going live, saving, copying)
@@ -231,8 +232,9 @@ The ceiling on playfulness: delight must be **small, contained, and responding t
   - No pulses, shakes, alarms or confetti.
 - *Why:* chosen directly for both.
 
-**Signature light.** Follow the three kinds of moment and the "never" list in the everyday/signature section above. Implementation notes from his bookmarks' code:
+**Signature light.** Follow the two kinds of moment and the "never" list in the everyday/signature section above. Implementation notes from his bookmarks' code:
 - light hugs the container's edge (rims, rings)
+- light paints several layers of a component and reaches the components around it (Jackson, 2026-11-29: *"Light should paint multiple layers of components and interact with components around them."*)
 - glows are layered (a crisp core, soft inner light, a blurred bloom)
 - banding is a bug
 - reversing runs faster than playing forward
@@ -313,8 +315,8 @@ The ceiling on playfulness: delight must be **small, contained, and responding t
 | Things you act on vs. things that hold content | Pills vs. rounded rectangles. |
 | Frequent vs. rare interactions | Instant or subtle (hover, press, ripple) vs. fuller motion (menus, dialogs, *proposed:* cascade). |
 | Compact vs. focused view of running work | Current step vs. step trail *(proposed)*. |
-| Routine vs. precious/alive/dangerous moments | Quiet vs. signature light. |
-| Past failure vs. ongoing exposure | Quiet facts and Retry vs. persistent light. |
+| Routine vs. precious/alive moments | Quiet vs. signature light. |
+| Past failure vs. ongoing exposure | Quiet facts and Retry vs. a persistent danger status with its fix. |
 | Everyday copy vs. destructive confirmation | Terse vs. plain full sentences. |
 | Busy counters vs. a calm headline number | Snap vs. rolling digits. |
 | Centred dialog vs. bottom sheet | Grow vs. rise *(proposed)*. |

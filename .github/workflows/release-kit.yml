@@ -1,0 +1,30 @@
+name: Release kit
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, such as 0.1.0. It is tagged kit-v<version>.
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency: release-kit
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - run: node packages/kit/scripts/release.mjs "$VERSION"
+        env:
+          VERSION: ${{ inputs.version }}

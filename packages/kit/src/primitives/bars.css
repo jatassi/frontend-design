@@ -1,0 +1,42 @@
+@layer kit {
+  .k-bar { display: grid; gap: 7px; min-width: 0; --fill: var(--text); --fill-a: 85%; --glide: var(--t-state); }
+  :root:not([data-theme="light"]) .k-bar[data-tone="ink"][data-progressing] { --fill-a: 62%; }
+  .k-bar[data-tone="warn"],
+  .k-bar[data-tone="bad"] { --fill-a: 100%; }
+  .k-bar[data-tone="warn"] { --fill: var(--run); }
+  .k-bar[data-tone="bad"] { --fill: var(--bad); }
+  .k-bar-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; font-size: var(--fs-small); color: var(--muted); }
+  .k-bar-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .k-bar-reading { flex: none; color: var(--text); font-weight: var(--fw-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .k-bar-reading :where(span) { color: var(--faint); font-weight: var(--fw-body); }
+  .k-bar-track { position: relative; height: 6px; overflow: hidden; border-radius: var(--r-pill); background: var(--hover); container-type: inline-size; }
+  .k-bar-fill {
+    position: relative;
+    height: 100%;
+    border-radius: var(--r-pill);
+    background: color-mix(in oklch, var(--fill) var(--fill-a), transparent);
+    transition: width var(--glide) linear, background-color var(--t-state) var(--ease-fade);
+  }
+
+  .k-bar[data-indeterminate] .k-bar-fill { width: 100%; background: none; }
+  .k-bar[data-indeterminate] .k-bar-fill::before {
+    --shimmer-band: clamp(28px, 40cqi, 220px);
+    opacity: 1;
+    background: linear-gradient(90deg in oklab,
+      transparent,
+      color-mix(in oklab, var(--fill) 8%, transparent) 30%,
+      color-mix(in oklab, var(--fill) 28%, transparent) 58%,
+      color-mix(in oklab, var(--fill) 62%, transparent) 78%,
+      color-mix(in oklab, var(--fill) 85%, transparent) 87%,
+      color-mix(in oklab, var(--fill) 50%, transparent) 94%,
+      transparent);
+    animation: k-shimmer 1.8s linear infinite running;
+  }
+
+  :root[data-motion="reduce"] .k-bar[data-indeterminate] .k-bar-fill {
+    background: var(--fill);
+    animation: k-breathe-bar 1.6s ease-in-out infinite !important;
+  }
+  :root[data-motion="reduce"] .k-bar[data-indeterminate] .k-bar-fill::before { animation: none !important; opacity: 0; }
+  @keyframes k-breathe-bar { 50% { opacity: .35; } }
+}

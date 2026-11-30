@@ -1,0 +1,99 @@
+@property --liA { syntax: "*"; inherits: false; }
+@property --nx { syntax: "*"; inherits: false; }
+@property --ny { syntax: "*"; inherits: false; }
+@property --sx { syntax: "*"; inherits: false; }
+@property --sy { syntax: "*"; inherits: false; }
+@property --rimA { syntax: "*"; inherits: false; }
+
+@layer kit {
+  :root {
+    --light-wash: var(--text);
+    --light-rim: var(--text);
+    --light-hot: var(--text);
+    --rx-scale: 1;
+    --rx-ring: 1;
+    --rx-wash: 1;
+    --rx-shade: .9;
+  }
+  :root[data-device="phone"] { --rx-scale: .72; }
+  :root[data-theme="light"] { --rx-ring: .85; --rx-wash: .6; --rx-shade: .8; }
+
+  .k-light { position: relative; }
+  .k-light-emitter { position: absolute; z-index: 3; pointer-events: none; mix-blend-mode: screen; }
+  :root[data-theme="light"] .k-light-emitter { mix-blend-mode: normal; }
+
+  [data-rx="card"] { --rr: calc(220px * var(--rx-scale)); --ra: .95; --wr: calc(300px * var(--rx-scale)); --wa: .13; }
+  [data-rx="card"][data-role="sheet"] { --rr: calc(260px * var(--rx-scale)); --wa: .07; }
+  [data-rx="row"] { position: relative; --rr: calc(230px * var(--rx-scale)); --ra: .7; --wr: calc(240px * var(--rx-scale)); --wa: .1; }
+  [data-rx="raised"] { --ra: 1; --sr: calc(30px * var(--rx-scale)); --sa: .42; }
+  [data-rx="chip"] { position: relative; --ra: .9; --sr: calc(28px * var(--rx-scale)); --sa: .5; }
+  [data-rx="ground"] { --wr: calc(300px * var(--rx-scale)); --wa: .11; }
+  :root[data-theme="light"] [data-rx="ground"] { --wa: .14; }
+  [data-rx][data-lit="host"] { --rr: calc(72px * var(--rx-scale)); --wa: .06; }
+
+  :is([data-rx="card"], [data-rx="row"], [data-rx="raised"], [data-rx="chip"])[data-lit] { isolation: isolate; }
+
+  .k-rx-glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .k-rx-glow > i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(2 * var(--R));
+    height: calc(2 * var(--R));
+    margin: calc(-1 * var(--R));
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .k-rx-glow[data-glow="wash"] {
+    --R: var(--wr);
+    --glow: color-mix(in oklab, var(--light-wash) calc(var(--wa, 0) * var(--rx-wash) * 100%), transparent);
+  }
+  .k-rx-glow[data-glow="wash"] > i {
+    background: radial-gradient(circle var(--R) at 50% 50%, var(--glow) 0%, color-mix(in oklab, var(--glow) 95%, transparent) 10%, color-mix(in oklab, var(--glow) 83%, transparent) 20%, color-mix(in oklab, var(--glow) 66%, transparent) 30%, color-mix(in oklab, var(--glow) 48%, transparent) 40%, color-mix(in oklab, var(--glow) 32%, transparent) 50%, color-mix(in oklab, var(--glow) 19%, transparent) 60%, color-mix(in oklab, var(--glow) 10%, transparent) 70%, color-mix(in oklab, var(--glow) 4.5%, transparent) 80%, color-mix(in oklab, var(--glow) 1.5%, transparent) 90%, transparent 100%);
+  }
+  .k-rx-glow[data-glow="ring"] {
+    --R: var(--rr);
+    --rim: color-mix(in oklab, var(--light-rim) calc(var(--ra, 0) * var(--rx-ring) * 100%), transparent);
+    --hot: color-mix(in oklab, var(--light-hot) calc(var(--ra, 0) * var(--rx-ring) * 100%), transparent);
+    z-index: auto;
+    padding: 1px;
+    -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
+  }
+  .k-rx-glow[data-glow="spec"] {
+    --R: var(--sr);
+    --sheen: color-mix(in oklab, var(--light-wash) calc(var(--sa, 0) * var(--rx-wash) * 100%), transparent);
+  }
+  .k-rx-glow[data-glow="spec"] > i { background: radial-gradient(circle var(--R) at 50% 50%, var(--sheen) 0%, color-mix(in oklab, var(--sheen) 92%, transparent) 5%, color-mix(in oklab, var(--sheen) 76%, transparent) 10%, color-mix(in oklab, var(--sheen) 52%, transparent) 18%, color-mix(in oklab, var(--sheen) 32%, transparent) 28%, color-mix(in oklab, var(--sheen) 18%, transparent) 40%, color-mix(in oklab, var(--sheen) 9%, transparent) 55%, color-mix(in oklab, var(--sheen) 3.5%, transparent) 72%, color-mix(in oklab, var(--sheen) 1%, transparent) 88%, transparent 100%); }
+  [data-rx="row"] > .k-rx-glow[data-glow="ring"] { inset: -1px 0 auto; height: 1px; padding: 0; border-radius: 0; -webkit-mask: none; mask: none; }
+  .k-rx-glow[data-glow="ring"] > i {
+    background: radial-gradient(circle var(--R) at 50% 50%, var(--hot) 0%, color-mix(in oklab, var(--rim) 92%, transparent) 5%, color-mix(in oklab, var(--rim) 76%, transparent) 10%, color-mix(in oklab, var(--rim) 52%, transparent) 18%, color-mix(in oklab, var(--rim) 32%, transparent) 28%, color-mix(in oklab, var(--rim) 18%, transparent) 40%, color-mix(in oklab, var(--rim) 9%, transparent) 55%, color-mix(in oklab, var(--rim) 3.5%, transparent) 72%, color-mix(in oklab, var(--rim) 1%, transparent) 88%, transparent 100%);
+  }
+
+  :is([data-rx="raised"], [data-rx="chip"])[data-lit] {
+    --rimA: color-mix(in oklab, var(--light-rim) calc(var(--liA) * var(--ra, 0) * var(--rx-ring) * 100%), transparent);
+  }
+
+  [data-rx="ground"] { isolation: isolate; }
+  :root[data-device="phone"] [data-rx="ground"] { position: relative; }
+  :is([data-rx="raised"], [data-rx="chip"])[data-rx][data-lit] {
+    box-shadow: inset calc(var(--nx) * -1.5px) calc(var(--ny) * -1.5px) 1px -.5px var(--rimA);
+  }
+  [data-rx="raised"][data-lit]:not(:focus-visible) {
+    box-shadow:
+      inset calc(var(--nx) * -1.5px) calc(var(--ny) * -1.5px) 1px -.5px var(--rimA),
+      var(--sx) var(--sy) 8px -3px color-mix(in oklab, var(--scrim) calc(var(--liA) * var(--rx-shade) * 100%), transparent);
+  }
+
+  :root:not([data-theme="light"]) [data-rx="text"][data-lit] {
+    text-shadow: 0 0 calc(2px + var(--liA) * 8px) color-mix(in oklab, var(--light-wash) calc(var(--liA) * 32%), transparent);
+  }
+}

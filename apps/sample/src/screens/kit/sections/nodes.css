@@ -1,0 +1,12 @@
+@layer app {
+  .kn-stack { display: grid; gap: 12px; }
+  .kn-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .kn-gap { margin-top: var(--gap); }
+  .kn-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 32px var(--gap); align-items: start; }
+  .kn-card { display: grid; gap: 10px; min-width: 0; }
+  .kn-card figcaption { color: var(--faint); font-size: var(--fs-small); }
+
+  @media (max-width: 720px) {
+    .kn-cards { grid-template-columns: minmax(0, 1fr); }
+  }
+}

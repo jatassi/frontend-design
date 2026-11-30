@@ -1,0 +1,42 @@
+@layer kit {
+  .wk-season-tray .k-tray-head { padding: 6px 10px 6px 6px; min-height: 52px; }
+  .wk-season-tray .k-tray-title { flex: 1; }
+  .wk-season-tray .k-tray-title b { flex: 1; font-weight: inherit; overflow: visible; }
+
+  .wk-season-toggle.k-collapse-trigger {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 8px;
+    align-items: center;
+    min-height: 40px;
+    padding: 3px 12px 3px 10px;
+    border-radius: 8px;
+  }
+  .wk-season-toggle .k-collapse-label { display: contents; }
+  .wk-season-toggle .k-collapse-chevron { grid-row: 1 / span 2; grid-column: 1; order: -1; }
+  .wk-season-name { grid-column: 2; font-weight: var(--fw-title); line-height: 1.3; }
+  .wk-season-tally { grid-column: 2; color: var(--muted); font-size: var(--fs-small); font-weight: var(--fw-body); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .wk-season-actions { display: flex; align-items: center; gap: 10px; }
+  .wk-season-actions .k-switch { margin-right: 2px; }
+
+  .wk-season-strip { padding: 9px 16px 10px; }
+
+  .wk-season-panel > .wk-ep:first-child { box-shadow: 0 -1px 0 var(--line); }
+  .wk-ep { gap: 14px; min-height: 44px; font-size: var(--fs-label); }
+  .wk-ep-code { flex: none; width: 54px; color: var(--faint); font-size: var(--fs-small); }
+  .wk-ep-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wk-ep-airs { flex: none; width: 92px; color: var(--faint); font-size: var(--fs-small); text-align: right; }
+  .wk-ep-state { flex: none; display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 164px; color: var(--muted); font-size: var(--fs-small); white-space: nowrap; }
+  .wk-ep-state .wk-dot { width: 7px; height: 7px; }
+  .wk-ep[data-off] :is(.wk-ep-title, .wk-ep-state) { color: var(--faint); }
+
+  @media (max-width: 720px) {
+    .wk-ep { gap: 10px; padding: 0 12px; }
+    .wk-ep-code { width: 50px; }
+    .wk-ep-airs { display: none; }
+    .wk-ep-state { width: auto; max-width: 46%; }
+    .wk-season-strip { padding: 8px 12px 10px; }
+  }
+}

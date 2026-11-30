@@ -1,0 +1,59 @@
+@layer kit {
+  :root,
+  :root[data-theme="dark"] { --k-shine: var(--text); --k-shine-a: 88%; }
+  :root[data-theme="light"] { --k-shine: var(--panel); --k-shine-a: 34%; }
+
+  .k-shimmer {
+    --shimmer-band: clamp(10px, 44cqi, 180px);
+    --shimmer-cycle: 2.4s;
+    --shimmer-last: 900ms;
+    overflow: hidden;
+  }
+  .k-shimmer::before,
+  .k-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--shimmer-band);
+    background: linear-gradient(90deg in oklab,
+      transparent,
+      color-mix(in oklab, var(--k-shine) calc(var(--k-shine-a) * .15), transparent) 12.5%,
+      color-mix(in oklab, var(--k-shine) calc(var(--k-shine-a) * .5), transparent) 25%,
+      color-mix(in oklab, var(--k-shine) calc(var(--k-shine-a) * .85), transparent) 37.5%,
+      color-mix(in oklab, var(--k-shine) var(--k-shine-a), transparent) 50%,
+      color-mix(in oklab, var(--k-shine) calc(var(--k-shine-a) * .85), transparent) 62.5%,
+      color-mix(in oklab, var(--k-shine) calc(var(--k-shine-a) * .5), transparent) 75%,
+      color-mix(in oklab, var(--k-shine) calc(var(--k-shine-a) * .15), transparent) 87.5%,
+      transparent);
+    translate: -100% 0;
+    pointer-events: none;
+  }
+  .k-shimmer::before {
+    opacity: 0;
+    animation: k-shimmer var(--shimmer-cycle) linear infinite paused;
+    transition: opacity var(--t-label) var(--ease-fade);
+  }
+  .k-shimmer[data-shimmer="run"]::before { opacity: 1; animation-play-state: running; }
+  .k-shimmer[data-shimmer="last"]::after { animation: k-shimmer-last var(--shimmer-last) linear both; }
+
+  @keyframes k-shimmer {
+    0% { translate: -100% 0; }
+    70%, 100% { translate: 100cqi 0; }
+  }
+  @keyframes k-shimmer-last {
+    from { translate: -100% 0; }
+    to { translate: 100cqi 0; }
+  }
+  @keyframes k-shimmer-breathe { 50% { opacity: 1; } }
+
+  :root[data-motion="reduce"] .k-shimmer::before,
+  :root[data-motion="reduce"] .k-shimmer::after {
+    width: 100%;
+    translate: none;
+    background: color-mix(in oklab, var(--k-shine) calc(var(--k-shine-a) * .45), transparent);
+    opacity: 0;
+    animation: none !important;
+  }
+  :root[data-motion="reduce"] .k-shimmer[data-shimmer="run"]::before { animation: k-shimmer-breathe 2.4s ease-in-out infinite !important; }
+  :root[data-motion="reduce"] .k-shimmer[data-shimmer="last"]::after { animation: k-shimmer-breathe 600ms var(--ease-fade) !important; }
+}

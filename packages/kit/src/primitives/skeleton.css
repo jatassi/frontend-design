@@ -1,0 +1,14 @@
+@layer kit {
+  :root {
+    --skullet-base: var(--skel);
+    --skullet-radius: 4px;
+    --skullet-animation: group-shimmer;
+    --skullet-speed: slow;
+    --skullet-text-top: cap-height;
+    --skullet-text-bottom: baseline;
+  }
+  :root,
+  :root[data-theme="dark"] { --skullet-highlight: color-mix(in oklab, var(--text) 11%, transparent); }
+  :root[data-theme="light"] { --skullet-highlight: color-mix(in oklab, var(--panel) 80%, transparent); }
+  :root[data-motion="reduce"] { --skullet-animation: none; }
+}

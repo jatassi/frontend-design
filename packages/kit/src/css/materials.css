@@ -1,0 +1,56 @@
+@layer kit {
+  .kit-stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100lvh;
+    z-index: 0;
+    pointer-events: none;
+    background: var(--ground);
+  }
+
+  :root { --tint: .25; --frost-alpha: .7; --frost-blur: 12px; --frost-saturate: 2; --veil-contrast: .9; --veil-brightness: .42; }
+  :root[data-theme="light"] { --veil-contrast: .45; --veil-brightness: 1.6; }
+
+  :root[data-transparency="reduce"] { --tint: 0; }
+  @media (prefers-reduced-transparency: reduce) {
+    :root { --tint: 0; }
+  }
+
+  [data-role="panel"] {
+    background: color-mix(in oklch, var(--panel) calc((1 - var(--tint)) * 100%), transparent);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  [data-role="tooltip"] {
+    background: var(--overlay);
+    box-shadow: inset 0 0 0 1px var(--line-float), var(--halo);
+  }
+
+  :is([data-role="float"], [data-role="toast"], [data-role="dialog"], [data-role="sheet"]) {
+    --tone: var(--overlay);
+    --hairline: inset 0 0 0 1px var(--line-float), var(--halo);
+  }
+  [data-role="m-topbar"] { --tone: var(--ground); --hairline: inset 0 -1px 0 var(--line); }
+  [data-role="m-tabbar"] { --tone: var(--ground); --hairline: inset 0 1px 0 var(--line); }
+
+  :is([data-role="float"], [data-role="toast"], [data-role="dialog"], [data-role="sheet"], [data-role="m-topbar"], [data-role="m-tabbar"]) {
+    background: color-mix(in oklch, var(--tone) calc(var(--frost-alpha) * 100%), transparent);
+    -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-saturate)) contrast(var(--veil-contrast)) brightness(var(--veil-brightness));
+    backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-saturate)) contrast(var(--veil-contrast)) brightness(var(--veil-brightness));
+    box-shadow: var(--hairline);
+  }
+
+  :root[data-transparency="reduce"] :is([data-role="float"], [data-role="toast"], [data-role="dialog"], [data-role="sheet"], [data-role="m-topbar"], [data-role="m-tabbar"]) {
+    background: var(--tone);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    :is([data-role="float"], [data-role="toast"], [data-role="dialog"], [data-role="sheet"], [data-role="m-topbar"], [data-role="m-tabbar"]) {
+      background: var(--tone);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}

@@ -1,0 +1,42 @@
+@layer kit {
+  .k-field { display: grid; gap: 6px; min-width: 0; }
+  .k-field-label { font-size: var(--fs-small); font-weight: var(--fw-strong); color: var(--muted); }
+  .k-field-help { font-size: var(--fs-small); color: var(--faint); }
+  .k-field-error { font-size: var(--fs-small); color: var(--bad); }
+  .k-field[data-disabled] { opacity: .55; }
+
+  .k-input {
+    width: 100%;
+    height: 32px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: var(--r-field);
+    background: var(--well);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--text);
+    font-size: var(--fs-body);
+    transition: box-shadow 120ms var(--ease-fade);
+  }
+  .k-input::placeholder { color: var(--faint); }
+  .k-input:focus,
+  .k-input:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 1px var(--focus), 0 0 0 3px var(--focus-ring);
+  }
+  .k-input[data-invalid] { box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--bad) 60%, transparent); }
+  .k-input[data-invalid]:focus { box-shadow: inset 0 0 0 1px var(--bad), 0 0 0 3px color-mix(in oklch, var(--bad) 18%, transparent); }
+  .k-input[data-disabled] { cursor: not-allowed; }
+  .k-input[data-readonly] { background: transparent; }
+
+  .k-textarea { height: auto; min-height: 76px; padding: 8px 11px; line-height: var(--lh-body); resize: none; }
+
+  .k-input-group { position: relative; display: flex; align-items: center; min-width: 0; }
+  .k-input-group[data-icon] .k-input { padding-left: 32px; }
+  .k-input-group[data-end] .k-input { padding-right: 44px; }
+  .k-input-icon { position: absolute; left: 10px; color: var(--faint); pointer-events: none; }
+  .k-input-end { position: absolute; right: 7px; display: flex; align-items: center; color: var(--faint); }
+
+  @media (pointer: coarse) {
+    .k-input { height: 40px; font-size: 16px; }
+  }
+}

@@ -1,0 +1,33 @@
+@layer app {
+  .fg { display: grid; gap: 20px; }
+  .fg-bar { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .fg-opt {
+    height: 30px; padding: 0 14px; border-radius: var(--r-pill);
+    background: var(--btn2); color: var(--muted);
+    font-size: var(--fs-label); font-weight: var(--fw-strong);
+  }
+  .fg-opt[aria-pressed="true"] { background: var(--btn2h); color: var(--text); }
+  @media (hover: hover) and (pointer: fine) {
+    .fg-opt[aria-pressed="false"]:hover { background: var(--btn2h); color: var(--text); }
+  }
+
+  .fg-panes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+  .fg-pane { display: grid; gap: 10px; align-content: start; }
+  .fg-pane figcaption { display: grid; gap: 1px; font-size: var(--fs-small); color: var(--muted); }
+  .fg-pane figcaption b { color: var(--text); font-weight: var(--fw-strong); font-size: var(--fs-label); }
+
+  .fg-view {
+    position: relative; aspect-ratio: 16 / 10; overflow: hidden;
+    border-radius: var(--r-surface); background: var(--ground);
+    isolation: isolate;
+  }
+  .fg-view::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+  .fg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .fg-css { position: absolute; inset: 0; overflow: hidden; }
+  .fg-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .fg-off { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: var(--fs-small); }
+
+  @media (max-width: 720px) {
+    .fg-panes { grid-template-columns: 1fr; }
+  }
+}

@@ -1,0 +1,30 @@
+@layer kit {
+  .k-spinner {
+    --s: 12px;
+    --w: clamp(1.5px, calc(var(--s) * .11), 1.75px);
+    position: relative;
+    flex: none;
+    display: inline-block;
+    width: var(--s);
+    height: var(--s);
+    border-radius: var(--r-pill);
+    background: conic-gradient(transparent .18turn, currentColor);
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--w) - .6px), #000 calc(100% - var(--w) + .2px));
+    animation: k-spin .8s linear infinite;
+  }
+  .k-sp-head {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--w);
+    height: var(--w);
+    margin-left: calc(var(--w) / -2);
+    border-radius: var(--r-pill);
+    background: currentColor;
+  }
+
+  @keyframes k-spin { to { rotate: 360deg; } }
+  @keyframes k-breathe { 50% { opacity: .4; } }
+
+  :root[data-motion="reduce"] .k-spinner { animation: k-breathe 1.6s ease-in-out infinite !important; }
+}
