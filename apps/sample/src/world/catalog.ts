@@ -1,4 +1,5 @@
-import { artworkId, type ArtworkId } from "@jatassi/kit";
+import { artworkId, imageArtwork, type ArtworkId } from "@jatassi/kit";
+import violetHourPoster from "../art/violet-hour.jpg";
 import { date } from "./format";
 import type { CellRef, CellState, Episode, Target, WorkId } from "./types";
 
@@ -52,7 +53,7 @@ function movie(
   facts: string,
   overview: string,
   state: CellState,
-  extra?: { art?: false; cells?: readonly { target: Target; state: CellState }[] },
+  extra?: { art?: false | ArtworkId; cells?: readonly { target: Target; state: CellState }[] },
 ): WorkDef {
   return {
     kind: "movie",
@@ -61,7 +62,7 @@ function movie(
     year,
     facts: `${year} · Movie · ${facts}`,
     overview,
-    art: extra?.art === false ? null : artworkId(kebab(title)),
+    art: extra?.art === false ? null : (extra?.art ?? artworkId(kebab(title))),
     cells: extra?.cells ?? [{ target: "1080p", state }],
   };
 }
@@ -159,6 +160,7 @@ export const catalog: readonly WorkDef[] = [
     },
   ]),
   movie("Orchard Line", 2021, "1h 50m · PG-13 · Romance", "Two pickers, one season, a row of trees between them.", "upgradable"),
+  movie("Violet Hour", 2024, "1h 44m · PG-13 · Drama", "A night ferry crosses the bay while the sun refuses to set.", "met", { art: imageArtwork(violetHourPoster) }),
 ];
 
 export const workDef = (id: WorkId): WorkDef | undefined => catalog.find((w) => w.id === id);

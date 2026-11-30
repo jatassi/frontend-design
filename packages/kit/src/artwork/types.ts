@@ -4,6 +4,10 @@ declare const artworkBrand: unique symbol;
 export type ArtworkId = string & { readonly [artworkBrand]: "ArtworkId" };
 export const artworkId = (id: string): ArtworkId => id as ArtworkId;
 
+const imagePrefix = "image:";
+export const imageArtwork = (src: string): ArtworkId => artworkId(`${imagePrefix}${src}`);
+export const imageSource = (id: ArtworkId): string | null => (id.startsWith(imagePrefix) ? id.slice(imagePrefix.length) : null);
+
 export type ArtKind = "poster" | "backdrop";
 
 export interface At {

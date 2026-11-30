@@ -976,16 +976,16 @@ export function Backdrop(): ReactNode {
 }
 ```
 
-### registerArtwork and artworkId
+### registerArtwork, artworkId and imageArtwork
 
 ```ts
-import { artworkId, registerArtwork, type ArtKind, type ArtRecipe, type ArtworkId } from "@jatassi/kit";
+import { artworkId, imageArtwork, registerArtwork, type ArtKind, type ArtRecipe, type ArtworkId } from "@jatassi/kit";
 ```
 
-Artwork is painted from a recipe. `artworkId(string)` makes an `ArtworkId`. `registerArtwork(id, recipe)` stores an `ArtRecipe`: a `title`, a random `seed`, a list of `layers` painted in order, and a `type` block that sets the title's place, size, weight and colour. Layer kinds include `sky` (gradient stops), `glow`, `disc` (a sun or a moon), `ridges`, `water`, `stars`, `fog` and `rain`, and the `ArtRecipe` type lists every kind and field. Colours are `Oklch`. Register at module load, before anything renders the id. An `ArtKind` is `"poster"` (2:3) or `"backdrop"` (16:9).
+Artwork is an image file or a painted recipe. `imageArtwork(src)` makes an `ArtworkId` for an image URL. The kit loads it with `crossOrigin="anonymous"`, so it must come from the page's origin or be served with CORS. `Artwork` crops it to fill its frame, and the field samples its colours the same way it samples a recipe. An image that fails to load shows a poster's title card. `artworkId(string)` makes an `ArtworkId` for a recipe. `registerArtwork(id, recipe)` stores an `ArtRecipe`: a `title`, a random `seed`, a list of `layers` painted in order, and a `type` block that sets the title's place, size, weight and colour. Layer kinds include `sky` (gradient stops), `glow`, `disc` (a sun or a moon), `ridges`, `water`, `stars`, `fog` and `rain`, and the `ArtRecipe` type lists every kind and field. Colours are `Oklch`. Register at module load, before anything renders the id. An `ArtKind` is `"poster"` (2:3) or `"backdrop"` (16:9).
 
 ```ts
-import { artworkId, registerArtwork, type Oklch } from "@jatassi/kit";
+import { artworkId, imageArtwork, registerArtwork, type Oklch } from "@jatassi/kit";
 
 const c = (l: number, chroma: number, h: number): Oklch => ({ l, c: chroma, h });
 
@@ -1001,6 +1001,8 @@ registerArtwork(lowTide, {
   ],
   type: { place: "bottom", align: "start", size: 0.112, weight: 600, color: c(0.97, 0.03, 100), lines: ["Low Tide", "Country"] },
 });
+
+export const violetHour = imageArtwork("/artwork/violet-hour/poster?size=medium");
 ```
 
 ### Artwork and ArtworkSkeleton
@@ -1009,7 +1011,7 @@ registerArtwork(lowTide, {
 import { Artwork, ArtworkSkeleton, type ArtworkProps } from "@jatassi/kit";
 ```
 
-`Artwork` paints a registered recipe at the size it is shown, once it comes within 320 px of the viewport, with a skeleton while it paints. `id` is the `ArtworkId`, or `null` for a grey title card. `title` is its accessible name and the title card's text. `kind` is `"poster"` (the default) or `"backdrop"`. The element fills its container's width at a 2:3 or 16:9 ratio, with `--art-radius` as its corner radius. `ArtworkSkeleton` is the placeholder alone, for a slot whose Work is not known yet.
+`Artwork` draws an image or paints a registered recipe at the size it is shown, once it comes within 320 px of the viewport, with a skeleton while it loads. `id` is the `ArtworkId`, or `null` for a grey title card. `title` is its accessible name and the title card's text. `kind` is `"poster"` (the default) or `"backdrop"`. The element fills its container's width at a 2:3 or 16:9 ratio, with `--art-radius` as its corner radius. `ArtworkSkeleton` is the placeholder alone, for a slot whose Work is not known yet.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -1082,7 +1084,7 @@ import { artwork, artworkSettled, freezeLight, lightStats, probeStage, type Ligh
 
 For screenshot tests and performance checks. The sample's harness exposes them on `window`.
 
-- `artworkSettled()` resolves once every artwork that has started painting is on screen. `artwork(id, kind)` resolves to the painted `ImageBitmap`.
+- `artworkSettled()` resolves once every artwork that has started loading or painting is on screen. `artwork(id, kind)` resolves to the cropped or painted `ImageBitmap`.
 - `probeStage(points)` returns a `StageProbe`: the field's `mode`, its frame count, whether its transition has `settled`, its lightness on a fixed grid (`samples`) and at each `Point` you pass (`at`).
 - `freezeLight(seconds)` stops every light at that many seconds after its latest start, and `freezeLight(null)` lets it run again. `lightStats()` returns `LightStats`: frames, sources, lit receivers and recent script and paint times.
 

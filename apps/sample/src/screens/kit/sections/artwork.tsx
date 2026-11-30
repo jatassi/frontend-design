@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Artwork, artworkPalette, ArtworkSkeleton, oklchCss, peekPalette, type ArtworkId, type Palette } from "@jatassi/kit";
+import { Artwork, artworkPalette, ArtworkSkeleton, imageArtwork, oklchCss, peekPalette, type ArtworkId, type Palette } from "@jatassi/kit";
+import violetHourPoster from "../../../art/violet-hour.jpg";
 import { artEntries, type ArtEntry } from "../../../art";
 import "../../../art/specimen.css";
 import "./artwork.css";
@@ -69,13 +70,13 @@ function Card({ entry, selected, onSelect }: { entry: ArtEntry; selected: boolea
   );
 }
 
-function Detail({ entry }: { entry: ArtEntry }): ReactNode {
+function Detail({ entry }: { entry: Pick<ArtEntry, "id" | "title"> }): ReactNode {
   const palette = usePalette(entry.id);
   return (
     <div className="aw-pair">
       <figure className="aw-large">
         <Artwork id={entry.id} title={entry.title} />
-        <figcaption>Poster · 2:3 · painted at its size</figcaption>
+        <figcaption>Poster · 2:3 · drawn at its size</figcaption>
       </figure>
       <div className="aw-wide">
         <figure>
@@ -111,6 +112,8 @@ function Detail({ entry }: { entry: ArtEntry }): ReactNode {
   );
 }
 
+const fromImage = { id: imageArtwork(violetHourPoster), title: "Violet Hour" };
+
 const frames = [
   { label: "2:3", ratio: "2 / 3" },
   { label: "1:1", ratio: "1 / 1" },
@@ -136,6 +139,12 @@ function ArtworkSection(): ReactNode {
         <h3>Poster and backdrop</h3>
         <p>The backdrop is the same scene, wide and untitled. It is what the field blurs and what the sampler reads.</p>
         <Detail entry={entry} />
+      </div>
+
+      <div className="fd-block">
+        <h3>From an image</h3>
+        <p>A poster file from the app's own origin, cropped to each frame. The sampler reads its backdrop crop, so it tints the field like a painted scene.</p>
+        <Detail entry={fromImage} />
       </div>
 
       <div className="fd-block">

@@ -1,6 +1,6 @@
 import { fontStack } from "./font";
 import { artSize, paint, type ArtSize } from "./paint";
-import type { ArtKind, ArtRecipe, ArtworkId, Stop } from "./types";
+import { imageSource, type ArtKind, type ArtRecipe, type ArtworkId, type Stop } from "./types";
 
 const FONT_TIMEOUT = 1500;
 
@@ -63,17 +63,60 @@ function track<T>(p: Promise<T>): Promise<T> {
   return p;
 }
 
+const images = new Map<string, Promise<HTMLImageElement>>();
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  let p = images.get(src);
+  if (!p) {
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.decoding = "async";
+    image.src = src;
+    p = image.decode().then(() => image);
+    images.set(src, p);
+  }
+  return p;
+}
+
+function cover(image: HTMLImageElement, { w, h }: ArtSize): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("This browser has no 2D canvas to draw artwork with.");
+  const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight);
+  const sw = w / scale;
+  const sh = h / scale;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(image, (image.naturalWidth - sw) / 2, (image.naturalHeight - sh) / 2, sw, sh, 0, 0, w, h);
+  return canvas;
+}
+
+type Source = { kind: "recipe"; recipe: ArtRecipe } | { kind: "image"; src: string };
+
+function prepare(source: Source, kind: ArtKind, size: ArtSize): Promise<() => HTMLCanvasElement> {
+  if (source.kind === "recipe") return fontGate().then(() => () => paint(source.recipe, kind, size));
+  return loadImage(source.src).then((image) => () => cover(image, size));
+}
+
+function sourceOf(id: ArtworkId): Source | undefined {
+  const recipe = recipes.get(id);
+  if (recipe) return { kind: "recipe", recipe };
+  const src = imageSource(id);
+  return src === null ? undefined : { kind: "image", src };
+}
+
 const keyOf = (name: string, kind: ArtKind, size: ArtSize): string => `${kind}:${name}:${size.w}x${size.h}`;
 
-function painting(name: string, kind: ArtKind, size: ArtSize, recipe: ArtRecipe | undefined): Promise<ImageBitmap> {
+function painting(name: string, kind: ArtKind, size: ArtSize, source: Source | undefined): Promise<ImageBitmap> {
   const key = keyOf(name, kind, size);
   let p = bitmaps.get(key);
   if (!p) {
-    p = recipe
+    p = source
       ? track(
-          fontGate().then(() =>
+          prepare(source, kind, size).then((draw) =>
             enqueue(() => {
-              const canvas = paint(recipe, kind, size);
+              const canvas = draw();
               return createImageBitmap(canvas).then((bitmap) => {
                 canvas.width = 0;
                 canvas.height = 0;
@@ -91,7 +134,7 @@ function painting(name: string, kind: ArtKind, size: ArtSize, recipe: ArtRecipe 
 }
 
 export function artwork(id: ArtworkId, kind: ArtKind, size: ArtSize = artSize[kind]): Promise<ImageBitmap> {
-  return painting(id, kind, size, recipes.get(id));
+  return painting(id, kind, size, sourceOf(id));
 }
 
 export const peekArtwork = (id: ArtworkId, kind: ArtKind, size: ArtSize = artSize[kind]): ImageBitmap | undefined => painted.get(keyOf(id, kind, size));
@@ -116,7 +159,7 @@ function titleCard(title: string): ArtRecipe {
 }
 
 export function titleCardArtwork(title: string, size: ArtSize = artSize.poster): Promise<ImageBitmap> {
-  return painting(`title:${title}`, "poster", size, titleCard(title));
+  return painting(`title:${title}`, "poster", size, { kind: "recipe", recipe: titleCard(title) });
 }
 
 const frame = (): Promise<void> => new Promise((r) => requestAnimationFrame(() => r()));

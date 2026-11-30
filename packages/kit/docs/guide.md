@@ -88,8 +88,8 @@ Colour on the page means status and nothing else. The kit's `Status` type names 
 
 - `useAmbient(source)` claims the field for as long as the calling component is mounted. Pass `{ kind: "artwork", id }` to tint it with a Work's artwork, or `{ kind: "neutral" }`. When several components claim it, the one mounted last wins. A claim with `failed: true` shows the neutral field, so a failed Work never colours the page.
 - When the claim changes, the field glides to the new colour in 1100 ms (300 ms with reduced motion). On release, `returnDelay` holds the old colour for that many milliseconds first, which stops the field flickering as the pointer crosses gaps between items.
-- Artwork is painted, not loaded. `registerArtwork(artworkId("..."), recipe)` stores a recipe of layers (sky, glow, disc, ridges, water and others, typed by `ArtRecipe`) and a title. `Artwork` and `Poster` paint it at the size they are shown, and the field samples its colours from a painted backdrop.
-- An id with no recipe paints a grey title card from the title. `art: null` in a view does the same. There is no way to show an image file or URL as artwork.
+- Artwork is an image or a painted recipe. `imageArtwork(src)` names an image URL from the page's origin, or one served with CORS. `registerArtwork(artworkId("..."), recipe)` stores a recipe of layers (sky, glow, disc, ridges, water and others, typed by `ArtRecipe`) and a title. `Artwork` and `Poster` crop the image or paint the recipe at the size they are shown, and the field samples its colours from the backdrop crop, so a poster tints the field the way a recipe does. `artworkSettled()` waits for images to load as well as for recipes to paint.
+- An id with no recipe, or an image that fails to load, shows a grey title card from the title. `art: null` in a view does the same.
 
 ### Light
 

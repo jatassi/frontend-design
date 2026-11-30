@@ -2,7 +2,7 @@ export { lightColour, themes, type LightColour, type LightKind, type Theme } fro
 export { Icon, iconNames, type IconName, type IconProps } from "./icons";
 export { artworkPalette, neutralPalette, oklchCss, peekPalette, samplePixels, type Oklch, type Palette, type Swatch } from "./palette";
 export {
-  artwork, Artwork, artworkId, artworkSettled, ArtworkSkeleton, registerArtwork, type ArtKind, type ArtRecipe, type ArtworkId, type ArtworkProps,
+  artwork, Artwork, artworkId, artworkSettled, ArtworkSkeleton, imageArtwork, registerArtwork, type ArtKind, type ArtRecipe, type ArtworkId, type ArtworkProps,
 } from "./artwork";
 export {
   AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, Avatar, Button, Checkbox,
