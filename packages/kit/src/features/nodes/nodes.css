@@ -23,7 +23,7 @@
 
   .nr-roles { display: grid; gap: 8px; max-width: 440px; }
   .nr-chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
-  .nr-roles-text { display: none; color: var(--faint); font-size: var(--fs-small); }
+  .nr-roles-text { display: none; color: var(--muted); font-size: var(--fs-small); }
   .nr-roles-text [data-state="covered"] { opacity: .6; }
   .nr-chip { flex: none; display: inline-flex; overflow: clip; border-radius: var(--r-pill); white-space: nowrap; }
   .nr-chip[data-state="covered"] { opacity: .5; }
@@ -88,8 +88,8 @@
     white-space: nowrap;
     transition: color var(--t-state) var(--ease-fade);
   }
-  .pc-code-block[data-used] .pc-code { color: var(--faint); }
-  .pc-expires { color: var(--faint); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+  .pc-code-block[data-used] .pc-code { color: var(--muted); }
+  .pc-expires { color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
   .pc-copy .k-icon-btn { animation: pc-mark var(--t-state) var(--ease) both; }
   .pc-copy[data-copied] .k-icon-btn { color: var(--ok); }
 
@@ -102,7 +102,7 @@
 
   .pc-facts { display: grid; gap: 6px; font-size: var(--fs-small); }
   .pc-facts > div { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; }
-  .pc-facts dt { color: var(--faint); }
+  .pc-facts dt { color: var(--muted); }
   .pc-facts dd { min-width: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
   .pc-mono { font-family: var(--mono); }
 

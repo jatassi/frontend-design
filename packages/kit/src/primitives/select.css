@@ -15,7 +15,7 @@
   }
   .k-select-lead { flex: none; display: grid; place-items: center; }
   .k-select-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .k-select-value[data-placeholder] { color: var(--faint); }
+  .k-select-value[data-placeholder] { color: var(--muted); }
   .k-select-chevron { color: var(--faint); }
   .k-select[data-disabled] { opacity: .45; }
   @media (hover: hover) and (pointer: fine) {

@@ -50,7 +50,7 @@ export function TrayExample(): ReactNode {
 import { Stats, type Stat } from "@jatassi/kit";
 ```
 
-A band of summary numbers that sits flat on the page, with a hairline between neighbours. Each `Stat` has a 12 px `label`, a 20 px `value` and an optional faint `fact` line. Below 720 px it drops to two columns.
+A band of summary numbers that sits flat on the page, with a hairline between neighbours. Each `Stat` has a 12 px `label`, a 20 px `value` and an optional muted `fact` line. Below 720 px it drops to two columns.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -456,7 +456,7 @@ import { Field, Input, Textarea, type FieldProps, type InputProps } from "@jatas
 
 `Field` labels one control and shows its help or its error. Wraps UI SDK `Field` (`field.md`), which connects the label, the description and the error to the control.
 
-- `label`: shown above the control. `help`: a faint line below it.
+- `label`: shown above the control. `help`: a muted line below it.
 - `error`: replaces `help`, turns the control's hairline red and marks it invalid. Write it as an actionable message.
 - `Input` wraps UI SDK `Input` (`input.md`). `icon` adds an `IconName` at the start and `end` adds a node at the end.
 - `Textarea` wraps UI SDK `Textarea` (`textarea.md`).

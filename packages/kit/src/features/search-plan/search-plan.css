@@ -10,7 +10,7 @@
   .sp-indexers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; }
   .sp-indexer { display: grid; grid-template-columns: 16px auto minmax(0, 1fr); align-items: center; gap: 8px; min-height: 28px; font-size: var(--fs-small); }
   .sp-indexer b { font-weight: var(--fw-strong); color: var(--text); }
-  .sp-indexer-line { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--faint); }
+  .sp-indexer-line { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
 
   .sp-plan { display: grid; gap: 10px; }
   .sp-plan-line { font-size: var(--fs-body); font-weight: var(--fw-title); }
@@ -25,7 +25,7 @@
   .sp-title { display: flex; flex: 1; min-width: 0; font-size: var(--fs-small); font-weight: var(--fw-strong); white-space: nowrap; }
   .sp-title-a { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .sp-title-b { flex: none; }
-  .sp-row-facts { display: flex; flex-wrap: wrap; gap: 0 8px; color: var(--faint); font-size: var(--fs-small); }
+  .sp-row-facts { display: flex; flex-wrap: wrap; gap: 0 8px; color: var(--muted); font-size: var(--fs-small); }
   .sp-fills { color: var(--muted); }
   .sp-free { color: var(--muted); }
   .sp-row-why { color: var(--muted); font-size: var(--fs-small); }
@@ -48,5 +48,5 @@
     background: linear-gradient(to bottom, transparent, color-mix(in oklch, var(--overlay) 94%, transparent) 14px);
   }
   .k-sheet[data-side="bottom"] .sp-foot { bottom: calc(-20px - var(--safe-bottom)); margin-bottom: calc(-20px - var(--safe-bottom)); padding-bottom: calc(20px + var(--safe-bottom)); }
-  .sp-foot-note { color: var(--faint); font-size: var(--fs-small); }
+  .sp-foot-note { color: var(--muted); font-size: var(--fs-small); }
 }

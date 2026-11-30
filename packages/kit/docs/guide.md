@@ -51,7 +51,7 @@ Everything else is solid. A `Tray` inside the panel lifts the panel with a white
 Use these custom properties for your own elements. Each colour token has a dark and a light value, picked by `data-theme`.
 
 - **Surfaces, lowest to highest.** `--ground` (behind everything), `--panel`, `--band` (tray headers and section bands), `--content` (rows and cards), `--overlay` (floats). `--well` is one step below its surface, for recessed inputs.
-- **Text.** `--text`, `--muted` for secondary lines and labels, `--faint` for hints and meta.
+- **Text.** `--text` for primary words, `--muted` for secondary lines, labels, hints and meta. `--faint` is never for words a person must read. It misses 4.5:1 on panels and floats, so it colours only icons, hairlines, decorative marks and disabled text.
 - **Lines and fills.** `--line` is the hairline on the page, `--line-float` the hairline on floats. `--hover` is the hover fill, `--btn2` and `--btn2h` the secondary fill and its hover. `--halo` is the shadow under floats, `--scrim` the dimming behind dialogs. `--focus` and `--focus-ring` draw the focus ring.
 - **Ink.** `--ink` is the text colour as a fill for the primary action, `--on-ink` is text on it, `--ink-hover` its hover.
 - **Status.** `--ok`, `--bad`, `--run` (running and warning), `--info`, each with a tint for its mark's background: `--ok-t`, `--bad-t`, `--run-t`, `--info-t`. Words in a status colour use its text tone, `--ok-text`, `--bad-text`, `--run-text` or `--info-text`, which keeps 4.5:1 on every surface and on its tint. `--bad-solid` is the solid danger fill and `--on-bad` the text on it.
@@ -80,6 +80,7 @@ Three attributes give your own elements the kit's feedback:
 - **`phone:`** applies under `[data-device="phone"]`, which `StageCanvas` writes on `<html>`: `hidden phone:block`. It follows `configureStage({ overrides: { device } })`, which a width breakpoint does not.
 - **Plain CSS.** The kit's components do not use Tailwind, and the kit works without it.
 - The theme variables read the tokens at the element, so they follow `data-theme` and any token you override in `@layer app`.
+- **`text-faint`** is never for words a person must read. Use `text-muted` for secondary words, and keep `text-faint` for icons and disabled text.
 
 | Token | Utilities |
 | --- | --- |

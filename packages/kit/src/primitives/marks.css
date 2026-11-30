@@ -40,7 +40,7 @@
     padding: 1px 5px;
     border-radius: 5px;
     background: var(--hover);
-    color: var(--faint);
+    color: var(--muted);
     font: var(--fw-strong) var(--fs-chip) / 1.45 var(--font);
     white-space: nowrap;
   }

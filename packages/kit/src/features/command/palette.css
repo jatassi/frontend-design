@@ -82,7 +82,7 @@
     outline: none;
   }
   .kc-input:focus-visible { box-shadow: none; }
-  .kc-input::placeholder { color: var(--faint); opacity: 1; }
+  .kc-input::placeholder { color: var(--muted); opacity: 1; }
   .kc-esc { display: flex; }
 
   .kc-list {
@@ -97,7 +97,7 @@
   .kc-group + .kc-group { margin-top: 4px; }
   .kc-group-label {
     padding: 8px 10px 4px;
-    color: var(--faint);
+    color: var(--muted);
     font-size: var(--fs-chip);
     font-weight: var(--fw-strong);
   }
