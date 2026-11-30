@@ -666,7 +666,7 @@ export function ProgressExample({ percent }: { percent: number }): ReactNode {
 import { Meter, type MeterProps } from "@jatassi/kit";
 ```
 
-A bar for usage against a limit. Wraps UI SDK `Meter` (`meter.md`). `value`, `max` and `label` are required, and `reading` sits on the right. When `value / max` reaches `warnAt` (0.85 by default), the fill turns amber. Say the limit plainly in `reading`.
+A bar for usage against a limit. Wraps UI SDK `Meter` (`meter.md`). `value`, `max` and `label` are required, and `reading` sits on the right. When `value / max` reaches `warnAt` (0.85 by default), the fill turns amber. `tone` (`ink`, `warn` or `bad`) sets the fill instead, for a state the share can't show, such as a failing disk. Say the limit plainly in `reading`.
 
 ```tsx
 import type { ReactNode } from "react";

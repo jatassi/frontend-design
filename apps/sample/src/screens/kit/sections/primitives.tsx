@@ -553,6 +553,7 @@ function Meters(): ReactNode {
       <div className="kp-pad kp-stack kp-readings">
         <Meter value={1.42} max={2} label="Disk" reading="1.42 TB of 2 TB" />
         <Meter value={1.86} max={2} label="Disk, near full" reading="1.86 TB of 2 TB" />
+        <Meter value={0.4} max={2} label="Disk, failing" reading="0.4 TB of 2 TB · 3 bad sectors" tone="bad" />
       </div>
     </Tray>
   );
@@ -791,7 +792,7 @@ function Primitives(): ReactNode {
       <Block title="Toasts" note="They slide in from the right edge and leave the same way, by timer, close or a swipe. Older ones tuck behind the newest. Hover fans them out.">
         <ToastsDemo />
       </Block>
-      <Block title="Meters" note="A meter turns amber near its limit.">
+      <Block title="Meters" note="A meter turns amber near its limit, and red when you say it has failed.">
         <Meters />
       </Block>
       <Block title="Marks" note="Colour means status. On frost, marks keep a ring of the surface tone.">
