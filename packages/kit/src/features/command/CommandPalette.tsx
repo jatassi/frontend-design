@@ -27,7 +27,11 @@ export interface CommandPaletteProps {
   suggestions?: readonly PaletteGroup[] | undefined;
   onRun: (id: string) => void;
   origin?: PaletteOrigin | null | undefined;
+  query?: string | undefined;
+  onQueryChange?: ((query: string) => void) | undefined;
 }
+
+const holds = (groups: readonly PaletteGroup[], id: string | null): boolean => id !== null && groups.some((g) => g.items.some((i) => i.id === id));
 
 export function CommandPalette({ open, onOpenChange, ...rest }: CommandPaletteProps): ReactNode {
   const [session, setSession] = useState({ open, n: 0 });
@@ -44,14 +48,17 @@ interface SurfaceProps extends Omit<CommandPaletteProps, "open" | "onOpenChange"
   close: () => void;
 }
 
-function Surface({ copy, groups, suggestions, onRun, origin, close }: SurfaceProps): ReactNode {
+function Surface({ copy, groups, suggestions, onRun, origin, query: asked, onQueryChange, close }: SurfaceProps): ReactNode {
   const phone = useEnv().device === "phone";
   const ref = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const [query, setQuery] = useState("");
-  const results = useMemo(() => searchPalette(groups, suggestions ?? groups, query), [groups, suggestions, query]);
-  const [value, setValue] = useState<string | null>(() => firstItem(results)?.id ?? null);
+  const [own, setOwn] = useState("");
+  const query = asked ?? own;
+  const local = onQueryChange === undefined;
+  const results = useMemo(() => (local ? searchPalette(groups, suggestions ?? groups, query) : groups), [local, groups, suggestions, query]);
+  const [picked, setPicked] = useState<string | null>(null);
+  const value = holds(results, picked) ? picked : (firstItem(results)?.id ?? null);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -80,8 +87,9 @@ function Surface({ copy, groups, suggestions, onRun, origin, close }: SurfacePro
   }, [ref, results, phone]);
 
   const changeQuery = (next: string): void => {
-    setQuery(next);
-    setValue(firstItem(searchPalette(groups, suggestions ?? groups, next))?.id ?? null);
+    setOwn(next);
+    if (local) setPicked(firstItem(searchPalette(groups, suggestions ?? groups, next))?.id ?? null);
+    else onQueryChange(next);
   };
 
   const escape = (e: KeyboardEvent<HTMLInputElement>): void => {
@@ -101,7 +109,7 @@ function Surface({ copy, groups, suggestions, onRun, origin, close }: SurfacePro
         query={query}
         onQueryChange={changeQuery}
         value={value}
-        onValueChange={setValue}
+        onValueChange={setPicked}
         onAction={(id) => {
           close();
           onRun(id);

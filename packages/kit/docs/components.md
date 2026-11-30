@@ -1646,6 +1646,8 @@ The ⌘K palette: a search field over grouped commands, a float on desktop and a
 - A `PaletteItem` has `id`, `label`, and optional `detail`, `keywords` (matched at half weight), `lead` (`PaletteLead`: an icon or a poster), `state` (a word and a status dot), `current` (a check) and `keys` (shortcut keycaps).
 - `origin` (`PaletteOrigin`, `{ x, y }` in viewport pixels) makes the palette grow from that point, such as the centre of the search button.
 - `searchPalette(groups, suggestions, query)` is the ranking the palette uses, for tests or another surface.
+- `query` and `onQueryChange` hand the search to you, such as a server that searches per query. With `onQueryChange`, the palette shows `groups` exactly as you pass them, with no ranking or filtering, and `suggestions` is unused. `query` controls the field's text, and without it the palette keeps its own.
+- The highlight stays on its item while that item's id is in the results, so results that arrive or change under it don't move it. When the item leaves, the highlight moves to the first item.
 - `copy` (`PaletteCopy`): the dialog's hidden `title`, the field's `search` name and `placeholder`, the phone `cancel` button, the `escape` keycap, `empty(query)` when nothing matches, and `current`, the name of the check on the current item.
 
 ```tsx
@@ -1686,5 +1688,26 @@ export function Commands({ go }: { go: (id: string) => void }): ReactNode {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   return <CommandPalette copy={paletteCopy} open={open} onOpenChange={setOpen} groups={groups} onRun={go} />;
+}
+```
+
+When a server searches, keep the query and the results yourself and pass `onQueryChange`:
+
+```tsx
+import { useEffect, useState, type ReactNode } from "react";
+import { CommandPalette, type PaletteCopy, type PaletteGroup } from "@jatassi/kit/features";
+
+export function ServerCommands({ copy, search, go }: { copy: PaletteCopy; search: (query: string) => Promise<PaletteGroup[]>; go: (id: string) => void }): ReactNode {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [groups, setGroups] = useState<readonly PaletteGroup[]>([]);
+  useEffect(() => {
+    let live = true;
+    void search(query).then((found) => live && setGroups(found));
+    return () => {
+      live = false;
+    };
+  }, [search, query]);
+  return <CommandPalette copy={copy} open={open} onOpenChange={setOpen} groups={groups} query={query} onQueryChange={setQuery} onRun={go} />;
 }
 ```
