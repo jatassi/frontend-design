@@ -41,6 +41,22 @@ const checks = [
       return problems;
     },
   },
+  {
+    name: "a closing dialog lets the page take a press",
+    size: "desktop",
+    async run(page) {
+      const trigger = page.getByRole("button", { name: "Edit Work" });
+      await trigger.scrollIntoViewIfNeeded();
+      await trigger.click();
+      await page.getByRole("dialog").waitFor();
+      await still(page, '[role="dialog"]');
+      await page.getByRole("button", { name: "Cancel" }).click();
+      const box = await trigger.boundingBox();
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await page.waitForTimeout(300);
+      return (await page.locator('[role="dialog"][data-open]').count()) === 1 ? [] : ["a press on the trigger while the dialog closed did not reopen it"];
+    },
+  },
   ...[
     ["a closing sheet lets the page take a tap", "Release details", '[role="dialog"]'],
     ["a closing menu sheet lets the page take a tap", "Actions", '[role="menu"]'],

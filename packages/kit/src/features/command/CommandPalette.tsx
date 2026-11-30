@@ -12,8 +12,8 @@ import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle } from 
 import { memo, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Artwork } from "../../artwork/Artwork";
 import { Icon } from "../../icons";
-import { Kbd } from "../../primitives/chip";
 import { pageBody } from "../../primitives/body";
+import { Kbd } from "../../primitives/chip";
 import { StatusMark } from "../../primitives/status-mark";
 import { ms, reducedMotion } from "../../motion/timing";
 import { useEnv } from "../../stage/react";
