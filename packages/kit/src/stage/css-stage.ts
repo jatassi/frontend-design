@@ -89,7 +89,6 @@ export function createCssStage(host: HTMLElement): CssStage {
     const c = document.createElement("canvas");
     c.className = "kit-css-layer";
     c.setAttribute("aria-hidden", "true");
-    host.append(c);
     return c;
   };
   const bottom = make();
@@ -97,6 +96,7 @@ export function createCssStage(host: HTMLElement): CssStage {
   let last: { tr: Transition; theme: Theme } | null = null;
   let seen = { w: 0, h: 0 };
   let drop = 0;
+  let generation = 0;
   const ro = new ResizeObserver((entries) => {
     const r = entries[entries.length - 1]?.contentRect;
     if (!r || (r.width === seen.w && r.height === seen.h)) return;
@@ -121,18 +121,34 @@ export function createCssStage(host: HTMLElement): CssStage {
     ctx.putImageData(new ImageData(Uint8ClampedArray.from(soft, (v, i) => ((i & 3) === 3 ? 255 : v)), w, h), 0, 0);
   }
 
+  function settle(): void {
+    const id = ++generation;
+    const url = top.toDataURL();
+    const img = new Image();
+    img.src = url;
+    void img.decode().then(() => {
+      if (id !== generation) return;
+      host.style.backgroundImage = `url(${url})`;
+      bottom.remove();
+      top.remove();
+    });
+  }
+
   function fade(ms: number): void {
     clearTimeout(drop);
-    bottom.hidden = ms <= 0;
+    generation++;
+    if (ms > 0) host.append(bottom, top);
+    else {
+      bottom.remove();
+      host.append(top);
+    }
     top.style.transition = "none";
     top.style.opacity = ms > 0 ? "0" : "1";
-    if (ms <= 0) return;
+    if (ms <= 0) return settle();
     void top.offsetWidth;
     top.style.transition = `opacity ${Math.round(ms)}ms ease`;
     top.style.opacity = "1";
-    drop = window.setTimeout(() => {
-      bottom.hidden = true;
-    }, ms);
+    drop = window.setTimeout(settle, ms);
   }
 
   return {
@@ -145,6 +161,8 @@ export function createCssStage(host: HTMLElement): CssStage {
     },
     destroy() {
       clearTimeout(drop);
+      generation++;
+      host.style.backgroundImage = "";
       ro.disconnect();
       bottom.remove();
       top.remove();

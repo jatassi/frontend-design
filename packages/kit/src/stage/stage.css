@@ -7,6 +7,9 @@
     overflow: hidden;
     pointer-events: none;
     background: var(--ground);
+    background-position: -64px -64px;
+    background-size: calc(100% + 128px) calc(100% + 128px);
+    background-repeat: no-repeat;
   }
   :root[data-stage="gl"] .kit-stage-css { display: none; }
   :root:not([data-stage="gl"]) .kit-stage { visibility: hidden; }
