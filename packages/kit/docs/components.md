@@ -298,33 +298,30 @@ export function MenuExample({ run }: { run: (action: string) => void }): ReactNo
 ### Popover
 
 ```ts
-import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@jatassi/kit";
+import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@jatassi/kit";
 ```
 
-A frosted float anchored to a trigger, for a short form or a detail. Wraps UI SDK `Popover` (`popover.md`). `Popover` and `PopoverTrigger` are UI SDK's own. `PopoverContent` is the float, 6 px from the trigger, and takes `side` and `align`. `PopoverTitle` and `PopoverDescription` set the type. The kit does not export `PopoverClose`, so close a popover from inside by controlling `open`.
+A frosted float anchored to a trigger, for a short form or a detail. Wraps UI SDK `Popover` (`popover.md`). `Popover`, `PopoverTrigger` and `PopoverClose` are UI SDK's own. `PopoverContent` is the float, 6 px from the trigger, and takes `side` and `align`. `PopoverTitle` and `PopoverDescription` set the type. `PopoverClose` closes the popover it sits in, and takes a `render` element like the trigger.
 
 ```tsx
-import { useState, type ReactNode } from "react";
-import { Button, Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@jatassi/kit";
+import type { ReactNode } from "react";
+import { Button, Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@jatassi/kit";
 
 export function PopoverExample({ onDeny }: { onDeny: () => void }): ReactNode {
-  const [open, setOpen] = useState(false);
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover>
       <PopoverTrigger render={<Button variant="ghost">Deny</Button>} />
       <PopoverContent side="bottom" align="end">
         <PopoverTitle>Deny Low Tide Country</PopoverTitle>
-        <PopoverDescription>Ana sees the reason with the Request.</PopoverDescription>
-        <Button
-          size="sm"
-          variant="ink"
-          onClick={() => {
-            setOpen(false);
-            onDeny();
-          }}
-        >
-          Deny request
-        </Button>
+        <PopoverDescription>Ana sees the reason with the request.</PopoverDescription>
+        <PopoverClose render={<Button size="sm">Cancel</Button>} />
+        <PopoverClose
+          render={
+            <Button size="sm" variant="ink" onClick={onDeny}>
+              Deny request
+            </Button>
+          }
+        />
       </PopoverContent>
     </Popover>
   );
@@ -779,23 +776,24 @@ export function TooltipExample(): ReactNode {
 import { toast, Toasts, type ToastSpec, type ToastStatus } from "@jatassi/kit";
 ```
 
-Frosted toasts at the bottom right that pile into a stack and fan out on hover. Built on UI SDK `Toast` (`toast.md`). Render `<Toasts />` once near the root. Call `toast(spec)` from anywhere. It returns the toast's id.
+Frosted toasts at the bottom right that pile into a stack and fan out on hover. Built on UI SDK `Toast` (`toast.md`). Render `<Toasts />` once near the root. Call `toast(spec)` from anywhere. It returns the toast's id, and `toast.dismiss(id)` closes that toast.
 
 - `title`: terse, sentence case. `description`: one fact line.
 - `status` (`ToastStatus`): `ok` and `bad` show a status mark, `run` shows a spinner and stays until updated, `info` shows an info icon. Without a status, `icon` picks the icon.
 - `action`: one button, `{ label, onAction }`.
 - `duration`: 6000 ms by default, and `Infinity` for `run`.
-- `id`: calling `toast` again with the same `id` updates that toast in place. Use it to turn a running toast into its result. The kit exports no way to dismiss a toast from code.
+- `id`: calling `toast` again with the same `id` updates that toast in place. Use it to turn a running toast into its result.
 
 ```tsx
 import type { ReactNode } from "react";
 import { Button, toast } from "@jatassi/kit";
 
-export function ToastExample({ search }: { search: () => Promise<number> }): ReactNode {
+export function ToastExample({ search }: { search: () => Promise<number | null> }): ReactNode {
   const run = async (): Promise<void> => {
-    toast({ id: "search", title: "Searching 4 Indexers", status: "run" });
+    const id = toast({ title: "Searching 4 indexers", status: "run" });
     const found = await search();
-    toast({ id: "search", title: `Found ${found} Releases`, description: "Best match WEBDL-2160p", status: "ok" });
+    if (found === null) toast.dismiss(id);
+    else toast({ id, title: `Found ${found} releases`, description: "Best match WEBDL-2160p", status: "ok" });
   };
   return <Button onClick={run}>Search</Button>;
 }

@@ -28,7 +28,7 @@ const types = { ok: "success", bad: "error", run: "loading", info: "info" } as c
 
 const toaster = createToaster<string>();
 
-export function toast({ title, description, status, icon, action, duration, id }: ToastSpec): string {
+function show({ title, description, status, icon, action, duration, id }: ToastSpec): string {
   return toaster({
     ...(id === undefined ? {} : { id }),
     ...(description === undefined ? {} : { description }),
@@ -39,6 +39,12 @@ export function toast({ title, description, status, icon, action, duration, id }
     duration: duration ?? (status === "run" ? Infinity : 6000),
   });
 }
+
+export const toast = Object.assign(show, {
+  dismiss(id: string): void {
+    toaster.dismiss(id);
+  },
+});
 
 function Lead({ type, icon }: { type: string | undefined; icon: IconName | undefined }): ReactNode {
   if (type === "success") return <StatusMark status="ok" />;

@@ -8,7 +8,7 @@ export {
   AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, Avatar, Button, Checkbox,
   Chip, Collapsible, CollapsiblePanel, CollapsibleTrigger, Dialog, DialogActions, DialogBody, DialogClose, DialogContent, DialogDescription,
   DialogTitle, DialogTrigger, EmptyState, Field, IconButton, Input, Kbd, LiveNumber, Menu, MenuCheckboxItem, MenuContent, MenuContextTrigger,
-  MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator, MenuTrigger, Meter, Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger,
+  MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator, MenuTrigger, Meter, Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger,
   Progress, Radio, RadioGroup, ScrollArea, Segmented, Select, Sheet, SheetClose, SheetContent, SheetTrigger, Skeleton, Spinner,
   StandaloneCard, Stats, StatusMark, StepTrail, Switch, Tab, Tabs, TabsList, TabsPanel, Textarea, toast, Toasts, Tooltip, Tray,
   TrayRow, type AvatarProps, type ButtonProps, type ButtonSize, type ButtonVariant, type CheckboxProps, type ChipProps, type DialogContentProps,
