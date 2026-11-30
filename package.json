@@ -1,7 +1,8 @@
 {
   "name": "@jatassi/kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
+  "license": "MIT",
   "sideEffects": [
     "*.css"
   ],
@@ -23,11 +24,20 @@
     },
     "./tokens.css": {
       "default": "./dist/tokens.css"
+    },
+    "./tailwind.css": {
+      "default": "./dist/tailwind.css"
     }
   },
   "peerDependencies": {
     "react": "^19",
-    "react-dom": "^19"
+    "react-dom": "^19",
+    "tailwindcss": "^4.3.0"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.19",

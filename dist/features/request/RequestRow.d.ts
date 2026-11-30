@@ -20,12 +20,26 @@ export interface RequestView {
     limit: string;
     state: RequestState;
 }
+export interface RequestCopy {
+    approve: string;
+    deny: string;
+    denied: string;
+    denyForm: {
+        title: (view: RequestView) => string;
+        note: (view: RequestView) => string;
+        reason: string;
+        placeholder: string;
+        cancel: string;
+        submit: string;
+    };
+}
 export interface RequestRowProps {
     view: RequestView;
-    flipKey?: string;
-    href?: string;
-    onOpen?: () => void;
-    onApprove?: () => void;
-    onDeny?: (reason: string) => void;
+    copy: RequestCopy;
+    flipKey?: string | undefined;
+    href?: string | undefined;
+    onOpen?: (() => void) | undefined;
+    onApprove?: (() => void) | undefined;
+    onDeny?: ((reason: string) => void) | undefined;
 }
-export declare function RequestRow({ view, flipKey, href, onOpen, onApprove, onDeny }: RequestRowProps): ReactNode;
+export declare function RequestRow({ view, copy, flipKey, href, onOpen, onApprove, onDeny }: RequestRowProps): ReactNode;

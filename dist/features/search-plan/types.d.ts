@@ -10,9 +10,9 @@ export interface PlanRelease {
     title: string;
     quality: string;
     facts: string;
-    fills?: string;
-    why?: string;
-    verdict?: string;
+    fills?: string | undefined;
+    why?: string | undefined;
+    verdict?: string | undefined;
     refused: boolean;
     freeleech: boolean;
 }
@@ -27,4 +27,17 @@ export interface PlanView {
     others: readonly PlanRelease[];
     fold: string;
     button: string;
+}
+export interface SearchPlanCopy {
+    title: string;
+    close: string;
+    handle: string;
+    indexers: string;
+    plan: string;
+    freeleech: string;
+    pick: (release: PlanRelease) => string;
+    grab: (count: number) => string;
+    picked: (count: number, of: number) => string;
+    none: string;
+    grabbed: string;
 }

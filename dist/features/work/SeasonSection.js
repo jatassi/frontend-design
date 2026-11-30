@@ -4,9 +4,9 @@ import { Tray, TrayRow } from "../../primitives/tray.js";
 import { EpisodeStrip } from "./EpisodeStrip.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // src/features/work/SeasonSection.tsx
-function SeasonSection({ view, defaultOpen, onMonitorChange, actions }) {
+function SeasonSection({ view, copy, defaultOpen, onMonitorChange, actions }) {
 	return /* @__PURE__ */ jsx(Collapsible, {
-		defaultOpen,
+		defaultOpen: defaultOpen ?? false,
 		children: /* @__PURE__ */ jsxs(Tray, {
 			className: "wk-season-tray",
 			title: /* @__PURE__ */ jsxs(CollapsibleTrigger, {
@@ -28,14 +28,15 @@ function SeasonSection({ view, defaultOpen, onMonitorChange, actions }) {
 				children: [onMonitorChange ? /* @__PURE__ */ jsx(Switch, {
 					checked: view.monitored,
 					onCheckedChange: onMonitorChange,
-					"aria-label": `Monitor ${view.label}`
+					"aria-label": copy.monitor(view)
 				}) : null, actions]
 			}),
 			children: [/* @__PURE__ */ jsx("div", {
 				className: "wk-season-strip",
 				children: /* @__PURE__ */ jsx(EpisodeStrip, {
 					groups: [view.cells],
-					label: `${view.label}, ${view.tally}`
+					label: `${view.label}, ${view.tally}`,
+					copy: copy.strip
 				})
 			}), /* @__PURE__ */ jsx(CollapsiblePanel, {
 				className: "wk-season-panel",

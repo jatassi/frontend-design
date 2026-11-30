@@ -2,7 +2,7 @@ import { CollapsiblePanel as BasePanel, CollapsibleTrigger as BaseTrigger } from
 import type { ComponentProps, ReactNode } from "react";
 export { Collapsible } from "@ui-sdk/react/collapsible";
 type Cls = {
-    className?: string;
+    className?: string | undefined;
 };
 export declare function CollapsibleTrigger({ className, children, ...rest }: Omit<ComponentProps<typeof BaseTrigger>, "className" | "children"> & Cls & {
     children: ReactNode;

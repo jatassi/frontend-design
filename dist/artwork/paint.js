@@ -1,3 +1,4 @@
+import { fontStack } from "./font.js";
 import { rgba } from "./frame.js";
 import { paintLayer } from "./layers.js";
 import { hash2, mulberry32 } from "./noise.js";
@@ -28,7 +29,6 @@ function frameCentre(span, wideCentre = -.3) {
 	const k = Math.min(1, Math.max(0, (span - posterSpan) / 1.1111111111111112));
 	return wideCentre / wideSpan * span * k;
 }
-var FONT_STACK = "Geist, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif";
 function paint(recipe, kind, size = artSize[kind]) {
 	const { w, h } = size;
 	const canvas = document.createElement("canvas");
@@ -95,7 +95,8 @@ function title(f, text, t) {
 	const margin = w * .075;
 	const px = Math.round(t.size * w);
 	const track = (t.track ?? 0) * px;
-	const font = `${t.weight} ${px}px ${FONT_STACK}`;
+	const stack = fontStack();
+	const font = `${t.weight} ${px}px ${stack}`;
 	ctx.font = font;
 	ctx.textBaseline = "alphabetic";
 	const measure = (s) => track ? [...s].reduce((sum, ch) => sum + ctx.measureText(ch).width + track, -track) : ctx.measureText(s).width;
@@ -117,7 +118,7 @@ function title(f, text, t) {
 		draw(ctx, line, x, first + i * lead, track);
 	});
 	if (credit && t.credit) {
-		ctx.font = `500 ${credit.px}px ${FONT_STACK}`;
+		ctx.font = `500 ${credit.px}px ${stack}`;
 		const ct = credit.px * .22;
 		const cw = [...t.credit].reduce((s, ch) => s + ctx.measureText(ch).width + ct, -ct);
 		ctx.fillStyle = rgba(t.color, .72);

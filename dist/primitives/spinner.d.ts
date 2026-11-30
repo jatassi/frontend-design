@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 export interface SpinnerProps {
-    size?: number;
-    className?: string;
+    size?: number | undefined;
+    className?: string | undefined;
 }
 export declare function Spinner({ size, className }: SpinnerProps): ReactNode;

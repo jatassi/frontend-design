@@ -6,10 +6,10 @@ export type AmbientSource = {
 } | {
     kind: "artwork";
     id: ArtworkId;
-    failed?: boolean;
+    failed?: boolean | undefined;
 };
 export interface AmbientOptions {
-    returnDelay?: number;
+    returnDelay?: number | undefined;
 }
 export interface AmbientDeps {
     resolve(id: ArtworkId): Palette | Promise<Palette>;

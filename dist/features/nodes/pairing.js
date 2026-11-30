@@ -9,22 +9,15 @@ import { StatusMark } from "../../primitives/status-mark.js";
 import { Light } from "../../light/react.js";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 // src/features/nodes/pairing.tsx
-function list(words) {
-	if (words.length <= 1) return words.join("");
-	return `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
-}
-function roleSummary(node, groups, chosen) {
-	const roles = groups.filter((g) => chosen.includes(g.group)).flatMap((g) => g.roles);
-	return roles.length === 0 ? "Pick at least one Role Group." : `${node} runs ${list(roles)}.`;
-}
-function CopyCode({ code }) {
+var chosenRoles = (groups, chosen) => groups.filter((g) => chosen.includes(g.group)).flatMap((g) => g.roles);
+function CopyCode({ code, copy }) {
 	const [copied, setCopied] = useState(false);
 	useEffect(() => {
 		if (!copied) return;
 		const id = setTimeout(() => setCopied(false), 1200);
 		return () => clearTimeout(id);
 	}, [copied]);
-	const copy = () => {
+	const write = () => {
 		navigator.clipboard?.writeText(code).catch(() => {});
 		setCopied(true);
 	};
@@ -33,19 +26,19 @@ function CopyCode({ code }) {
 		"data-copied": copied || void 0,
 		children: /* @__PURE__ */ jsx(IconButton, {
 			icon: copied ? "check" : "copy",
-			label: copied ? "Copied" : "Copy join code",
-			onClick: copy
+			label: copied ? copy.copied : copy.copy,
+			onClick: write
 		}, copied ? "done" : "copy")
 	});
 }
-function Code({ code, used, expires }) {
+function Code({ code, used, expires, copy }) {
 	return /* @__PURE__ */ jsxs("div", {
 		className: "pc-code-block",
 		"data-used": used || void 0,
 		children: [
 			/* @__PURE__ */ jsx("span", {
 				className: "pc-label",
-				children: "Join Code"
+				children: copy.label
 			}),
 			/* @__PURE__ */ jsxs("div", {
 				className: "pc-code-row",
@@ -53,7 +46,10 @@ function Code({ code, used, expires }) {
 					className: "pc-code",
 					"data-rx": "text",
 					children: code
-				}), used ? null : /* @__PURE__ */ jsx(CopyCode, { code })]
+				}), used ? null : /* @__PURE__ */ jsx(CopyCode, {
+					code,
+					copy
+				})]
 			}),
 			expires ? /* @__PURE__ */ jsx("span", {
 				className: "pc-expires",
@@ -78,7 +74,7 @@ function Status({ mark, children }) {
 		})]
 	});
 }
-function Picker({ view, onChoose }) {
+function Picker({ view, copy, onChoose }) {
 	const [chosen, setChosen] = useState([]);
 	return /* @__PURE__ */ jsxs("div", {
 		className: "pc-section",
@@ -89,7 +85,7 @@ function Picker({ view, onChoose }) {
 			}),
 			/* @__PURE__ */ jsx(ToggleGroup, {
 				multiple: true,
-				"aria-label": "Role Groups",
+				"aria-label": copy.groups,
 				className: "pc-groups",
 				value: [...chosen],
 				onValueChange: setChosen,
@@ -102,18 +98,18 @@ function Picker({ view, onChoose }) {
 			/* @__PURE__ */ jsx("p", {
 				className: "pc-summary",
 				"aria-live": "polite",
-				children: /* @__PURE__ */ jsx(MorphText, { children: roleSummary(view.node, view.groups, chosen) })
+				children: /* @__PURE__ */ jsx(MorphText, { children: copy.summary(view.node, chosenRoles(view.groups, chosen)) })
 			}),
 			/* @__PURE__ */ jsx(Button, {
 				className: "pc-action",
 				disabled: chosen.length === 0,
 				onClick: () => onChoose(chosen),
-				children: `Add ${view.node}`
+				children: copy.add(view.node)
 			})
 		]
 	});
 }
-function Body({ view, onStart, onChoose }) {
+function Body({ view, copy, onStart, onChoose }) {
 	switch (view.stage) {
 		case "idle": return /* @__PURE__ */ jsxs("div", {
 			className: "pc-section pc-idle",
@@ -123,20 +119,16 @@ function Body({ view, onStart, onChoose }) {
 					"aria-hidden": "true",
 					children: /* @__PURE__ */ jsx(Icon, { name: "nodes" })
 				}),
-				/* @__PURE__ */ jsxs("p", {
+				/* @__PURE__ */ jsx("p", {
 					className: "pc-lead",
-					children: [
-						"Start SlipStream on the new machine and enter a Join Code there. It pairs with ",
-						view.host,
-						", then you choose its Roles."
-					]
+					children: copy.idle.lead(view.host)
 				}),
 				/* @__PURE__ */ jsx(Button, {
 					className: "pc-action",
 					icon: "plus",
 					onClick: onStart,
 					disabled: !onStart,
-					children: "Create join code"
+					children: copy.idle.start
 				})
 			]
 		});
@@ -146,7 +138,8 @@ function Body({ view, onStart, onChoose }) {
 			children: [/* @__PURE__ */ jsx(Code, {
 				code: view.code,
 				used: view.stage === "dialing",
-				expires: view.stage === "waiting" ? view.expires : void 0
+				expires: view.stage === "waiting" ? view.expires : void 0,
+				copy: copy.code
 			}), /* @__PURE__ */ jsx(Status, {
 				mark: view.stage === "waiting" ? "wait" : "run",
 				children: view.line
@@ -160,12 +153,12 @@ function Body({ view, onStart, onChoose }) {
 			}), /* @__PURE__ */ jsxs("dl", {
 				className: "pc-facts",
 				children: [
-					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: "Key" }), /* @__PURE__ */ jsx("dd", {
+					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: copy.facts.key }), /* @__PURE__ */ jsx("dd", {
 						className: "pc-mono",
 						children: view.key
 					})] }),
-					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: "Link" }), /* @__PURE__ */ jsx("dd", { children: view.link })] }),
-					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: "Took" }), /* @__PURE__ */ jsx("dd", { children: view.took })] })
+					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: copy.facts.link }), /* @__PURE__ */ jsx("dd", { children: view.link })] }),
+					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: copy.facts.took }), /* @__PURE__ */ jsx("dd", { children: view.took })] })
 				]
 			})]
 		});
@@ -174,14 +167,15 @@ function Body({ view, onStart, onChoose }) {
 			children: [/* @__PURE__ */ jsx(StatusMark, {
 				status: "ok",
 				size: 16
-			}), /* @__PURE__ */ jsx("span", { children: `${view.node} paired` })]
+			}), /* @__PURE__ */ jsx("span", { children: copy.choose.paired(view.node) })]
 		}), /* @__PURE__ */ jsx(Picker, {
 			view,
+			copy: copy.choose,
 			onChoose: (g) => onChoose?.(g)
 		}, view.node)] });
 	}
 }
-function PairingCard({ view, onStart, onChoose }) {
+function PairingCard({ view, copy, onStart, onChoose }) {
 	const body = useRef(null);
 	useMorph(body, view.stage);
 	const listening = view.stage === "waiting" || view.stage === "dialing";
@@ -191,13 +185,14 @@ function PairingCard({ view, onStart, onChoose }) {
 		active: listening || paired,
 		className: "pc-light",
 		children: /* @__PURE__ */ jsx(StandaloneCard, {
-			title: "Pair a Node",
+			title: copy.title,
 			className: "pc",
 			children: /* @__PURE__ */ jsx("div", {
 				ref: body,
 				className: "pc-body",
 				children: /* @__PURE__ */ jsx(Body, {
 					view,
+					copy,
 					onStart,
 					onChoose
 				})

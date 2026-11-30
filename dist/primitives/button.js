@@ -46,7 +46,7 @@ function Button({ variant = "secondary", size = "md", icon, lead, pendingLabel, 
 		"data-size": size,
 		"data-press": "",
 		"data-rx": "raised",
-		onClick: press,
+		...press ? { onClick: press } : {},
 		...rest,
 		children: /* @__PURE__ */ jsxs("span", {
 			className: "k-btn-in",

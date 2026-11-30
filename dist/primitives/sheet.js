@@ -19,12 +19,14 @@ function Sheet({ snapPoints, defaultSnapPoint, ...rest }) {
 		side: phone ? "bottom" : "right",
 		physics: reduceMotion ? still : physics,
 		themeColor: true,
-		snapPoints: phone ? snapPoints ?? [...phoneSnaps] : void 0,
-		defaultSnapPoint: phone ? defaultSnapPoint ?? phoneSnaps[0] : void 0,
+		...phone ? {
+			snapPoints: snapPoints ?? [...phoneSnaps],
+			defaultSnapPoint: defaultSnapPoint ?? phoneSnaps[0]
+		} : {},
 		...rest
 	});
 }
-function SheetContent({ title, description, actions, className, children, ...rest }) {
+function SheetContent({ title, handleLabel, description, actions, className, children, ...rest }) {
 	const { device } = useEnv();
 	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx(DrawerBackdrop, { className: "k-sheet-backdrop" }), /* @__PURE__ */ jsxs(DrawerContent, {
 		className: cx("k-sheet", className),
@@ -34,7 +36,7 @@ function SheetContent({ title, description, actions, className, children, ...res
 		children: [
 			device === "phone" ? /* @__PURE__ */ jsx(DrawerHandle, {
 				className: "k-sheet-handle",
-				"aria-label": "Resize"
+				"aria-label": handleLabel
 			}) : null,
 			/* @__PURE__ */ jsxs("header", {
 				className: "k-sheet-head",

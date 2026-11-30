@@ -28,7 +28,7 @@ function CommandPalette({ open, onOpenChange, ...rest }) {
 		}, session.n)]
 	});
 }
-function Surface({ groups, suggestions, onRun, origin, close }) {
+function Surface({ copy, groups, suggestions, onRun, origin, close }) {
 	const phone = useEnv().device === "phone";
 	const ref = useRef(null);
 	const input = useRef(null);
@@ -93,7 +93,7 @@ function Surface({ groups, suggestions, onRun, origin, close }) {
 		"data-role": phone ? "sheet" : "float",
 		children: [/* @__PURE__ */ jsx(DialogTitle, {
 			className: "kc-sr",
-			children: "Commands"
+			children: copy.title
 		}), /* @__PURE__ */ jsxs(Command, {
 			className: "kc-command",
 			filter: false,
@@ -117,25 +117,25 @@ function Surface({ groups, suggestions, onRun, origin, close }) {
 						/* @__PURE__ */ jsx(CommandInput, {
 							ref: input,
 							className: "kc-input",
-							"aria-label": "Search commands",
-							placeholder: "Search Works, screens and settings",
+							"aria-label": copy.search,
+							placeholder: copy.placeholder,
 							autoComplete: "off",
 							spellCheck: false,
 							onKeyDown: escape
 						}),
 						phone ? /* @__PURE__ */ jsx(DialogClose, {
 							className: "kc-cancel",
-							children: "Cancel"
+							children: copy.cancel
 						}) : /* @__PURE__ */ jsx("span", {
 							className: "kc-esc",
 							"aria-hidden": "true",
-							children: /* @__PURE__ */ jsx(Kbd, { children: "esc" })
+							children: /* @__PURE__ */ jsx(Kbd, { children: copy.escape })
 						})
 					]
 				}),
 				/* @__PURE__ */ jsx(CommandEmpty, {
 					className: "kc-empty",
-					children: `No match for “${query.trim()}”.`
+					children: copy.empty(query.trim())
 				}),
 				/* @__PURE__ */ jsx(CommandList, {
 					ref: list,
@@ -145,14 +145,17 @@ function Surface({ groups, suggestions, onRun, origin, close }) {
 						children: [/* @__PURE__ */ jsx(CommandGroupLabel, {
 							className: "kc-group-label",
 							children: group.label
-						}), group.items.map((item) => /* @__PURE__ */ jsx(Row, { item }, item.id))]
+						}), group.items.map((item) => /* @__PURE__ */ jsx(Row, {
+							item,
+							current: copy.current
+						}, item.id))]
 					}, group.id))
 				})
 			]
 		})]
 	});
 }
-var Row = memo(function Row({ item }) {
+var Row = memo(function Row({ item, current }) {
 	const { lead, state, keys } = item;
 	return /* @__PURE__ */ jsxs(CommandItem, {
 		value: item.id,
@@ -193,7 +196,7 @@ var Row = memo(function Row({ item }) {
 			}) : null,
 			item.current ? /* @__PURE__ */ jsx("span", {
 				className: "kc-current",
-				"aria-label": "Current",
+				"aria-label": current,
 				children: /* @__PURE__ */ jsx(Icon, {
 					name: "check",
 					size: 14

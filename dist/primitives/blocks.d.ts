@@ -18,12 +18,12 @@ export declare function EmptyState({ icon, title, children, action }: EmptyState
 export interface StandaloneCardProps {
     title: ReactNode;
     count?: ReactNode;
-    className?: string;
+    className?: string | undefined;
     children: ReactNode;
 }
 export declare function StandaloneCard({ title, count, className, children }: StandaloneCardProps): ReactNode;
 export interface LiveNumberProps {
     value: number;
-    format?: (n: number) => string;
+    format?: ((n: number) => string) | undefined;
 }
 export declare function LiveNumber({ value, format }: LiveNumberProps): ReactNode;

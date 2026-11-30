@@ -2,11 +2,11 @@ import { DialogContent as BaseContent, DialogDescription as BaseDescription, Dia
 import type { ComponentProps, ReactNode } from "react";
 export { Dialog, DialogClose, DialogTrigger } from "@ui-sdk/react/dialog";
 type Cls = {
-    className?: string;
+    className?: string | undefined;
 };
 export interface DialogContentProps extends Omit<ComponentProps<typeof BaseContent>, "className"> {
-    size?: "md" | "wide";
-    className?: string;
+    size?: "md" | "wide" | undefined;
+    className?: string | undefined;
 }
 export declare function DialogContent({ size, className, ...rest }: DialogContentProps): ReactNode;
 export declare function DialogTitle({ className, ...rest }: Omit<ComponentProps<typeof BaseTitle>, "className"> & Cls): ReactNode;

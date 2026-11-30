@@ -1,13 +1,14 @@
 import { type ReactNode } from "react";
 import { type ButtonSize } from "../../primitives/button";
-import type { JourneyView } from "./types";
+import type { JourneyCopy, JourneyView } from "./types";
 export interface JourneyRowProps {
     view: JourneyView;
-    flipKey?: string;
-    href?: string;
-    onOpen?: () => void;
-    onSearchAgain?: () => void;
-    onBlocklist?: () => void;
+    copy: JourneyCopy;
+    flipKey?: string | undefined;
+    href?: string | undefined;
+    onOpen?: (() => void) | undefined;
+    onSearchAgain?: (() => void) | undefined;
+    onBlocklist?: (() => void) | undefined;
 }
 export declare function useActionSize(): ButtonSize;
 export declare function JourneyTitle({ title, href, onOpen }: {
@@ -18,4 +19,4 @@ export declare function JourneyTitle({ title, href, onOpen }: {
 export declare function Narration({ view }: {
     view: JourneyView;
 }): ReactNode;
-export declare function JourneyRow({ view, flipKey, href, onOpen, onSearchAgain, onBlocklist }: JourneyRowProps): ReactNode;
+export declare function JourneyRow({ view, copy, flipKey, href, onOpen, onSearchAgain, onBlocklist }: JourneyRowProps): ReactNode;

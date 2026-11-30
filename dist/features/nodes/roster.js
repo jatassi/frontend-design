@@ -83,7 +83,7 @@ function RoleChip({ role, leaving, live, onGone }) {
 		})
 	});
 }
-function RoleChips({ roles }) {
+function RoleChips({ roles, label }) {
 	const live = useRef(false);
 	const [shown, gone] = usePresence(roles, roleKey);
 	useLayoutEffect(() => {
@@ -94,7 +94,7 @@ function RoleChips({ roles }) {
 		className: "nr-roles",
 		children: [/* @__PURE__ */ jsx("div", {
 			className: "nr-chips",
-			"aria-label": "Roles",
+			"aria-label": label,
 			children: shown.map(({ item, leaving }) => /* @__PURE__ */ jsx(RoleChip, {
 				role: item,
 				leaving,
@@ -111,7 +111,7 @@ function RoleChips({ roles }) {
 		})]
 	});
 }
-function NodeRow({ node }) {
+function NodeRow({ node, copy }) {
 	const main = useRef(null);
 	useMorph(main, node.notice?.text ?? "");
 	return /* @__PURE__ */ jsxs(TrayRow, {
@@ -169,19 +169,25 @@ function NodeRow({ node }) {
 					}), /* @__PURE__ */ jsx("span", { children: node.notice.text })]
 				}) : null
 			]
-		}), /* @__PURE__ */ jsx(RoleChips, { roles: node.roles })]
+		}), /* @__PURE__ */ jsx(RoleChips, {
+			roles: node.roles,
+			label: copy.roles
+		})]
 	});
 }
-function NodeRoster({ nodes, title = "Nodes" }) {
+function NodeRoster({ nodes, copy }) {
 	const list = useRef(null);
 	useFlipList(list);
 	return /* @__PURE__ */ jsx(Tray, {
-		title,
+		title: copy.title,
 		count: nodes.length,
 		children: /* @__PURE__ */ jsx("div", {
 			ref: list,
 			className: "nr-list",
-			children: nodes.map((n) => /* @__PURE__ */ jsx(NodeRow, { node: n }, n.id))
+			children: nodes.map((n) => /* @__PURE__ */ jsx(NodeRow, {
+				node: n,
+				copy
+			}, n.id))
 		})
 	});
 }

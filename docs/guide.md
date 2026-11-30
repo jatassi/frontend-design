@@ -11,8 +11,8 @@ The package README has a minimal app that does all of this. Each step below prev
 | Step | Without it |
 | --- | --- |
 | Set `"moduleResolution": "bundler"` in `tsconfig.json`. | With `"node"`, TypeScript ignores the package's `exports` and cannot find `@jatassi/kit/features`. With `"node16"` or `"nodenext"`, the declaration files' extensionless imports do not resolve and every kit type is lost. |
-| Load Geist 400, 500 and 600 and Geist Mono 400 and 500 with a font link in `index.html`. | Text falls back to the system UI face. Painted artwork waits up to 1.5 s for Geist, then sets its titles in the fallback face. |
-| Import `@jatassi/kit/styles.css` before your own CSS, and put your CSS in `@layer app`. | The kit declares the layer order `ui-sdk, reset, tokens, kit, app, reduce`. If your stylesheet loads first, `app` becomes the lowest layer, and the kit's reset and component rules beat yours whatever their specificity. For example, `button { background: none }` in the reset wins over your `.my-button` class. |
+| Self-host Geist and Geist Mono, for example with `@import "@fontsource-variable/geist"` and `@import "@fontsource-variable/geist-mono"` at the top of your CSS. To use another family, set `--font` and `--mono` on `:root` in `@layer app`. | Text falls back to the system UI face. Painted artwork waits up to 1.5 s for the first family in `--font`, then sets its titles in the fallback face. The kit never loads a font from another origin, so a Content Security Policy of `default-src 'self'` holds. |
+| Import `@jatassi/kit/styles.css` before your own CSS, and put your CSS in `@layer app`. With Tailwind 4, import `@jatassi/kit/tailwind.css` in its place (see [Tailwind](#tailwind)). | The kit declares the layer order `ui-sdk, reset, tokens, kit, app, reduce`. If your stylesheet loads first, `app` becomes the lowest layer, and the kit's reset and component rules beat yours whatever their specificity. For example, `button { background: none }` in the reset wins over your `.my-button` class. |
 | Set `data-theme` on `<html>` and call `configureStage({ theme })` with the same theme, before the first render and on every change. | The attribute switches the CSS tokens. The call switches the colour field, the colour of light and the edge strips. With only one of them, a light page sits on a dark field, or the reverse. |
 | Render `<StageCanvas />` before your content, and give the element that holds your content `position: relative; z-index: 1`. | The field is a `position: fixed` canvas at `z-index: 0`. It paints over content that is not positioned, so you see the field and no page. `StageCanvas` also writes the `data-motion`, `data-transparency`, `data-device` and `data-stage` attributes on `<html>` that the CSS reads. |
 | Put `data-role="panel"` on the element that holds the page. | The page has no surface. Content sits straight on the field, with no tint and no hairline, and trays paint their own tones instead of lifting the panel. |
@@ -56,7 +56,7 @@ Use these custom properties for your own elements. Each colour token has a dark 
 - **Ink.** `--ink` is the text colour as a fill for the primary action, `--on-ink` is text on it, `--ink-hover` its hover.
 - **Status.** `--ok`, `--bad`, `--run` (running and warning), `--info`, each with a tint for its mark's background: `--ok-t`, `--bad-t`, `--run-t`, `--info-t`. `--on-bad` is text on a solid danger fill.
 - **Radius.** `--r-pill` (999 px) for things you act on. `--r-surface` and `--r-card` (10 px) for page surfaces, `--r-menu` (8 px), `--r-dialog` (12 px), `--r-toast` (10 px), `--r-field` and `--r-tooltip` (6 px), and `--r-slab` (12 px) for a phone page slab.
-- **Type.** `--font` (Geist), `--mono` (Geist Mono). Sizes `--fs-chip` 11 px, `--fs-small` 12 px, `--fs-label` 12.5 px, `--fs-body` 13 px, `--fs-dialog-title` 15 px, `--fs-title` 20 px, `--fs-large-title` 28 px for a phone page title. Weights `--fw-body` 400, `--fw-strong` 500, `--fw-title` 600. `--track-title` and `--track-large-title` are the only letter spacing. The body already uses tabular figures.
+- **Type.** `--font` (Geist, or Geist Variable from Fontsource), `--mono` (Geist Mono, or Geist Mono Variable). Artwork titles are set in `--font` too. Sizes `--fs-chip` 11 px, `--fs-small` 12 px, `--fs-label` 12.5 px, `--fs-body` 13 px, `--fs-dialog-title` 15 px, `--fs-title` 20 px, `--fs-large-title` 28 px for a phone page title. Weights `--fw-body` 400, `--fw-strong` 500, `--fw-title` 600. `--track-title` and `--track-large-title` are the only letter spacing. The body already uses tabular figures.
 - **Spacing.** `--row` 52 px and `--row-compact` 42 px, `--gap` 16 px, `--page-pad-x` 32 px, `--page-pad-y` 28 px, `--section-gap` 28 px, `--content-max` 1200 px, `--content-narrow` 880 px for settings pages, `--topbar-h` 52 px, `--sidebar-w` 208 px, `--rail-w` 56 px for a collapsed sidebar, `--panel-inset` 8 px.
 - **Phone.** `--m-bar-h` 44 px, `--m-tabbar-h` 49 px, `--m-gutter` 16 px, and `--safe-top`, `--safe-bottom`, `--safe-left`, `--safe-right` for the safe-area insets.
 - **Motion.** `--ease` is the ease-out curve for movement and `--ease-fade` (`ease`) is for opacity. `--t-state` 220 ms for a state change, `--t-big` 350 ms for a big move, `--t-press` 160 ms, `--t-label` 160 ms for text that fades, `--t-menu-in` and `--t-menu-out` 160 and 110 ms, `--t-dialog-in` and `--t-dialog-out` 220 and 150 ms, `--t-toast` 340 ms. `--press-scale` is 0.97.
@@ -66,6 +66,45 @@ Three attributes give your own elements the kit's feedback:
 - `data-press` scales the element to `--press-scale` while it is pressed.
 - `data-hover="fill"` gives it the `--hover` fill and `--text` colour on hover, with no transition. `data-hover="text"` changes only the colour.
 - `data-flip-key` marks a child of a `useFlipList` container. See [`components.md`](components.md#usefliplist).
+
+### Tailwind
+
+`@jatassi/kit/tailwind.css` is the entry for an app styled with Tailwind 4. It needs `tailwindcss` 4.3 or later and its Vite plugin in the app, and it replaces `@jatassi/kit/styles.css`, which it includes. Import it once, first:
+
+```css
+@import "@jatassi/kit/tailwind.css";
+```
+
+- **One layer order.** `theme, ui-sdk, reset, tokens, base, kit, components, app, utilities, reduce`. Utilities beat kit rules and your `@layer app` CSS, and `reduce` still comes last. Write no layer statement of your own.
+- **No preflight.** The kit's reset is the only one. Tailwind's default palette, fonts, type scale, weights, letter spacing, radii, shadows and easings are cleared, so a utility names a kit token or nothing. Spacing, breakpoints and the rest of Tailwind's theme stay.
+- **`phone:`** applies under `[data-device="phone"]`, which `StageCanvas` writes on `<html>`: `hidden phone:block`. It follows `configureStage({ overrides: { device } })`, which a width breakpoint does not.
+- **Plain CSS.** The kit's components do not use Tailwind, and the kit works without it.
+- The theme variables read the tokens at the element, so they follow `data-theme` and any token you override in `@layer app`.
+
+| Token | Utilities |
+| --- | --- |
+| `--ground`, `--panel`, `--band`, `--content`, `--overlay`, `--well`, `--lift-band`, `--lift-content` | `bg-ground`, `bg-panel`, `bg-band`, `bg-content`, `bg-overlay`, `bg-well`, `bg-lift-band`, `bg-lift-content` |
+| `--text`, `--muted`, `--faint` | `text-text`, `text-muted`, `text-faint` |
+| `--line`, `--line-float` | `border-line`, `border-line-float`, `divide-line` |
+| `--hover`, `--btn2`, `--btn2h`, `--scrim`, `--skel`, `--switch-off` | `bg-hover`, `bg-btn2`, `bg-btn2h`, `bg-scrim`, `bg-skel`, `bg-switch-off` |
+| `--ink`, `--on-ink`, `--ink-hover` | `bg-ink`, `text-on-ink`, `hover:bg-ink-hover` |
+| `--ok`, `--bad`, `--run`, `--info`, `--on-bad` | `text-ok`, `bg-bad`, `text-on-bad` and the rest, with any colour utility |
+| `--ok-t`, `--bad-t`, `--run-t`, `--info-t` | `bg-ok-t`, `bg-bad-t`, `bg-run-t`, `bg-info-t` |
+| `--focus`, `--focus-ring` | `outline-focus`, `ring-focus-ring` |
+| Every colour token above | Any colour utility: `bg-`, `text-`, `border-`, `outline-`, `ring-`, `fill-`, `stroke-`, `from-` and so on |
+| `--font`, `--mono` | `font-sans`, `font-mono` |
+| `--fs-chip` to `--fs-large-title` | `text-chip`, `text-small`, `text-label`, `text-body` (with `--lh-body`), `text-dialog-title`, `text-title`, `text-large-title` (each title with its letter spacing) |
+| `--fw-body`, `--fw-strong`, `--fw-title` | `font-body`, `font-strong`, `font-title` |
+| `--lh-body`, `--track-title`, `--track-large-title` | `leading-body`, `tracking-title`, `tracking-large-title` |
+| `--r-surface`, `--r-card`, `--r-menu`, `--r-dialog`, `--r-toast`, `--r-field`, `--r-tooltip`, `--r-slab`, `--r-pill` | `rounded-surface`, `rounded-card`, `rounded-menu`, `rounded-dialog`, `rounded-toast`, `rounded-field`, `rounded-tooltip`, `rounded-slab`, `rounded-pill` |
+| `--halo` | `shadow-halo` |
+| `--ease`, `--ease-fade` | `ease-kit`, `ease-kit-fade` |
+| `--row`, `--row-compact`, `--gap`, `--page-pad-x`, `--page-pad-y`, `--section-gap` | `h-row`, `h-row-compact`, `gap-gap`, `px-page-x`, `py-page-y`, `gap-section`, and any spacing utility with those names |
+| `--topbar-h`, `--sidebar-w`, `--rail-w`, `--panel-inset` | `h-topbar`, `w-sidebar`, `w-rail`, `p-inset` |
+| `--m-bar-h`, `--m-tabbar-h`, `--m-gutter` | `h-m-bar`, `h-m-tabbar`, `px-m-gutter` |
+| `--safe-top`, `--safe-bottom`, `--safe-left`, `--safe-right` | `pt-safe-top`, `pb-safe-bottom`, `pl-safe-left`, `pr-safe-right` |
+| `--content-max`, `--content-narrow` | `max-w-content`, `max-w-narrow` |
+| `--t-*`, `--press-scale`, `--icon-stroke` | No theme key. Use the variable: `duration-(--t-state)`, `scale-(--press-scale)`. |
 
 ### Status colour
 
@@ -88,8 +127,8 @@ Colour on the page means status and nothing else. The kit's `Status` type names 
 
 - `useAmbient(source)` claims the field for as long as the calling component is mounted. Pass `{ kind: "artwork", id }` to tint it with a Work's artwork, or `{ kind: "neutral" }`. When several components claim it, the one mounted last wins. A claim with `failed: true` shows the neutral field, so a failed Work never colours the page.
 - When the claim changes, the field glides to the new colour in 1100 ms (300 ms with reduced motion). On release, `returnDelay` holds the old colour for that many milliseconds first, which stops the field flickering as the pointer crosses gaps between items.
-- Artwork is painted, not loaded. `registerArtwork(artworkId("..."), recipe)` stores a recipe of layers (sky, glow, disc, ridges, water and others, typed by `ArtRecipe`) and a title. `Artwork` and `Poster` paint it at the size they are shown, and the field samples its colours from a painted backdrop.
-- An id with no recipe paints a grey title card from the title. `art: null` in a view does the same. There is no way to show an image file or URL as artwork.
+- Artwork is an image or a painted recipe. `imageArtwork(src)` names an image URL from the page's origin, or one served with CORS. `registerArtwork(artworkId("..."), recipe)` stores a recipe of layers (sky, glow, disc, ridges, water and others, typed by `ArtRecipe`) and a title. `Artwork` and `Poster` crop the image or paint the recipe at the size they are shown, and the field samples its colours from the backdrop crop, so a poster tints the field the way a recipe does. `artworkSettled()` waits for images to load as well as for recipes to paint.
+- An id with no recipe, or an image that fails to load, shows a grey title card from the title. `art: null` in a view does the same.
 
 ### Light
 
@@ -186,7 +225,10 @@ These rules come from Jackson's taste profile, `taste/profile.md` in the [fronte
 
 ### Copy
 
-- Terse by default. Facts first, specific numbers, fragments allowed, parts joined with " · ": "Import failed · No video file in the download."
+The kit says nothing of its own. Every word a component shows, and every accessible name it sets, comes from your props: a view, a `label`, or a feature's `copy`. Your app's writing rules apply to all of it. Where your repo has a WRITING.md, it wins over this section.
+
+- Terse by default, with facts first and specific numbers. Labels, buttons, headings and status lines may be fragments, with parts joined with " · ": "Import failed · No video file".
+- Messages are whole sentences with their articles and verbs: "The import failed. The download has no video file."
 - Errors say what happened, why, and what to do next when there is something to do. Never "Something went wrong".
 - The more it costs to get wrong, the more words it earns. A destructive confirmation uses plain, full sentences that name the consequence. Its button names the verb and the object: "Remove member", never "Remove".
 - Sentence case. No jokes, no emoji, no cheering.

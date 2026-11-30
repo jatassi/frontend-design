@@ -3,17 +3,17 @@ export type CellStatus = "failed" | "missing" | "downloading" | "importing" | "c
 export interface StripCell {
     key: string;
     code: string;
-    title?: string;
+    title?: string | undefined;
     status: CellStatus;
     word: string;
-    progress?: number;
+    progress?: number | undefined;
     monitored: boolean;
 }
 export type StripGroup = readonly StripCell[];
 export type ChipTone = "bad" | "run" | "info" | "ok";
 export interface WorkChip {
     label: string;
-    tone?: ChipTone;
+    tone?: ChipTone | undefined;
 }
 type PosterTone = "failed" | "downloading" | "importing" | "converting" | "missing" | "complete";
 export interface PosterView {
@@ -42,7 +42,7 @@ export interface EpisodeRow {
     airs: string;
     status: CellStatus;
     word: string;
-    progress?: number;
+    progress?: number | undefined;
     monitored: boolean;
 }
 export interface SeasonView {

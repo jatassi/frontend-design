@@ -1,0 +1,49 @@
+import type { HTMLAttributes, ReactNode, Ref } from "react";
+export type SortDirection = "ascending" | "descending";
+export interface TableSort {
+    column: string;
+    direction: SortDirection;
+}
+export interface TableColumn<Row> {
+    id: string;
+    header: ReactNode;
+    cell: (row: Row) => ReactNode;
+    width?: string | undefined;
+    align?: "start" | "end" | undefined;
+    compare?: ((a: Row, b: Row) => number) | undefined;
+}
+export type TableColumns<Row> = readonly [TableColumn<Row>, ...TableColumn<Row>[]];
+export interface TableSelection<Row> {
+    selected: ReadonlySet<string>;
+    onSelectedChange: (next: ReadonlySet<string>) => void;
+    rowLabel: (row: Row) => string;
+    allLabel: string;
+    all?: readonly string[] | undefined;
+}
+export type TableRowProps = HTMLAttributes<HTMLTableRowElement> & {
+    ref?: Ref<HTMLTableRowElement> | undefined;
+    [data: `data-${string}`]: string | undefined;
+};
+export type TableLayout = {
+    kind: "rows";
+} | {
+    kind: "subgrid";
+} | {
+    kind: "virtual";
+    height: number;
+};
+export interface TableProps<Row> {
+    label: string;
+    columns: TableColumns<Row>;
+    rows: readonly Row[];
+    rowKey: (row: Row) => string;
+    sort?: TableSort | null | undefined;
+    onSortChange?: ((sort: TableSort) => void) | undefined;
+    selection?: TableSelection<Row> | undefined;
+    layout?: TableLayout | undefined;
+    rowProps?: ((row: Row, index: number) => TableRowProps) | undefined;
+    className?: string | undefined;
+}
+export declare function tableTracks<Row>(columns: TableColumns<Row>, selectable?: boolean): string;
+export declare function sortRows<Row>(rows: readonly Row[], columns: TableColumns<Row>, sort: TableSort | null | undefined): readonly Row[];
+export declare function Table<Row>({ label, columns, rows, rowKey, sort, onSortChange, selection, layout, rowProps, className }: TableProps<Row>): ReactNode;

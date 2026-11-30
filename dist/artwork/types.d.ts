@@ -4,6 +4,8 @@ export type ArtworkId = string & {
     readonly [artworkBrand]: "ArtworkId";
 };
 export declare const artworkId: (id: string) => ArtworkId;
+export declare const imageArtwork: (src: string) => ArtworkId;
+export declare const imageSource: (id: ArtworkId) => string | null;
 export type ArtKind = "poster" | "backdrop";
 export interface At {
     x: number;
@@ -15,8 +17,8 @@ export interface ArtDisc {
     color: Oklch;
     at: At;
     r: number;
-    halo?: number;
-    haloColor?: Oklch;
+    halo?: number | undefined;
+    haloColor?: Oklch | undefined;
 }
 export type ArtLayer = {
     kind: "sky";
@@ -27,7 +29,7 @@ export type ArtLayer = {
     r: number;
     color: Oklch;
     strength: number;
-    squash?: number;
+    squash?: number | undefined;
 } | {
     kind: "disc";
     disc: ArtDisc;
@@ -47,7 +49,7 @@ export type ArtLayer = {
     haze: Oklch;
     roughness: number;
     amplitude: number;
-    rim?: Oklch;
+    rim?: Oklch | undefined;
 } | {
     kind: "water";
     horizon: number;
@@ -58,11 +60,11 @@ export type ArtLayer = {
         x: number;
         width: number;
         color: Oklch;
-    };
+    } | undefined;
     bars?: {
         count: number;
         color: Oklch;
-    };
+    } | undefined;
 } | {
     kind: "posts";
     from: At;
@@ -84,12 +86,12 @@ export type ArtLayer = {
     ry: number;
     tilt: number;
     color: Oklch;
-    dash?: number;
+    dash?: number | undefined;
     body?: {
         t: number;
         r: number;
         color: Oklch;
-    };
+    } | undefined;
 } | {
     kind: "trajectory";
     from: At;
@@ -156,7 +158,7 @@ export type ArtLayer = {
         x: number;
         width: number;
         color: Oklch;
-    };
+    } | undefined;
 } | {
     kind: "dots";
     at: At;
@@ -174,13 +176,13 @@ export type ArtLayer = {
     margin?: {
         x: number;
         color: Oklch;
-    };
+    } | undefined;
 } | {
     kind: "sketch";
     y: number;
     color: Oklch;
     marks: number;
-    sprig?: Oklch;
+    sprig?: Oklch | undefined;
 } | {
     kind: "road";
     vanish: At;
@@ -251,18 +253,18 @@ export interface ArtTitle {
     size: number;
     weight: 400 | 500 | 600;
     color: Oklch;
-    upper?: boolean;
-    track?: number;
-    lines?: readonly string[];
-    credit?: string;
+    upper?: boolean | undefined;
+    track?: number | undefined;
+    lines?: readonly string[] | undefined;
+    credit?: string | undefined;
 }
 export interface ArtRecipe {
     title: string;
     seed: number;
     layers: readonly ArtLayer[];
     type: ArtTitle;
-    wideCentre?: number;
-    grain?: number;
-    vignette?: number;
+    wideCentre?: number | undefined;
+    grain?: number | undefined;
+    vignette?: number | undefined;
 }
 export {};

@@ -1,8 +1,9 @@
 import { type ReactNode } from "react";
-import type { PairingView } from "./types";
+import type { PairingCopy, PairingView } from "./types";
 export interface PairingCardProps {
     view: PairingView;
-    onStart?: () => void;
-    onChoose?: (groups: readonly string[]) => void;
+    copy: PairingCopy;
+    onStart?: (() => void) | undefined;
+    onChoose?: ((groups: readonly string[]) => void) | undefined;
 }
-export declare function PairingCard({ view, onStart, onChoose }: PairingCardProps): ReactNode;
+export declare function PairingCard({ view, copy, onStart, onChoose }: PairingCardProps): ReactNode;

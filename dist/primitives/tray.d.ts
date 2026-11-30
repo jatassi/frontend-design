@@ -5,7 +5,7 @@ export interface TrayProps {
     count?: ReactNode;
     actions?: ReactNode;
     footer?: ReactNode;
-    className?: string;
+    className?: string | undefined;
     children?: ReactNode;
 }
 export declare function Tray({ title, lead, count, actions, footer, className, children }: TrayProps): ReactNode;

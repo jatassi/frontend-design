@@ -11,17 +11,20 @@ var types = {
 	info: "info"
 };
 var toaster = createToaster();
-function toast({ title, description, status, icon, action, duration, id }) {
+function show({ title, description, status, icon, action, duration, id }) {
 	return toaster({
-		id,
+		...id === void 0 ? {} : { id },
+		...description === void 0 ? {} : { description },
+		...action === void 0 ? {} : { action },
 		title,
-		description,
 		type: status ? types[status] : "default",
 		data: { icon },
-		action,
 		duration: duration ?? (status === "run" ? 1e400 : 6e3)
 	});
 }
+var toast = Object.assign(show, { dismiss(id) {
+	toaster.dismiss(id);
+} });
 function Lead({ type, icon }) {
 	if (type === "success") return /* @__PURE__ */ jsx(StatusMark, { status: "ok" });
 	if (type === "error") return /* @__PURE__ */ jsx(StatusMark, { status: "bad" });
@@ -31,7 +34,7 @@ function Lead({ type, icon }) {
 		size: 16
 	});
 }
-function KitToast({ type, icon }) {
+function KitToast({ type, icon, dismissLabel }) {
 	return /* @__PURE__ */ jsxs(Toast, {
 		"data-role": "toast",
 		render: (props, state) => /* @__PURE__ */ jsx("li", {
@@ -61,7 +64,7 @@ function KitToast({ type, icon }) {
 			/* @__PURE__ */ jsx(ToastClose, {
 				className: "k-icon-btn",
 				"data-size": "sm",
-				"aria-label": "Dismiss",
+				"aria-label": dismissLabel,
 				children: /* @__PURE__ */ jsx(Icon, {
 					name: "close",
 					size: 12
@@ -70,17 +73,18 @@ function KitToast({ type, icon }) {
 		]
 	});
 }
-function Toasts() {
+function Toasts({ label, dismissLabel }) {
 	return /* @__PURE__ */ jsx(ToastRegion, {
 		toaster,
 		side: "bottom",
 		align: "end",
 		maxVisible: 4,
 		className: "k-toasts",
-		"aria-label": "Notifications",
+		"aria-label": label,
 		children: (t) => /* @__PURE__ */ jsx(KitToast, {
 			type: t.type,
-			icon: t.data.icon
+			icon: t.data.icon,
+			dismissLabel
 		})
 	});
 }

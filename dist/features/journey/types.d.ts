@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { ArtworkId } from "../../artwork/types";
 export type SegmentState = "done" | "current" | "ahead" | "skip" | "failed";
 export interface Segment {
@@ -27,4 +28,15 @@ export interface JourneyView {
     brief: string;
     node: string | null;
     failure: JourneyFailure | null;
+}
+export interface JourneyCopy {
+    searchAgain: string;
+    blocklist: string;
+    blocklisted: string;
+    source: (release: ReactNode, indexer: string) => ReactNode;
+    confirm: {
+        title: string;
+        body: (release: ReactNode, indexer: string) => ReactNode;
+        cancel: string;
+    };
 }

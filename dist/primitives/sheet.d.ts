@@ -5,9 +5,10 @@ export type SheetProps = Omit<ComponentProps<typeof Drawer>, "side" | "physics">
 export declare function Sheet({ snapPoints, defaultSnapPoint, ...rest }: SheetProps): ReactNode;
 export interface SheetContentProps extends Omit<ComponentProps<typeof DrawerContent>, "className" | "title"> {
     title: ReactNode;
+    handleLabel: string;
     description?: ReactNode;
     actions?: ReactNode;
-    className?: string;
+    className?: string | undefined;
     children?: ReactNode;
 }
-export declare function SheetContent({ title, description, actions, className, children, ...rest }: SheetContentProps): ReactNode;
+export declare function SheetContent({ title, handleLabel, description, actions, className, children, ...rest }: SheetContentProps): ReactNode;

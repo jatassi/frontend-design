@@ -3,7 +3,7 @@ export interface RoleChipView {
     key: string;
     label: string;
     state: "holding" | "covering" | "covered";
-    note?: string;
+    note?: string | undefined;
 }
 export interface NodeRowView {
     id: string;
@@ -16,13 +16,14 @@ export interface NodeRowView {
     notice?: {
         level: "warning" | "error";
         text: string;
-    };
+    } | undefined;
 }
 export type ExposureState = "exposed" | "fixing" | "safe";
 export interface ExposureView {
     id: string;
     title: string;
     hops: readonly string[];
+    path: string;
     state: ExposureState;
     verdict: string;
     risk: string;
@@ -57,3 +58,30 @@ export type PairingView = {
     line: string;
     groups: readonly RoleGroupView[];
 };
+export interface PairingCopy {
+    title: string;
+    idle: {
+        lead: (host: string) => string;
+        start: string;
+    };
+    code: {
+        label: string;
+        copy: string;
+        copied: string;
+    };
+    facts: {
+        key: string;
+        link: string;
+        took: string;
+    };
+    choose: {
+        paired: (node: string) => string;
+        groups: string;
+        summary: (node: string, roles: readonly string[]) => string;
+        add: (node: string) => string;
+    };
+}
+export interface NodeRosterCopy {
+    title: string;
+    roles: string;
+}

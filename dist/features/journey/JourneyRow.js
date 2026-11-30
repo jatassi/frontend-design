@@ -68,31 +68,26 @@ function Narration({ view }) {
 		})
 	});
 }
-function Blocklist({ failure, onBlocklist, size }) {
+var release = (failure) => /* @__PURE__ */ jsx("span", {
+	className: "jr-release",
+	children: failure.release
+});
+function Blocklist({ failure, copy, onBlocklist, size }) {
 	return /* @__PURE__ */ jsxs(AlertDialog, { children: [/* @__PURE__ */ jsx(AlertDialogTrigger, { render: /* @__PURE__ */ jsx(Button, {
 		variant: "ghost",
 		size,
-		children: "Blocklist release"
+		children: copy.blocklist
 	}) }), /* @__PURE__ */ jsxs(AlertDialogContent, { children: [
-		/* @__PURE__ */ jsx(AlertDialogTitle, { children: "Blocklist this Release?" }),
-		/* @__PURE__ */ jsxs(AlertDialogDescription, { children: [
-			"SlipStream won't grab ",
-			/* @__PURE__ */ jsx("span", {
-				className: "jr-release",
-				children: failure.release
-			}),
-			" from ",
-			failure.indexer,
-			" again. The failed download stays in Pending imports."
-		] }),
-		/* @__PURE__ */ jsxs(DialogActions, { children: [/* @__PURE__ */ jsx(AlertDialogClose, { render: /* @__PURE__ */ jsx(Button, { children: "Cancel" }) }), /* @__PURE__ */ jsx(AlertDialogClose, { render: /* @__PURE__ */ jsx(Button, {
+		/* @__PURE__ */ jsx(AlertDialogTitle, { children: copy.confirm.title }),
+		/* @__PURE__ */ jsx(AlertDialogDescription, { children: copy.confirm.body(release(failure), failure.indexer) }),
+		/* @__PURE__ */ jsxs(DialogActions, { children: [/* @__PURE__ */ jsx(AlertDialogClose, { render: /* @__PURE__ */ jsx(Button, { children: copy.confirm.cancel }) }), /* @__PURE__ */ jsx(AlertDialogClose, { render: /* @__PURE__ */ jsx(Button, {
 			variant: "danger-solid",
 			onClick: onBlocklist,
-			children: "Blocklist release"
+			children: copy.blocklist
 		}) })] })
 	] })] });
 }
-function Failure({ open, failure, onSearchAgain, onBlocklist }) {
+function Failure({ open, failure, copy, onSearchAgain, onBlocklist }) {
 	const shown = useRef(failure);
 	if (failure) shown.current = failure;
 	const f = shown.current;
@@ -113,18 +108,11 @@ function Failure({ open, failure, onSearchAgain, onBlocklist }) {
 					}),
 					/* @__PURE__ */ jsxs("p", {
 						className: "jr-window",
-						children: [f.window, f.blocklisted ? /* @__PURE__ */ jsx(Chip, { children: "Release blocklisted" }) : null]
+						children: [f.window, f.blocklisted ? /* @__PURE__ */ jsx(Chip, { children: copy.blocklisted }) : null]
 					}),
-					/* @__PURE__ */ jsxs("p", {
+					/* @__PURE__ */ jsx("p", {
 						className: "jr-from",
-						children: [
-							/* @__PURE__ */ jsx("span", {
-								className: "jr-release",
-								children: f.release
-							}),
-							" from ",
-							f.indexer
-						]
+						children: copy.source(release(f), f.indexer)
 					}),
 					/* @__PURE__ */ jsxs("div", {
 						className: "jr-actions",
@@ -132,9 +120,10 @@ function Failure({ open, failure, onSearchAgain, onBlocklist }) {
 							size,
 							icon: "retry",
 							onClick: onSearchAgain,
-							children: "Search again"
+							children: copy.searchAgain
 						}) : null, onBlocklist && !f.blocklisted ? /* @__PURE__ */ jsx(Blocklist, {
 							failure: f,
+							copy,
 							onBlocklist,
 							size
 						}) : null]
@@ -144,7 +133,7 @@ function Failure({ open, failure, onSearchAgain, onBlocklist }) {
 		})
 	});
 }
-function JourneyRow({ view, flipKey = view.key, href, onOpen, onSearchAgain, onBlocklist }) {
+function JourneyRow({ view, copy, flipKey = view.key, href, onOpen, onSearchAgain, onBlocklist }) {
 	const open = view.tone === "failed" && view.failure !== null;
 	return /* @__PURE__ */ jsxs("div", {
 		className: "jr",
@@ -182,6 +171,7 @@ function JourneyRow({ view, flipKey = view.key, href, onOpen, onSearchAgain, onB
 		}), /* @__PURE__ */ jsx(Failure, {
 			open,
 			failure: view.failure,
+			copy,
 			onSearchAgain,
 			onBlocklist
 		})]

@@ -32,17 +32,17 @@ function Title({ text }) {
 		})]
 	});
 }
-function Release({ r, picked, onPick, locked }) {
+function Release({ r, copy, picked, onPick, locked }) {
 	const pick = onPick !== void 0;
 	return /* @__PURE__ */ jsxs("div", {
 		className: "sp-row",
 		"data-flip-key": r.id,
 		"data-rx": "row",
 		children: [pick ? /* @__PURE__ */ jsx(Checkbox, {
-			checked: picked,
+			checked: picked === true,
 			onCheckedChange: (on) => onPick(on === true),
 			disabled: locked,
-			"aria-label": `Grab ${r.title}`
+			"aria-label": copy.pick(r)
 		}) : null, /* @__PURE__ */ jsxs("div", {
 			className: "sp-row-main",
 			children: [
@@ -60,7 +60,7 @@ function Release({ r, picked, onPick, locked }) {
 						/* @__PURE__ */ jsx("span", { children: r.facts }),
 						r.freeleech ? /* @__PURE__ */ jsx("span", {
 							className: "sp-free",
-							children: "Freeleech"
+							children: copy.freeleech
 						}) : null
 					]
 				}),
@@ -77,7 +77,7 @@ function Release({ r, picked, onPick, locked }) {
 		})]
 	});
 }
-function Body({ plan, onGrab }) {
+function Body({ plan, copy, onGrab }) {
 	const [ticks, setTicks] = useState(/* @__PURE__ */ new Map());
 	const picks = useRef(null);
 	const others = useRef(null);
@@ -85,7 +85,7 @@ function Body({ plan, onGrab }) {
 	useFlipList(others);
 	const locked = plan.status === "grabbing" || plan.status === "grabbed";
 	const chosen = plan.picks.filter((r) => ticks.get(r.id) ?? true);
-	const label = locked ? plan.button : chosen.length === 0 ? "Grab" : `Grab ${chosen.length}`;
+	const label = locked ? plan.button : copy.grab(chosen.length);
 	const lead = plan.status === "grabbing" ? /* @__PURE__ */ jsx(Spinner, {}) : plan.status === "grabbed" ? /* @__PURE__ */ jsx(Icon, {
 		name: "check",
 		size: 14
@@ -96,7 +96,7 @@ function Body({ plan, onGrab }) {
 		children: [
 			/* @__PURE__ */ jsx("ul", {
 				className: "sp-indexers",
-				"aria-label": "Indexers",
+				"aria-label": copy.indexers,
 				children: plan.indexers.map((i) => /* @__PURE__ */ jsxs("li", {
 					className: "sp-indexer",
 					"data-state": i.state,
@@ -115,7 +115,7 @@ function Body({ plan, onGrab }) {
 			}),
 			/* @__PURE__ */ jsxs("section", {
 				className: "sp-plan",
-				"aria-label": "Plan",
+				"aria-label": copy.plan,
 				children: [/* @__PURE__ */ jsx("h3", {
 					className: "sp-plan-line",
 					children: /* @__PURE__ */ jsx(MorphText, { children: plan.plan })
@@ -125,6 +125,7 @@ function Body({ plan, onGrab }) {
 					"data-rx": "card",
 					children: plan.picks.map((r) => /* @__PURE__ */ jsx(Release, {
 						r,
+						copy,
 						picked: ticks.get(r.id) ?? true,
 						locked,
 						onPick: (on) => setTicks((m) => new Map(m).set(r.id, on))
@@ -142,6 +143,7 @@ function Body({ plan, onGrab }) {
 					"data-rx": "card",
 					children: plan.others.map((r) => /* @__PURE__ */ jsx(Release, {
 						r,
+						copy,
 						locked
 					}, r.id))
 				}) })]
@@ -150,7 +152,7 @@ function Body({ plan, onGrab }) {
 				className: "sp-foot",
 				children: [/* @__PURE__ */ jsx("span", {
 					className: "sp-foot-note",
-					children: plan.status === "grabbed" ? "Grabs start on home." : chosen.length === 0 ? "Pick a Release to grab." : `${chosen.length} of ${plan.picks.length} picked`
+					children: plan.status === "grabbed" ? copy.grabbed : chosen.length === 0 ? copy.none : copy.picked(chosen.length, plan.picks.length)
 				}), /* @__PURE__ */ jsx(Button, {
 					variant: "ink",
 					lead,
@@ -182,7 +184,7 @@ function useNewest(plan) {
 	if (!newest) return ".sp-plan-line";
 	return picks.includes(newest) ? `.sp-row[data-flip-key=${JSON.stringify(newest)}]` : ".sp-fold-toggle";
 }
-function SearchPlan({ open, onOpenChange, plan, onGrab }) {
+function SearchPlan({ copy, open, onOpenChange, plan, onGrab }) {
 	const searching = open && plan?.status === "streaming";
 	const follow = useNewest(plan);
 	return /* @__PURE__ */ jsx(Sheet, {
@@ -192,11 +194,12 @@ function SearchPlan({ open, onOpenChange, plan, onGrab }) {
 		defaultSnapPoint: 1,
 		children: /* @__PURE__ */ jsxs(SheetContent, {
 			className: "sp-sheet",
-			title: plan?.title ?? "Manual search",
+			title: plan?.title ?? copy.title,
+			handleLabel: copy.handle,
 			description: plan ? /* @__PURE__ */ jsx(MorphText, { children: plan.narration }) : void 0,
 			actions: /* @__PURE__ */ jsx(SheetClose, { render: /* @__PURE__ */ jsx(IconButton, {
 				icon: "close",
-				label: "Close",
+				label: copy.close,
 				size: "sm"
 			}) }),
 			children: [/* @__PURE__ */ jsx(Light, {
@@ -206,6 +209,7 @@ function SearchPlan({ open, onOpenChange, plan, onGrab }) {
 				className: "sp-light"
 			}), plan ? /* @__PURE__ */ jsx(Body, {
 				plan,
+				copy,
 				onGrab
 			}, plan.id) : null]
 		})

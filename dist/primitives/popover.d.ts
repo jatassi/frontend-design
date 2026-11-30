@@ -2,7 +2,7 @@ import { PopoverContent as BaseContent, PopoverDescription as BaseDescription, P
 import type { ComponentProps, ReactNode } from "react";
 export { Popover, PopoverClose, PopoverTrigger } from "@ui-sdk/react/popover";
 type Cls = {
-    className?: string;
+    className?: string | undefined;
 };
 export declare function PopoverContent({ className, sideOffset, ...rest }: Omit<ComponentProps<typeof BaseContent>, "className"> & Cls): ReactNode;
 export declare function PopoverTitle({ className, ...rest }: Omit<ComponentProps<typeof BaseTitle>, "className"> & Cls): ReactNode;

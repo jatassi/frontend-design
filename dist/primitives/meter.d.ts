@@ -4,6 +4,6 @@ export interface MeterProps {
     max: number;
     label: ReactNode;
     reading?: ReactNode;
-    warnAt?: number;
+    warnAt?: number | undefined;
 }
 export declare function Meter({ value, max, label, reading, warnAt }: MeterProps): ReactNode;

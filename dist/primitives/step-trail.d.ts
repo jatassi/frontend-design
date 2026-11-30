@@ -9,5 +9,5 @@ export interface Step {
 }
 export declare function StepTrail({ steps, className }: {
     steps: readonly Step[];
-    className?: string;
+    className?: string | undefined;
 }): ReactNode;

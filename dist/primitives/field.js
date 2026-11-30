@@ -10,7 +10,7 @@ function Field({ label, help, error, disabled, className, children }) {
 	return /* @__PURE__ */ jsxs(Field$1, {
 		className: cx("k-field", className),
 		invalid,
-		disabled,
+		disabled: disabled ?? false,
 		children: [
 			/* @__PURE__ */ jsx(FieldLabel, {
 				className: "k-field-label",

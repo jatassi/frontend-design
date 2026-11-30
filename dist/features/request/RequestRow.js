@@ -9,25 +9,25 @@ import { StageTrack } from "../journey/StageTrack.js";
 import { Swap } from "../journey/Swap.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // src/features/request/RequestRow.tsx
-function Deny({ view, onDeny }) {
+function Deny({ view, copy, onDeny }) {
 	const [open, setOpen] = useState(false);
 	const [reason, setReason] = useState("");
 	const size = useActionSize();
-	const first = view.requester.split(" ")[0] ?? view.requester;
+	const form = copy.denyForm;
 	return /* @__PURE__ */ jsxs(Popover, {
 		open,
 		onOpenChange: setOpen,
 		children: [/* @__PURE__ */ jsx(PopoverTrigger, { render: /* @__PURE__ */ jsx(Button, {
 			variant: "ghost",
 			size,
-			children: "Deny"
+			children: copy.deny
 		}) }), /* @__PURE__ */ jsxs(PopoverContent, {
 			className: "rq-pop",
 			side: "bottom",
 			align: "end",
 			children: [
-				/* @__PURE__ */ jsxs(PopoverTitle, { children: ["Deny ", view.title] }),
-				/* @__PURE__ */ jsxs(PopoverDescription, { children: [first, " sees the reason with the Request."] }),
+				/* @__PURE__ */ jsx(PopoverTitle, { children: form.title(view) }),
+				/* @__PURE__ */ jsx(PopoverDescription, { children: form.note(view) }),
 				/* @__PURE__ */ jsxs("form", {
 					className: "rq-form",
 					onSubmit: (event) => {
@@ -38,24 +38,24 @@ function Deny({ view, onDeny }) {
 						onDeny(text);
 					},
 					children: [/* @__PURE__ */ jsx(Field, {
-						label: "Reason",
+						label: form.reason,
 						children: /* @__PURE__ */ jsx(Textarea, {
 							value: reason,
 							onChange: (e) => setReason(e.currentTarget.value),
 							rows: 3,
-							placeholder: "Already in the library in 2160p."
+							placeholder: form.placeholder
 						})
 					}), /* @__PURE__ */ jsxs("div", {
 						className: "rq-form-actions",
 						children: [/* @__PURE__ */ jsx(PopoverClose, { render: /* @__PURE__ */ jsx(Button, {
 							size: "sm",
-							children: "Cancel"
+							children: form.cancel
 						}) }), /* @__PURE__ */ jsx(Button, {
 							variant: "ink",
 							size: "sm",
 							type: "submit",
 							disabled: reason.trim() === "",
-							children: "Deny request"
+							children: form.submit
 						})]
 					})]
 				})
@@ -63,7 +63,7 @@ function Deny({ view, onDeny }) {
 		})]
 	});
 }
-function Journey({ view }) {
+function Journey({ view, copy }) {
 	const s = view.state;
 	if (s.kind === "approved") return /* @__PURE__ */ jsxs("span", {
 		className: "rq-cell",
@@ -75,7 +75,7 @@ function Journey({ view }) {
 		"data-kind": s.kind,
 		children: [/* @__PURE__ */ jsx("span", {
 			className: "rq-line rq-strong",
-			children: "Denied"
+			children: copy.denied
 		}), /* @__PURE__ */ jsx("span", {
 			className: "rq-note",
 			children: s.reason
@@ -93,7 +93,7 @@ function Journey({ view }) {
 		})]
 	});
 }
-function Side({ view, onApprove, onDeny }) {
+function Side({ view, copy, onApprove, onDeny }) {
 	const size = useActionSize();
 	const s = view.state;
 	if (s.kind === "approved") return s.journey.node ? /* @__PURE__ */ jsx(Chip, { children: s.journey.node }) : /* @__PURE__ */ jsx("span", {});
@@ -102,15 +102,16 @@ function Side({ view, onApprove, onDeny }) {
 		className: "rq-decide",
 		children: [onDeny ? /* @__PURE__ */ jsx(Deny, {
 			view,
+			copy,
 			onDeny
 		}) : null, onApprove ? /* @__PURE__ */ jsx(Button, {
 			size,
 			onClick: onApprove,
-			children: "Approve"
+			children: copy.approve
 		}) : null]
 	});
 }
-function RequestRow({ view, flipKey = view.key, href, onOpen, onApprove, onDeny }) {
+function RequestRow({ view, copy, flipKey = view.key, href, onOpen, onApprove, onDeny }) {
 	return /* @__PURE__ */ jsx("div", {
 		className: "jr rq",
 		"data-flip-key": flipKey,
@@ -138,7 +139,10 @@ function RequestRow({ view, flipKey = view.key, href, onOpen, onApprove, onDeny 
 					className: "jr-journey",
 					children: /* @__PURE__ */ jsx(Swap, {
 						swapKey: view.state.kind,
-						children: /* @__PURE__ */ jsx(Journey, { view })
+						children: /* @__PURE__ */ jsx(Journey, {
+							view,
+							copy
+						})
 					})
 				}),
 				/* @__PURE__ */ jsx("div", {
@@ -148,6 +152,7 @@ function RequestRow({ view, flipKey = view.key, href, onOpen, onApprove, onDeny 
 						className: "rq-side",
 						children: /* @__PURE__ */ jsx(Side, {
 							view,
+							copy,
 							onApprove,
 							onDeny
 						})

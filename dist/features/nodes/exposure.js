@@ -66,7 +66,7 @@ function ExposureRoute({ route, primary = false, onFix }) {
 						ref: path,
 						className: "er-path",
 						role: "img",
-						"aria-label": route.hops.join(" to "),
+						"aria-label": route.path,
 						children: [/* @__PURE__ */ jsx("svg", {
 							className: "er-line",
 							"aria-hidden": "true",

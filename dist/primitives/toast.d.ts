@@ -3,15 +3,23 @@ import { type IconName } from "../icons";
 export type ToastStatus = "ok" | "bad" | "run" | "info";
 export interface ToastSpec {
     title: string;
-    description?: string;
-    status?: ToastStatus;
-    icon?: IconName;
+    description?: string | undefined;
+    status?: ToastStatus | undefined;
+    icon?: IconName | undefined;
     action?: {
         label: string;
         onAction: () => unknown;
-    };
-    duration?: number;
-    id?: string;
+    } | undefined;
+    duration?: number | undefined;
+    id?: string | undefined;
 }
-export declare function toast({ title, description, status, icon, action, duration, id }: ToastSpec): string;
-export declare function Toasts(): ReactNode;
+declare function show({ title, description, status, icon, action, duration, id }: ToastSpec): string;
+export declare const toast: typeof show & {
+    dismiss(id: string): void;
+};
+export interface ToastsProps {
+    label: string;
+    dismissLabel: string;
+}
+export declare function Toasts({ label, dismissLabel }: ToastsProps): ReactNode;
+export {};

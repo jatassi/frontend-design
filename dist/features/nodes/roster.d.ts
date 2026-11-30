@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
-import type { NodeRowView } from "./types";
+import type { NodeRosterCopy, NodeRowView } from "./types";
 export interface NodeRosterProps {
     nodes: readonly NodeRowView[];
-    title?: string;
+    copy: NodeRosterCopy;
 }
-export declare function NodeRoster({ nodes, title }: NodeRosterProps): ReactNode;
+export declare function NodeRoster({ nodes, copy }: NodeRosterProps): ReactNode;

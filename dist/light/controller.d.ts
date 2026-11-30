@@ -3,8 +3,8 @@ import { type Oklch } from "../palette/palette";
 export interface LightOptions {
     kind: LightKind;
     active: boolean;
-    colour?: Oklch;
-    follow?: string;
+    colour?: Oklch | undefined;
+    follow?: string | undefined;
 }
 export interface LightHandle {
     set(opts: LightOptions): void;

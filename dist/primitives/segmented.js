@@ -9,13 +9,13 @@ function Segmented({ options, value, defaultValue, onValueChange, size = "md", .
 	return /* @__PURE__ */ jsxs(SegmentedControl, {
 		className: "k-seg",
 		"data-size": size,
-		value,
-		defaultValue,
+		...value === void 0 ? {} : { value },
+		...defaultValue === void 0 ? {} : { defaultValue },
 		onValueChange: pick,
 		...rest,
 		children: [/* @__PURE__ */ jsx(SegmentedControlIndicator, { className: "k-seg-pill" }), options.map((o) => /* @__PURE__ */ jsx(SegmentedControlItem, {
 			value: o.value,
-			disabled: o.disabled,
+			disabled: o.disabled ?? false,
 			className: "k-seg-item",
 			children: o.label
 		}, o.value))]

@@ -3,15 +3,15 @@ import type { ComponentProps, ReactNode } from "react";
 import { type IconName } from "../icons";
 export { MenuGroup, MenuTrigger } from "@ui-sdk/react/menu";
 type Cls = {
-    className?: string;
+    className?: string | undefined;
 };
 export declare function Menu({ presentation, ...rest }: ComponentProps<typeof Base>): ReactNode;
 export declare function MenuContextTrigger({ className, ...rest }: Omit<ComponentProps<typeof BaseContextTrigger>, "className"> & Cls): ReactNode;
 export declare function MenuContent({ className, sideOffset, ...rest }: Omit<ComponentProps<typeof BaseContent>, "className"> & Cls): ReactNode;
 export interface MenuItemProps extends Omit<ComponentProps<typeof BaseItem>, "className" | "children"> {
-    icon?: IconName;
+    icon?: IconName | undefined;
     children: ReactNode;
-    className?: string;
+    className?: string | undefined;
 }
 export declare function MenuItem({ icon, children, className, ...rest }: MenuItemProps): ReactNode;
 export declare function MenuCheckboxItem({ children, className, ...rest }: Omit<ComponentProps<typeof BaseCheckboxItem>, "className" | "children"> & Cls & {

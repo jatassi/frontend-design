@@ -6,17 +6,17 @@ import { fold } from "./fold.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // src/features/work/EpisodeStrip.tsx
 var live = (s) => s === "downloading" || s === "converting";
-function head(seg) {
+function head(seg, copy) {
 	const first = seg.cells[0];
 	const last = seg.cells[seg.cells.length - 1];
 	if (!first || !last) return "";
-	if (seg.cells.length > 1) return `${first.code} to ${last.code}`;
+	if (seg.cells.length > 1) return copy.range(first, last);
 	return first.title ? `${first.code} · ${first.title}` : first.code;
 }
-function word(seg) {
+function word(seg, copy) {
 	const first = seg.cells[0];
 	if (!first) return "";
-	return seg.cells.length > 1 ? `${seg.cells.length} episodes · ${first.word}` : first.word;
+	return seg.cells.length > 1 ? copy.count(seg.cells.length, first.word) : first.word;
 }
 function Bar({ seg, delay }) {
 	const p = seg.cells.length === 1 ? seg.cells[0]?.progress : void 0;
@@ -46,7 +46,7 @@ function useRipple(groups) {
 	});
 	return delays;
 }
-function EpisodeStrip({ groups, label, className }) {
+function EpisodeStrip({ groups, label, copy, className }) {
 	const segs = groups.map((g) => fold(g));
 	const delays = useRipple(segs);
 	const span = (seg) => ({ flexGrow: seg.cells.length });
@@ -65,14 +65,14 @@ function EpisodeStrip({ groups, label, className }) {
 							className: "wk-tip-dot",
 							"data-status": seg.status
 						}),
-						/* @__PURE__ */ jsx("b", { children: head(seg) }),
-						/* @__PURE__ */ jsx("span", { children: word(seg) })
+						/* @__PURE__ */ jsx("b", { children: head(seg, copy) }),
+						/* @__PURE__ */ jsx("span", { children: word(seg, copy) })
 					]
 				}),
 				children: /* @__PURE__ */ jsx("span", {
 					className: "wk-hit",
 					style: span(seg),
-					"aria-label": `${head(seg)}, ${word(seg)}`,
+					"aria-label": `${head(seg, copy)}, ${word(seg, copy)}`,
 					children: /* @__PURE__ */ jsx(Bar, {
 						seg,
 						delay: delays.get(seg.key) ?? 0
