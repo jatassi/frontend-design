@@ -18,6 +18,7 @@
     transition: background-color 120ms var(--ease-fade), box-shadow 120ms var(--ease-fade);
   }
   .k-check { border-radius: 5px; }
+  .k-check[data-size="lg"] { width: 24px; height: 24px; border-radius: 7px; }
   .k-radio { border-radius: var(--r-pill); }
   .k-check:is([data-checked], [data-indeterminate]),
   .k-radio[data-checked] { background: var(--ink); box-shadow: none; }

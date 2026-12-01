@@ -573,7 +573,7 @@ export function FieldExample({ error }: { error?: string }): ReactNode {
 import { Checkbox, type CheckboxProps } from "@jatassi/kit";
 ```
 
-An ink checkbox. Wraps UI SDK `Checkbox` (`checkbox.md`): `checked`, `defaultChecked`, `onCheckedChange` and `indeterminate` behave as documented there. With `children`, it renders as a label beside the box. Without them, give it an `aria-label`.
+An ink checkbox. Wraps UI SDK `Checkbox` (`checkbox.md`): `checked`, `defaultChecked`, `onCheckedChange` and `indeterminate` behave as documented there. With `children`, it renders as a label beside the box. Without them, give it an `aria-label`. `size="lg"` draws a 24px box, a whole pointer target for a box with no label, such as one laid over a card.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -992,7 +992,7 @@ export function TooltipExample(): ReactNode {
 import { toast, Toasts, type ToastSpec, type ToastsProps, type ToastStatus } from "@jatassi/kit";
 ```
 
-Frosted toasts at the bottom right that pile into a stack and fan out on hover. Built on UI SDK `Toast` (`toast.md`). Render `<Toasts label="Notifications" dismissLabel="Dismiss" />` once near the root: `label` names the region and `dismissLabel` names each close button. Call `toast(spec)` from anywhere. It returns the toast's id, and `toast.dismiss(id)` closes that toast.
+Frosted toasts at the bottom right, or along the top edge on a phone, that pile into a stack and fan out on hover. Built on UI SDK `Toast` (`toast.md`). Render `<Toasts label="Notifications" dismissLabel="Dismiss" />` once near the root: `label` names the region and `dismissLabel` names each close button. Call `toast(spec)` from anywhere. It returns the toast's id, and `toast.dismiss(id)` closes that toast.
 
 - `title`: terse, sentence case. `description`: one fact line.
 - `status` (`ToastStatus`): `ok` and `bad` show a status mark, `run` shows a spinner and stays until updated, `info` shows an info icon. Without a status, `icon` picks the icon.
