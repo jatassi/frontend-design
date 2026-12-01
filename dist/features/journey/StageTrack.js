@@ -11,6 +11,8 @@ function StageTrack({ segments }) {
 			content: s.tip,
 			children: /* @__PURE__ */ jsx("span", {
 				className: "st-seg",
+				role: "img",
+				"aria-label": s.tip,
 				"data-state": s.state,
 				"data-waiting": s.waiting || void 0,
 				style: { "--p": s.state === "current" ? s.progress : s.state === "ahead" || s.state === "skip" ? 0 : 1 },

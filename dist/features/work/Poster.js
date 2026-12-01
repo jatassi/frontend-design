@@ -1,5 +1,6 @@
+import { renderElement } from "@ui-sdk/react/primitive";
 import { Artwork } from "../../artwork/Artwork.js";
-import { jsx, jsxs } from "react/jsx-runtime";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 // src/features/work/Poster.tsx
 var percent = (p) => `${Math.floor(p * 100)}%`;
 function Fold({ shown, children }) {
@@ -45,12 +46,12 @@ function Mark({ view }) {
 		]
 	});
 }
-function Poster({ view, href, onOpen, markEdge = "top" }) {
+function Poster({ view, href, onOpen, markEdge = "top", render }) {
 	const open = (e) => {
 		if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
 		onOpen?.();
 	};
-	return /* @__PURE__ */ jsxs("a", {
+	return renderElement("a", {
 		className: "wk-poster",
 		href,
 		onClick: open,
@@ -58,7 +59,7 @@ function Poster({ view, href, onOpen, markEdge = "top" }) {
 		"data-tone": view.tone,
 		"data-mark": markEdge,
 		"aria-label": view.label,
-		children: [/* @__PURE__ */ jsxs("span", {
+		children: /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("span", {
 			className: "wk-poster-art",
 			children: [/* @__PURE__ */ jsx(Artwork, {
 				id: view.art,
@@ -69,7 +70,7 @@ function Poster({ view, href, onOpen, markEdge = "top" }) {
 			className: "wk-poster-title",
 			"aria-hidden": "true",
 			children: view.title
-		})]
-	});
+		})] })
+	}, render);
 }
 export { Poster };

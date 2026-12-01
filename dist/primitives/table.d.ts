@@ -24,6 +24,7 @@ export type TableRowProps = HTMLAttributes<HTMLTableRowElement> & {
     ref?: Ref<HTMLTableRowElement> | undefined;
     [data: `data-${string}`]: string | undefined;
 };
+/** A virtual body is `height` pixels tall and holds a window of `count` rows. The table announces `count`; give each row its `aria-rowindex` through `rowProps`, counting the header row as 1. */
 export type TableLayout = {
     kind: "rows";
 } | {
@@ -31,6 +32,7 @@ export type TableLayout = {
 } | {
     kind: "virtual";
     height: number;
+    count: number;
 };
 export interface TableProps<Row> {
     label: string;

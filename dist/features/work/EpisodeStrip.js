@@ -72,6 +72,7 @@ function EpisodeStrip({ groups, label, copy, className }) {
 				children: /* @__PURE__ */ jsx("span", {
 					className: "wk-hit",
 					style: span(seg),
+					role: "img",
 					"aria-label": `${head(seg, copy)}, ${word(seg, copy)}`,
 					children: /* @__PURE__ */ jsx(Bar, {
 						seg,

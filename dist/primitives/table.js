@@ -70,6 +70,7 @@ function Table({ label, columns, rows, rowKey, sort, onSortChange, selection, la
 		className: cx("k-table", className),
 		role: "table",
 		"aria-label": label,
+		"aria-rowcount": layout.kind === "virtual" ? layout.count + 1 : void 0,
 		"data-layout": layout.kind,
 		style,
 		children: [/* @__PURE__ */ jsx("thead", {
@@ -78,6 +79,7 @@ function Table({ label, columns, rows, rowKey, sort, onSortChange, selection, la
 			children: /* @__PURE__ */ jsxs("tr", {
 				className: "k-tr k-tr-head",
 				role: "row",
+				"aria-rowindex": layout.kind === "virtual" ? 1 : void 0,
 				children: [selection ? /* @__PURE__ */ jsx(PickAll, {
 					selection,
 					keys
