@@ -440,7 +440,7 @@ const fixtures: Record<string, Fixture> = {
     covers: ["NodeRoster"],
     render: () => (
       <NodeRoster
-        copy={{ title: "Knoten", roles: "Rollen" }}
+        copy={{ title: "Knoten", list: "Knotenliste", roles: "Rollen" }}
         nodes={[
           {
             id: "tower",

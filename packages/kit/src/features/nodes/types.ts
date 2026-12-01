@@ -53,5 +53,7 @@ export interface PairingCopy {
 
 export interface NodeRosterCopy {
   title: string;
+  /** The accessible name of the list of rows. */
+  list: string;
   roles: string;
 }
