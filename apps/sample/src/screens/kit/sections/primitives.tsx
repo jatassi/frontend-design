@@ -198,6 +198,9 @@ function Fields(): ReactNode {
         <Field label="Notes">
           <Textarea placeholder="Why this Release was blocklisted" rows={3} />
         </Field>
+        <Field label="Send to">
+          <Select options={clients} defaultValue="routing" />
+        </Field>
       </div>
     </Tray>
   );
@@ -294,6 +297,11 @@ const qualities = [
 ] as const;
 
 const languages = ["Arabic", "Catalan", "Chinese", "Czech", "Danish", "Dutch", "English", "Finnish", "French", "German", "Greek", "Hebrew", "Hindi", "Hungarian", "Indonesian", "Italian", "Japanese", "Korean", "Norwegian", "Polish", "Portuguese", "Romanian", "Russian", "Spanish", "Swedish", "Thai", "Turkish", "Ukrainian", "Vietnamese"].map((name) => ({ value: name.toLowerCase(), label: name }));
+
+const clients = [
+  { value: "routing", label: "Where Tracker routing sends it (the built-in client on home)" },
+  { value: "home", label: "Built-in client on home" },
+];
 
 const nodes = [
   { value: "home", label: "home", leading: <StatusMark status="ok" shape="dot" /> },

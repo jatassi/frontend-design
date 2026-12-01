@@ -104,6 +104,16 @@ const checks = [
     },
   })),
   {
+    name: "a select with a long value stays inside its field",
+    size: "phone",
+    async run(page) {
+      const select = page.getByRole("combobox", { name: "Send to" });
+      await select.scrollIntoViewIfNeeded();
+      const over = await select.evaluate((el) => el.getBoundingClientRect().right - el.closest(".k-field").getBoundingClientRect().right);
+      return over <= 0.5 ? [] : [`the select reaches ${Math.round(over)} px past its field`];
+    },
+  },
+  {
     name: "what a sheet holds reads the room it has",
     size: "phone",
     async run(page) {
