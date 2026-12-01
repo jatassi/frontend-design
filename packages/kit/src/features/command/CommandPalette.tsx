@@ -58,8 +58,9 @@ function Surface({ copy, groups, suggestions, onRun, origin, query: asked, onQue
   const query = asked ?? own;
   const local = onQueryChange === undefined;
   const results = useMemo(() => (local ? searchPalette(groups, suggestions ?? groups, query) : groups), [local, groups, suggestions, query]);
-  const [picked, setPicked] = useState<string | null>(null);
-  const value = holds(results, picked) ? picked : (firstItem(results)?.id ?? null);
+  const first = firstItem(results)?.id ?? null;
+  const [pin, setPin] = useState<{ query: string; id: string | null }>({ query, id: first });
+  if (pin.query !== query || (pin.id !== first && !holds(results, pin.id))) setPin({ query, id: first });
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -97,8 +98,7 @@ function Surface({ copy, groups, suggestions, onRun, origin, query: asked, onQue
 
   const changeQuery = (next: string): void => {
     setOwn(next);
-    if (local) setPicked(firstItem(searchPalette(groups, suggestions ?? groups, next))?.id ?? null);
-    else onQueryChange(next);
+    onQueryChange?.(next);
   };
 
   const escape = (e: KeyboardEvent<HTMLInputElement>): void => {
@@ -117,8 +117,8 @@ function Surface({ copy, groups, suggestions, onRun, origin, query: asked, onQue
         loop
         query={query}
         onQueryChange={changeQuery}
-        value={value}
-        onValueChange={setPicked}
+        value={pin.id}
+        onValueChange={(id) => setPin({ query, id })}
         onAction={(id) => {
           close();
           onRun(id);
