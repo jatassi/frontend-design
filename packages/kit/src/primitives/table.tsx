@@ -31,7 +31,8 @@ export interface TableSelection<Row> {
 
 export type TableRowProps = HTMLAttributes<HTMLTableRowElement> & { ref?: Ref<HTMLTableRowElement> | undefined; [data: `data-${string}`]: string | undefined };
 
-export type TableLayout = { kind: "rows" } | { kind: "subgrid" } | { kind: "virtual"; height: number };
+/** A virtual body is `height` pixels tall and holds a window of `count` rows. The table announces `count`; give each row its `aria-rowindex` through `rowProps`, counting the header row as 1. */
+export type TableLayout = { kind: "rows" } | { kind: "subgrid" } | { kind: "virtual"; height: number; count: number };
 
 export interface TableProps<Row> {
   label: string;
@@ -104,9 +105,9 @@ export function Table<Row>({ label, columns, rows, rowKey, sort, onSortChange, s
   const keys = rows.map(rowKey);
   const style = { "--k-table-cols": tableTracks(columns, selection !== undefined) } as CSSProperties;
   return (
-    <table className={cx("k-table", className)} role="table" aria-label={label} data-layout={layout.kind} style={style}>
+    <table className={cx("k-table", className)} role="table" aria-label={label} aria-rowcount={layout.kind === "virtual" ? layout.count + 1 : undefined} data-layout={layout.kind} style={style}>
       <thead className="k-thead" role="rowgroup">
-        <tr className="k-tr k-tr-head" role="row">
+        <tr className="k-tr k-tr-head" role="row" aria-rowindex={layout.kind === "virtual" ? 1 : undefined}>
           {selection ? <PickAll selection={selection} keys={keys} /> : null}
           {columns.map((c) => (
             <Header key={c.id} column={c} sort={sort} onSortChange={onSortChange} />

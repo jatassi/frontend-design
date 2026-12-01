@@ -175,7 +175,7 @@ A dense table of rows in the kit's look, for a list too wide for `TrayRow`. Put 
 - `label` is the table's accessible name. `rowKey` gives each row a stable key.
 - `sort` and `onSortChange` are controlled. The table never reorders `rows`. Pass `sortRows(rows, columns, sort)`, so a virtual list can sort everything before it windows it. A header press sorts its column ascending, then descending.
 - `selection` adds a checkbox column: `selected` (a set of row keys), `onSelectedChange`, `rowLabel(row)` and `allLabel` for the checkboxes' accessible names, and `all`, the keys the select-all box covers when `rows` is only a window of them.
-- `layout` (`TableLayout`) is `{ kind: "rows" }` by default: every row lays out the column tracks on its own. `{ kind: "subgrid" }` makes the table a subgrid of its parent, so tables under one grid share tracks sized to their widest cell. Give the parent `display: grid` and `grid-template-columns: tableTracks(columns)`. `{ kind: "virtual", height }` is for a virtualiser you run: the body is `height` pixels tall, and each row is placed at the top for you to move with `rowProps`.
+- `layout` (`TableLayout`) is `{ kind: "rows" }` by default: every row lays out the column tracks on its own. `{ kind: "subgrid" }` makes the table a subgrid of its parent, so tables under one grid share tracks sized to their widest cell. Give the parent `display: grid` and `grid-template-columns: tableTracks(columns)`. `{ kind: "virtual", height, count }` is for a virtualiser you run: the body is `height` pixels tall, each row is placed at the top for you to move with `rowProps`, and the table announces `count` rows. Give each row its `aria-rowindex` in `rowProps`, counting the header row as 1, so a screen reader knows where the window sits.
 - `rowProps(row, index)` returns attributes for a row's `tr` (`TableRowProps`): a `ref` to measure it, a `style` to place it, an `id` to link to it.
 
 ```tsx
@@ -244,14 +244,14 @@ export function SharedColumns({ today, earlier }: { today: readonly Line[]; earl
 export function VirtualBody({ window, total, rowHeight, selection }: { window: readonly { line: Line; index: number }[]; total: number; rowHeight: number; selection?: TableSelection<Line> }): ReactNode {
   const place = (_: Line, i: number): TableRowProps => {
     const at = window[i]?.index ?? 0;
-    return { style: { transform: `translateY(${at * rowHeight}px)` }, "data-index": String(at) };
+    return { style: { transform: `translateY(${at * rowHeight}px)` }, "aria-rowindex": at + 2, "data-index": String(at) };
   };
   const props: TableProps<Line> = {
     label: "Log",
     columns,
     rows: window.map((w) => w.line),
     rowKey: (l) => l.id,
-    layout: { kind: "virtual", height: total * rowHeight },
+    layout: { kind: "virtual", height: total * rowHeight, count: total },
     rowProps: place,
     selection,
   };
