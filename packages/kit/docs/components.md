@@ -109,7 +109,8 @@ import { Tray, TrayRow, type TrayProps } from "@jatassi/kit";
 
 A `Tray` holds one collection: a header band with a title and a count, a flush body, and an optional footer band. `TrayRow` is one row in it: a flex row about 52 px tall, with a hairline between rows and an instant hover fill. Put a list, a feed, a table or a form in a tray.
 
-- `title`: the tray's name. `lead`: a node before the title, such as an icon.
+- `title`: the tray's name, which also names the tray as a region. `lead`: a node before the title, such as an icon.
+- `id`: the tray's id, for a link that scrolls to it.
 - `count`: shown as a count chip after the title.
 - `actions`: nodes at the right end of the header, such as a small button.
 - `footer`: a band below the rows, for a selection count or paging.

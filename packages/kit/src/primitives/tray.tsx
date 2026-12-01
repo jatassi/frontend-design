@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import { type HTMLAttributes, type ReactNode, useId } from "react";
 import { Chip } from "./chip";
 import { cx } from "./cx";
 
@@ -8,17 +8,19 @@ export interface TrayProps {
   count?: ReactNode;
   actions?: ReactNode;
   footer?: ReactNode;
+  id?: string | undefined;
   className?: string | undefined;
   children?: ReactNode;
 }
 
-export function Tray({ title, lead, count, actions, footer, className, children }: TrayProps): ReactNode {
+export function Tray({ title, lead, count, actions, footer, id, className, children }: TrayProps): ReactNode {
+  const titleId = useId();
   return (
-    <section className={cx("k-tray", className)} data-rx="card">
+    <section id={id} aria-labelledby={titleId} className={cx("k-tray", className)} data-rx="card">
       <header className="k-tray-head">
         <span className="k-tray-title">
           {lead}
-          <b>{title}</b>
+          <b id={titleId}>{title}</b>
         </span>
         {count !== undefined || actions ? (
           <span className="k-tray-side">
