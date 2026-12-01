@@ -84,7 +84,7 @@ export function EpisodeStrip({ groups, label, copy, className }: EpisodeStripPro
                 </span>
               }
             >
-              <span className="wk-hit" style={span(seg)} aria-label={`${head(seg, copy)}, ${word(seg, copy)}`}>
+              <span className="wk-hit" style={span(seg)} role="img" aria-label={`${head(seg, copy)}, ${word(seg, copy)}`}>
                 <Bar seg={seg} delay={delays.get(seg.key) ?? 0} />
               </span>
             </Tooltip>

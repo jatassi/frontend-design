@@ -2,6 +2,7 @@
 import { act, type AnchorHTMLAttributes } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
+import { EpisodeStrip } from "./EpisodeStrip";
 import { Poster } from "./Poster";
 import type { PosterView } from "./types";
 import { WorkHero, type WorkHeroProps } from "./WorkHero";
@@ -51,5 +52,14 @@ describe("WorkHero", () => {
     await show(<WorkHero view={{ ...hero, chips: [{ label: "1 of 2 met" }, { label: "1 failed", tone: "bad" }] }} chipsLabel="Download status" />);
     const list = document.querySelector('ul[aria-label="Download status"]');
     expect([...(list?.querySelectorAll("li") ?? [])].map((li) => li.textContent)).toEqual(["1 of 2 met", "1 failed"]);
+  });
+});
+
+describe("EpisodeStrip", () => {
+  it("names each segment as an image, so its label is allowed", async () => {
+    const copy = { range: () => "", count: () => "" };
+    await show(<EpisodeStrip groups={[[{ key: "e1", code: "S1E1", status: "met", word: "Met", monitored: true }]]} label="1 Met" copy={copy} />);
+    const named = [...document.querySelectorAll("[aria-label]")].filter((el) => el.getAttribute("aria-label") === "S1E1, Met");
+    expect(named.map((el) => el.getAttribute("role"))).toEqual(["img"]);
   });
 });
