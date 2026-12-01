@@ -1639,7 +1639,12 @@ export function SearchPlanExample({ open, setOpen, grab }: { open: boolean; setO
 import { NodeRoster, type NodeRosterCopy, type NodeRosterProps, type NodeRowView, type NodeStanding, type RoleChipView } from "@jatassi/kit/features";
 ```
 
-A tray of Nodes, one row each: a status dot, the name, its standing word and line, what it is doing now, an optional notice, and its role chips. Rows reorder with `useFlipList`, and role chips grow in and out. `nodes` is a list of `NodeRowView`: `id`, `name`, `standing` (`NodeStanding`: `online`, `reconnecting`, `offline`, `lapsed` or `restarting`), `word`, `line`, `activity`, `roles` and an optional `notice` (`{ level: "warning" | "error", text }`). A `RoleChipView` has `key`, `label`, a `state` (`holding`, `covering` or `covered`) and an optional `note` for its tooltip. `copy` (`NodeRosterCopy`) has the tray's `title` and `roles`, the accessible name of each row's role chips.
+A tray of Nodes, one row each: a status dot, the name, its standing word and line, what it is doing now, an optional notice, and its role chips. Rows reorder with `useFlipList`, and role chips grow in and out. `nodes` is a list of `NodeRowView`: `id`, `name`, `standing` (`NodeStanding`: `online`, `reconnecting`, `offline`, `lapsed` or `restarting`), `word`, `line`, `activity`, `roles` and an optional `notice` (`{ level: "warning" | "error", text }`). A `RoleChipView` has `key`, `label`, a `state` (`holding`, `covering` or `covered`) and an optional `note` for its tooltip. `copy` (`NodeRosterCopy`) has the tray's `title`, `list`, the accessible name of the list of rows, and `roles`, the accessible name of each row's role chips.
+
+- `link` renders each row's name, state, activity and notice through the caller's link, such as a router's link to the Node: a function from the row to the link element, whose own props win over the kit's.
+- `actions` puts nodes at the end of a row, such as a menu of the Node's actions. On phones they sit at the row's top right.
+- `detail` puts nodes under a row's notice, inside its link, such as a list of what the Node's checks found.
+- `footer` is a band below the rows, such as an offer to add the next Node.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -1648,7 +1653,7 @@ import { NodeRoster } from "@jatassi/kit/features";
 export function NodeRosterExample(): ReactNode {
   return (
     <NodeRoster
-      copy={{ title: "Nodes", roles: "Roles" }}
+      copy={{ title: "Nodes", list: "Nodes list", roles: "Roles" }}
       nodes={[
         {
           id: "tower",

@@ -1,3 +1,4 @@
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { ease, ms, MorphText, reducedMotion, useFlipList, useMorph } from "../../motion";
 import { Chip, StatusMark, Tooltip, Tray, TrayRow, type Status } from "../../primitives";
@@ -79,7 +80,7 @@ function RoleChips({ roles, label }: { roles: readonly RoleChipView[]; label: st
   const held = roles.filter((r) => r.state !== "covering");
   return (
     <div className="nr-roles">
-      <div className="nr-chips" aria-label={label}>
+      <div className="nr-chips" role="group" aria-label={label}>
         {shown.map(({ item, leaving }) => (
           <RoleChip key={item.key} role={item} leaving={leaving} live={live} onGone={gone} />
         ))}
@@ -96,51 +97,73 @@ function RoleChips({ roles, label }: { roles: readonly RoleChipView[]; label: st
   );
 }
 
-function NodeRow({ node, copy }: { node: NodeRowView; copy: NodeRosterCopy }): ReactNode {
+interface RowParts {
+  link?: ((node: NodeRowView) => RenderProp) | undefined;
+  actions?: ((node: NodeRowView) => ReactNode) | undefined;
+  detail?: ((node: NodeRowView) => ReactNode) | undefined;
+}
+
+function NodeRow({ node, copy, link, actions, detail }: { node: NodeRowView; copy: NodeRosterCopy } & RowParts): ReactNode {
   const main = useRef<HTMLDivElement>(null);
   useMorph(main, node.notice?.text ?? "");
+  const head = (
+    <>
+      <div className="nr-head">
+        <span className="nr-lamp">
+          <StatusMark status={lamp[node.standing]} shape="dot" label={node.word} />
+        </span>
+        <b className="nr-name">{node.name}</b>
+        <span className="nr-state">
+          <MorphText className="nr-word">{node.word}</MorphText>
+          <span className="nr-sep" aria-hidden="true">
+            ·
+          </span>
+          <Narration className="nr-line" text={node.line} />
+        </span>
+      </div>
+      <Narration className="nr-activity" text={node.activity} />
+      {node.notice ? (
+        <p className="nr-notice" data-morph-content>
+          <StatusMark status={node.notice.level === "error" ? "bad" : "warn"} size={14} />
+          <span>{node.notice.text}</span>
+        </p>
+      ) : null}
+      {detail?.(node)}
+    </>
+  );
+  const end = actions?.(node);
   return (
-    <TrayRow className="nr-row" data-flip-key={node.id}>
+    <TrayRow className="nr-row" role="listitem" data-flip-key={node.id} data-actions={end === undefined ? undefined : ""}>
       <div ref={main} className="nr-main">
-        <div className="nr-head">
-          <span className="nr-lamp">
-            <StatusMark status={lamp[node.standing]} shape="dot" label={node.word} />
-          </span>
-          <b className="nr-name">{node.name}</b>
-          <span className="nr-state">
-            <MorphText className="nr-word">{node.word}</MorphText>
-            <span className="nr-sep" aria-hidden="true">
-              ·
-            </span>
-            <Narration className="nr-line" text={node.line} />
-          </span>
-        </div>
-        <Narration className="nr-activity" text={node.activity} />
-        {node.notice ? (
-          <p className="nr-notice" data-morph-content>
-            <StatusMark status={node.notice.level === "error" ? "bad" : "warn"} size={14} />
-            <span>{node.notice.text}</span>
-          </p>
-        ) : null}
+        {link ? renderElement("a", { className: "nr-link", children: head }, link(node)) : head}
       </div>
       <RoleChips roles={node.roles} label={copy.roles} />
+      {end === undefined ? null : <div className="nr-actions">{end}</div>}
     </TrayRow>
   );
 }
 
-export interface NodeRosterProps {
+export interface NodeRosterProps extends RowParts {
   nodes: readonly NodeRowView[];
   copy: NodeRosterCopy;
+  /** A band below the rows, such as an offer to add the next Node. */
+  footer?: ReactNode;
 }
 
-export function NodeRoster({ nodes, copy }: NodeRosterProps): ReactNode {
+/**
+ * `link` renders each row's name, state and activity through the caller's
+ * link, such as a router's link to the Node. `actions` sits at the end of a
+ * row, such as a menu, and `detail` under its notice, such as a list of
+ * findings.
+ */
+export function NodeRoster({ nodes, copy, footer, ...parts }: NodeRosterProps): ReactNode {
   const list = useRef<HTMLDivElement>(null);
   useFlipList(list);
   return (
-    <Tray title={copy.title} count={nodes.length}>
-      <div ref={list} className="nr-list">
+    <Tray title={copy.title} count={nodes.length} footer={footer}>
+      <div ref={list} className="nr-list" role="list" aria-label={copy.list}>
         {nodes.map((n) => (
-          <NodeRow key={n.id} node={n} copy={copy} />
+          <NodeRow key={n.id} node={n} copy={copy} {...parts} />
         ))}
       </div>
     </Tray>
