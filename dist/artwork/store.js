@@ -52,6 +52,13 @@ function track(p) {
 	p.then(done, done);
 	return p;
 }
+function trackImage(image) {
+	if (image.complete) return;
+	track(new Promise((resolve) => {
+		image.addEventListener("load", () => resolve(), { once: true });
+		image.addEventListener("error", () => resolve(), { once: true });
+	}));
+}
 var images = /* @__PURE__ */ new Map();
 function loadImage(src) {
 	let p = images.get(src);
@@ -178,4 +185,4 @@ async function artworkSettled() {
 		await new Promise((r) => waiters.add(r));
 	}
 }
-export { artwork, artworkSettled, peekAnyArtwork, peekArtwork, registerArtwork, titleCardArtwork };
+export { artwork, artworkSettled, peekAnyArtwork, peekArtwork, registerArtwork, titleCardArtwork, trackImage };
