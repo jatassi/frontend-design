@@ -16,7 +16,7 @@
   .k-th:first-child, .k-td:first-child { padding-left: 16px; }
   .k-th:last-child, .k-td:last-child { padding-right: 16px; }
   .k-td { overflow-wrap: anywhere; }
-  :is(.k-th, .k-td)[data-align="end"] { text-align: end; justify-self: end; }
+  .k-th[data-align="end"], .k-td[data-align="end"] { text-align: end; justify-self: end; }
   .k-td-pick { display: flex; align-items: center; padding-right: 0; }
 
   .k-tr-head { min-height: 34px; }
