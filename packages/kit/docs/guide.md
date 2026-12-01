@@ -32,17 +32,17 @@ The package README has a minimal app that does all of this. Each step below prev
 
 ### Materials
 
-A surface gets its material from its `data-role` attribute. Kit components set their own roles. You set `panel` and the phone bars.
+A surface gets its material from its `data-role` attribute. Kit components set their own roles, the shells included.
 
 | `data-role` | Material | Set by | Use it for |
 | --- | --- | --- | --- |
-| `panel` | The panel tone at 75% over the field, so a quarter of the field's colour shows through, and a hairline. | You | The one surface that holds the page. On desktop, the inset panel beside the sidebar. |
+| `panel` | The panel tone at 75% over the field, so a quarter of the field's colour shows through, and a hairline. | `InsetPanel`, or you | The one surface that holds the page. On desktop, the inset panel beside the sidebar. |
 | `float` | Frost: the overlay tone at 70% over a 12 px blur, with a hairline and a soft halo. | `MenuContent`, `PopoverContent`, `Select`, `CommandPalette` on desktop | Anything that floats over the page and closes again. For your own float, set `data-role="float"`, `border-radius: var(--r-menu)` and a 4 px padding. |
 | `toast` | Frost. | `Toasts` | Toasts only. |
 | `dialog` | Frost, over a dimming scrim. | `DialogContent`, `AlertDialogContent` | Focused tasks and confirmations. |
 | `sheet` | Frost. | `SheetContent`, `CommandPalette` on phones | Detail that belongs beside the page: right edge on desktop, bottom on phones. |
 | `tooltip` | The solid overlay tone, a hairline and the halo. No frost. | `Tooltip` | Tooltips only. |
-| `m-topbar`, `m-tabbar` | Frost over the ground tone, with a hairline on the inner edge. | You | The phone top bar and tab bar. |
+| `m-topbar`, `m-tabbar` | Frost over the ground tone, with a hairline on the inner edge. | `PhoneTopBar`, `TabBar` | The phone top bar and tab bar. |
 
 Everything else is solid. A `Tray` inside the panel lifts the panel with a white or black overlay (`--lift-band`, `--lift-content`) instead of painting its own tone, so it keeps the panel's tint. With reduced transparency, frost turns solid and the panel stops letting the field through.
 
@@ -169,10 +169,10 @@ These adapt on their own:
 
 `Dialog` and `AlertDialog` stay centred on every screen. On a phone, put a dialog's task or confirm in a `Sheet` instead, with the same title, words and buttons.
 
-You build the shell for each device:
+The shells are components. See [Shell](components.md#shell):
 
-- **Desktop.** A slim top bar on the ground (`--topbar-h`) with context and search, a sidebar of the current object's pages (`--sidebar-w`, collapsing to `--rail-w`), and the page in one inset panel with `data-role="panel"`, `border-radius: var(--r-surface)` and a `--panel-inset` margin. Cap the content at `--content-max` and centre it.
-- **Phone.** A top bar with `data-role="m-topbar"` and a tab bar with `data-role="m-tabbar"`, both fixed, padded by the safe-area tokens. The page title sits on the ground at `--fs-large-title`. Content uses `--m-gutter` at the sides.
+- **Desktop.** `DesktopShell`: a slim `TopBar` on the ground (`--topbar-h`) with the brand, search and status, a `Sidebar` of the current object's pages (`--sidebar-w`, collapsing to `--rail-w`), and the page in one `InsetPanel` with `data-role="panel"`, `--r-surface` corners and a `--panel-inset` margin. The panel scrolls, not the window, and caps the content at `--content-max`.
+- **Phone.** `PhoneShell`: a `PhoneTopBar` with `data-role="m-topbar"` and a `TabBar` with `data-role="m-tabbar"`, both fixed and padded by the safe-area tokens. The window scrolls. The page title sits on the ground at `--fs-large-title`, and content uses `--m-gutter` at the sides.
 
 ### Reduced motion and transparency
 

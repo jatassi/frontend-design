@@ -25,6 +25,7 @@
 @import "./primitives/table.css";
 @import "./primitives/skeleton.css";
 @import "./primitives/step-trail.css";
+@import "./shell/shell.css";
 @import "./motion/motion.css";
 @import "./light/light.css";
 @import "./ambient/edges.css";

@@ -8,7 +8,7 @@ const fs = (globalThis as unknown as { process: { getBuiltinModule(id: "node:fs"
 const sheets = Object.keys(import.meta.glob("/src/**/*.css")).map((path) => fs.readFileSync(new URL(`.${path.slice("/src".length)}`, import.meta.url), "utf8"));
 
 // --faint misses 4.5:1 on panels and floats, so it colours only icons and decorative marks, never words.
-const nonText = [".k-collapse-chevron", ".k-input-end", ".k-input-icon", ".k-select-chevron", ".kc-field", ".nr-sep"];
+const nonText = [".k-collapse-chevron", ".k-input-end", ".k-input-icon", ".k-select-chevron", ".k-topbar-search-icon", ".kc-field", ".nr-sep"];
 
 function faintColored(css: string): string[] {
   const out: string[] = [];

@@ -19,6 +19,11 @@ export {
   type StatusMarkProps, type Step, type StepStatus, type SwitchProps, type ToastSpec, type ToastsProps, type ToastStatus, type TooltipProps, type TrayProps,
 } from "./primitives";
 export { MorphText, useFlipList, type MorphTextProps } from "./motion";
+export {
+  DesktopShell, InsetPanel, PhoneBack, PhoneBarButton, PhoneShell, PhoneTopBar, Sidebar, SidebarGroup, SidebarItem, SidebarSeparator, SidebarToggle, TabBar, TabBarItem, TopBar,
+  TopBarSearch, type DesktopShellProps, type InsetPanelProps, type PhoneBackProps, type PhoneBarButtonProps, type PhoneShellProps, type PhoneTopBarProps, type SidebarItemProps,
+  type SidebarProps, type SidebarToggleProps, type TabBarItemProps, type TabBarProps, type TopBarProps, type TopBarSearchProps,
+} from "./shell";
 export type { Device, Env, EnvOverrides, Point, StageConfig, StageMode, StageProbe } from "./stage/model";
 export { phoneQuery } from "./stage/env";
 export { probeStage } from "./stage/probe";
