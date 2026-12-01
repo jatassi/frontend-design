@@ -28,7 +28,8 @@ const {
   MenuCheckboxItem, MenuContent, MenuContextTrigger, MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator, MenuTrigger, Meter, MorphText, Popover,
   PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger, Progress, Radio, RadioGroup, ScrollArea, Segmented, Select, Sheet,
   SheetClose, SheetContent, SheetTrigger, Skeleton, Spinner, StageCanvas, StandaloneCard, Stats, StatusMark, StepTrail, Switch, Tab, Table, Tabs,
-  TabsList, TabsPanel, Textarea, toast, Toasts, Tooltip, Tray, TrayRow,
+  TabsList, TabsPanel, Textarea, toast, Toasts, Tooltip, Tray, TrayRow, DesktopShell, TopBar, TopBarSearch, Sidebar, SidebarGroup, SidebarItem,
+  SidebarSeparator, SidebarToggle, InsetPanel, PhoneShell, PhoneTopBar, PhoneBack, PhoneBarButton, TabBar, TabBarItem,
 } = kit;
 const { CommandPalette, EpisodeStrip, ExposureRoute, JourneyRow, NodeRoster, PairingCard, Poster, RequestRow, SearchPlan, SeasonSection, StageTrack, WorkHero } =
   features;
@@ -184,6 +185,47 @@ const paletteCopy: features.PaletteCopy = {
 };
 
 const fixtures: Record<string, Fixture> = {
+  desktopShell: {
+    covers: ["DesktopShell", "TopBar", "TopBarSearch", "Sidebar", "SidebarGroup", "SidebarItem", "SidebarSeparator", "SidebarToggle", "InsetPanel"],
+    render: () => (
+      <DesktopShell
+        collapsed
+        topBar={<TopBar brand="Strom" search={<TopBarSearch label="Werke suchen" shortcut={<Kbd>⌘K</Kbd>} />}>{t("Verbinde…")}</TopBar>}
+        sidebar={
+          <Sidebar label="Seiten" foot={<SidebarToggle label="Ausklappen" onClick={() => {}} />}>
+            <SidebarGroup>
+              <SidebarItem icon="library" label="Bibliothek" trailing={<Chip variant="count">3</Chip>} mark={<StatusMark status="warn" label="Warnung" />} tooltip="Bibliothek · 3">
+                <SidebarGroup>
+                  <SidebarItem icon="film" label="Filme" nested />
+                </SidebarGroup>
+              </SidebarItem>
+            </SidebarGroup>
+            <SidebarSeparator />
+          </Sidebar>
+        }
+      >
+        <InsetPanel banner={<p>{t("Abgleich läuft")}</p>} aside={<p>{t("Details")}</p>}>
+          <h1>Start</h1>
+        </InsetPanel>
+      </DesktopShell>
+    ),
+  },
+  phoneShell: {
+    covers: ["PhoneShell", "PhoneTopBar", "PhoneBack", "PhoneBarButton", "TabBar", "TabBarItem"],
+    render: () => (
+      <PhoneShell
+        topBar={<PhoneTopBar title="Filme" compact start={<PhoneBack label="Bibliothek" />} end={<PhoneBarButton icon="search" label="Suchen" />} />}
+        tabBar={
+          <TabBar label="Reiter" current={0}>
+            <TabBarItem icon="home" label="Start" current badge="2" />
+            <TabBarItem icon="more" label="Mehr" render={<button type="button" />} />
+          </TabBar>
+        }
+      >
+        <h1>Filme</h1>
+      </PhoneShell>
+    ),
+  },
   icon: { covers: ["Icon", "Spinner", "StatusMark", "Kbd", "Chip"], render: () => <p><Icon name="search" /><Spinner /><StatusMark status="ok" label="Bereit" /><Kbd>⌘K</Kbd><Chip status="ok" dot>Vorhanden</Chip></p> },
   artwork: { covers: ["Artwork", "ArtworkSkeleton"], render: () => <div><Artwork id={null} title="Violet Hour" /><ArtworkSkeleton /></div> },
   avatar: { covers: ["Avatar"], render: () => <Avatar name="Mira Lang" />, derived: ["ML"] },

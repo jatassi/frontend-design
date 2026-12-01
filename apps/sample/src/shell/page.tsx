@@ -27,6 +27,7 @@ function PhonePanel({ children }: { children?: ReactNode }): ReactNode {
 
 export function Page({ title, status, actions, width = "wide", children }: PageProps): ReactNode {
   const { device } = useEnv();
+  const pushed = useContext(ShellPushed);
   const setTitle = useContext(ShellTitle);
   useLayoutEffect(() => setTitle(title), [setTitle, title]);
 
@@ -42,7 +43,7 @@ export function Page({ title, status, actions, width = "wide", children }: PageP
 
   if (device === "phone")
     return (
-      <div className="pg pg-phone" data-rx="ground">
+      <div className="pg pg-phone" data-rx="ground" data-pushed={pushed ? "" : undefined}>
         {head}
         <PhonePanel>{children}</PhonePanel>
       </div>
