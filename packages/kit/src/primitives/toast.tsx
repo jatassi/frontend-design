@@ -9,6 +9,7 @@ import {
 } from "@ui-sdk/react/toast";
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "../icons";
+import { useEnv } from "../stage/react";
 import { Spinner } from "./spinner";
 import { StatusMark } from "./status-mark";
 
@@ -86,9 +87,12 @@ export interface ToastsProps {
   dismissLabel: string;
 }
 
+// On a phone the stack takes the top edge, clear of the tab bar and of the
+// actions along the bottom of a sheet.
 export function Toasts({ label, dismissLabel }: ToastsProps): ReactNode {
+  const side = useEnv().device === "phone" ? "top" : "bottom";
   return (
-    <ToastRegion toaster={toaster} side="bottom" align="end" maxVisible={4} className="k-toasts" aria-label={label}>
+    <ToastRegion toaster={toaster} side={side} align="end" maxVisible={4} className="k-toasts" aria-label={label}>
       {(t) => <KitToast type={t.type} icon={(t.data as { icon?: IconName | undefined }).icon} dismissLabel={dismissLabel} />}
     </ToastRegion>
   );

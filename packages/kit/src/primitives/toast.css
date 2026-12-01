@@ -64,12 +64,20 @@
   :root[data-motion="reduce"] .k-toast { transition: opacity 240ms var(--ease-fade) !important; }
   :root[data-motion="reduce"] .k-toast:is([data-starting-style], [data-ending-style]:not([data-swipe-direction])) { --x: 0px; --y: calc(var(--toast-index) * -10px); opacity: 0; }
 
-  @media (max-width: 720px) {
-    .k-toasts {
-      --edge: 8px;
-      left: calc(8px + var(--safe-left));
-      bottom: calc(var(--m-tabbar-h) + var(--safe-bottom) + 8px);
-      width: auto;
-    }
+  .k-toasts[data-side="top"] {
+    --edge: 8px;
+    top: calc(var(--safe-top) + 8px);
+    bottom: auto;
+    left: calc(8px + var(--safe-left));
+    width: auto;
   }
+  .k-toasts[data-side="top"] .k-toast {
+    --y: calc(var(--toast-index) * 10px);
+    top: 0;
+    bottom: auto;
+    transform-origin: 50% 100%;
+  }
+  .k-toasts[data-side="top"] .k-toast[data-expanded] { --y: calc(var(--toast-offset) + var(--toast-index) * 8px); }
+  .k-toasts[data-side="top"] .k-toast[data-swipe-direction="up"][data-ending-style] { --x: 0px; --y: calc(-100% - 32px); opacity: 0; }
+  :root[data-motion="reduce"] .k-toasts[data-side="top"] .k-toast:is([data-starting-style], [data-ending-style]:not([data-swipe-direction])) { --y: calc(var(--toast-index) * 10px); }
 }
