@@ -158,14 +158,14 @@ export interface InsetPanelProps extends Omit<ComponentPropsWithRef<"div">, "cla
 
 export function InsetPanel({ banner, aside, children, ...scroller }: InsetPanelProps): ReactNode {
   return (
-    <main className="k-panel" data-role="panel">
+    <div className="k-panel" data-role="panel">
       {banner}
       <div className="k-panel-body">
         <div {...scroller} className="k-panel-scroll">
-          <div className="k-panel-content">{children}</div>
+          <main className="k-panel-content">{children}</main>
         </div>
         {aside ? <div className="k-panel-aside">{aside}</div> : null}
       </div>
-    </main>
+    </div>
   );
 }
