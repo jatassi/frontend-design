@@ -175,7 +175,7 @@ A dense table of rows in the kit's look, for a list too wide for `TrayRow`. Put 
 - `label` is the table's accessible name. `rowKey` gives each row a stable key.
 - `sort` and `onSortChange` are controlled. The table never reorders `rows`. Pass `sortRows(rows, columns, sort)`, so a virtual list can sort everything before it windows it. A header press sorts its column ascending, then descending.
 - `selection` adds a checkbox column: `selected` (a set of row keys), `onSelectedChange`, `rowLabel(row)` and `allLabel` for the checkboxes' accessible names, and `all`, the keys the select-all box covers when `rows` is only a window of them.
-- `layout` (`TableLayout`) is `{ kind: "rows" }` by default: every row lays out the column tracks on its own. `{ kind: "subgrid" }` makes the table a subgrid of its parent, so tables under one grid share tracks sized to their widest cell. Give the parent `display: grid` and `grid-template-columns: tableTracks(columns)`. `{ kind: "virtual", height }` is for a virtualiser you run: the body is `height` pixels tall, and each row is placed at the top for you to move with `rowProps`.
+- `layout` (`TableLayout`) is `{ kind: "rows" }` by default: every row lays out the column tracks on its own. `{ kind: "subgrid" }` makes the table a subgrid of its parent, so tables under one grid share tracks sized to their widest cell. Give the parent `display: grid` and `grid-template-columns: tableTracks(columns)`. `{ kind: "virtual", height, count }` is for a virtualiser you run: the body is `height` pixels tall, each row is placed at the top for you to move with `rowProps`, and the table announces `count` rows. Give each row its `aria-rowindex` in `rowProps`, counting the header row as 1, so a screen reader knows where the window sits.
 - `rowProps(row, index)` returns attributes for a row's `tr` (`TableRowProps`): a `ref` to measure it, a `style` to place it, an `id` to link to it.
 
 ```tsx
@@ -244,14 +244,14 @@ export function SharedColumns({ today, earlier }: { today: readonly Line[]; earl
 export function VirtualBody({ window, total, rowHeight, selection }: { window: readonly { line: Line; index: number }[]; total: number; rowHeight: number; selection?: TableSelection<Line> }): ReactNode {
   const place = (_: Line, i: number): TableRowProps => {
     const at = window[i]?.index ?? 0;
-    return { style: { transform: `translateY(${at * rowHeight}px)` }, "data-index": String(at) };
+    return { style: { transform: `translateY(${at * rowHeight}px)` }, "aria-rowindex": at + 2, "data-index": String(at) };
   };
   const props: TableProps<Line> = {
     label: "Log",
     columns,
     rows: window.map((w) => w.line),
     rowKey: (l) => l.id,
-    layout: { kind: "virtual", height: total * rowHeight },
+    layout: { kind: "virtual", height: total * rowHeight, count: total },
     rowProps: place,
     selection,
   };
@@ -1454,7 +1454,8 @@ import { Poster, type PosterProps, type PosterView } from "@jatassi/kit/features
 A Library poster that is a link, with a mark on the art that says what the Work needs. The mark is a ring filled to the progress or to the share met, with the percent while something runs. A failed Work shows a red dot and its failure. Hover or focus opens the mark to the full line. A complete Work shows no mark.
 
 - `view` (`PosterView`): `id`, `title`, `year`, `art`, `tone` (`failed`, `downloading`, `importing`, `converting`, `missing` or `complete`), `met` (the share met, 0 to 1), `progress` (0 to 1 while something runs, else `null`), `line` (the full line the mark opens to, such as "Downloading 42%" or "Import failed", or `null`), and `label` (the link's accessible name, which carries the status).
-- `href` is required. `onOpen` runs on a plain click.
+- `href` is the link's target. `onOpen` runs on a plain click.
+- `render` is the link element, such as a router's link. Its own props win over the kit's, so it can carry its own `href`, `tabIndex`, key handlers and data attributes, and `href` can be left out.
 - `markEdge` is `"top"` (the default) or `"bottom"`. Put the mark on the edge away from the artwork's title. The grey title card for `art: null` has its title at the top.
 
 ```tsx
@@ -1488,7 +1489,7 @@ export function PosterExample(): ReactNode {
 import { WorkHero, type ChipTone, type HeroView, type WorkChip, type WorkHeroProps } from "@jatassi/kit/features";
 ```
 
-The header of a Work page: the poster, the title, a facts line, status chips, the overview and actions. `view` (`HeroView`) has `title`, `facts`, `overview`, `art`, `failed` and `chips`. Each `WorkChip` has a `label` and an optional `tone` (`ChipTone`: `bad`, `run`, `info` or `ok`). `actions` sits below the text.
+The header of a Work page: the poster, the title, a facts line, status chips, the overview and actions. `view` (`HeroView`) has `title`, `facts`, `overview`, `art`, `failed` and `chips`. Each `WorkChip` has a `label` and an optional `tone` (`ChipTone`: `bad`, `run`, `info` or `ok`). `actions` sits below the text. `chipsLabel` names the chips' list, such as "Download status". `titleLevel` sets the title's heading: `2` (the default), `1` when the hero holds the page's heading, or `null` when a bar already names the page, which shows the title and hides it from assistive technology.
 
 ```tsx
 import type { ReactNode } from "react";

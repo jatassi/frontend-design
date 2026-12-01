@@ -1,12 +1,16 @@
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import type { MouseEvent, ReactNode } from "react";
 import { Artwork } from "../../artwork/Artwork";
 import type { PosterView } from "./types";
 
 export interface PosterProps {
   view: PosterView;
-  href: string;
+  /** The link target. Leave it out when `render` is a link that sets its own. */
+  href?: string | undefined;
   onOpen?: (() => void) | undefined;
   markEdge?: "top" | "bottom" | undefined;
+  /** The link element, such as a router's link with its own props. The kit's props merge into it. */
+  render?: RenderProp | undefined;
 }
 
 const percent = (p: number): string => `${Math.floor(p * 100)}%`;
@@ -40,20 +44,33 @@ function Mark({ view }: { view: PosterView }): ReactNode {
   );
 }
 
-export function Poster({ view, href, onOpen, markEdge = "top" }: PosterProps): ReactNode {
+export function Poster({ view, href, onOpen, markEdge = "top", render }: PosterProps): ReactNode {
   const open = (e: MouseEvent<HTMLAnchorElement>): void => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     onOpen?.();
   };
-  return (
-    <a className="wk-poster" href={href} onClick={open} data-press="" data-tone={view.tone} data-mark={markEdge} aria-label={view.label}>
-      <span className="wk-poster-art">
-        <Artwork id={view.art} title={view.title} kind="poster" />
-        <Mark view={view} />
-      </span>
-      <span className="wk-poster-title" aria-hidden="true">
-        {view.title}
-      </span>
-    </a>
+  return renderElement(
+    "a",
+    {
+      className: "wk-poster",
+      href,
+      onClick: open,
+      "data-press": "",
+      "data-tone": view.tone,
+      "data-mark": markEdge,
+      "aria-label": view.label,
+      children: (
+        <>
+          <span className="wk-poster-art">
+            <Artwork id={view.art} title={view.title} kind="poster" />
+            <Mark view={view} />
+          </span>
+          <span className="wk-poster-title" aria-hidden="true">
+            {view.title}
+          </span>
+        </>
+      ),
+    },
+    render,
   );
 }
