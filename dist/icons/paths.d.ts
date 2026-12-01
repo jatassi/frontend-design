@@ -96,6 +96,9 @@ export declare const iconPaths: {
     readonly paste: `${string}M8 6.5v5M6 9.5l2 2 2-2`;
     readonly book: "M8 4.5C6.8 3.5 5 3 2.5 3v9.5c2.5 0 4.3.5 5.5 1.5 1.2-1 3-1.5 5.5-1.5V3C11 3 9.2 3.5 8 4.5Zv9.5";
     readonly image: `${string}${string}M2.5 11.5 6 8l3 3 1.5-1.5 3 3`;
+    readonly film: `${string}M5.5 2.5v11M10.5 2.5v11M2.5 5.5h3M2.5 8h3M2.5 10.5h3M10.5 5.5h3M10.5 8h3M10.5 10.5h3`;
+    readonly tv: `${string}M8 11v2.5M5.5 13.5h5`;
+    readonly convert: `${string}${string}M4.5 10.5v1.5a1 1 0 0 0 1 1h1.5M6 11.5l1.5 1.5L6 14.5M11.5 5.5V4a1 1 0 0 0-1-1H9M10 1.5 8.5 3 10 4.5`;
     readonly music: `M6 12V3.5l7-1.5v8.5M6 5.5l7-1.5${string}${string}`;
     readonly headphones: `M2.5 11V8.5a5.5 5.5 0 0 1 11 0V11${string}${string}`;
     readonly health: "M8 13.5S2.5 10.3 2.5 6.4A2.9 2.9 0 0 1 8 5a2.9 2.9 0 0 1 5.5 1.4c0 .6-.1 1.1-.3 1.6M9.5 11.5l1.5 1.5 3-3";
