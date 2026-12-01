@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { outgrown, paintSize, type ArtSize } from "./paint";
-import { artwork, peekAnyArtwork, peekArtwork, titleCardArtwork } from "./store";
-import type { ArtKind, ArtworkId } from "./types";
+import { artwork, peekAnyArtwork, peekArtwork, titleCardArtwork, trackImage } from "./store";
+import { imageSource, type ArtKind, type ArtworkId } from "./types";
 
 export interface ArtworkProps {
   id: ArtworkId | null;
@@ -43,7 +43,47 @@ function useArtSize(el: HTMLElement | null): { size: ArtSize | null; near: boole
   return { size, near };
 }
 
-export function Artwork({ id, title, kind = "poster", className }: ArtworkProps): ReactNode {
+const skeleton = (
+  <span className="kit-art-skeleton" aria-hidden="true">
+    <span>
+      <span />
+      <span />
+    </span>
+  </span>
+);
+
+const classesOf = (className: string | undefined): string => ["kit-art", className].filter(Boolean).join(" ");
+
+export function Artwork(props: ArtworkProps): ReactNode {
+  const src = props.id === null ? null : imageSource(props.id);
+  const [broken, setBroken] = useState<string | null>(null);
+  if (src === null) return <PaintedArt {...props} />;
+  if (broken === src) return <PaintedArt {...props} id={null} />;
+  return <ImageArt {...props} src={src} onBroken={() => setBroken(src)} />;
+}
+
+function ImageArt({ src, title, kind = "poster", className, onBroken }: ArtworkProps & { src: string; onBroken: () => void }): ReactNode {
+  const [el, setEl] = useState<HTMLDivElement | null>(null);
+  const image = useRef<HTMLImageElement>(null);
+  const { near } = useArtSize(el);
+  const [loaded, setLoaded] = useState<string | null>(null);
+
+  useLayoutEffect(() => {
+    const img = image.current;
+    if (!img) return;
+    if (img.complete && img.naturalWidth > 0) setLoaded(src);
+    else trackImage(img);
+  }, [src, near]);
+
+  return (
+    <div ref={setEl} className={classesOf(className)} data-kind={kind} data-state={loaded === src ? "ready" : "painting"} role="img" aria-label={title}>
+      {skeleton}
+      {near && <img ref={image} className="kit-art-canvas kit-art-image" src={src} alt="" crossOrigin="anonymous" decoding="async" onLoad={() => setLoaded(src)} onError={onBroken} />}
+    </div>
+  );
+}
+
+function PaintedArt({ id, title, kind = "poster", className }: ArtworkProps): ReactNode {
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const { size, near } = useArtSize(el);
@@ -96,17 +136,11 @@ export function Artwork({ id, title, kind = "poster", className }: ArtworkProps)
   }, [current, w, h]);
 
   const status: Status = current ? "ready" : missing === name || (id === null && !titled) ? "missing" : "painting";
-  const classes = ["kit-art", className].filter(Boolean).join(" ");
   return (
-    <div ref={setEl} className={classes} data-kind={kind} data-state={status} role="img" aria-label={title}>
+    <div ref={setEl} className={classesOf(className)} data-kind={kind} data-state={status} role="img" aria-label={title}>
       {status === "missing" ? null : (
         <>
-          <span className="kit-art-skeleton" aria-hidden="true">
-            <span>
-              <span />
-              <span />
-            </span>
-          </span>
+          {skeleton}
           <canvas ref={canvas} className="kit-art-canvas" aria-hidden="true" />
         </>
       )}
@@ -116,13 +150,8 @@ export function Artwork({ id, title, kind = "poster", className }: ArtworkProps)
 
 export function ArtworkSkeleton({ kind = "poster", className }: { kind?: ArtKind | undefined; className?: string | undefined }): ReactNode {
   return (
-    <div className={["kit-art", className].filter(Boolean).join(" ")} data-kind={kind} data-state="painting" aria-hidden="true">
-      <span className="kit-art-skeleton">
-        <span>
-          <span />
-          <span />
-        </span>
-      </span>
+    <div className={classesOf(className)} data-kind={kind} data-state="painting" aria-hidden="true">
+      {skeleton}
     </div>
   );
 }
