@@ -162,9 +162,12 @@ These adapt on their own:
 
 - `Sheet` opens from the right edge on desktop and from the bottom on phones, with snap points at 55% and full height.
 - `Menu` and `Select` open as popovers on desktop and as bottom sheets on small touch screens.
+- Every bottom sheet is as tall as its content, up to the screen's height less the top safe area, and scrolls inside past that. A short menu, confirm or form takes only the room it needs and never fills the screen.
 - `CommandPalette` is a float on desktop and a full sheet on phones.
 - Action buttons inside `JourneyRow` and `RequestRow` are `sm` on desktop and `md` on phones.
 - `Stats` drops to two columns, and light reaches less far.
+
+`Dialog` and `AlertDialog` stay centred on every screen. On a phone, put a dialog's task or confirm in a `Sheet` instead, with the same title, words and buttons.
 
 You build the shell for each device:
 
