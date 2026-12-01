@@ -76,22 +76,33 @@ const checks = [
       return (await page.locator(`${popup}[data-open]`).count()) === 1 ? [] : ["a tap on the trigger while the sheet closed did not reopen it"];
     },
   })),
-  {
-    name: "a long select on a phone scrolls inside its sheet, below the top of the screen",
+  ...[
+    ["a short menu", "button", "View options", '[role="menu"]', "short"],
+    ["a long select", "combobox", "Audio language", '[role="listbox"][aria-label="Audio language"]', "long"],
+    ["a confirm", "button", "Blocklist Release", '[role="dialog"]', "short"],
+    ["a form", "button", "Edit Work", '[role="dialog"]', "short"],
+  ].map(([kind, role, label, popup, length]) => ({
+    name: `${kind} opens on a phone as a sheet that fits its content`,
     size: "phone",
     async run(page) {
-      const trigger = page.getByRole("combobox", { name: "Audio language" });
+      const trigger = page.getByRole(role, { name: label, exact: true });
       await trigger.scrollIntoViewIfNeeded();
       await trigger.click();
-      await page.getByRole("listbox", { name: "Audio language" }).waitFor();
-      await still(page, '[role="listbox"][aria-label="Audio language"]');
-      const sheet = await page.evaluate(() => {
-        const list = document.querySelector('[role="listbox"][aria-label="Audio language"]').closest('[data-presentation="sheet"]');
-        return { top: list.getBoundingClientRect().top, scrolls: list.scrollHeight > list.clientHeight };
-      });
-      return [...(sheet.top < 0 ? [`the sheet starts ${Math.round(-sheet.top)} px above the screen`] : []), ...(sheet.scrolls ? [] : ["the sheet does not scroll"])];
+      await page.locator(popup).waitFor();
+      await still(page, popup);
+      const sheet = await page.evaluate((s) => {
+        const el = document.querySelector(s).closest('[data-presentation], [data-side]');
+        const scroller = el.querySelector(".k-sheet-body") ?? el;
+        return { as: el.dataset.presentation ?? `${el.dataset.side} edge`, top: el.getBoundingClientRect().top, height: el.offsetHeight, cap: parseFloat(getComputedStyle(el).maxHeight), scrolls: scroller.scrollHeight > scroller.clientHeight };
+      }, popup);
+      const fits = length === "short" ? sheet.height < sheet.cap : sheet.height === sheet.cap && sheet.scrolls;
+      return [
+        ...(["sheet", "bottom edge"].includes(sheet.as) ? [] : [`it opens as ${sheet.as}, not a sheet`]),
+        ...(sheet.top < 0 ? [`the sheet starts ${Math.round(-sheet.top)} px above the screen`] : []),
+        ...(fits ? [] : [`the sheet is ${sheet.height} px tall against its ${sheet.cap} px cap${length === "long" ? " and should fill it and scroll" : ""}`]),
+      ];
     },
-  },
+  })),
   {
     name: "what a sheet holds reads the room it has",
     size: "phone",

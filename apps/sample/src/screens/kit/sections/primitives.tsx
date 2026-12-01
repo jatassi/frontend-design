@@ -74,6 +74,7 @@ import {
   Table,
   type TableColumns,
   type TableSort,
+  useEnv,
 } from "@jatassi/kit";
 import { EpisodeStrip, type StripCell } from "@jatassi/kit/features";
 import { useState, type ReactNode } from "react";
@@ -453,39 +454,85 @@ function Tooltips(): ReactNode {
   );
 }
 
+const editTitle = "Edit Low Tide Country";
+const editText = "Changes apply to the next search.";
+const blockTitle = "Blocklist this Release?";
+const blockText = "The.Long.Orbit.2024.1080p won't be grabbed again. SlipStream searches for another.";
+
+function EditFields(): ReactNode {
+  return (
+    <DialogBody>
+      <Field label="Quality profile">
+        <Select options={qualities} defaultValue="hd" />
+      </Field>
+      <Switch defaultChecked>Monitored</Switch>
+    </DialogBody>
+  );
+}
+
+function DialogTasks(): ReactNode {
+  return (
+    <>
+      <Dialog>
+        <DialogTrigger render={<Button>Edit Work</Button>} />
+        <DialogContent>
+          <DialogTitle>{editTitle}</DialogTitle>
+          <DialogDescription>{editText}</DialogDescription>
+          <EditFields />
+          <DialogActions>
+            <DialogClose render={<Button variant="ghost">Cancel</Button>} />
+            <DialogClose render={<Button variant="ink">Save</Button>} />
+          </DialogActions>
+        </DialogContent>
+      </Dialog>
+      <AlertDialog>
+        <AlertDialogTrigger render={<Button variant="danger">Blocklist Release</Button>} />
+        <AlertDialogContent>
+          <AlertDialogTitle>{blockTitle}</AlertDialogTitle>
+          <AlertDialogDescription>{blockText}</AlertDialogDescription>
+          <DialogActions>
+            <AlertDialogClose render={<Button variant="ghost">Cancel</Button>} />
+            <AlertDialogClose render={<Button variant="danger-solid">Blocklist</Button>} />
+          </DialogActions>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}
+
+function SheetTasks(): ReactNode {
+  return (
+    <>
+      <Sheet>
+        <SheetTrigger render={<Button>Edit Work</Button>} />
+        <SheetContent handleLabel={sheetHandle} title={editTitle} description={editText}>
+          <EditFields />
+          <DialogActions>
+            <SheetClose render={<Button variant="ghost">Cancel</Button>} />
+            <SheetClose render={<Button variant="ink">Save</Button>} />
+          </DialogActions>
+        </SheetContent>
+      </Sheet>
+      <Sheet>
+        <SheetTrigger render={<Button variant="danger">Blocklist Release</Button>} />
+        <SheetContent handleLabel={sheetHandle} title={blockTitle} description={blockText}>
+          <DialogActions>
+            <SheetClose render={<Button variant="ghost">Cancel</Button>} />
+            <SheetClose render={<Button variant="danger-solid">Blocklist</Button>} />
+          </DialogActions>
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+}
+
 function Overlays(): ReactNode {
+  const phone = useEnv().device === "phone";
   return (
     <Tray title="Dialogs and sheets" count="Scrim, no box">
       <div className="kp-pad">
         <Spec label="Open">
-          <Dialog>
-            <DialogTrigger render={<Button>Edit Work</Button>} />
-            <DialogContent>
-              <DialogTitle>Edit Low Tide Country</DialogTitle>
-              <DialogDescription>Changes apply to the next search.</DialogDescription>
-              <DialogBody>
-                <Field label="Quality profile">
-                  <Select options={qualities} defaultValue="hd" />
-                </Field>
-                <Switch defaultChecked>Monitored</Switch>
-              </DialogBody>
-              <DialogActions>
-                <DialogClose render={<Button variant="ghost">Cancel</Button>} />
-                <DialogClose render={<Button variant="ink">Save</Button>} />
-              </DialogActions>
-            </DialogContent>
-          </Dialog>
-          <AlertDialog>
-            <AlertDialogTrigger render={<Button variant="danger">Blocklist Release</Button>} />
-            <AlertDialogContent>
-              <AlertDialogTitle>Blocklist this Release?</AlertDialogTitle>
-              <AlertDialogDescription>The.Long.Orbit.2024.1080p won't be grabbed again. SlipStream searches for another.</AlertDialogDescription>
-              <DialogActions>
-                <AlertDialogClose render={<Button variant="ghost">Cancel</Button>} />
-                <AlertDialogClose render={<Button variant="danger-solid">Blocklist</Button>} />
-              </DialogActions>
-            </AlertDialogContent>
-          </AlertDialog>
+          {phone ? <SheetTasks /> : <DialogTasks />}
           <Sheet>
             <SheetTrigger render={<Button icon="sidebar">Release details</Button>} />
             <SheetContent
@@ -795,7 +842,7 @@ function Primitives(): ReactNode {
       <Block title="Tooltips" note="The first waits 450ms and grows from its trigger. Move to a neighbour and the same tooltip glides there and takes its new size.">
         <Tooltips />
       </Block>
-      <Block title="Overlays" note="Dialogs settle in from the centre. The sheet is a side panel on desktop and a drawer on a phone.">
+      <Block title="Overlays" note="Dialogs settle in from the centre. On a phone, a task or a confirm goes in a sheet that fits its content. The sheet is a side panel on desktop and a drawer on a phone.">
         <Overlays />
       </Block>
       <Block title="Toasts" note="They slide in from the right edge and leave the same way, by timer, close or a swipe. Older ones tuck behind the newest. Hover fans them out.">

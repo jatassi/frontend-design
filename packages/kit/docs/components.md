@@ -782,7 +782,7 @@ import {
 } from "@jatassi/kit";
 ```
 
-A frosted dialog that grows from the centre over a dimming scrim, for a focused task. Wraps UI SDK `Dialog` (`dialog.md`). `Dialog` is UI SDK's root with the kit's `container`, and `DialogTrigger` and `DialogClose` are UI SDK's own. `DialogContent` adds the scrim, and its `size` is `md` (420 px) or `wide`. `DialogTitle` and `DialogDescription` set the type. `DialogBody` stacks the content, and `DialogActions` right-aligns the buttons, cancel first.
+A frosted dialog that grows from the centre over a dimming scrim, for a focused task. It stays centred on every screen, so on a phone put the same task in a `Sheet`, which comes up from the bottom and fits its content. Wraps UI SDK `Dialog` (`dialog.md`). `Dialog` is UI SDK's root with the kit's `container`, and `DialogTrigger` and `DialogClose` are UI SDK's own. `DialogContent` adds the scrim, and its `size` is `md` (420 px) or `wide`. `DialogTitle` and `DialogDescription` set the type. `DialogBody` stacks the content, and `DialogActions` right-aligns the buttons, cancel first.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -816,7 +816,7 @@ export function DialogExample(): ReactNode {
 import { AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger } from "@jatassi/kit";
 ```
 
-A dialog that asks for a decision and stays open on a click outside. Wraps UI SDK `AlertDialog` (`alert-dialog.md`). Use it for every destructive action: plain full sentences that name the consequence, a cancel button first, and a `danger-solid` confirm that names the verb and the object. Lay out the buttons with `DialogActions`.
+A dialog that asks for a decision and stays open on a click outside. Wraps UI SDK `AlertDialog` (`alert-dialog.md`). Use it for every destructive action: plain full sentences that name the consequence, a cancel button first, and a `danger-solid` confirm that names the verb and the object. Lay out the buttons with `DialogActions`. On a phone, put the confirm in a `Sheet` with the same words and buttons, as with `Dialog`.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -847,7 +847,7 @@ export function AlertDialogExample({ remove }: { remove: () => void }): ReactNod
 import { Sheet, SheetClose, SheetContent, SheetTrigger, type SheetContentProps, type SheetProps } from "@jatassi/kit";
 ```
 
-A frosted panel from the edge, for detail that belongs beside the page. Wraps UI SDK `Drawer` (`drawer.md`). `Sheet` picks the side: the right edge on desktop, the bottom on phones with snap points at 55% and full height (override them with `snapPoints` and `defaultSnapPoint`). It takes `open`, `defaultOpen` and `onOpenChange`. `SheetContent` takes a `title`, the `handleLabel` that names the drag handle on phones, an optional `description`, `actions` for the header's right end, and the body as `children`. `SheetTrigger` and `SheetClose` take a `render` element.
+A frosted panel from the edge, for detail that belongs beside the page, and on a phone for a dialog's task or confirm. Wraps UI SDK `Drawer` (`drawer.md`). `Sheet` picks the side: the right edge on desktop, the bottom on phones. A bottom sheet is as tall as its content, up to the screen's height less the top safe area and 12 px, and its body scrolls inside past that. It never stands taller than its content, so a short confirm takes only the room it needs. Its snap points are 55% and full height, capped at its own size, so a sheet shorter than 55% of the screen opens at its full size and one taller opens at 55% and drags up to its full size (override them with `snapPoints` and `defaultSnapPoint`). It takes `open`, `defaultOpen` and `onOpenChange`. `SheetContent` takes a `title`, the `handleLabel` that names the drag handle on phones, an optional `description`, `actions` for the header's right end, and the body as `children`. `SheetTrigger` and `SheetClose` take a `render` element.
 
 On a phone, a sheet moves by scrolling the viewport it sits in. Scrolling an element in it into view with `block: "start"` or `"end"` moves the sheet too, and can close it, so use `block: "nearest"`. A tap lands where the sheet is when the finger lifts, so a test that taps into a sheet waits for it to rest first.
 

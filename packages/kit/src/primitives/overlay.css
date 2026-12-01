@@ -68,7 +68,7 @@
   }
   .k-sheet[data-side="bottom"] {
     width: 100%;
-    height: calc(100dvh - var(--safe-top) - 12px);
+    max-height: calc(100dvh - var(--safe-top) - 12px);
     border-radius: 14px 14px 0 0;
   }
   .k-sheet[data-side="bottom"]::after {
