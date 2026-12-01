@@ -1228,7 +1228,7 @@ export const violetHour = imageArtwork("/artwork/violet-hour/poster?size=medium"
 import { Artwork, ArtworkSkeleton, type ArtworkProps } from "@jatassi/kit";
 ```
 
-`Artwork` draws an image or paints a registered recipe at the size it is shown, once it comes within 320 px of the viewport, with a skeleton while it loads. `id` is the `ArtworkId`, or `null` for a grey title card. `title` is its accessible name and the title card's text. `kind` is `"poster"` (the default) or `"backdrop"`. The element fills its container's width at a 2:3 or 16:9 ratio, with `--art-radius` as its corner radius. `ArtworkSkeleton` is the placeholder alone, for a slot whose Work is not known yet.
+`Artwork` shows an image (an `<img>` cropped to fill) or paints a registered recipe at the size it is shown, once it comes within 320 px of the viewport, with a skeleton while it loads. A poster whose image fails to load becomes a grey title card; a backdrop shows nothing. `id` is the `ArtworkId`, or `null` for a grey title card. `title` is its accessible name and the title card's text. `kind` is `"poster"` (the default) or `"backdrop"`. The element fills its container's width at a 2:3 or 16:9 ratio, with `--art-radius` as its corner radius. `ArtworkSkeleton` is the placeholder alone, for a slot whose Work is not known yet.
 
 ```tsx
 import type { ReactNode } from "react";

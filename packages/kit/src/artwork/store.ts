@@ -63,6 +63,16 @@ function track<T>(p: Promise<T>): Promise<T> {
   return p;
 }
 
+export function trackImage(image: HTMLImageElement): void {
+  if (image.complete) return;
+  track(
+    new Promise<void>((resolve) => {
+      image.addEventListener("load", () => resolve(), { once: true });
+      image.addEventListener("error", () => resolve(), { once: true });
+    }),
+  );
+}
+
 const images = new Map<string, Promise<HTMLImageElement>>();
 
 function loadImage(src: string): Promise<HTMLImageElement> {

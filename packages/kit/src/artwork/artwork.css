@@ -28,6 +28,7 @@
     opacity: 0;
     transition: opacity var(--t-state) var(--ease-fade);
   }
+  .kit-art-image { object-fit: cover; }
   .kit-art[data-state="ready"] .kit-art-canvas { opacity: 1; }
 
   .kit-art-skeleton {
