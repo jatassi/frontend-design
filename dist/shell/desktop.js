@@ -146,7 +146,7 @@ function SidebarToggle({ label, onClick }) {
 	});
 }
 function InsetPanel({ banner, aside, children, ...scroller }) {
-	return /* @__PURE__ */ jsxs("main", {
+	return /* @__PURE__ */ jsxs("div", {
 		className: "k-panel",
 		"data-role": "panel",
 		children: [banner, /* @__PURE__ */ jsxs("div", {
@@ -154,7 +154,7 @@ function InsetPanel({ banner, aside, children, ...scroller }) {
 			children: [/* @__PURE__ */ jsx("div", {
 				...scroller,
 				className: "k-panel-scroll",
-				children: /* @__PURE__ */ jsx("div", {
+				children: /* @__PURE__ */ jsx("main", {
 					className: "k-panel-content",
 					children
 				})
