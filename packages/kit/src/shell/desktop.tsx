@@ -161,7 +161,7 @@ export function InsetPanel({ banner, aside, children, ...scroller }: InsetPanelP
     <div className="k-panel" data-role="panel">
       {banner}
       <div className="k-panel-body">
-        <div {...scroller} className="k-panel-scroll">
+        <div tabIndex={0} {...scroller} className="k-panel-scroll">
           <main className="k-panel-content">{children}</main>
         </div>
         {aside ? <div className="k-panel-aside">{aside}</div> : null}
