@@ -1,3 +1,4 @@
+import { renderElement } from "@ui-sdk/react/primitive";
 import { useLayoutEffect, useRef } from "react";
 import { ease, ms, reducedMotion } from "../../motion/timing.js";
 import { MorphText } from "../../motion/MorphText.js";
@@ -9,7 +10,7 @@ import { Tooltip } from "../../primitives/tooltip.js";
 import { Tray, TrayRow } from "../../primitives/tray.js";
 import { Narration } from "./narration.js";
 import { usePresence } from "./presence.js";
-import { jsx, jsxs } from "react/jsx-runtime";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 // src/features/nodes/roster.tsx
 var lamp = {
 	online: "ok",
@@ -94,6 +95,7 @@ function RoleChips({ roles, label }) {
 		className: "nr-roles",
 		children: [/* @__PURE__ */ jsx("div", {
 			className: "nr-chips",
+			role: "group",
 			"aria-label": label,
 			children: shown.map(({ item, leaving }) => /* @__PURE__ */ jsx(RoleChip, {
 				role: item,
@@ -111,82 +113,107 @@ function RoleChips({ roles, label }) {
 		})]
 	});
 }
-function NodeRow({ node, copy }) {
+function NodeRow({ node, copy, link, actions, detail }) {
 	const main = useRef(null);
 	useMorph(main, node.notice?.text ?? "");
-	return /* @__PURE__ */ jsxs(TrayRow, {
-		className: "nr-row",
-		"data-flip-key": node.id,
-		children: [/* @__PURE__ */ jsxs("div", {
-			ref: main,
-			className: "nr-main",
+	const head = /* @__PURE__ */ jsxs(Fragment, { children: [
+		/* @__PURE__ */ jsxs("div", {
+			className: "nr-head",
 			children: [
-				/* @__PURE__ */ jsxs("div", {
-					className: "nr-head",
+				/* @__PURE__ */ jsx("span", {
+					className: "nr-lamp",
+					children: /* @__PURE__ */ jsx(StatusMark, {
+						status: lamp[node.standing],
+						shape: "dot",
+						label: node.word
+					})
+				}),
+				/* @__PURE__ */ jsx("b", {
+					className: "nr-name",
+					children: node.name
+				}),
+				/* @__PURE__ */ jsxs("span", {
+					className: "nr-state",
 					children: [
+						/* @__PURE__ */ jsx(MorphText, {
+							className: "nr-word",
+							children: node.word
+						}),
 						/* @__PURE__ */ jsx("span", {
-							className: "nr-lamp",
-							children: /* @__PURE__ */ jsx(StatusMark, {
-								status: lamp[node.standing],
-								shape: "dot",
-								label: node.word
-							})
+							className: "nr-sep",
+							"aria-hidden": "true",
+							children: "·"
 						}),
-						/* @__PURE__ */ jsx("b", {
-							className: "nr-name",
-							children: node.name
-						}),
-						/* @__PURE__ */ jsxs("span", {
-							className: "nr-state",
-							children: [
-								/* @__PURE__ */ jsx(MorphText, {
-									className: "nr-word",
-									children: node.word
-								}),
-								/* @__PURE__ */ jsx("span", {
-									className: "nr-sep",
-									"aria-hidden": "true",
-									children: "·"
-								}),
-								/* @__PURE__ */ jsx(Narration, {
-									className: "nr-line",
-									text: node.line
-								})
-							]
+						/* @__PURE__ */ jsx(Narration, {
+							className: "nr-line",
+							text: node.line
 						})
 					]
-				}),
-				/* @__PURE__ */ jsx(Narration, {
-					className: "nr-activity",
-					text: node.activity
-				}),
-				node.notice ? /* @__PURE__ */ jsxs("p", {
-					className: "nr-notice",
-					"data-morph-content": true,
-					children: [/* @__PURE__ */ jsx(StatusMark, {
-						status: node.notice.level === "error" ? "bad" : "warn",
-						size: 14
-					}), /* @__PURE__ */ jsx("span", { children: node.notice.text })]
-				}) : null
+				})
 			]
-		}), /* @__PURE__ */ jsx(RoleChips, {
-			roles: node.roles,
-			label: copy.roles
-		})]
+		}),
+		/* @__PURE__ */ jsx(Narration, {
+			className: "nr-activity",
+			text: node.activity
+		}),
+		node.notice ? /* @__PURE__ */ jsxs("p", {
+			className: "nr-notice",
+			"data-morph-content": true,
+			children: [/* @__PURE__ */ jsx(StatusMark, {
+				status: node.notice.level === "error" ? "bad" : "warn",
+				size: 14
+			}), /* @__PURE__ */ jsx("span", { children: node.notice.text })]
+		}) : null,
+		detail?.(node)
+	] });
+	const end = actions?.(node);
+	return /* @__PURE__ */ jsxs(TrayRow, {
+		className: "nr-row",
+		role: "listitem",
+		"data-flip-key": node.id,
+		"data-actions": end === void 0 ? void 0 : "",
+		children: [
+			/* @__PURE__ */ jsx("div", {
+				ref: main,
+				className: "nr-main",
+				children: link ? renderElement("a", {
+					className: "nr-link",
+					children: head
+				}, link(node)) : head
+			}),
+			/* @__PURE__ */ jsx(RoleChips, {
+				roles: node.roles,
+				label: copy.roles
+			}),
+			end === void 0 ? null : /* @__PURE__ */ jsx("div", {
+				className: "nr-actions",
+				children: end
+			})
+		]
 	});
 }
-function NodeRoster({ nodes, copy }) {
+/**
+* `link` renders each row's name, state and activity through the caller's
+* link, such as a router's link to the Node. `actions` sits at the end of a
+* row, such as a menu, and `detail` under its notice, such as a list of
+* findings.
+*/
+function NodeRoster({ nodes, copy, footer, ...parts }) {
 	const list = useRef(null);
 	useFlipList(list);
 	return /* @__PURE__ */ jsx(Tray, {
 		title: copy.title,
 		count: nodes.length,
+		footer,
 		children: /* @__PURE__ */ jsx("div", {
 			ref: list,
 			className: "nr-list",
+			role: "list",
+			"aria-label": copy.list,
 			children: nodes.map((n) => /* @__PURE__ */ jsx(NodeRow, {
 				node: n,
-				copy
+				copy,
+				...parts
 			}, n.id))
 		})
 	});
