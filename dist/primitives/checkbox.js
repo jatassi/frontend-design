@@ -4,16 +4,17 @@ import { jsx, jsxs } from "react/jsx-runtime";
 // src/primitives/checkbox.tsx
 var tick = "M3.5 8.5l3 3 6-7";
 var dash = "M4 8h8";
-function Checkbox({ children, className, ...rest }) {
+function Checkbox({ children, className, size = "md", ...rest }) {
 	const box = /* @__PURE__ */ jsx(Checkbox$1, {
 		className: "k-check",
+		"data-size": size,
 		...rest,
 		children: /* @__PURE__ */ jsx(CheckboxIndicator, {
 			className: "k-check-mark",
 			keepMounted: true,
 			children: (state) => /* @__PURE__ */ jsx("svg", {
-				width: "10",
-				height: "10",
+				width: size === "lg" ? 14 : 10,
+				height: size === "lg" ? 14 : 10,
 				viewBox: "0 0 16 16",
 				fill: "none",
 				stroke: "currentColor",

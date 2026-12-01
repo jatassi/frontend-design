@@ -1,5 +1,6 @@
 import { Toast, ToastAction, ToastClose, ToastDescription, ToastRegion, ToastTitle, createToaster } from "@ui-sdk/react/toast";
 import { Icon } from "../icons/Icon.js";
+import { useEnv } from "../stage/react.js";
 import { Spinner } from "./spinner.js";
 import { StatusMark } from "./status-mark.js";
 import { jsx, jsxs } from "react/jsx-runtime";
@@ -74,9 +75,10 @@ function KitToast({ type, icon, dismissLabel }) {
 	});
 }
 function Toasts({ label, dismissLabel }) {
+	const side = useEnv().device === "phone" ? "top" : "bottom";
 	return /* @__PURE__ */ jsx(ToastRegion, {
 		toaster,
-		side: "bottom",
+		side,
 		align: "end",
 		maxVisible: 4,
 		className: "k-toasts",
