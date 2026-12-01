@@ -152,6 +152,7 @@ function InsetPanel({ banner, aside, children, ...scroller }) {
 		children: [banner, /* @__PURE__ */ jsxs("div", {
 			className: "k-panel-body",
 			children: [/* @__PURE__ */ jsx("div", {
+				tabIndex: 0,
 				...scroller,
 				className: "k-panel-scroll",
 				children: /* @__PURE__ */ jsx("main", {
