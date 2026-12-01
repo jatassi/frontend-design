@@ -45,8 +45,15 @@ function Surface({ copy, groups, suggestions, onRun, origin, query: asked, onQue
 		suggestions,
 		query
 	]);
-	const [picked, setPicked] = useState(null);
-	const value = holds(results, picked) ? picked : firstItem(results)?.id ?? null;
+	const first = firstItem(results)?.id ?? null;
+	const [pin, setPin] = useState({
+		query,
+		id: first
+	});
+	if (pin.query !== query || pin.id !== first && !holds(results, pin.id)) setPin({
+		query,
+		id: first
+	});
 	useLayoutEffect(() => {
 		const el = ref.current;
 		if (!el) return;
@@ -93,8 +100,7 @@ function Surface({ copy, groups, suggestions, onRun, origin, query: asked, onQue
 	}, [ref, phone]);
 	const changeQuery = (next) => {
 		setOwn(next);
-		if (local) setPicked(firstItem(searchPalette(groups, suggestions ?? groups, next))?.id ?? null);
-		else onQueryChange(next);
+		onQueryChange?.(next);
 	};
 	const escape = (e) => {
 		if (e.key !== "Escape") return;
@@ -117,8 +123,11 @@ function Surface({ copy, groups, suggestions, onRun, origin, query: asked, onQue
 			loop: true,
 			query,
 			onQueryChange: changeQuery,
-			value,
-			onValueChange: setPicked,
+			value: pin.id,
+			onValueChange: (id) => setPin({
+				query,
+				id
+			}),
 			onAction: (id) => {
 				close();
 				onRun(id);
