@@ -68,7 +68,7 @@ export const pairingCopy: PairingCopy = {
   },
 };
 
-export const rosterCopy: NodeRosterCopy = { title: "Nodes", roles: "Roles" };
+export const rosterCopy: NodeRosterCopy = { title: "Nodes", list: "Nodes list", roles: "Roles" };
 
 export const stripCopy: StripCopy = {
   range: (first, last) => `${first.code} to ${last.code}`,
