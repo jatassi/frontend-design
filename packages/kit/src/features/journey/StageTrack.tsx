@@ -16,6 +16,8 @@ export function StageTrack({ segments }: StageTrackProps): ReactNode {
         <Tooltip key={s.stop} content={s.tip}>
           <span
             className="st-seg"
+            role="img"
+            aria-label={s.tip}
             data-state={s.state}
             data-waiting={s.waiting || undefined}
             style={{ "--p": s.state === "current" ? s.progress : s.state === "ahead" || s.state === "skip" ? 0 : 1 } as CSSProperties}
