@@ -46,4 +46,10 @@ describe("WorkHero", () => {
     expect(title?.tagName).toBe(tag);
     expect(title?.getAttribute("aria-hidden")).toBe(hidden);
   });
+
+  it("lists its chips under their name", async () => {
+    await show(<WorkHero view={{ ...hero, chips: [{ label: "1 of 2 met" }, { label: "1 failed", tone: "bad" }] }} chipsLabel="Download status" />);
+    const list = document.querySelector('ul[aria-label="Download status"]');
+    expect([...(list?.querySelectorAll("li") ?? [])].map((li) => li.textContent)).toEqual(["1 of 2 met", "1 failed"]);
+  });
 });

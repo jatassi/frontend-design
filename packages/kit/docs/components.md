@@ -1489,7 +1489,7 @@ export function PosterExample(): ReactNode {
 import { WorkHero, type ChipTone, type HeroView, type WorkChip, type WorkHeroProps } from "@jatassi/kit/features";
 ```
 
-The header of a Work page: the poster, the title, a facts line, status chips, the overview and actions. `view` (`HeroView`) has `title`, `facts`, `overview`, `art`, `failed` and `chips`. Each `WorkChip` has a `label` and an optional `tone` (`ChipTone`: `bad`, `run`, `info` or `ok`). `actions` sits below the text. `titleLevel` sets the title's heading: `2` (the default), `1` when the hero holds the page's heading, or `null` when a bar already names the page, which shows the title and hides it from assistive technology.
+The header of a Work page: the poster, the title, a facts line, status chips, the overview and actions. `view` (`HeroView`) has `title`, `facts`, `overview`, `art`, `failed` and `chips`. Each `WorkChip` has a `label` and an optional `tone` (`ChipTone`: `bad`, `run`, `info` or `ok`). `actions` sits below the text. `chipsLabel` names the chips' list, such as "Download status". `titleLevel` sets the title's heading: `2` (the default), `1` when the hero holds the page's heading, or `null` when a bar already names the page, which shows the title and hides it from assistive technology.
 
 ```tsx
 import type { ReactNode } from "react";

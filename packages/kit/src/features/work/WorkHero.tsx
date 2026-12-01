@@ -12,6 +12,8 @@ export interface WorkHeroProps {
    * it, which shows the title and hides it from assistive technology.
    */
   titleLevel?: 1 | 2 | null | undefined;
+  /** The chips' list name, such as "Download status". */
+  chipsLabel?: string | undefined;
 }
 
 function Title({ level, title }: { level: 1 | 2 | null; title: string }): ReactNode {
@@ -26,7 +28,7 @@ function Title({ level, title }: { level: 1 | 2 | null; title: string }): ReactN
   return <Heading className="wk-hero-title">{title}</Heading>;
 }
 
-export function WorkHero({ view, actions, titleLevel = 2 }: WorkHeroProps): ReactNode {
+export function WorkHero({ view, actions, titleLevel = 2, chipsLabel }: WorkHeroProps): ReactNode {
   return (
     <header className="wk-hero">
       <div className="wk-hero-poster">
@@ -36,13 +38,15 @@ export function WorkHero({ view, actions, titleLevel = 2 }: WorkHeroProps): Reac
         <Title level={titleLevel} title={view.title} />
         <p className="wk-hero-facts">{view.facts}</p>
         {view.chips.length > 0 ? (
-          <div className="wk-hero-chips">
+          <ul className="wk-hero-chips" aria-label={chipsLabel}>
             {view.chips.map((c) => (
-              <Chip key={c.label} status={c.tone} dot={c.tone === "run"}>
-                {c.label}
-              </Chip>
+              <li key={c.label}>
+                <Chip status={c.tone} dot={c.tone === "run"}>
+                  {c.label}
+                </Chip>
+              </li>
             ))}
-          </div>
+          </ul>
         ) : null}
         {view.overview ? <p className="wk-hero-overview">{view.overview}</p> : null}
         {actions ? <div className="wk-hero-actions">{actions}</div> : null}
