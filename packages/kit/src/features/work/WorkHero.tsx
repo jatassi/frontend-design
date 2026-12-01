@@ -6,16 +6,34 @@ import type { HeroView } from "./types";
 export interface WorkHeroProps {
   view: HeroView;
   actions?: ReactNode;
+  /**
+   * The title's heading level: 1 for the page's own heading, 2 (the default)
+   * inside a page that has one, or null for a page whose bar already names
+   * it, which shows the title and hides it from assistive technology.
+   */
+  titleLevel?: 1 | 2 | null | undefined;
 }
 
-export function WorkHero({ view, actions }: WorkHeroProps): ReactNode {
+function Title({ level, title }: { level: 1 | 2 | null; title: string }): ReactNode {
+  if (level === null) {
+    return (
+      <p className="wk-hero-title" aria-hidden="true">
+        {title}
+      </p>
+    );
+  }
+  const Heading = level === 1 ? "h1" : "h2";
+  return <Heading className="wk-hero-title">{title}</Heading>;
+}
+
+export function WorkHero({ view, actions, titleLevel = 2 }: WorkHeroProps): ReactNode {
   return (
     <header className="wk-hero">
       <div className="wk-hero-poster">
         <Artwork id={view.art} title={view.title} kind="poster" />
       </div>
       <div className="wk-hero-text">
-        <h2 className="wk-hero-title">{view.title}</h2>
+        <Title level={titleLevel} title={view.title} />
         <p className="wk-hero-facts">{view.facts}</p>
         {view.chips.length > 0 ? (
           <div className="wk-hero-chips">

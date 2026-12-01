@@ -1454,7 +1454,8 @@ import { Poster, type PosterProps, type PosterView } from "@jatassi/kit/features
 A Library poster that is a link, with a mark on the art that says what the Work needs. The mark is a ring filled to the progress or to the share met, with the percent while something runs. A failed Work shows a red dot and its failure. Hover or focus opens the mark to the full line. A complete Work shows no mark.
 
 - `view` (`PosterView`): `id`, `title`, `year`, `art`, `tone` (`failed`, `downloading`, `importing`, `converting`, `missing` or `complete`), `met` (the share met, 0 to 1), `progress` (0 to 1 while something runs, else `null`), `line` (the full line the mark opens to, such as "Downloading 42%" or "Import failed", or `null`), and `label` (the link's accessible name, which carries the status).
-- `href` is required. `onOpen` runs on a plain click.
+- `href` is the link's target. `onOpen` runs on a plain click.
+- `render` is the link element, such as a router's link. Its own props win over the kit's, so it can carry its own `href`, `tabIndex`, key handlers and data attributes, and `href` can be left out.
 - `markEdge` is `"top"` (the default) or `"bottom"`. Put the mark on the edge away from the artwork's title. The grey title card for `art: null` has its title at the top.
 
 ```tsx
@@ -1488,7 +1489,7 @@ export function PosterExample(): ReactNode {
 import { WorkHero, type ChipTone, type HeroView, type WorkChip, type WorkHeroProps } from "@jatassi/kit/features";
 ```
 
-The header of a Work page: the poster, the title, a facts line, status chips, the overview and actions. `view` (`HeroView`) has `title`, `facts`, `overview`, `art`, `failed` and `chips`. Each `WorkChip` has a `label` and an optional `tone` (`ChipTone`: `bad`, `run`, `info` or `ok`). `actions` sits below the text.
+The header of a Work page: the poster, the title, a facts line, status chips, the overview and actions. `view` (`HeroView`) has `title`, `facts`, `overview`, `art`, `failed` and `chips`. Each `WorkChip` has a `label` and an optional `tone` (`ChipTone`: `bad`, `run`, `info` or `ok`). `actions` sits below the text. `titleLevel` sets the title's heading: `2` (the default), `1` when the hero holds the page's heading, or `null` when a bar already names the page, which shows the title and hides it from assistive technology.
 
 ```tsx
 import type { ReactNode } from "react";
