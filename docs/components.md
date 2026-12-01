@@ -6,6 +6,99 @@ Many primitives wrap a UI SDK component and pass its props through. For those, t
 
 Every `*Props` type named below is exported from the same entry as its component.
 
+## Shell
+
+The frame around every page: on desktop a top bar, a sidebar and the inset panel, on phones a top bar and a tab bar. Pick one with `useEnv().device`. The shells bring their own layout, materials and motion. You fill their slots, and every word in them comes from your props.
+
+### DesktopShell, TopBar, Sidebar and InsetPanel
+
+```ts
+import {
+  DesktopShell, InsetPanel, Sidebar, SidebarGroup, SidebarItem, SidebarSeparator, SidebarToggle, TopBar, TopBarSearch,
+  type DesktopShellProps, type InsetPanelProps, type SidebarItemProps, type SidebarProps, type SidebarToggleProps, type TopBarProps, type TopBarSearchProps,
+} from "@jatassi/kit";
+```
+
+`DesktopShell` fills the window: `topBar` across the top on the ground, then `sidebar` beside its `children`, which is an `InsetPanel`. `collapsed` narrows the sidebar from `--sidebar-w` to the `--rail-w` rail, fades the labels and shows each item's name as a tooltip. The window never scrolls; the panel does.
+
+- `TopBar` is the slim bar on the ground, `--topbar-h` tall. `brand` sits at the left, `search` (a `TopBarSearch`) at the right, and `children` after it: status words, a bell, the page's main action.
+- `TopBarSearch` is the well that opens your command palette. It takes a `label`, an optional `shortcut` (a `Kbd`) and the button's props.
+- `Sidebar` is the column of the current object's pages, a `nav` named by `label`. Its `children` are `SidebarGroup` lists, with a `SidebarSeparator` between groups. `foot` sits below the nav and does not scroll with it, for a `SidebarToggle` and an account menu.
+- `SidebarItem` is one page: `icon`, `label` and `render`, the link element (a router link). `current` marks it as the current page when `render` does not set `aria-current` itself. `trailing` shows after the label (a count), `mark` sits on the icon in the rail only, `tooltip` replaces the label in the rail's tooltip, `backdrop` paints behind the item (a progress fill), and `nested` indents it under its parent. Put a parent's children in a nested `SidebarGroup` as its `children`.
+- `SidebarToggle` collapses and expands the sidebar. Pass the `label` for the state it switches to.
+- `InsetPanel` is the page's one surface, with `data-role="panel"`, `--r-surface` corners and a `--panel-inset` margin. Its `children` scroll inside it, capped at `--content-max` and padded by the page tokens. `banner` sits above the scroll, `aside` in a column to the right of it that scrolls on its own, and every other prop goes to the scrolling element, such as a `ref` for a virtual list.
+
+```tsx
+import { useState, type ReactNode } from "react";
+import { DesktopShell, InsetPanel, Kbd, Sidebar, SidebarGroup, SidebarItem, SidebarToggle, TopBar, TopBarSearch } from "@jatassi/kit";
+
+export function Desktop({ openSearch, children }: { openSearch: () => void; children: ReactNode }): ReactNode {
+  const [collapsed, setCollapsed] = useState(false);
+  return (
+    <DesktopShell
+      collapsed={collapsed}
+      topBar={<TopBar brand="SlipStream" search={<TopBarSearch label="Search" shortcut={<Kbd>⌘K</Kbd>} onClick={openSearch} />} />}
+      sidebar={
+        <Sidebar label="Main" foot={<SidebarToggle label={collapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => setCollapsed(!collapsed)} />}>
+          <SidebarGroup>
+            <SidebarItem icon="home" label="Home" current render={<a href="#/" />} />
+            <SidebarItem icon="library" label="Library" render={<a href="#/library" />} />
+          </SidebarGroup>
+        </Sidebar>
+      }
+    >
+      <InsetPanel>{children}</InsetPanel>
+    </DesktopShell>
+  );
+}
+```
+
+### PhoneShell, PhoneTopBar and TabBar
+
+```ts
+import {
+  PhoneBack, PhoneBarButton, PhoneShell, PhoneTopBar, TabBar, TabBarItem,
+  type PhoneBackProps, type PhoneBarButtonProps, type PhoneShellProps, type PhoneTopBarProps, type TabBarItemProps, type TabBarProps,
+} from "@jatassi/kit";
+```
+
+`PhoneShell` puts `topBar` and `tabBar` over the page, both fixed and padded by the safe-area tokens, and its `children` in a `main` that scrolls with the window. The page pads its own content: `--safe-top` plus `--m-bar-h` at the top, `--m-gutter` at the sides and `--m-tabbar-h` plus `--safe-bottom` at the bottom.
+
+- `PhoneTopBar` is clear over the large title and turns to frost with the page's `title` in the middle when `compact` is true, as the large title scrolls under it. Set `compact` on a pushed page from the start. `start` holds a `PhoneBack`, `end` holds `PhoneBarButton`s and other small controls. The title is hidden from screen readers until `compact`.
+- `PhoneBack` is the back link, a chevron and the `label` of the page it returns to, with `render` for the link element.
+- `PhoneBarButton` is a round icon button for the bar, named by `label`.
+- `TabBar` is the frosted bar of the main pages, a `nav` named by `label`. `current` is the index of the current tab, where the pill sits; leave it out when no tab is current. `hidden` slides it away, for a pushed page.
+- `TabBarItem` is one tab: `icon`, `label` and `render`, the link or button. `badge` shows a count on the icon, `backdrop` paints behind it, and `current` marks it when `render` does not.
+
+```tsx
+import type { ReactNode } from "react";
+import { PhoneBack, PhoneBarButton, PhoneShell, PhoneTopBar, TabBar, TabBarItem } from "@jatassi/kit";
+
+export function Phone({ title, compact, openSearch, children }: { title: string; compact: boolean; openSearch: () => void; children: ReactNode }): ReactNode {
+  return (
+    <PhoneShell
+      topBar={
+        <PhoneTopBar
+          title={title}
+          compact={compact}
+          start={<PhoneBack label="Library" render={<a href="#/library" />} />}
+          end={<PhoneBarButton icon="search" label="Search" onClick={openSearch} />}
+        />
+      }
+      tabBar={
+        <TabBar label="Tabs" current={1}>
+          <TabBarItem icon="home" label="Home" render={<a href="#/" />} />
+          <TabBarItem icon="library" label="Library" current badge="3" render={<a href="#/library" />} />
+          <TabBarItem icon="more" label="More" render={<button type="button" />} />
+        </TabBar>
+      }
+    >
+      {children}
+    </PhoneShell>
+  );
+}
+```
+
 ## Page structure
 
 ### Tray and TrayRow
