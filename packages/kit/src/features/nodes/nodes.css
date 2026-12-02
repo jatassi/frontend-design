@@ -54,6 +54,8 @@
   .er-dot { width: 9px; height: 9px; border-radius: var(--r-pill); background: var(--content); box-shadow: inset 0 0 0 1.15px var(--muted); }
   .er-hop[data-end="source"] .er-dot { background: var(--muted); }
   .er-hop-label { color: var(--muted); font-family: var(--mono); font-size: var(--fs-chip); white-space: nowrap; }
+  .er-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .er-lines { display: grid; gap: 4px; padding: 0 0 12px; color: var(--muted); font-size: var(--fs-label); text-wrap: pretty; }
   .er-hop-note { margin-top: -4px; color: var(--muted); font-size: var(--fs-chip); white-space: nowrap; }
   .er-mark { display: grid; place-items: center; border-radius: var(--r-pill); background: var(--content); }
   .er-hop-btn { display: grid; justify-items: inherit; gap: 6px; margin: -4px -6px; padding: 4px 6px; border-radius: var(--r-field); }
@@ -78,9 +80,9 @@
 
   .pc-light { display: block; border-radius: 14px; }
   .pc { width: 100%; }
-  .pc-body { --pc-line: var(--line); display: grid; padding: 16px; }
+  .pc-body { --pc-line: var(--line); display: grid; grid-template-columns: minmax(0, 1fr); padding: 16px; }
   .pc-body[data-variant="plain"] { --pc-line: var(--line-float); padding: 0; }
-  .pc-section { display: grid; gap: 14px; min-width: 0; animation: pc-in var(--t-state) var(--ease-fade) both; }
+  .pc-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; animation: pc-in var(--t-state) var(--ease-fade) both; }
   @keyframes pc-in { from { opacity: 0; filter: blur(2px); } }
   @keyframes pc-in-reduced { from { opacity: 0; } }
   :root[data-motion="reduce"] :is(.pc-section, .pc-done) { animation: pc-in-reduced var(--t-reduced) var(--ease-fade) both !important; }
@@ -89,16 +91,17 @@
   .pc-tile { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--hover); color: var(--muted); }
   .pc-lead { color: var(--muted); font-size: var(--fs-label); text-wrap: pretty; }
 
-  .pc-code-block { display: grid; gap: 2px; }
+  .pc-code-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .pc-label { color: var(--muted); font-size: var(--fs-small); font-weight: var(--fw-strong); }
-  .pc-code-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; }
+  .pc-code-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 34px; }
   .pc-code {
     font-family: var(--mono);
     font-size: var(--fs-title);
     font-weight: var(--fw-title);
     font-variant-numeric: tabular-nums;
     letter-spacing: .02em;
-    white-space: nowrap;
+    min-width: 0;
+    overflow-wrap: anywhere;
     transition: color var(--t-state) var(--ease-fade);
   }
   .pc-code-block[data-used] .pc-code { color: var(--muted); }
@@ -116,7 +119,7 @@
   .pc-facts { display: grid; gap: 6px; font-size: var(--fs-small); }
   .pc-facts > div { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; }
   .pc-facts dt { color: var(--muted); }
-  .pc-facts dd { min-width: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pc-facts dd { min-width: 0; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .pc-mono { font-family: var(--mono); }
 
   .pc-done { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; padding-bottom: 12px; box-shadow: 0 1px 0 var(--pc-line); color: var(--muted); font-size: var(--fs-label); animation: pc-in var(--t-state) var(--ease-fade) both; }
@@ -147,7 +150,7 @@
   .pc-action { justify-self: start; }
 
   .pc-ways { display: grid; gap: 10px; color: var(--muted); font-size: var(--fs-label); text-wrap: pretty; }
-  .pc-way { display: grid; gap: 4px; min-width: 0; }
+  .pc-way { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; }
   .pc-way-title { color: var(--text); font-weight: var(--fw-strong); }
   .pc-command { color: var(--text); font-family: var(--mono); font-size: var(--fs-small); overflow-wrap: anywhere; user-select: all; }
   .pc-address-ask { justify-self: start; }

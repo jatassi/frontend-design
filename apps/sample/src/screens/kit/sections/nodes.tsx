@@ -109,14 +109,14 @@ const wanted = (shape: Wanted): ExposureView => ({
   hops:
     shape === "unreachable"
       ? [
-          { label: "Player", status: "ok", name: "Player: Passes" },
-          { label: "Router", status: "warn", name: "Router: Fails", note: "port closed" },
-          { label: "tower:32400", name: "tower:32400: Not reached", note: "not reached" },
+          { label: "Player", status: "ok", result: "Passes" },
+          { label: "Router", status: "warn", result: "Fails", note: "port closed" },
+          { label: "tower:32400", note: "not reached" },
         ]
       : [
-          { label: "Player", status: "ok", name: "Player: Passes" },
-          { label: "Router", status: "ok", name: "Router: Passes" },
-          { label: "tower:32400", name: "tower:32400: Not tested from outside", note: "not tested" },
+          { label: "Player", status: "ok", result: "Passes" },
+          { label: "Router", status: "ok", result: "Passes" },
+          { label: "tower:32400", note: "not tested" },
         ],
   path: "Hops of Plex on tower",
   state: shape === "unreachable" ? "unreachable" : "reachable",
@@ -143,14 +143,21 @@ function WantedRoutes(): ReactNode {
             selectedHop={selected?.route === route.id ? selected.hop : undefined}
             onSelectHop={(hop) => setSelected({ route: route.id, hop })}
             actions={<IconButton icon="more" label={`${route.title} actions`} />}
+            detail={shape === "untested" ? <p>Public address plex.example.com:32400 · IPv4 and IPv6</p> : undefined}
           />
         );
       })}
+      <ExposureRoute
+        id="route-jellyfin"
+        route={{ id: "jellyfin", title: "Jellyfin on den", hops: [], path: "Hops of Jellyfin on den", state: "unchecked" }}
+        actions={<IconButton icon="more" label="Jellyfin on den actions" />}
+        detail={<p>Not checked yet.</p>}
+      />
     </Tray>
   );
 }
 
-const joinCode = "QX7-41B";
+const joinCode = "SLJ1-7QK4M2XD-9FHT3WRB-QX741BZP-2N8C";
 const dialogWaiting: PairingView = {
   stage: "waiting",
   code: joinCode,
@@ -171,18 +178,39 @@ const firstCodes = [
   { id: "old", title: "Made 14:02", meta: "Expires 14:12", revoke: "Revoke the code made at 14:02" },
 ];
 
+type DialogStage = "waiting" | "loading" | "unshown" | "expired" | "revoked";
+const dialogStages: readonly { value: DialogStage; label: string }[] = [
+  { value: "waiting", label: "Waiting" },
+  { value: "loading", label: "Loading" },
+  { value: "unshown", label: "Unshown" },
+  { value: "expired", label: "Expired" },
+  { value: "revoked", label: "Revoked" },
+];
+const dialogViews: Record<DialogStage, PairingView> = {
+  waiting: dialogWaiting,
+  loading: { stage: "loading", line: "Loading the Join Code" },
+  unshown: { stage: "unshown", line: "SlipStream shows a Join Code only once, when you make it. This one still works for 8 min. If you don't have it, make a new one.", renew: "New Join Code" },
+  expired: { stage: "expired", line: "This Join Code expired before a Node used it.", renew: "New Join Code" },
+  revoked: { stage: "revoked", line: "This Join Code was revoked, so no Node can use it.", renew: "New Join Code" },
+};
+
 function PairingDialog(): ReactNode {
   const [codes, setCodes] = useState(firstCodes);
+  const [stage, setStage] = useState<DialogStage>("waiting");
   return (
     <Dialog onOpenChange={(open) => (open ? setCodes(firstCodes) : undefined)}>
-      <DialogTrigger render={<Button icon="plus">Add a Node</Button>} />
+      <div className="kn-controls">
+        <Segmented options={dialogStages} value={stage} onValueChange={setStage} size="sm" aria-label="Dialog stage" />
+        <DialogTrigger render={<Button icon="plus">Add a Node</Button>} />
+      </div>
       <DialogContent size="wide">
         <DialogTitle>Add a Node</DialogTitle>
         <DialogBody>
           <PairingCard
             variant="plain"
             copy={pairingCopy}
-            view={dialogWaiting}
+            view={dialogViews[stage]}
+            onStart={() => new Promise<void>((done) => setTimeout(done, 600)).then(() => setStage("waiting"))}
             openCodes={{
               title: "Open Join Codes",
               revoke: "Revoke",

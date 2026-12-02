@@ -23,9 +23,10 @@ export interface NodeRowView {
 /**
  * How a route reads. A route that should stay closed is `exposed` (the risk),
  * `fixing` or `safe`. A route that should be reachable is `reachable`,
- * `unreachable` (the problem) or `fixing`.
+ * `unreachable` (the problem) or `fixing`. `unchecked` is a route with no
+ * result yet, which reads neutral.
  */
-export type ExposureState = "exposed" | "fixing" | "safe" | "reachable" | "unreachable";
+export type ExposureState = "exposed" | "fixing" | "safe" | "reachable" | "unreachable" | "unchecked";
 
 /** A word with what it means, which opens on hover, focus and tap. */
 export interface ExposureTerm {
@@ -35,8 +36,8 @@ export interface ExposureTerm {
 
 export interface ExposureHop {
   label: string;
-  /** The hop's accessible name when it differs from its label, such as the label and its result. */
-  name?: string | undefined;
+  /** The hop's result in words, such as "Fails", read after the label and not shown: its mark shows it. */
+  result?: string | undefined;
   status?: Status | undefined;
   /** A short line under the label, such as "not reached". */
   note?: string | undefined;
@@ -49,7 +50,8 @@ export interface ExposureView {
   /** The hops read as one accessible name: the picture's, or the list's when the hops are buttons. */
   path: string;
   state: ExposureState;
-  verdict: string;
+  /** The verdict chip's word. Without it, no chip, such as for an `unchecked` route. */
+  verdict?: string | undefined;
   /** What the verdict means, shown on hover and focus and read as its description. */
   definition?: string | undefined;
   /** What kind of route it is, shown with the title. */
@@ -60,8 +62,9 @@ export interface ExposureView {
   folded?: boolean | undefined;
   /** How loud the problem reads: `bad` (the default) or `warn`. */
   severity?: "bad" | "warn" | undefined;
-  risk: string;
-  /** The fix button's label. Without it the open route shows only the risk. */
+  /** The problem in a sentence, shown while the route has one. */
+  risk?: string | undefined;
+  /** The fix button's label, shown with the risk. */
   fix?: string | undefined;
 }
 
@@ -72,9 +75,12 @@ export interface RoleGroupView {
 
 export type PairingView =
   | { stage: "idle"; host: string }
+  | { stage: "loading"; line: string }
+  /** A code that can no longer be shown or used: `unshown` (made before a reload, its text never kept), `expired` or `revoked`. `renew` labels the button that makes a new one through `onStart`. */
+  | { stage: "unshown" | "expired" | "revoked"; line: string; renew: string }
   | { stage: "waiting"; code: string; expires: string; line: string; ways?: PairingWays | undefined }
   | { stage: "dialing"; code: string; line: string }
-  | { stage: "paired"; node: string; line: string; key: string; link: string; took: string }
+  | { stage: "paired"; node: string; line: string; key: string; link: string; took?: string | undefined }
   | { stage: "choosing"; node: string; line: string; groups: readonly RoleGroupView[] };
 
 export interface PairingWay {

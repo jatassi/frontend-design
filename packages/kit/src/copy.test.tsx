@@ -508,7 +508,7 @@ const fixtures: Record<string, Fixture> = {
         route={{
           id: "w",
           title: "Plex",
-          hops: ["Spieler", { label: "Router", name: "Router: geschlossen", status: "bad", note: "nicht erreicht" }],
+          hops: ["Spieler", { label: "Router", result: "geschlossen", status: "bad", note: "nicht erreicht" }],
           path: "Stationen von Plex",
           state: "unreachable",
           verdict: "Braucht Relay",
@@ -531,6 +531,17 @@ const fixtures: Record<string, Fixture> = {
         route={{ id: "f", title: "Plex", folded: true, kind: { label: "Direkt" }, hops: ["Spieler"], path: "Stationen von Plex", state: "reachable", verdict: "Erreichbar", risk: "Keins" }}
       />
     ),
+  },
+  exposureUnchecked: {
+    covers: ["ExposureRoute"],
+    render: () => (
+      <ExposureRoute id="route-plex" route={{ id: "u", title: "Plex", hops: [], path: "Stationen von Plex", state: "unchecked" }} detail={<p>{t("Noch nicht geprüft.")}</p>} />
+    ),
+  },
+  pairingLoading: { covers: ["PairingCard"], render: () => <PairingCard copy={pairingCopy} view={{ stage: "loading", line: "Lädt den Code" }} /> },
+  pairingUnshown: {
+    covers: ["PairingCard"],
+    render: () => <PairingCard variant="plain" copy={pairingCopy} view={{ stage: "unshown", line: "Der Code wird nur einmal gezeigt.", renew: "Neuer Code" }} onStart={() => {}} />,
   },
   pairingPlain: {
     covers: ["PairingCard"],
