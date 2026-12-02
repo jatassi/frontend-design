@@ -54,7 +54,7 @@
   .wk-card-cell { display: grid; gap: 4px; justify-items: start; }
   .wk-card-head { color: var(--muted); font-size: var(--fs-small); font-weight: var(--fw-strong); }
   .wk-card-span { color: var(--muted); }
-  .wk-cell { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
+  .wk-season-cell { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; max-width: 100%; }
 
   @media (max-width: 720px) {
     .wk-ep { gap: 10px; padding: 0 12px; }

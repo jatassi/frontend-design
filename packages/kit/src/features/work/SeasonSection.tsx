@@ -74,7 +74,7 @@ function DetailCell<Row>({ column, row }: { column: SeasonColumn<Row>; row: Row 
   const detail = column.detail?.(row) ?? null;
   if (detail === null) return column.cell(row);
   return (
-    <span className="wk-cell">
+    <span className="wk-season-cell">
       {column.cell(row)}
       <Popover>
         <PopoverTrigger render={<IconButton icon="info" size="sm" label={detail.label} />} />
