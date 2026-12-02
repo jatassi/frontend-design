@@ -425,13 +425,27 @@ const fixtures: Record<string, Fixture> = {
     render: () => (
       <div>
         <Poster href="#w" view={{ id: "w", title: "Violet Hour", year: 2024, art: null, tone: "downloading", met: 0.5, progress: 0.42, line: "Lädt", label: "Violet Hour, lädt" }} />
-        <WorkHero view={{ title: "Violet Hour", facts: "2024 · Drama", overview: "Eine Fähre", art: null, failed: false, chips: [{ label: "Vorhanden", tone: "ok" }] }} actions={<Button>Suchen</Button>} />
+        <WorkHero view={{ title: "Violet Hour", facts: "2024 · Drama", overview: "Eine Fähre", art: null, failed: false, chips: [{ label: "Vorhanden", tone: "ok" }] }} actions={<Button>Suchen</Button>} titleImage="/logo.png" />
       </div>
     ),
   },
   season: {
     covers: ["SeasonSection", "EpisodeStrip"],
     render: () => <SeasonSection view={season} copy={{ monitor: (s) => t(`${s.label} überwachen`), strip: stripCopy }} defaultOpen onMonitorChange={() => {}} />,
+  },
+  seasonMatrix: {
+    covers: ["SeasonSection"],
+    render: () => (
+      <SeasonSection
+        view={season}
+        copy={{ monitor: (s) => t(`${s.label} überwachen`), strip: stripCopy }}
+        defaultOpen
+        matrix={{ episode: "Folge", columns: [{ id: "hd", header: "HD", cell: (r) => r.word, detail: (r) => ({ label: t(`Details zu ${r.code}`), content: <p>{t(`Datei von ${r.title}`)}</p> }) }] }}
+        rowActions={(r) => <IconButton icon="more" label={t(`Aktionen für ${r.code}`)} />}
+        virtual={{ height: 440, count: 10, first: 0 }}
+      />
+    ),
+    open: () => tap(document.querySelector("[aria-label='Details zu E01']")),
   },
   strip: { covers: ["EpisodeStrip"], render: () => <EpisodeStrip groups={[cells]} label="Staffel 2" copy={stripCopy} /> },
   searchPlan: { covers: ["SearchPlan"], render: () => <SearchPlan copy={planCopy} open onOpenChange={() => {}} plan={plan} onGrab={() => {}} /> },

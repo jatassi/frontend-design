@@ -55,12 +55,12 @@ export interface EpisodeRow {
   monitored: boolean;
 }
 
-export interface SeasonView {
+export interface SeasonView<Row extends EpisodeRow = EpisodeRow> {
   number: number;
   label: string;
   count: string;
   tally: string;
   monitored: boolean;
   cells: StripGroup;
-  rows: readonly EpisodeRow[];
+  rows: readonly Row[];
 }

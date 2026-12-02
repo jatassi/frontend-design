@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Button, Tray } from "@jatassi/kit";
-import { EpisodeStrip, Poster, SeasonSection, WorkHero, type CellStatus, type StripCell } from "@jatassi/kit/features";
+import { Button, Facts, IconButton, Menu, MenuContent, MenuItem, MenuTrigger, PopoverClose, Tray } from "@jatassi/kit";
+import {
+  EpisodeStrip, Poster, SeasonSection, WorkHero, type CellStatus, type EpisodeRow, type SeasonMatrix, type SeasonView, type StripCell,
+} from "@jatassi/kit/features";
 import { heroView, posterView, seasonViews, type Monitoring } from "../../../map/work";
 import { worldAt, type Work } from "../../../world";
 import { markEdge } from "../../library";
@@ -122,6 +124,120 @@ function Seasons(): ReactNode {
   );
 }
 
+interface TargetRow extends EpisodeRow {
+  hd: string;
+  uhd: string;
+}
+
+const targetWords: Readonly<Record<CellStatus, string>> = {
+  met: "Met",
+  failed: "Failed",
+  missing: "Missing",
+  downloading: "Downloading",
+  importing: "Importing",
+  converting: "Converting",
+  upgradable: "Upgrade available",
+  unreleased: "Unreleased",
+};
+
+const targets: SeasonMatrix<TargetRow> = {
+  episode: "Episode",
+  columns: [
+    {
+      id: "hd",
+      header: "1080p",
+      cell: (r) => r.hd,
+      detail: (r) =>
+        r.hd === "Met"
+          ? {
+              label: `Details of ${r.code} 1080p`,
+              content: (
+                <div className="wks-detail">
+                  <Facts items={[{ label: "File", value: `${r.code}.1080p.mkv` }, { label: "Size", value: "2.4 GB" }]} />
+                  <PopoverClose render={<Button size="sm">Manual search</Button>} />
+                </div>
+              ),
+            }
+          : null,
+    },
+    { id: "uhd", header: "2160p", cell: (r) => r.uhd },
+  ],
+};
+
+function RowMenu({ row }: { row: EpisodeRow }): ReactNode {
+  return (
+    <Menu>
+      <MenuTrigger render={<IconButton icon="more" size="sm" label={`Actions for ${row.code}`} />} />
+      <MenuContent align="end">
+        <MenuItem value="search" icon="search">
+          Search
+        </MenuItem>
+        <MenuItem value="manual" icon="search-list">
+          Manual search
+        </MenuItem>
+      </MenuContent>
+    </Menu>
+  );
+}
+
+function MatrixSeason(): ReactNode {
+  const world = useMemo(() => worldAt(42, []), []);
+  const s2 = seasonViews(byId(world, "low-tide-country"), new Map()).find((s) => s.number === 2);
+  if (!s2) return null;
+  const view: SeasonView<TargetRow> = {
+    ...s2,
+    rows: s2.rows.map((r, i) => ({ ...r, hd: r.word, uhd: targetWords[i % 3 === 0 ? "upgradable" : r.status] })),
+  };
+  return <SeasonSection view={view} copy={seasonCopy} defaultOpen matrix={targets} rowActions={(r) => <RowMenu row={r} />} />;
+}
+
+const rowHeight = 44;
+const longRows: EpisodeRow[] = Array.from({ length: 1200 }, (_, i) => {
+  const code = `E${String(i + 1).padStart(4, "0")}`;
+  return { key: code, code, title: `Episode ${i + 1}`, airs: "", status: i < 1100 ? "met" : "missing", word: i < 1100 ? "Met" : "Missing", monitored: true };
+});
+
+function VirtualSeason(): ReactNode {
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
+  const [body, setBody] = useState<HTMLElement | null>(null);
+  const [first, setFirst] = useState(0);
+  useEffect(() => {
+    if (!box || !body) return;
+    const place = (): void => {
+      const seen = box.getBoundingClientRect().top - body.getBoundingClientRect().top;
+      setFirst(Math.max(0, Math.min(longRows.length - 20, Math.floor(seen / rowHeight) - 4)));
+    };
+    place();
+    box.addEventListener("scroll", place, { passive: true });
+    return () => box.removeEventListener("scroll", place);
+  }, [box, body]);
+  const shown = longRows.slice(first, first + 20);
+  const view: SeasonView = {
+    number: 1,
+    label: "Season 1",
+    count: "1,200 episodes",
+    tally: "1,100 of 1,200 met",
+    monitored: true,
+    cells: longRows,
+    rows: shown,
+  };
+  return (
+    <div ref={setBox} className="wks-scroll">
+      <SeasonSection
+        view={view}
+        copy={seasonCopy}
+        defaultOpen
+        virtual={{ height: longRows.length * rowHeight, count: longRows.length, first, ref: setBody }}
+        rowProps={(_, i) => ({ style: { transform: `translateY(${(first + i) * rowHeight}px)` } })}
+      />
+    </div>
+  );
+}
+
+const titleArt = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="88" viewBox="0 0 360 88"><text x="0" y="62" font-family="Georgia, serif" font-size="52" font-style="italic" fill="#c9a86a">North of Ember</text></svg>',
+)}`;
+
 const cast: readonly { id: string; t: number }[] = [
   { id: "fieldnotes", t: 42 },
   { id: "sodium-nights", t: 42 },
@@ -172,6 +288,7 @@ function Heroes(): ReactNode {
         <WorkHero
           key={id}
           view={heroView(byId(world, id))}
+          titleImage={id === "north-of-ember" ? titleArt : undefined}
           actions={
             <>
               <Button variant="ink" icon="search">
@@ -198,7 +315,13 @@ function WorkSpecimen(): ReactNode {
       <Block title="Season section" note="Tally, Monitor switch and Search in the band. The strip stays when the episodes fold away.">
         <Seasons />
       </Block>
-      <Block title="Work hero" note="A poster beside the title.">
+      <Block title="Season matrix" note="One column per Target. A met cell opens its file's details, and each episode has its own menu.">
+        <MatrixSeason />
+      </Block>
+      <Block title="Long season" note="1,200 episodes. Only the rows in view render; the rest keep their place.">
+        <VirtualSeason />
+      </Block>
+      <Block title="Work hero" note="A poster beside the title, or the title's own artwork in its place.">
         <Heroes />
       </Block>
     </div>

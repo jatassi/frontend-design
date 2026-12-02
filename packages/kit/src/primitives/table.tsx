@@ -44,6 +44,7 @@ export interface TableProps<Row> {
   selection?: TableSelection<Row> | undefined;
   layout?: TableLayout | undefined;
   rowProps?: ((row: Row, index: number) => TableRowProps) | undefined;
+  bodyRef?: Ref<HTMLTableSectionElement> | undefined;
   className?: string | undefined;
 }
 
@@ -101,7 +102,7 @@ function PickAll<Row>({ selection, keys }: { selection: TableSelection<Row>; key
   );
 }
 
-export function Table<Row>({ label, columns, rows, rowKey, sort, onSortChange, selection, layout = { kind: "rows" }, rowProps, className }: TableProps<Row>): ReactNode {
+export function Table<Row>({ label, columns, rows, rowKey, sort, onSortChange, selection, layout = { kind: "rows" }, rowProps, bodyRef, className }: TableProps<Row>): ReactNode {
   const keys = rows.map(rowKey);
   const style = { "--k-table-cols": tableTracks(columns, selection !== undefined) } as CSSProperties;
   return (
@@ -114,7 +115,7 @@ export function Table<Row>({ label, columns, rows, rowKey, sort, onSortChange, s
           ))}
         </tr>
       </thead>
-      <tbody className="k-tbody" role="rowgroup" style={layout.kind === "virtual" ? { height: layout.height } : undefined}>
+      <tbody ref={bodyRef} className="k-tbody" role="rowgroup" style={layout.kind === "virtual" ? { height: layout.height } : undefined}>
         {rows.map((row, i) => {
           const key = keys[i] ?? rowKey(row);
           const picked = selection?.selected.has(key) ?? false;

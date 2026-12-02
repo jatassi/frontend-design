@@ -5,7 +5,8 @@ export {
 export { RequestRow, type RequestCopy, type RequestRowProps, type RequestState, type RequestView } from "./request";
 export {
   EpisodeStrip, Poster, SeasonSection, WorkHero, type CellStatus, type ChipTone, type EpisodeRow, type EpisodeStripProps, type HeroView,
-  type PosterProps, type PosterView, type SeasonCopy, type SeasonSectionProps, type SeasonView, type StripCell, type StripCopy, type StripGroup,
+  type PosterProps, type PosterView, type SeasonColumn, type SeasonCopy, type SeasonDetail, type SeasonMatrix, type SeasonRowProps,
+  type SeasonSectionProps, type SeasonView, type SeasonWindow, type StripCell, type StripCopy, type StripGroup,
   type WorkChip, type WorkHeroProps,
 } from "./work";
 export {

@@ -23,7 +23,9 @@
 
   .wk-season-strip { padding: 9px 16px 10px; }
 
-  .wk-season-panel > .wk-ep:first-child { box-shadow: 0 -1px 0 var(--line); }
+  .wk-season-rows > .wk-ep:first-child { box-shadow: 0 -1px 0 var(--line); }
+  .wk-season-rows[data-layout="virtual"] { position: relative; }
+  .wk-season-rows[data-layout="virtual"] > .wk-ep { position: absolute; inset-inline: 0; top: 0; }
   .wk-ep { gap: 14px; min-height: 44px; font-size: var(--fs-label); }
   .wk-ep-code { flex: none; width: 54px; color: var(--muted); font-size: var(--fs-small); }
   .wk-ep-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -31,6 +33,18 @@
   .wk-ep-state { flex: none; display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 164px; color: var(--muted); font-size: var(--fs-small); white-space: nowrap; }
   .wk-ep-state .wk-dot { width: 7px; height: 7px; }
   .wk-ep[data-off] :is(.wk-ep-title, .wk-ep-state) { color: var(--muted); }
+  .wk-ep-actions { flex: none; display: flex; align-items: center; gap: 4px; }
+
+  .wk-season-matrix { overflow-x: auto; contain: inline-size; box-shadow: 0 -1px 0 var(--line); }
+  .wk-season-matrix .k-table { min-width: 560px; }
+  .wk-season-matrix .k-td { padding-block: 8px; }
+  .wk-ep-lead { display: flex; align-items: flex-start; gap: 10px; min-width: 0; font-size: var(--fs-label); }
+  .wk-ep-lead .wk-ep-code { width: 50px; line-height: var(--lh-body); }
+  .wk-ep-name { display: grid; flex: 1; min-width: 0; }
+  .wk-ep-name .wk-ep-airs { width: auto; text-align: start; }
+  .wk-ep-lead .wk-ep-actions { margin-block: -4px; }
+  .k-tr[data-off] .wk-ep-title { color: var(--muted); }
+  .wk-cell { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
 
   @media (max-width: 720px) {
     .wk-ep { gap: 10px; padding: 0 12px; }

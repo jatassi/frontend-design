@@ -1,12 +1,15 @@
 // @vitest-environment happy-dom
-import { act, type AnchorHTMLAttributes } from "react";
+import { act, type AnchorHTMLAttributes, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
 import { EpisodeStrip } from "./EpisodeStrip";
 import { Poster } from "./Poster";
-import type { PosterView } from "./types";
+import { SeasonSection, type SeasonMatrix, type SeasonSectionProps } from "./SeasonSection";
+import type { EpisodeRow, PosterView, SeasonView } from "./types";
 import { WorkHero, type WorkHeroProps } from "./WorkHero";
 
+const still = { finished: Promise.resolve(), cancel() {}, finish() {}, onfinish: null, playState: "finished" };
+Object.assign(Element.prototype, { getAnimations: () => [], animate: () => still });
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 afterEach(() => document.body.replaceChildren());
@@ -48,6 +51,19 @@ describe("WorkHero", () => {
     expect(title?.getAttribute("aria-hidden")).toBe(hidden);
   });
 
+  it.each<[string, string | undefined, boolean, string]>([
+    ["no image", undefined, false, "Violet Hour"],
+    ["an image", "/logo.png", false, "img Violet Hour"],
+    ["an image that fails", "/gone.png", true, "Violet Hour"],
+  ])("with %s, names its title by the image's alt or its text", async (_, titleImage, fails, shown) => {
+    await show(<WorkHero view={hero} titleLevel={1} titleImage={titleImage} />);
+    const img = document.querySelector("h1 img");
+    if (fails) await act(async () => img?.dispatchEvent(new Event("error")));
+    const title = document.querySelector("h1");
+    const logo = title?.querySelector("img");
+    expect(logo ? `img ${logo.getAttribute("alt")}` : title?.textContent).toBe(shown);
+  });
+
   it("lists its chips under their name", async () => {
     await show(<WorkHero view={{ ...hero, chips: [{ label: "1 of 2 met" }, { label: "1 failed", tone: "bad" }] }} chipsLabel="Download status" />);
     const list = document.querySelector('ul[aria-label="Download status"]');
@@ -61,5 +77,80 @@ describe("EpisodeStrip", () => {
     await show(<EpisodeStrip groups={[[{ key: "e1", code: "S1E1", status: "met", word: "Met", monitored: true }]]} label="1 Met" copy={copy} />);
     const named = [...document.querySelectorAll("[aria-label]")].filter((el) => el.getAttribute("aria-label") === "S1E1, Met");
     expect(named.map((el) => el.getAttribute("role"))).toEqual(["img"]);
+  });
+});
+
+interface Ep extends EpisodeRow {
+  quality: string;
+}
+
+const ep = (n: number, monitored = true): Ep => ({ key: `e${n}`, code: `E0${n}`, title: `Part ${n}`, airs: "", status: "met", word: "Met", monitored, quality: `${n}080p` });
+
+const season: SeasonView<Ep> = { number: 1, label: "Season 1", count: "2 episodes", tally: "2 met", monitored: true, cells: [], rows: [ep(1), ep(2)] };
+const seasonCopy = { monitor: () => "Monitor", strip: { range: () => "", count: () => "" } };
+
+const matrix: SeasonMatrix<Ep> = {
+  episode: "Episode",
+  columns: [{ id: "hd", header: "HD", cell: (r) => r.quality, detail: (r) => (r.key === "e1" ? { label: `Details of ${r.code}`, content: <p>{r.title} file</p> } : null) }],
+};
+
+const layouts: readonly [string, SeasonMatrix<Ep> | undefined][] = [
+  ["list", undefined],
+  ["matrix", matrix],
+];
+
+function Season(props: Partial<SeasonSectionProps<Ep>>): ReactNode {
+  return <SeasonSection view={season} copy={seasonCopy} defaultOpen {...props} />;
+}
+
+describe("SeasonSection", () => {
+  it("lays each episode out against the matrix's columns, in a table named by the season", async () => {
+    await show(<Season matrix={matrix} />);
+    const table = document.querySelector('[role="table"][aria-label="Season 1"]');
+    const text = (sel: string): (string | null)[] => [...(table?.querySelectorAll(sel) ?? [])].map((el) => el.textContent);
+    expect([text('[role="columnheader"]'), text('[role="cell"][data-col="hd"]')]).toEqual([
+      ["Episode", "HD"],
+      ["1080p", "2080p"],
+    ]);
+  });
+
+  it("opens a cell's detail in a popover from a button its detail names", async () => {
+    await show(<Season matrix={matrix} />);
+    const buttons = [...document.querySelectorAll("button[aria-label^='Details of']")];
+    expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual(["Details of E01"]);
+    await act(async () => (buttons[0] as HTMLElement).click());
+    expect(document.querySelector('[role="dialog"][aria-label="Details of E01"]')?.textContent).toBe("Part 1 file");
+  });
+
+  it.each(layouts)("as a %s, puts each row's actions in that row", async (_, m) => {
+    await show(<Season matrix={m} rowActions={(r) => <button type="button">{`Search ${r.code}`}</button>} />);
+    const rows = [...document.querySelectorAll('[role="listitem"], [role="rowgroup"]:last-child > [role="row"]')];
+    expect(rows.map((r) => r.querySelector("button:last-of-type")?.textContent)).toEqual(["Search E01", "Search E02"]);
+  });
+
+  it.each<[string, SeasonMatrix<Ep> | undefined, string, string]>([
+    ["list", undefined, '[role="listitem"]', "aria-posinset"],
+    ["matrix", matrix, '[role="rowgroup"]:last-child > [role="row"]', "aria-rowindex"],
+  ])("as a %s, places a window of rows where the caller says and announces where it sits", async (_, m, rowSel, index) => {
+    let body: HTMLElement | null = null;
+    await show(
+      <Season
+        matrix={m}
+        virtual={{ height: 4400, count: 100, first: 40, ref: (node) => void (body = node) }}
+        rowProps={(_r, i) => ({ style: { transform: `translateY(${(40 + i) * 44}px)` } })}
+      />,
+    );
+    const rows = [...document.querySelectorAll<HTMLElement>(rowSel)];
+    expect([
+      body === rows[0]?.parentElement,
+      (body as HTMLElement | null)?.style.height,
+      rows.map((r) => [r.getAttribute(index), r.style.transform]),
+    ]).toEqual([
+      true,
+      "4400px",
+      m
+        ? [["42", "translateY(1760px)"], ["43", "translateY(1804px)"]]
+        : [["41", "translateY(1760px)"], ["42", "translateY(1804px)"]],
+    ]);
   });
 });

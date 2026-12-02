@@ -1,4 +1,4 @@
-import { type HTMLAttributes, type ReactNode, useId } from "react";
+import { type HTMLAttributes, type ReactNode, type Ref, useId } from "react";
 import { Chip } from "./chip";
 import { cx } from "./cx";
 
@@ -35,7 +35,7 @@ export function Tray({ title, lead, count, actions, footer, id, className, child
   );
 }
 
-export function TrayRow({ children, className, ...rest }: HTMLAttributes<HTMLDivElement> & { children: ReactNode; [data: `data-${string}`]: string | undefined }): ReactNode {
+export function TrayRow({ children, className, ...rest }: HTMLAttributes<HTMLDivElement> & { children: ReactNode; ref?: Ref<HTMLDivElement> | undefined; [data: `data-${string}`]: string | undefined }): ReactNode {
   return (
     <div className={cx("k-row", className)} data-rx="row" {...rest}>
       {children}

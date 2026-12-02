@@ -195,6 +195,7 @@ These rules come from Jackson's taste profile, `taste/profile.md` in the [fronte
 - Rounded rectangles hold content: fields, selects, cards, sections, menus, dialogs, toasts. Use the matching `--r-*` token.
 - When one rounded surface sits inside another, the inner radius is the outer radius minus the padding between them.
 - Collections (lists, feeds, tables, forms) sit in a `Tray`: a header band with a title and a count, rows flush below, an optional footer. Rows are `TrayRow`, about 52 px tall.
+- A collection of hundreds of rows, such as a season of a long-running show, renders only the rows in view. `Table` and `SeasonSection` take a window from a virtualiser you run and keep each row's place in the whole for assistive technology.
 - Summary numbers sit flat on the page in `Stats`. The page header (title, one status line, actions) is flat too.
 - A surface that meets the page gets a hairline. A surface nested in another is separated by tone only. Only floats get a halo. No hard borders, and no stacked shadows.
 - `StandaloneCard` is for one widget alone on open space. Never put it inside the page panel.

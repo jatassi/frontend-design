@@ -114,7 +114,7 @@ A `Tray` holds one collection: a header band with a title and a count, a flush b
 - `count`: shown as a count chip after the title.
 - `actions`: nodes at the right end of the header, such as a small button.
 - `footer`: a band below the rows, for a selection count or paging.
-- `TrayRow` takes any `div` attribute, `data-*` included, so a row can carry `data-flip-key` for `useFlipList`.
+- `TrayRow` takes any `div` attribute, `data-*` included, so a row can carry `data-flip-key` for `useFlipList`, and a `ref`.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -177,6 +177,7 @@ A dense table of rows in the kit's look, for a list too wide for `TrayRow`. Put 
 - `selection` adds a checkbox column: `selected` (a set of row keys), `onSelectedChange`, `rowLabel(row)` and `allLabel` for the checkboxes' accessible names, and `all`, the keys the select-all box covers when `rows` is only a window of them.
 - `layout` (`TableLayout`) is `{ kind: "rows" }` by default: every row lays out the column tracks on its own. `{ kind: "subgrid" }` makes the table a subgrid of its parent, so tables under one grid share tracks sized to their widest cell. Give the parent `display: grid` and `grid-template-columns: tableTracks(columns)`. `{ kind: "virtual", height, count }` is for a virtualiser you run: the body is `height` pixels tall, each row is placed at the top for you to move with `rowProps`, and the table announces `count` rows. Give each row its `aria-rowindex` in `rowProps`, counting the header row as 1, so a screen reader knows where the window sits.
 - `rowProps(row, index)` returns attributes for a row's `tr` (`TableRowProps`): a `ref` to measure it, a `style` to place it, an `id` to link to it.
+- `bodyRef` is the `tbody`, so a virtualiser can measure where the rows start.
 
 ```tsx
 import { useState, type ReactNode } from "react";
@@ -1489,7 +1490,7 @@ export function PosterExample(): ReactNode {
 import { WorkHero, type ChipTone, type HeroView, type WorkChip, type WorkHeroProps } from "@jatassi/kit/features";
 ```
 
-The header of a Work page: the poster, the title, a facts line, status chips, the overview and actions. `view` (`HeroView`) has `title`, `facts`, `overview`, `art`, `failed` and `chips`. Each `WorkChip` has a `label` and an optional `tone` (`ChipTone`: `bad`, `run`, `info` or `ok`). `actions` sits below the text. `chipsLabel` names the chips' list, such as "Download status". `titleLevel` sets the title's heading: `2` (the default), `1` when the hero holds the page's heading, or `null` when a bar already names the page, which shows the title and hides it from assistive technology.
+The header of a Work page: the poster, the title, a facts line, status chips, the overview and actions. `view` (`HeroView`) has `title`, `facts`, `overview`, `art`, `failed` and `chips`. Each `WorkChip` has a `label` and an optional `tone` (`ChipTone`: `bad`, `run`, `info` or `ok`). `actions` sits below the text. `chipsLabel` names the chips' list, such as "Download status". `titleLevel` sets the title's heading: `2` (the default), `1` when the hero holds the page's heading, or `null` when a bar already names the page, which shows the title and hides it from assistive technology. `titleImage` is the URL of a title treatment, such as a logo, shown in the title's place with `view.title` as its alt text. The text title comes back when the image fails to load.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -1507,6 +1508,7 @@ export function WorkHeroExample(): ReactNode {
         failed: false,
         chips: [{ label: "Downloading 42%", tone: "run" }, { label: "Ultra HD" }],
       }}
+      titleImage="/art/low-tide-country/logo.png"
       actions={<Button icon="search">Search</Button>}
     />
   );
@@ -1516,10 +1518,19 @@ export function WorkHeroExample(): ReactNode {
 ### SeasonSection
 
 ```ts
-import { SeasonSection, type EpisodeRow, type SeasonCopy, type SeasonSectionProps, type SeasonView } from "@jatassi/kit/features";
+import {
+  SeasonSection, type EpisodeRow, type SeasonColumn, type SeasonCopy, type SeasonDetail, type SeasonMatrix, type SeasonRowProps, type SeasonSectionProps,
+  type SeasonView, type SeasonWindow,
+} from "@jatassi/kit/features";
 ```
 
 One season in a collapsible tray: a header with its tally and a monitor switch, an episode strip, and the episode rows inside the fold. `view` (`SeasonView`) has `number`, `label`, `count`, `tally`, `monitored`, `cells` (the strip's `StripCell`s) and `rows` (`EpisodeRow`: `key`, `code`, `title`, `airs`, `status`, `word`, `progress`, `monitored`). `onMonitorChange` shows the switch. `defaultOpen` opens the fold. `actions` adds header buttons. `copy` (`SeasonCopy`) has `monitor(season)`, the switch's accessible name, and `strip`, the `StripCopy` its episode strip takes.
+
+`SeasonView<Row>` and `SeasonSection` take your own row type, any `Row extends EpisodeRow`, so the options below read your fields:
+
+- `matrix` (`SeasonMatrix`) lays the rows out as a `Table` named by `view.label`: an episode column headed `episode` (its code, title and air date), then `columns`, one per Target or quality. A `SeasonColumn` is a `TableColumn` with an optional `detail(row)`, which returns a `SeasonDetail` (`label` and `content`) or `null`. A cell with a detail gets an info button named `label`, which opens `content` in a popover with the same name. Put a `PopoverClose` in `content` for a button that also closes it. The table scrolls sideways when it is wider than the tray.
+- `rowActions(row)` adds your controls to each row, at its end in the list and beside the episode in the matrix. Pass a `Menu` with an `IconButton` trigger named for the episode.
+- `virtual` (`SeasonWindow`) is for a virtualiser you run, as for `Table`. `view.rows` is then the window: `count` rows in all, the window starting at row `first`, in a body `height` pixels tall. `ref` is that body, so you can measure where the rows start. The kit places each row at the body's top and announces its place among `count`; move each row with `style` from `rowProps(row, index)` (`SeasonRowProps`: `ref`, `style` and `data-*`).
 
 ```tsx
 import type { ReactNode } from "react";
@@ -1548,6 +1559,97 @@ const season: SeasonView = {
 
 export function SeasonExample({ monitor }: { monitor: (on: boolean) => void }): ReactNode {
   return <SeasonSection view={season} copy={seasonCopy} onMonitorChange={monitor} />;
+}
+```
+
+A season with one column per Target, a detail on each held file and a menu per episode:
+
+```tsx
+import type { ReactNode } from "react";
+import { Button, IconButton, Menu, MenuContent, MenuItem, MenuTrigger, PopoverClose } from "@jatassi/kit";
+import { SeasonSection, type EpisodeRow, type SeasonCopy, type SeasonMatrix, type SeasonView } from "@jatassi/kit/features";
+
+interface Episode extends EpisodeRow {
+  hd: { state: string; file: string | null };
+}
+
+const copy: SeasonCopy = {
+  monitor: (season) => `Monitor ${season.label}`,
+  strip: { range: (first, last) => `${first.code} to ${last.code}`, count: (cells, word) => `${cells} episodes · ${word}` },
+};
+
+export function MatrixSeason({ view, manual }: { view: SeasonView<Episode>; manual: (episode: Episode) => void }): ReactNode {
+  const matrix: SeasonMatrix<Episode> = {
+    episode: "Episode",
+    columns: [
+      {
+        id: "hd",
+        header: "1080p",
+        cell: (e) => e.hd.state,
+        detail: (e) =>
+          e.hd.file === null
+            ? null
+            : {
+                label: `Details of ${e.code} 1080p`,
+                content: (
+                  <>
+                    <p>{e.hd.file}</p>
+                    <PopoverClose render={<Button size="sm" onClick={() => manual(e)}>Manual search</Button>} />
+                  </>
+                ),
+              },
+      },
+    ],
+  };
+  return (
+    <SeasonSection
+      view={view}
+      copy={copy}
+      matrix={matrix}
+      rowActions={(e) => (
+        <Menu onAction={() => manual(e)}>
+          <MenuTrigger render={<IconButton icon="more" size="sm" label={`Actions for ${e.code}`} />} />
+          <MenuContent align="end">
+            <MenuItem value="manual">Manual search</MenuItem>
+          </MenuContent>
+        </Menu>
+      )}
+    />
+  );
+}
+```
+
+A long season through a virtualiser of fixed 44 px rows, scrolled by `box`:
+
+```tsx
+import { useEffect, useState, type ReactNode } from "react";
+import { SeasonSection, type SeasonCopy, type SeasonView } from "@jatassi/kit/features";
+
+const rowHeight = 44;
+const shown = 24;
+
+export function LongSeason({ view, copy, box }: { view: SeasonView; copy: SeasonCopy; box: HTMLElement }): ReactNode {
+  const [body, setBody] = useState<HTMLElement | null>(null);
+  const [first, setFirst] = useState(0);
+  useEffect(() => {
+    if (!body) return;
+    const place = (): void => {
+      const seen = box.getBoundingClientRect().top - body.getBoundingClientRect().top;
+      setFirst(Math.max(0, Math.min(view.rows.length - shown, Math.floor(seen / rowHeight))));
+    };
+    place();
+    box.addEventListener("scroll", place, { passive: true });
+    return () => box.removeEventListener("scroll", place);
+  }, [box, body, view.rows.length]);
+  return (
+    <SeasonSection
+      view={{ ...view, rows: view.rows.slice(first, first + shown) }}
+      copy={copy}
+      defaultOpen
+      virtual={{ height: view.rows.length * rowHeight, count: view.rows.length, first, ref: setBody }}
+      rowProps={(_, i) => ({ style: { transform: `translateY(${(first + i) * rowHeight}px)` } })}
+    />
+  );
 }
 ```
 

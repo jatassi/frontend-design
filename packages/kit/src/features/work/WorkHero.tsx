@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Artwork } from "../../artwork/Artwork";
 import { Chip } from "../../primitives/chip";
 import type { HeroView } from "./types";
@@ -14,28 +14,32 @@ export interface WorkHeroProps {
   titleLevel?: 1 | 2 | null | undefined;
   /** The chips' list name, such as "Download status". */
   chipsLabel?: string | undefined;
+  /** A title treatment image shown in place of the text title, with the title as its alt text. The text title returns when it fails to load. */
+  titleImage?: string | undefined;
 }
 
-function Title({ level, title }: { level: 1 | 2 | null; title: string }): ReactNode {
+function Title({ level, title, image }: { level: 1 | 2 | null; title: string; image: string | undefined }): ReactNode {
+  const [broken, setBroken] = useState<string | null>(null);
+  const shown = image !== undefined && image !== broken ? <img className="wk-hero-logo" src={image} alt={title} onError={() => setBroken(image)} /> : title;
   if (level === null) {
     return (
       <p className="wk-hero-title" aria-hidden="true">
-        {title}
+        {shown}
       </p>
     );
   }
   const Heading = level === 1 ? "h1" : "h2";
-  return <Heading className="wk-hero-title">{title}</Heading>;
+  return <Heading className="wk-hero-title">{shown}</Heading>;
 }
 
-export function WorkHero({ view, actions, titleLevel = 2, chipsLabel }: WorkHeroProps): ReactNode {
+export function WorkHero({ view, actions, titleLevel = 2, chipsLabel, titleImage }: WorkHeroProps): ReactNode {
   return (
     <header className="wk-hero">
       <div className="wk-hero-poster">
         <Artwork id={view.art} title={view.title} kind="poster" />
       </div>
       <div className="wk-hero-text">
-        <Title level={titleLevel} title={view.title} />
+        <Title level={titleLevel} title={view.title} image={titleImage} />
         <p className="wk-hero-facts">{view.facts}</p>
         {view.chips.length > 0 ? (
           <ul className="wk-hero-chips" aria-label={chipsLabel}>
