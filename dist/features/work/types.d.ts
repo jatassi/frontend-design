@@ -45,13 +45,17 @@ export interface EpisodeRow {
     progress?: number | undefined;
     monitored: boolean;
 }
+/**
+ * One season. `tally` and `count` make the header's summary line, and either
+ * can be left out; `cells` draws the episode strip, which is left out with it.
+ */
 export interface SeasonView<Row extends EpisodeRow = EpisodeRow> {
     number: number;
     label: string;
-    count: string;
-    tally: string;
+    count?: string | undefined;
+    tally?: string | undefined;
     monitored: boolean;
-    cells: StripGroup;
+    cells?: StripGroup | undefined;
     rows: readonly Row[];
 }
 export {};

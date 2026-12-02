@@ -21,7 +21,8 @@ export interface PairingCardProps {
     copy: PairingCopy;
     /** `card` (the default) is a standalone card with light, for open space. `plain` has no card and no light, for inside a dialog, a sheet or a float, which give it their title. */
     variant?: "card" | "plain" | undefined;
-    onStart?: (() => void) | undefined;
+    /** Makes a Join Code, from `idle` or to replace an `unshown`, `expired` or `revoked` one. Return a promise to show the button pending until it settles. */
+    onStart?: (() => void | Promise<unknown>) | undefined;
     onChoose?: ((groups: readonly string[]) => void) | undefined;
     /** Listed until a Node pairs. */
     openCodes?: PairingOpenCodes | undefined;

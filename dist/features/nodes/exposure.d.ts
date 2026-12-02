@@ -1,6 +1,6 @@
-import { type ReactNode } from "react";
+import { type HTMLAttributes, type ReactNode } from "react";
 import type { ExposureView } from "./types";
-export interface ExposureRouteProps {
+export interface ExposureRouteProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
     route: ExposureView;
     primary?: boolean | undefined;
     onFix?: (() => void) | undefined;
@@ -10,5 +10,8 @@ export interface ExposureRouteProps {
     selectedHop?: number | undefined;
     /** Sits after the verdict, such as the route's menu. */
     actions?: ReactNode;
+    /** Lines under the hops, such as the public address, a skipped check or who tested it. */
+    detail?: ReactNode;
 }
-export declare function ExposureRoute({ route, primary, onFix, onSelectHop, selectedHop, actions }: ExposureRouteProps): ReactNode;
+/** Other props, such as `id` for an anchor, go to the row. */
+export declare function ExposureRoute({ route, primary, onFix, onSelectHop, selectedHop, actions, detail, className, ...rest }: ExposureRouteProps): ReactNode;

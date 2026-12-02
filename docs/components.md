@@ -1548,11 +1548,11 @@ import {
 } from "@jatassi/kit/features";
 ```
 
-One season in a collapsible tray: a header with its tally and a monitor switch, an episode strip, and the episode rows inside the fold. `view` (`SeasonView`) has `number`, `label`, `count`, `tally`, `monitored`, `cells` (the strip's `StripCell`s) and `rows` (`EpisodeRow`: `key`, `code`, `title`, `airs`, `status`, `word`, `progress`, `monitored`). `onMonitorChange` shows the switch. `defaultOpen` opens the fold. `actions` adds header buttons. `copy` (`SeasonCopy`) has `monitor(season)`, the switch's accessible name, and `strip`, the `StripCopy` its episode strip takes.
+One season in a collapsible tray: a header with its tally and a monitor switch, an episode strip, and the episode rows inside the fold. `view` (`SeasonView`) has `number`, `label`, `count`, `tally`, `monitored`, `cells` (the strip's `StripCell`s) and `rows` (`EpisodeRow`: `key`, `code`, `title`, `airs`, `status`, `word`, `progress`, `monitored`). `tally` and `count` make the header's summary line, `tally · count`; leave either or both out, such as for a movie's Targets or a withdrawn season. Leave `cells` out and the section has no strip. `onMonitorChange` shows the switch. Pass `monitor` instead for your own control, such as a `Checkbox` whose `checked` is `"indeterminate"` for a partly monitored season. `art` sits beside the name, such as a level's `Artwork`, hidden from assistive technology since the name already says it. `defaultOpen` opens the fold; `open` and `onOpenChange` hold its open state for you. `actions` adds header buttons. `copy` (`SeasonCopy`) has `monitor(season)`, the switch's accessible name, and `strip`, the `StripCopy` its episode strip takes.
 
 `SeasonView<Row>` and `SeasonSection` take your own row type, any `Row extends EpisodeRow`, so the options below read your fields:
 
-- `matrix` (`SeasonMatrix`) lays the rows out as a `Table` named by `view.label`: an episode column headed `episode` (its code, title and air date), then `columns`, one per Target or quality. On a phone (`useEnv().device`) it is a list of cards named by `view.label` instead: the episode, then each column's header over its cell. `span(row)`, when it isn't `null`, is a sentence for a row with no cells yet, such as an episode yet to air: it fills every column after the episode, and is the card's body on a phone. `lead(row)` replaces the episode's code, title and date in the first column and the card's head, for rows that aren't episodes, such as Editions; `rowActions` stay beside it. A `SeasonColumn` is a `TableColumn` with an optional `detail(row)`, which returns a `SeasonDetail` (`label` and `content`) or `null`. A cell with a detail gets an info button named `label`, which opens `content` in a popover with the same name. Put a `PopoverClose` in `content` for a button that also closes it. The table scrolls sideways when it is wider than the tray.
+- `matrix` (`SeasonMatrix`) lays the rows out as a `Table` named by `view.label`: an episode column headed `episode` (its code, title and air date), then `columns`, one per Target or quality. On a phone (`useEnv().device`) it is a list of cards named by `view.label` instead: the episode, then each column's header over its cell. Each card is named by `name(row)`, or by the row's code and title. `span(row)`, when it isn't `null`, is a sentence for a row with no cells yet, such as an episode yet to air: it fills every column after the episode, and is the card's body on a phone. `lead(row)` replaces the episode's code, title and date in the first column and the card's head, for rows that aren't episodes, such as Editions; `rowActions` stay beside it. A `SeasonColumn` is a `TableColumn` with an optional `detail(row)`, which returns a `SeasonDetail` (`label`, `content` and `hover`) or `null`. A cell with a detail gets an info button named `label`, which opens `content` in a popover with the same name. With `hover`, resting the pointer on the button opens it too, without taking focus, as `Term` does; a press, a tap or Enter still opens it. Put a `PopoverClose` in `content` for a button that also closes it. The table scrolls sideways when it is wider than the tray.
 - `rowActions(row)` adds your controls to each row, at its end in the list and beside the episode in the matrix. Pass a `Menu` with an `IconButton` trigger named for the episode.
 - `virtual` (`SeasonWindow`) is for a virtualiser you run, as for `Table`, in the list, the matrix and the phone cards alike. `view.rows` is then the window: `count` rows in all, the window starting at row `first`, in a body `height` pixels tall. `ref` is that body, so you can measure where the rows start. The kit places each row at the body's top and announces its place among `count`; move each row with `style` from `rowProps(row, index)` (`SeasonRowProps`: `ref`, `style` and `data-*`).
 
@@ -1805,19 +1805,21 @@ import { ExposureRoute, type ExposureHop, type ExposureRouteProps, type Exposure
 
 A `TrayRow` that shows how a service is reachable, as a path of hops with a verdict chip. While the route has a problem, it opens to the risk in a sentence and a fix button. This is the pattern for a standing risk: the status, the specific fact and the fix, with no light. Put it in a `Tray`.
 
-`route` (`ExposureView`) has `id`, `title`, `hops`, `path`, `state`, `verdict`, `risk` and these optional fields:
+`route` (`ExposureView`) has `id`, `title`, `hops`, `path`, `state` and these optional fields:
 
-- `state` (`ExposureState`) says both whether the route is reachable and whether it should be. A route that should stay closed is `exposed` (the problem), `fixing` or `safe`. A route that should be reachable is `reachable`, `unreachable` (the problem) or `fixing`. The verdict chip is green for `safe` and `reachable` and has the problem's status for the rest. The risk shows for the problem and while fixing.
+- `state` (`ExposureState`) says both whether the route is reachable and whether it should be. A route that should stay closed is `exposed` (the problem), `fixing` or `safe`. A route that should be reachable is `reachable`, `unreachable` (the problem) or `fixing`. `unchecked` is a route with no result yet. The verdict chip is green for `safe` and `reachable`, neutral for `unchecked`, and has the problem's status for the rest. The risk and fix show for the problem and while fixing.
+- `verdict` is the chip's word. Leave it out while there is none, such as for an `unchecked` route.
+- `risk` is the problem in a sentence, and `fix` the fix button's label. Each is optional, and the route opens only when it has one of them.
 - `untested` (`ExposureTerm`: a `label` and an optional `definition`) marks a route no outside test confirmed. Its chip sits beside the verdict, and a `reachable` verdict then reads neutral instead of green.
 - `kind` (`ExposureTerm`) says what kind of route it is, such as "Direct", under the title.
 - `folded` draws one line, the title, kind, verdict and actions, with no hops, for a route that works and was tested.
 - `severity` is the problem's status, `bad` (the default) or `warn`.
 - `definition` is what the verdict means. The verdict is then a [`Term`](#term), and so are `kind` and `untested` when they have a `definition`.
-- `hops` are strings or `ExposureHop`s: a `label`, an optional `name` for its accessible name (such as the label and its result), an optional `status` for its mark and an optional `note` under it.
+- `hops` are strings or `ExposureHop`s: a `label`, an optional `status` for its mark, an optional `result` that says the mark in words to a screen reader (read after the label, not shown) and an optional `note` under it. A hop's accessible name is its label, result and note in that order, so it always holds the words it shows. With no hops, the route draws one line, as `folded` does.
 - `path` names the hops: the picture's accessible name, or the list's when the hops are buttons.
-- `fix` is the fix button's label. Without it, the open route shows only the risk. `onFix` enables the button and `primary` makes it the view's ink button.
+- `onFix` enables the fix button and `primary` makes it the view's ink button.
 
-`onSelectHop(index)` makes each hop a toggle button, such as to open that hop in an inspector, and `selectedHop` is the one shown pressed. Without it the hops are one picture. `actions` sits after the verdict, such as the route's menu.
+`onSelectHop(index)` makes each hop a toggle button, such as to open that hop in an inspector, and `selectedHop` is the one shown pressed. Without it the hops are one picture. `actions` sits after the verdict, such as the route's menu. `detail` holds lines under the hops, such as the public address, a skipped check or who tested it. Other props, such as `id` for an anchor, go to the row.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -1867,9 +1869,9 @@ export function WantedRouteExample(): ReactNode {
           kind: { label: "Direct", definition: "Players connect straight to your home." },
           untested: { label: "Not tested", definition: "No Node outside your home has connected to it yet." },
           hops: [
-            { label: "Player", status: "ok", name: "Player: Passes" },
-            { label: "Router", status: "warn", name: "Router: Fails", note: "port closed" },
-            { label: "Origin", name: "Origin: Not reached", note: "not reached" },
+            { label: "Player", status: "ok", result: "Passes" },
+            { label: "Router", status: "warn", result: "Fails", note: "port closed" },
+            { label: "Origin", note: "not reached" },
           ],
           path: "Hops of Plex",
           state: "unreachable",
@@ -1893,7 +1895,16 @@ import {
 } from "@jatassi/kit/features";
 ```
 
-Pairs a new Node, through the stages of `PairingView`: `idle` (a **Create join code** button), `waiting` (the code to copy and its expiry), `dialing`, `paired` (the key, the link and the time it took) and `choosing` (Role Groups to pick, each a `RoleGroupView` with a `group` name and its `roles`). `onStart` creates the code and `onChoose(groups)` adds the Node.
+Pairs a new Node, through the stages of `PairingView`:
+
+- `idle`: a **Create join code** button.
+- `loading`: a `line` with a spinner, such as while the code loads.
+- `unshown`, `expired` and `revoked`: a code that can no longer be shown or used. `unshown` is one made before a reload, whose text was never kept. Each has a `line` that says so and a `renew` label for the button that makes a new code.
+- `waiting`: the code to copy and its expiry. `dialing`: the code, used.
+- `paired`: the key, the link and, when given, the time it `took`.
+- `choosing`: Role Groups to pick, each a `RoleGroupView` with a `group` name and its `roles`.
+
+`onStart` makes a code, from `idle` or to replace an `unshown`, `expired` or `revoked` one. Return a promise to show its button pending. `onChoose(groups)` adds the Node. A long code, key or command wraps inside the card.
 
 `variant` says where it sits:
 

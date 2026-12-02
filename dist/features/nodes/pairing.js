@@ -214,9 +214,32 @@ function Body({ view, copy, onStart, onChoose, address }) {
 					icon: "plus",
 					onClick: onStart,
 					disabled: !onStart,
+					pendingLabel: copy.idle.start,
 					children: copy.idle.start
 				})
 			]
+		});
+		case "loading": return /* @__PURE__ */ jsx("div", {
+			className: "pc-section",
+			children: /* @__PURE__ */ jsx(Status, {
+				mark: "run",
+				children: view.line
+			})
+		});
+		case "unshown":
+		case "expired":
+		case "revoked": return /* @__PURE__ */ jsxs("div", {
+			className: "pc-section pc-closed",
+			children: [/* @__PURE__ */ jsx("p", {
+				className: "pc-lead",
+				children: view.line
+			}), /* @__PURE__ */ jsx(Button, {
+				className: "pc-action",
+				onClick: onStart,
+				disabled: !onStart,
+				pendingLabel: view.renew,
+				children: view.renew
+			})]
 		});
 		case "waiting":
 		case "dialing": return /* @__PURE__ */ jsxs("div", {
@@ -249,7 +272,7 @@ function Body({ view, copy, onStart, onChoose, address }) {
 						children: view.key
 					})] }),
 					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: copy.facts.link }), /* @__PURE__ */ jsx("dd", { children: view.link })] }),
-					/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: copy.facts.took }), /* @__PURE__ */ jsx("dd", { children: view.took })] })
+					view.took === void 0 ? null : /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("dt", { children: copy.facts.took }), /* @__PURE__ */ jsx("dd", { children: view.took })] })
 				]
 			})]
 		});

@@ -6,6 +6,7 @@ import { Spinner } from "../../primitives/spinner.js";
 import { StatusMark } from "../../primitives/status-mark.js";
 import { Term } from "../../primitives/term.js";
 import { TrayRow } from "../../primitives/tray.js";
+import { cx } from "../../primitives/cx.js";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 // src/features/nodes/exposure.tsx
 var same = (a, b) => a.length === b.length && a.every((p, i) => p.x === b[i]?.x && p.y === b[i]?.y);
@@ -51,7 +52,8 @@ var readings = {
 	fixing: "fixing",
 	safe: "fine",
 	reachable: "fine",
-	unreachable: "problem"
+	unreachable: "problem",
+	unchecked: "unknown"
 };
 var hopOf = (hop) => typeof hop === "string" ? { label: hop } : hop;
 function HopFace({ hop }) {
@@ -73,9 +75,13 @@ function HopFace({ hop }) {
 			className: "er-hop-label",
 			children: hop.label
 		}),
-		hop.note ? /* @__PURE__ */ jsx("span", {
+		hop.result ? /* @__PURE__ */ jsxs("span", {
+			className: "er-sr",
+			children: [", ", hop.result]
+		}) : null,
+		hop.note ? /* @__PURE__ */ jsxs("span", {
 			className: "er-hop-note",
-			children: hop.note
+			children: [" ", hop.note]
 		}) : null
 	] });
 }
@@ -115,7 +121,6 @@ function Hops({ route, selected, onSelect }) {
 				"data-hover": "fill",
 				"data-press": "",
 				"aria-pressed": selected === i,
-				"aria-label": hop.name,
 				onClick: () => onSelect(i),
 				children: /* @__PURE__ */ jsx(HopFace, { hop })
 			})
@@ -127,72 +132,87 @@ var defined = (definition, look) => definition ? /* @__PURE__ */ jsx(Term, {
 	children: look
 }) : look;
 function Verdict({ route, status }) {
-	return /* @__PURE__ */ jsxs(Fragment, { children: [defined(route.definition, /* @__PURE__ */ jsx(Chip, {
+	return /* @__PURE__ */ jsxs(Fragment, { children: [route.verdict === void 0 ? null : defined(route.definition, /* @__PURE__ */ jsx(Chip, {
 		status,
 		dot: status !== void 0,
 		children: /* @__PURE__ */ jsx(MorphText, { children: route.verdict })
 	})), route.untested ? defined(route.untested.definition, /* @__PURE__ */ jsx(Chip, { children: route.untested.label })) : null] });
 }
-function ExposureRoute({ route, primary = false, onFix, onSelectHop, selectedHop, actions }) {
+var statusOf = (reading, route, severity) => {
+	if (reading === "unknown") return void 0;
+	if (reading === "fine") return route.untested ? void 0 : "ok";
+	return severity;
+};
+/** Other props, such as `id` for an anchor, go to the row. */
+function ExposureRoute({ route, primary = false, onFix, onSelectHop, selectedHop, actions, detail, className, ...rest }) {
 	const reading = readings[route.state];
 	const severity = route.severity ?? "bad";
-	const open = reading === "problem" || reading === "fixing";
 	const fixing = reading === "fixing";
-	const status = reading !== "fine" ? severity : route.untested ? void 0 : "ok";
+	const open = (reading === "problem" || fixing) && (route.risk !== void 0 || route.fix !== void 0);
+	const status = statusOf(reading, route, severity);
+	const folded = route.folded === true || route.hops.length === 0;
 	return /* @__PURE__ */ jsxs(TrayRow, {
-		className: "er",
+		...rest,
+		className: cx("er", className),
 		"data-state": route.state,
-		"data-folded": route.folded ? "" : void 0,
-		children: [/* @__PURE__ */ jsxs("div", {
-			className: "er-top",
-			children: [
-				/* @__PURE__ */ jsxs("span", {
-					className: "er-head",
-					children: [/* @__PURE__ */ jsx("b", {
-						className: "er-title",
-						children: route.title
-					}), route.kind ? /* @__PURE__ */ jsx("span", {
-						className: "er-kind",
-						children: defined(route.kind.definition, route.kind.label)
-					}) : null]
-				}),
-				route.folded ? null : /* @__PURE__ */ jsx("div", {
-					className: "er-route",
-					children: /* @__PURE__ */ jsx(Hops, {
-						route,
-						selected: selectedHop,
-						onSelect: onSelectHop
+		"data-folded": folded ? "" : void 0,
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "er-top",
+				children: [
+					/* @__PURE__ */ jsxs("span", {
+						className: "er-head",
+						children: [/* @__PURE__ */ jsx("b", {
+							className: "er-title",
+							children: route.title
+						}), route.kind ? /* @__PURE__ */ jsx("span", {
+							className: "er-kind",
+							children: defined(route.kind.definition, route.kind.label)
+						}) : null]
+					}),
+					folded ? null : /* @__PURE__ */ jsx("div", {
+						className: "er-route",
+						children: /* @__PURE__ */ jsx(Hops, {
+							route,
+							selected: selectedHop,
+							onSelect: onSelectHop
+						})
+					}),
+					/* @__PURE__ */ jsxs("span", {
+						className: "er-verdict",
+						children: [/* @__PURE__ */ jsx(Verdict, {
+							route,
+							status
+						}), actions]
 					})
-				}),
-				/* @__PURE__ */ jsxs("span", {
-					className: "er-verdict",
-					children: [/* @__PURE__ */ jsx(Verdict, {
-						route,
-						status
-					}), actions]
+				]
+			}),
+			detail === void 0 ? null : /* @__PURE__ */ jsx("div", {
+				className: "er-lines",
+				children: detail
+			}),
+			/* @__PURE__ */ jsx(Reveal, {
+				open,
+				children: /* @__PURE__ */ jsxs("div", {
+					className: "er-detail",
+					children: [route.risk === void 0 ? null : /* @__PURE__ */ jsxs("p", {
+						className: "er-risk",
+						children: [/* @__PURE__ */ jsx(StatusMark, {
+							status: severity,
+							size: 16
+						}), /* @__PURE__ */ jsx("span", { children: route.risk })]
+					}), route.fix === void 0 ? null : /* @__PURE__ */ jsx(Button, {
+						variant: primary ? "ink" : "secondary",
+						className: "er-fix",
+						disabled: !onFix,
+						lead: fixing ? /* @__PURE__ */ jsx(Spinner, {}) : void 0,
+						icon: fixing ? void 0 : "lock",
+						onClick: fixing ? void 0 : onFix,
+						children: route.fix
+					})]
 				})
-			]
-		}), /* @__PURE__ */ jsx(Reveal, {
-			open,
-			children: /* @__PURE__ */ jsxs("div", {
-				className: "er-detail",
-				children: [/* @__PURE__ */ jsxs("p", {
-					className: "er-risk",
-					children: [/* @__PURE__ */ jsx(StatusMark, {
-						status: severity,
-						size: 16
-					}), /* @__PURE__ */ jsx("span", { children: route.risk })]
-				}), route.fix === void 0 ? null : /* @__PURE__ */ jsx(Button, {
-					variant: primary ? "ink" : "secondary",
-					className: "er-fix",
-					disabled: !onFix,
-					lead: fixing ? /* @__PURE__ */ jsx(Spinner, {}) : void 0,
-					icon: fixing ? void 0 : "lock",
-					onClick: fixing ? void 0 : onFix,
-					children: route.fix
-				})]
 			})
-		})]
+		]
 	});
 }
 export { ExposureRoute };
