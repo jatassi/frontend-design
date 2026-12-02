@@ -465,6 +465,50 @@ const fixtures: Record<string, Fixture> = {
       />
     ),
   },
+  exposureWanted: {
+    covers: ["ExposureRoute"],
+    render: () => (
+      <ExposureRoute
+        route={{
+          id: "w",
+          title: "Plex",
+          hops: ["Spieler", { label: "Router", name: "Router: geschlossen", status: "bad", note: "nicht erreicht" }],
+          path: "Stationen von Plex",
+          state: "unreachable",
+          verdict: "Braucht Relay",
+          definition: "Spieler draußen erreichen es nicht.",
+          severity: "warn",
+          risk: "Der Router lässt nichts herein.",
+        }}
+        selectedHop={1}
+        onSelectHop={() => {}}
+        actions={<IconButton icon="more" label="Plex-Aktionen" />}
+      />
+    ),
+  },
+  pairingPlain: {
+    covers: ["PairingCard"],
+    render: () => (
+      <PairingCard
+        variant="plain"
+        copy={pairingCopy}
+        view={{
+          stage: "waiting",
+          code: "QX7-41B",
+          expires: "Gilt 10 Minuten",
+          line: "Wartet auf den Rechner",
+          ways: { label: "Wege zum Code", items: [{ title: "Befehl.", text: "Auf dem Rechner ausführen:", command: "slipstream join QX7-41B" }] },
+        }}
+        openCodes={{
+          title: "Offene Codes",
+          revoke: "Widerrufen",
+          codes: [{ id: "a", title: "Dieser Code", meta: "Läuft 14:20 ab", revoke: "Diesen Code widerrufen", error: "Schon benutzt" }],
+          onRevoke: () => {},
+        }}
+        address={{ ask: "Erreicht Turm nicht?", open: true, content: <Input aria-label="Rechneradresse" /> }}
+      />
+    ),
+  },
   pairingIdle: { covers: ["PairingCard"], render: () => <PairingCard copy={pairingCopy} view={{ stage: "idle", host: "Turm" }} onStart={() => {}} /> },
   pairingWaiting: { covers: ["PairingCard"], render: () => <PairingCard copy={pairingCopy} view={{ stage: "waiting", code: "QX7-41B", expires: "Gilt 10 Minuten", line: "Wartet auf den Rechner" }} /> },
   pairingPaired: {
