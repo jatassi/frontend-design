@@ -1,3 +1,5 @@
+import type { Status } from "../../primitives";
+
 export type NodeStanding = "online" | "reconnecting" | "offline" | "lapsed" | "restarting";
 
 export interface RoleChipView {
@@ -18,17 +20,49 @@ export interface NodeRowView {
   notice?: { level: "warning" | "error"; text: string } | undefined;
 }
 
-export type ExposureState = "exposed" | "fixing" | "safe";
+/**
+ * How a route reads. A route that should stay closed is `exposed` (the risk),
+ * `fixing` or `safe`. A route that should be reachable is `reachable`,
+ * `unreachable` (the problem) or `fixing`.
+ */
+export type ExposureState = "exposed" | "fixing" | "safe" | "reachable" | "unreachable";
+
+/** A word with what it means, which opens on hover, focus and tap. */
+export interface ExposureTerm {
+  label: string;
+  definition?: string | undefined;
+}
+
+export interface ExposureHop {
+  label: string;
+  /** The hop's accessible name when it differs from its label, such as the label and its result. */
+  name?: string | undefined;
+  status?: Status | undefined;
+  /** A short line under the label, such as "not reached". */
+  note?: string | undefined;
+}
 
 export interface ExposureView {
   id: string;
   title: string;
-  hops: readonly string[];
+  hops: readonly (string | ExposureHop)[];
+  /** The hops read as one accessible name: the picture's, or the list's when the hops are buttons. */
   path: string;
   state: ExposureState;
   verdict: string;
+  /** What the verdict means, shown on hover and focus and read as its description. */
+  definition?: string | undefined;
+  /** What kind of route it is, shown with the title. */
+  kind?: ExposureTerm | undefined;
+  /** Marks a route no outside test confirmed: a chip beside the verdict, and a reachable route reads neutral, not green. */
+  untested?: ExposureTerm | undefined;
+  /** Draws one line, the title, kind, verdict and actions, with no hops: for a route that works and was tested. */
+  folded?: boolean | undefined;
+  /** How loud the problem reads: `bad` (the default) or `warn`. */
+  severity?: "bad" | "warn" | undefined;
   risk: string;
-  fix: string;
+  /** The fix button's label. Without it the open route shows only the risk. */
+  fix?: string | undefined;
 }
 
 export interface RoleGroupView {
@@ -38,10 +72,33 @@ export interface RoleGroupView {
 
 export type PairingView =
   | { stage: "idle"; host: string }
-  | { stage: "waiting"; code: string; expires: string; line: string }
+  | { stage: "waiting"; code: string; expires: string; line: string; ways?: PairingWays | undefined }
   | { stage: "dialing"; code: string; line: string }
   | { stage: "paired"; node: string; line: string; key: string; link: string; took: string }
   | { stage: "choosing"; node: string; line: string; groups: readonly RoleGroupView[] };
+
+export interface PairingWay {
+  title: string;
+  text: string;
+  /** A command or value that carries the code, shown in mono to select and copy. */
+  command?: string | undefined;
+}
+
+/** The ways to use a Join Code, as a list named by `label`. */
+export interface PairingWays {
+  label: string;
+  items: readonly PairingWay[];
+}
+
+export interface PairingCodeView {
+  id: string;
+  title: string;
+  meta: string;
+  /** The revoke button's accessible name, such as "Revoke the code made at 14:02". */
+  revoke: string;
+  /** Why the last revoke failed. */
+  error?: string | undefined;
+}
 
 export interface PairingCopy {
   title: string;

@@ -199,7 +199,8 @@ These rules come from Jackson's taste profile, `taste/profile.md` in the [fronte
 - A collection of hundreds of rows, such as a season of a long-running show, renders only the rows in view. `Table` and `SeasonSection` take a window from a virtualiser you run and keep each row's place in the whole for assistive technology.
 - Summary numbers sit flat on the page in `Stats`. The page header (title, one status line, actions) is flat too.
 - A surface that meets the page gets a hairline. A surface nested in another is separated by tone only. Only floats get a halo. No hard borders, and no stacked shadows.
-- `StandaloneCard` is for one widget alone on open space. Never put it inside the page panel.
+- `StandaloneCard` is for one widget alone on open space. Never put it inside the page panel or a float.
+- A feature that comes in a card and a plain variant goes by where it sits. `PairingCard`'s `card` variant sits alone on open space. Its `plain` variant sits inside a `DialogContent`, a `SheetContent` or a float, which give it its surface and title, and never straight on the page panel.
 - Dense inside, generous outside: put a lot of precise information in one contained object, with open space around it.
 
 ### Type
@@ -216,7 +217,7 @@ These rules come from Jackson's taste profile, `taste/profile.md` in the [fronte
 - A quantity, a sequence or a comparison earns a small picture (`StageTrack`, `EpisodeStrip`, `Meter`) next to its icon or words. A binary event (saved, merged, copied) gets none.
 - Completion is quiet: a mark settles and the text changes to the done state.
 - Failure is quiet too: a red mark, the specific error and an inline retry. No shakes, pulses or alarms.
-- A standing risk, such as something exposed that should not be, gets the danger status, the specific fact and the fix. `ExposureRoute` is the pattern.
+- A standing risk, such as something exposed that should not be, or something that should be reachable and is not, gets the problem's status, the specific fact and the fix. `ExposureRoute` is the pattern, and its `state` says which reading applies.
 
 ### Light
 
@@ -239,3 +240,4 @@ The kit says nothing of its own. Every word a component shows, and every accessi
 - Errors say what happened, why, and what to do next when there is something to do. Never "Something went wrong".
 - The more it costs to get wrong, the more words it earns. A destructive confirmation uses plain, full sentences that name the consequence. Its button names the verb and the object: "Remove member", never "Remove".
 - Sentence case. No jokes, no emoji, no cheering.
+- A technical term a person may not know goes in a `Term` with its definition, which opens on hover, focus and tap.

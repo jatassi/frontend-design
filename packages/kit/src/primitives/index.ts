@@ -20,6 +20,7 @@ export {
 } from "./menu";
 export { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "./popover";
 export { Select, type SelectOption, type SelectProps } from "./select";
+export { Term, type TermProps } from "./term";
 export { Tooltip, type TooltipProps } from "./tooltip";
 export {
   Dialog,

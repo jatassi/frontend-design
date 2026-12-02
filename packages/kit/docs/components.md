@@ -989,6 +989,29 @@ export function TooltipExample(): ReactNode {
 }
 ```
 
+### Term
+
+```ts
+import { Term, type TermProps } from "@jatassi/kit";
+```
+
+A word that opens what it means, for a technical term a person may not know. The word underlines with a dotted line and is one button. It opens `definition` in a float on hover, on keyboard focus, on tap and on Enter, without taking focus, and carries it as its `aria-description` for screen readers. `children` is the term as it reads: its word, or a `Chip` with its word, whose underline then sits inside the chip. Use `Tooltip` to name a control. Use `Term` to explain a word. Built on `Popover`, so on a phone the definition comes up as a sheet.
+
+```tsx
+import type { ReactNode } from "react";
+import { Chip, Term } from "@jatassi/kit";
+
+export function TermExample(): ReactNode {
+  return (
+    <Term definition="Players outside your home can connect to it.">
+      <Chip status="ok" dot>
+        Reachable
+      </Chip>
+    </Term>
+  );
+}
+```
+
 ### toast and Toasts
 
 ```ts
@@ -1777,10 +1800,24 @@ export function NodeRosterExample(): ReactNode {
 ### ExposureRoute
 
 ```ts
-import { ExposureRoute, type ExposureRouteProps, type ExposureState, type ExposureView } from "@jatassi/kit/features";
+import { ExposureRoute, type ExposureHop, type ExposureRouteProps, type ExposureState, type ExposureTerm, type ExposureView } from "@jatassi/kit/features";
 ```
 
-A `TrayRow` that shows how a service is reachable, as a path of hops with a verdict chip. While exposed, it opens to the risk in a sentence and a fix button. This is the pattern for a standing risk: danger status, the specific fact and the fix, with no light. `route` (`ExposureView`) has `id`, `title`, `hops`, `path` (the hops read as one accessible name), `state` (`ExposureState`: `exposed`, `fixing` or `safe`), `verdict`, `risk` and `fix` (the button's label). `onFix` enables the button. `primary` makes it the view's ink button. Put it in a `Tray`.
+A `TrayRow` that shows how a service is reachable, as a path of hops with a verdict chip. While the route has a problem, it opens to the risk in a sentence and a fix button. This is the pattern for a standing risk: the status, the specific fact and the fix, with no light. Put it in a `Tray`.
+
+`route` (`ExposureView`) has `id`, `title`, `hops`, `path`, `state`, `verdict`, `risk` and these optional fields:
+
+- `state` (`ExposureState`) says both whether the route is reachable and whether it should be. A route that should stay closed is `exposed` (the problem), `fixing` or `safe`. A route that should be reachable is `reachable`, `unreachable` (the problem) or `fixing`. The verdict chip is green for `safe` and `reachable` and has the problem's status for the rest. The risk shows for the problem and while fixing.
+- `untested` (`ExposureTerm`: a `label` and an optional `definition`) marks a route no outside test confirmed. Its chip sits beside the verdict, and a `reachable` verdict then reads neutral instead of green.
+- `kind` (`ExposureTerm`) says what kind of route it is, such as "Direct", under the title.
+- `folded` draws one line, the title, kind, verdict and actions, with no hops, for a route that works and was tested.
+- `severity` is the problem's status, `bad` (the default) or `warn`.
+- `definition` is what the verdict means. The verdict is then a [`Term`](#term), and so are `kind` and `untested` when they have a `definition`.
+- `hops` are strings or `ExposureHop`s: a `label`, an optional `name` for its accessible name (such as the label and its result), an optional `status` for its mark and an optional `note` under it.
+- `path` names the hops: the picture's accessible name, or the list's when the hops are buttons.
+- `fix` is the fix button's label. Without it, the open route shows only the risk. `onFix` enables the button and `primary` makes it the view's ink button.
+
+`onSelectHop(index)` makes each hop a toggle button, such as to open that hop in an inspector, and `selectedHop` is the one shown pressed. Without it the hops are one picture. `actions` sits after the verdict, such as the route's menu.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -1809,13 +1846,65 @@ export function ExposureExample({ fix }: { fix: () => void }): ReactNode {
 }
 ```
 
+A route that should be reachable and is not, untested from outside, with hops that open an inspector and a menu beside the verdict. Once it works and was tested, the same route passes `state: "reachable"`, drops `untested` and sets `folded`.
+
+```tsx
+import { useState, type ReactNode } from "react";
+import { IconButton, Tray } from "@jatassi/kit";
+import { ExposureRoute } from "@jatassi/kit/features";
+
+export function WantedRouteExample(): ReactNode {
+  const [hop, setHop] = useState<number>();
+  return (
+    <Tray title="Remote access">
+      <ExposureRoute
+        selectedHop={hop}
+        onSelectHop={setHop}
+        actions={<IconButton icon="more" label="Plex actions" />}
+        route={{
+          id: "plex",
+          title: "Plex",
+          kind: { label: "Direct", definition: "Players connect straight to your home." },
+          untested: { label: "Not tested", definition: "No Node outside your home has connected to it yet." },
+          hops: [
+            { label: "Player", status: "ok", name: "Player: Passes" },
+            { label: "Router", status: "warn", name: "Router: Fails", note: "port closed" },
+            { label: "Origin", name: "Origin: Not reached", note: "not reached" },
+          ],
+          path: "Hops of Plex",
+          state: "unreachable",
+          severity: "warn",
+          verdict: "Fixable",
+          definition: "One change on your side lets players outside your home connect to it.",
+          risk: "Your router doesn't forward port 32400 to tower.",
+        }}
+      />
+    </Tray>
+  );
+}
+```
+
 ### PairingCard
 
 ```ts
-import { PairingCard, type PairingCardProps, type PairingCopy, type PairingView, type RoleGroupView } from "@jatassi/kit/features";
+import {
+  PairingCard, type PairingAddress, type PairingCardProps, type PairingCodeView, type PairingCopy, type PairingOpenCodes, type PairingView,
+  type PairingWay, type PairingWays, type RoleGroupView,
+} from "@jatassi/kit/features";
 ```
 
-A standalone card that pairs a new Node, through the stages of `PairingView`: `idle` (a **Create join code** button), `waiting` (the code to copy and its expiry), `dialing`, `paired` (the key, the link and the time it took) and `choosing` (Role Groups to pick, each a `RoleGroupView` with a `group` name and its `roles`). Light is alive while it listens and precious when it pairs. `onStart` creates the code and `onChoose(groups)` adds the Node. It is a `StandaloneCard`, so place it on open space, not in the page panel.
+Pairs a new Node, through the stages of `PairingView`: `idle` (a **Create join code** button), `waiting` (the code to copy and its expiry), `dialing`, `paired` (the key, the link and the time it took) and `choosing` (Role Groups to pick, each a `RoleGroupView` with a `group` name and its `roles`). `onStart` creates the code and `onChoose(groups)` adds the Node.
+
+`variant` says where it sits:
+
+- `card` (the default) is a `StandaloneCard` with the `title` from `copy`. Light is alive while it listens and precious when it pairs. Place it on open space, not in the page panel or a float.
+- `plain` has no card, no title and no light, so it sits inside a `DialogContent`, a `SheetContent` or a float, whose title names it. Light stays out of floats.
+
+The `waiting` stage takes optional `ways` (`PairingWays`): a `label` for the list and its `items`, each a `PairingWay` with a `title`, a `text` and an optional `command` that carries the code, shown in mono to select.
+
+`openCodes` (`PairingOpenCodes`) lists the Join Codes that may still pair a Node until one pairs: a `title`, the `revoke` button's visible label, the `codes` and `onRevoke(id)`. Each `PairingCodeView` has an `id`, a `title`, a `meta` line, its revoke button's accessible name in `revoke` and an optional `error` from the last revoke. Return a promise from `onRevoke` to show the button pending until it settles.
+
+`address` (`PairingAddress`) is for a new Node that cannot reach the host. Its `content`, such as a form for the Node's address, sits under the waiting line behind a button labelled `ask`, and takes focus when the button opens it. `open` shows it without the button, such as while the host dials that address.
 
 `copy` (`PairingCopy`) has the card's `title`; `idle` with `lead(host)` and the `start` button; `code` with the code's `label` and the copy button's `copy` and `copied` names; `facts` with the `key`, `link` and `took` labels; and `choose` with `paired(node)`, the `groups` name of the Role Group picker, `summary(node, roles)` for the picked Roles (`roles` is empty until a group is picked), and `add(node)` for the button.
 
@@ -1838,6 +1927,58 @@ const pairingCopy: PairingCopy = {
 
 export function PairingExample({ start }: { start: () => void }): ReactNode {
   return <PairingCard view={{ stage: "idle", host: "tower" }} copy={pairingCopy} onStart={start} />;
+}
+```
+
+The `plain` variant in a dialog, with the ways to use the code, the open codes and a Node address:
+
+```tsx
+import type { ReactNode } from "react";
+import { Dialog, DialogBody, DialogContent, DialogTitle, Field, Input } from "@jatassi/kit";
+import { PairingCard, type PairingCopy } from "@jatassi/kit/features";
+
+export function AddNodeDialog({ copy, code, onClose, onRevoke }: { copy: PairingCopy; code: string; onClose: () => void; onRevoke: (id: string) => Promise<void> }): ReactNode {
+  return (
+    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
+      <DialogContent size="wide">
+        <DialogTitle>Add a Node</DialogTitle>
+        <DialogBody>
+          <PairingCard
+            variant="plain"
+            copy={copy}
+            view={{
+              stage: "waiting",
+              code,
+              expires: "Expires in 10 min. Each code works for one Node.",
+              line: "Waiting for the new Node to pair",
+              ways: {
+                label: "Ways to use the code",
+                items: [
+                  { title: "First-run page.", text: "Open the new Node in a browser, choose Join an existing SlipStream and paste the code there." },
+                  { title: "Host command.", text: "On the new Node, run:", command: `slipstream join ${code}` },
+                  { title: "Docker.", text: "Give the container this variable on its first start:", command: `SLIPSTREAM_JOIN_CODE=${code}` },
+                ],
+              },
+            }}
+            openCodes={{
+              title: "Open Join Codes",
+              revoke: "Revoke",
+              codes: [{ id: "a", title: "This code", meta: "Made 14:10 · Expires 14:20", revoke: "Revoke this code" }],
+              onRevoke,
+            }}
+            address={{
+              ask: "The new Node can't reach tower?",
+              content: (
+                <Field label="Node address" help="The new Node prints it when it can't reach tower. It starts with SLN1.">
+                  <Input autoComplete="off" spellCheck={false} />
+                </Field>
+              ),
+            }}
+          />
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
+  );
 }
 ```
 

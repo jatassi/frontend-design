@@ -1,10 +1,10 @@
 import { Toggle, ToggleGroup } from "@ui-sdk/react/toggle";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "../../icons";
 import { MorphText, useMorph } from "../../motion";
-import { Button, IconButton, StandaloneCard, StatusMark } from "../../primitives";
+import { Button, Chip, IconButton, StandaloneCard, StatusMark } from "../../primitives";
 import { Light } from "../../light";
-import type { PairingCopy, PairingView, RoleGroupView } from "./types";
+import type { PairingCodeView, PairingCopy, PairingView, PairingWays, RoleGroupView } from "./types";
 
 const chosenRoles = (groups: readonly RoleGroupView[], chosen: readonly string[]): readonly string[] =>
   groups.filter((g) => chosen.includes(g.group)).flatMap((g) => g.roles);
@@ -73,7 +73,76 @@ function Picker({ view, copy, onChoose }: { view: Extract<PairingView, { stage: 
   );
 }
 
-function Body({ view, copy, onStart, onChoose }: PairingCardProps): ReactNode {
+function Ways({ ways }: { ways: PairingWays }): ReactNode {
+  return (
+    <ol className="pc-ways" aria-label={ways.label}>
+      {ways.items.map((w) => (
+        <li key={w.title} className="pc-way">
+          <p>
+            <b className="pc-way-title">{w.title}</b> {w.text}
+          </p>
+          {w.command ? <code className="pc-command">{w.command}</code> : null}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+const focusable = "input, textarea, select, button, a[href], [tabindex]";
+
+function Address({ address }: { address: PairingAddress }): ReactNode {
+  const [asked, setAsked] = useState(false);
+  const shown = asked || address.open === true;
+  const region = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (asked) region.current?.querySelector<HTMLElement>(focusable)?.focus();
+  }, [asked]);
+  if (!shown) {
+    return (
+      <Button variant="ghost" className="pc-address-ask" onClick={() => setAsked(true)}>
+        {address.ask}
+      </Button>
+    );
+  }
+  return (
+    <div ref={region} className="pc-address">
+      {address.content}
+    </div>
+  );
+}
+
+function OpenCodes({ open }: { open: PairingOpenCodes }): ReactNode {
+  if (open.codes.length === 0) return null;
+  return (
+    <div className="pc-codes">
+      <p className="pc-codes-head">
+        <b>{open.title}</b>
+        <Chip variant="count">{open.codes.length}</Chip>
+      </p>
+      <ul className="pc-code-list" aria-label={open.title}>
+        {open.codes.map((c) => (
+          <li key={c.id} className="pc-open">
+            <span className="pc-open-main">
+              <span className="pc-open-title">{c.title}</span>
+              <span className="pc-open-meta">{c.meta}</span>
+              {c.error ? (
+                <span className="pc-open-error">
+                  <StatusMark status="bad" size={14} />
+                  <span>{c.error}</span>
+                </span>
+              ) : null}
+            </span>
+            <Button size="sm" aria-label={c.revoke} pendingLabel={open.revoke} onClick={() => open.onRevoke(c.id)}>
+              {open.revoke}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Body({ view, copy, onStart, onChoose, address }: PairingCardProps): ReactNode {
   switch (view.stage) {
     case "idle":
       return (
@@ -92,7 +161,9 @@ function Body({ view, copy, onStart, onChoose }: PairingCardProps): ReactNode {
       return (
         <div className="pc-section">
           <Code code={view.code} used={view.stage === "dialing"} expires={view.stage === "waiting" ? view.expires : undefined} copy={copy.code} />
+          {view.stage === "waiting" && view.ways ? <Ways ways={view.ways} /> : null}
           <Status mark={view.stage === "waiting" ? "wait" : "run"}>{view.line}</Status>
+          {view.stage === "waiting" && address ? <Address address={address} /> : null}
         </div>
       );
     case "paired":
@@ -128,24 +199,54 @@ function Body({ view, copy, onStart, onChoose }: PairingCardProps): ReactNode {
   }
 }
 
+/** The Join Codes that may still pair a Node, each with a revoke button. */
+export interface PairingOpenCodes {
+  title: string;
+  /** The revoke button's visible label. Each code's `revoke` is its accessible name. */
+  revoke: string;
+  codes: readonly PairingCodeView[];
+  /** Return a promise to show the button pending until it settles. */
+  onRevoke: (id: string) => void | Promise<unknown>;
+}
+
+/** For a new Node that cannot reach the host: `content` (such as a form for its Node address) behind a button labelled `ask`. */
+export interface PairingAddress {
+  ask: string;
+  /** Shows `content` without the button, such as while the host dials an address. */
+  open?: boolean | undefined;
+  content: ReactNode;
+}
+
 export interface PairingCardProps {
   view: PairingView;
   copy: PairingCopy;
+  /** `card` (the default) is a standalone card with light, for open space. `plain` has no card and no light, for inside a dialog, a sheet or a float, which give it their title. */
+  variant?: "card" | "plain" | undefined;
   onStart?: (() => void) | undefined;
   onChoose?: ((groups: readonly string[]) => void) | undefined;
+  /** Listed until a Node pairs. */
+  openCodes?: PairingOpenCodes | undefined;
+  /** Shown under the waiting line. */
+  address?: PairingAddress | undefined;
 }
 
-export function PairingCard({ view, copy, onStart, onChoose }: PairingCardProps): ReactNode {
+export function PairingCard({ variant = "card", ...props }: PairingCardProps): ReactNode {
+  const { view, openCodes } = props;
   const body = useRef<HTMLDivElement>(null);
   useMorph(body, view.stage);
   const listening = view.stage === "waiting" || view.stage === "dialing";
   const paired = view.stage === "paired" || view.stage === "choosing";
+  const content = (
+    <div ref={body} className="pc-body" data-variant={variant}>
+      <Body {...props} />
+      {openCodes && !paired ? <OpenCodes open={openCodes} /> : null}
+    </div>
+  );
+  if (variant === "plain") return content;
   return (
     <Light kind={paired ? "precious" : "alive"} active={listening || paired} className="pc-light">
-      <StandaloneCard title={copy.title} className="pc">
-        <div ref={body} className="pc-body">
-          <Body view={view} copy={copy} onStart={onStart} onChoose={onChoose} />
-        </div>
+      <StandaloneCard title={props.copy.title} className="pc">
+        {content}
       </StandaloneCard>
     </Light>
   );

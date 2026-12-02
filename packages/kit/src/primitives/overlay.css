@@ -15,6 +15,9 @@
   }
 
   :is([data-slot="drawer-viewport"], [data-slot="menu-viewport"], [data-slot="select-viewport"], [data-slot="popover-viewport"]):has(> [data-closed]) { pointer-events: none !important; }
+  .k-term { display: inline-flex; align-items: center; border-radius: var(--r-pill); color: inherit; font: inherit; text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
+  .k-term .k-chip { text-decoration: inherit; text-underline-offset: inherit; }
+  .k-pop.k-term-note { padding: 8px 10px; color: var(--text); text-wrap: pretty; }
   .k-pop-title { font-size: var(--fs-body); font-weight: var(--fw-title); }
   .k-pop-text { margin: 2px 0 12px; color: var(--muted); }
 

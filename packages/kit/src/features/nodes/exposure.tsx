@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { MorphText } from "../../motion";
-import { Button, Chip, Spinner, StatusMark, TrayRow } from "../../primitives";
+import { Button, Chip, Spinner, StatusMark, Term, TrayRow } from "../../primitives";
 import type { Point } from "../../stage/model";
-import type { ExposureView } from "./types";
+import type { ExposureHop, ExposureState, ExposureView } from "./types";
 
 const same = (a: readonly Point[], b: readonly Point[]): boolean =>
   a.length === b.length && a.every((p, i) => p.x === b[i]?.x && p.y === b[i]?.y);
@@ -38,56 +38,140 @@ function Reveal({ open, children }: { open: boolean; children: ReactNode }): Rea
   );
 }
 
+type Reading = "fine" | "problem" | "fixing";
+
+const readings: Record<ExposureState, Reading> = {
+  exposed: "problem",
+  fixing: "fixing",
+  safe: "fine",
+  reachable: "fine",
+  unreachable: "problem",
+};
+
+const hopOf = (hop: string | ExposureHop): ExposureHop => (typeof hop === "string" ? { label: hop } : hop);
+
+function HopFace({ hop }: { hop: ExposureHop }): ReactNode {
+  return (
+    <>
+      {hop.status ? (
+        <span className="er-mark" data-hop-dot="" aria-hidden="true">
+          <StatusMark status={hop.status} size={14} />
+        </span>
+      ) : (
+        <span className="er-dot" data-hop-dot="" aria-hidden="true" />
+      )}
+      <span className="er-hop-label">{hop.label}</span>
+      {hop.note ? <span className="er-hop-note">{hop.note}</span> : null}
+    </>
+  );
+}
+
+const endOf = (i: number, count: number): "source" | "far" | undefined => (i === 0 ? "source" : i === count - 1 ? "far" : undefined);
+
+function Hops({ route, selected, onSelect }: { route: ExposureView; selected: number | undefined; onSelect: ((index: number) => void) | undefined }): ReactNode {
+  const path = useRef<HTMLDivElement>(null);
+  const points = useHopPoints(path);
+  const hops = route.hops.map(hopOf);
+  const line = (
+    <svg className="er-line" aria-hidden="true">
+      <polyline points={points.map((p) => `${p.x},${p.y}`).join(" ")} />
+    </svg>
+  );
+  if (!onSelect) {
+    return (
+      <div ref={path} className="er-path" role="img" aria-label={route.path}>
+        {line}
+        {hops.map((hop, i) => (
+          <span key={i} className="er-hop" data-end={endOf(i, hops.length)}>
+            <HopFace hop={hop} />
+          </span>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div ref={path} className="er-path" role="list" aria-label={route.path}>
+      {line}
+      {hops.map((hop, i) => (
+        <span key={i} className="er-hop" role="listitem" data-end={endOf(i, hops.length)}>
+          <button type="button" className="er-hop-btn" data-hover="fill" data-press="" aria-pressed={selected === i} aria-label={hop.name} onClick={() => onSelect(i)}>
+            <HopFace hop={hop} />
+          </button>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+const defined = (definition: string | undefined, look: ReactNode): ReactNode => (definition ? <Term definition={definition}>{look}</Term> : look);
+
+function Verdict({ route, status }: { route: ExposureView; status: "ok" | "bad" | "warn" | undefined }): ReactNode {
+  return (
+    <>
+      {defined(
+        route.definition,
+        <Chip status={status} dot={status !== undefined}>
+          <MorphText>{route.verdict}</MorphText>
+        </Chip>,
+      )}
+      {route.untested ? defined(route.untested.definition, <Chip>{route.untested.label}</Chip>) : null}
+    </>
+  );
+}
+
 export interface ExposureRouteProps {
   route: ExposureView;
   primary?: boolean | undefined;
   onFix?: (() => void) | undefined;
+  /** Makes each hop a button that reports its index, such as to open the hop in an inspector. */
+  onSelectHop?: ((index: number) => void) | undefined;
+  /** The index of the hop shown as pressed. */
+  selectedHop?: number | undefined;
+  /** Sits after the verdict, such as the route's menu. */
+  actions?: ReactNode;
 }
 
-export function ExposureRoute({ route, primary = false, onFix }: ExposureRouteProps): ReactNode {
-  const path = useRef<HTMLDivElement>(null);
-  const points = useHopPoints(path);
-  const open = route.state !== "safe";
-  const fixing = route.state === "fixing";
+export function ExposureRoute({ route, primary = false, onFix, onSelectHop, selectedHop, actions }: ExposureRouteProps): ReactNode {
+  const reading = readings[route.state];
+  const severity = route.severity ?? "bad";
+  const open = reading === "problem" || reading === "fixing";
+  const fixing = reading === "fixing";
+  const status = reading !== "fine" ? severity : route.untested ? undefined : "ok";
   return (
-    <TrayRow className="er" data-state={route.state}>
+    <TrayRow className="er" data-state={route.state} data-folded={route.folded ? "" : undefined}>
       <div className="er-top">
-        <b className="er-title">{route.title}</b>
-        <div className="er-route">
-          <div ref={path} className="er-path" role="img" aria-label={route.path}>
-            <svg className="er-line" aria-hidden="true">
-              <polyline points={points.map((p) => `${p.x},${p.y}`).join(" ")} />
-            </svg>
-            {route.hops.map((hop, i) => (
-              <span key={hop} className="er-hop" data-end={i === 0 ? "source" : i === route.hops.length - 1 ? "far" : undefined}>
-                <span className="er-dot" data-hop-dot="" aria-hidden="true" />
-                <span className="er-hop-label">{hop}</span>
-              </span>
-            ))}
+        <span className="er-head">
+          <b className="er-title">{route.title}</b>
+          {route.kind ? <span className="er-kind">{defined(route.kind.definition, route.kind.label)}</span> : null}
+        </span>
+        {route.folded ? null : (
+          <div className="er-route">
+            <Hops route={route} selected={selectedHop} onSelect={onSelectHop} />
           </div>
-        </div>
+        )}
         <span className="er-verdict">
-          <Chip status={route.state === "safe" ? "ok" : "bad"} dot>
-            <MorphText>{route.verdict}</MorphText>
-          </Chip>
+          <Verdict route={route} status={status} />
+          {actions}
         </span>
       </div>
       <Reveal open={open}>
         <div className="er-detail">
           <p className="er-risk">
-            <StatusMark status="bad" size={16} />
+            <StatusMark status={severity} size={16} />
             <span>{route.risk}</span>
           </p>
-          <Button
-            variant={primary ? "ink" : "secondary"}
-            className="er-fix"
-            disabled={!onFix}
-            lead={fixing ? <Spinner /> : undefined}
-            icon={fixing ? undefined : "lock"}
-            onClick={fixing ? undefined : onFix}
-          >
-            {route.fix}
-          </Button>
+          {route.fix === undefined ? null : (
+            <Button
+              variant={primary ? "ink" : "secondary"}
+              className="er-fix"
+              disabled={!onFix}
+              lead={fixing ? <Spinner /> : undefined}
+              icon={fixing ? undefined : "lock"}
+              onClick={fixing ? undefined : onFix}
+            >
+              {route.fix}
+            </Button>
+          )}
         </div>
       </Reveal>
     </TrayRow>
