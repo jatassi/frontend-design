@@ -6,6 +6,7 @@
 
   .wk-hero-text { display: grid; justify-items: start; gap: 0; min-width: 0; }
   .wk-hero-title { font-size: var(--fs-title); font-weight: var(--fw-title); letter-spacing: var(--track-title); line-height: 1.25; text-wrap: balance; }
+  .wk-hero-logo { display: block; max-width: min(100%, 360px); max-height: 88px; object-fit: contain; object-position: left bottom; }
   .wk-hero-facts { margin-top: 3px; color: var(--muted); font-size: var(--fs-label); }
   .wk-hero-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
   .wk-hero-overview { max-width: 62ch; margin-top: 12px; color: var(--muted); font-size: var(--fs-label); text-wrap: pretty; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
@@ -13,7 +14,8 @@
 
   @media (max-width: 720px) {
     .wk-hero { grid-template-columns: 92px minmax(0, 1fr); gap: 16px; align-items: start; }
-    .wk-hero-facts { margin-top: 0; }
+    .wk-hero-logo { display: block; max-width: min(100%, 360px); max-height: 88px; object-fit: contain; object-position: left bottom; }
+  .wk-hero-facts { margin-top: 0; }
     .wk-hero-chips { margin-top: 10px; }
     .wk-hero-overview { margin-top: 10px; -webkit-line-clamp: 4; line-clamp: 4; }
     .wk-hero-actions { margin-top: 14px; }

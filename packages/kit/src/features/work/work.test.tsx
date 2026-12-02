@@ -1,18 +1,29 @@
 // @vitest-environment happy-dom
-import { act, type AnchorHTMLAttributes } from "react";
-import { createRoot } from "react-dom/client";
+import { act, type AnchorHTMLAttributes, type ReactNode } from "react";
+import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
+import { configureStage } from "../../stage/react";
 import { EpisodeStrip } from "./EpisodeStrip";
 import { Poster } from "./Poster";
-import type { PosterView } from "./types";
+import { SeasonSection, type SeasonMatrix, type SeasonSectionProps } from "./SeasonSection";
+import type { EpisodeRow, PosterView, SeasonView } from "./types";
 import { WorkHero, type WorkHeroProps } from "./WorkHero";
 
+const still = { finished: Promise.resolve(), cancel() {}, finish() {}, onfinish: null, playState: "finished" };
+Object.assign(Element.prototype, { getAnimations: () => [], animate: () => still });
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
-afterEach(() => document.body.replaceChildren());
+const roots: Root[] = [];
+
+afterEach(async () => {
+  for (const root of roots.splice(0)) await act(async () => root.unmount());
+  document.body.replaceChildren();
+  configureStage({ theme: "dark" });
+});
 
 async function show(node: React.ReactNode): Promise<void> {
   const root = createRoot(document.body.appendChild(document.createElement("div")));
+  roots.push(root);
   await act(async () => root.render(node));
 }
 
@@ -48,6 +59,19 @@ describe("WorkHero", () => {
     expect(title?.getAttribute("aria-hidden")).toBe(hidden);
   });
 
+  it.each<[string, string | undefined, boolean, string]>([
+    ["no image", undefined, false, "Violet Hour"],
+    ["an image", "/logo.png", false, "img Violet Hour"],
+    ["an image that fails", "/gone.png", true, "Violet Hour"],
+  ])("with %s, names its title by the image's alt or its text", async (_, titleImage, fails, shown) => {
+    await show(<WorkHero view={hero} titleLevel={1} titleImage={titleImage} />);
+    const img = document.querySelector("h1 img");
+    if (fails) await act(async () => img?.dispatchEvent(new Event("error")));
+    const title = document.querySelector("h1");
+    const logo = title?.querySelector("img");
+    expect(logo ? `img ${logo.getAttribute("alt")}` : title?.textContent).toBe(shown);
+  });
+
   it("lists its chips under their name", async () => {
     await show(<WorkHero view={{ ...hero, chips: [{ label: "1 of 2 met" }, { label: "1 failed", tone: "bad" }] }} chipsLabel="Download status" />);
     const list = document.querySelector('ul[aria-label="Download status"]');
@@ -61,5 +85,117 @@ describe("EpisodeStrip", () => {
     await show(<EpisodeStrip groups={[[{ key: "e1", code: "S1E1", status: "met", word: "Met", monitored: true }]]} label="1 Met" copy={copy} />);
     const named = [...document.querySelectorAll("[aria-label]")].filter((el) => el.getAttribute("aria-label") === "S1E1, Met");
     expect(named.map((el) => el.getAttribute("role"))).toEqual(["img"]);
+  });
+});
+
+interface Ep extends EpisodeRow {
+  quality: string;
+}
+
+const ep = (n: number, monitored = true): Ep => ({ key: `e${n}`, code: `E0${n}`, title: `Part ${n}`, airs: "", status: "met", word: "Met", monitored, quality: `${n}080p` });
+
+const season: SeasonView<Ep> = { number: 1, label: "Season 1", count: "2 episodes", tally: "2 met", monitored: true, cells: [], rows: [ep(1), ep(2)] };
+const seasonCopy = { monitor: () => "Monitor", strip: { range: () => "", count: () => "" } };
+
+const matrix: SeasonMatrix<Ep> = {
+  episode: "Episode",
+  columns: [{ id: "hd", header: "HD", cell: (r) => r.quality, detail: (r) => (r.key === "e1" ? { label: `Details of ${r.code}`, content: <p>{r.title} file</p> } : null) }],
+};
+
+const phone = (): void => configureStage({ theme: "dark", overrides: { device: "phone" } });
+const bodyRows = '[role="listitem"], [role="rowgroup"]:last-child > [role="row"], .wk-season-cards > li';
+
+function Season(props: Partial<SeasonSectionProps<Ep>>): ReactNode {
+  return <SeasonSection view={season} copy={seasonCopy} defaultOpen {...props} />;
+}
+
+describe("SeasonSection", () => {
+  it("on a phone, lays each episode out as a card of the matrix's headers and cells, named by the season", async () => {
+    phone();
+    await show(<Season matrix={matrix} />);
+    const cards = [...document.querySelectorAll('ul[aria-label="Season 1"] > li')];
+    expect([document.querySelector('[role="table"]'), cards.map((c) => [...c.querySelectorAll(".wk-card-cell")].map((cell) => cell.textContent))]).toEqual([
+      null,
+      [["HD1080p"], ["HD2080p"]],
+    ]);
+  });
+
+  it.each([["desktop", false], ["phone", true]] as const)("on a %s, shows a row's span in place of its cells, keeping the episode", async (_, onPhone) => {
+    if (onPhone) phone();
+    await show(<Season matrix={{ ...matrix, span: (r) => (r.key === "e2" ? "Not seen yet" : null) }} />);
+    const rows = [...document.querySelectorAll(bodyRows)];
+    expect(rows.map((r) => [r.querySelector(".wk-ep-code")?.textContent, r.querySelector("[data-span], .wk-card-span")?.textContent ?? null, r.querySelectorAll('[data-col="hd"]').length])).toEqual([
+      ["E01", null, 1],
+      ["E02", "Not seen yet", 0],
+    ]);
+  });
+
+  it.each<[string, boolean, SeasonMatrix<Ep>["lead"], string[]]>([
+    ["desktop", false, undefined, ["E01Part 1⋯", "E02Part 2⋯"]],
+    ["phone", true, undefined, ["E01Part 1⋯", "E02Part 2⋯"]],
+    ["desktop", false, (r) => `Cut ${r.key}`, ["Cut e1⋯", "Cut e2⋯"]],
+    ["phone", true, (r) => `Cut ${r.key}`, ["Cut e1⋯", "Cut e2⋯"]],
+  ])("on a %s, leads each row with the episode or the matrix's own lead, beside the row's actions", async (_, onPhone, lead, shown) => {
+    if (onPhone) phone();
+    await show(<Season matrix={{ ...matrix, lead }} rowActions={() => <button type="button">⋯</button>} />);
+    expect([...document.querySelectorAll(".wk-ep-lead")].map((el) => el.textContent)).toEqual(shown);
+  });
+
+  it("lays each episode out against the matrix's columns, in a table named by the season", async () => {
+    await show(<Season matrix={matrix} />);
+    const table = document.querySelector('[role="table"][aria-label="Season 1"]');
+    const text = (sel: string): (string | null)[] => [...(table?.querySelectorAll(sel) ?? [])].map((el) => el.textContent);
+    expect([text('[role="columnheader"]'), text('[role="cell"][data-col="hd"]')]).toEqual([
+      ["Episode", "HD"],
+      ["1080p", "2080p"],
+    ]);
+  });
+
+  it.each([["desktop", false], ["phone", true]] as const)("on a %s, opens a cell's detail in a popover from a button its detail names", async (_, onPhone) => {
+    if (onPhone) phone();
+    await show(<Season matrix={matrix} />);
+    const buttons = [...document.querySelectorAll("button[aria-label^='Details of']")];
+    expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual(["Details of E01"]);
+    await act(async () => (buttons[0] as HTMLElement).click());
+    expect(document.querySelector('[role="dialog"][aria-label="Details of E01"]')?.textContent).toBe("Part 1 file");
+  });
+
+  it.each<[string, SeasonMatrix<Ep> | undefined, boolean]>([
+    ["list", undefined, false],
+    ["matrix", matrix, false],
+    ["phone matrix", matrix, true],
+  ])("as a %s, puts each row's actions in that row", async (_, m, onPhone) => {
+    if (onPhone) phone();
+    await show(<Season matrix={m} rowActions={(r) => <button type="button">{`Search ${r.code}`}</button>} />);
+    const rows = [...document.querySelectorAll(bodyRows)];
+    expect(rows.map((r) => r.querySelector("button:last-of-type")?.textContent)).toEqual(["Search E01", "Search E02"]);
+  });
+
+  it.each<[string, SeasonMatrix<Ep> | undefined, boolean, string, string]>([
+    ["list", undefined, false, '[role="listitem"]', "aria-posinset"],
+    ["matrix", matrix, false, '[role="rowgroup"]:last-child > [role="row"]', "aria-rowindex"],
+    ["phone matrix", matrix, true, ".wk-season-cards > li", "aria-posinset"],
+  ])("as a %s, places a window of rows where the caller says and announces where it sits", async (_, m, onPhone, rowSel, index) => {
+    if (onPhone) phone();
+    let body: HTMLElement | null = null;
+    await show(
+      <Season
+        matrix={m}
+        virtual={{ height: 4400, count: 100, first: 40, ref: (node) => void (body = node) }}
+        rowProps={(_r, i) => ({ style: { transform: `translateY(${(40 + i) * 44}px)` } })}
+      />,
+    );
+    const rows = [...document.querySelectorAll<HTMLElement>(rowSel)];
+    expect([
+      body === rows[0]?.parentElement,
+      (body as HTMLElement | null)?.style.height,
+      rows.map((r) => [r.getAttribute(index), r.style.transform]),
+    ]).toEqual([
+      true,
+      "4400px",
+      index === "aria-rowindex"
+        ? [["42", "translateY(1760px)"], ["43", "translateY(1804px)"]]
+        : [["41", "translateY(1760px)"], ["42", "translateY(1804px)"]],
+    ]);
   });
 });

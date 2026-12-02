@@ -1,4 +1,4 @@
 export { NodeRoster, type NodeRosterProps } from "./roster";
 export { ExposureRoute, type ExposureRouteProps } from "./exposure";
-export { PairingCard, type PairingCardProps } from "./pairing";
-export type { ExposureState, ExposureView, NodeRosterCopy, NodeRowView, NodeStanding, PairingCopy, PairingView, RoleChipView, RoleGroupView } from "./types";
+export { PairingCard, type PairingAddress, type PairingCardProps, type PairingOpenCodes } from "./pairing";
+export type { ExposureHop, ExposureState, ExposureTerm, ExposureView, NodeRosterCopy, NodeRowView, NodeStanding, PairingCodeView, PairingCopy, PairingView, PairingWay, PairingWays, RoleChipView, RoleGroupView } from "./types";

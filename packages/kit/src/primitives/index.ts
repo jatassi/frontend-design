@@ -20,6 +20,7 @@ export {
 } from "./menu";
 export { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "./popover";
 export { Select, type SelectOption, type SelectProps } from "./select";
+export { Term, type TermProps } from "./term";
 export { Tooltip, type TooltipProps } from "./tooltip";
 export {
   Dialog,
@@ -62,6 +63,7 @@ export {
   type TableRowProps,
   type TableSelection,
   type TableSort,
+  type TableSpan,
 } from "./table";
 export { Facts, type Fact, type FactsProps } from "./facts";
 export { EmptyState, LiveNumber, StandaloneCard, Stats, type EmptyStateProps, type LiveNumberProps, type Stat, type StandaloneCardProps } from "./blocks";

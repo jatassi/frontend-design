@@ -23,12 +23,12 @@ interface Fixture {
 
 const {
   AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, Artwork, ArtworkSkeleton, Avatar,
-  Button, Checkbox, Chip, Collapsible, CollapsiblePanel, CollapsibleTrigger, Dialog, DialogActions, DialogBody, DialogClose, DialogContent,
+  Button, Checkbox, Chip, Collapsible, configureStage, CollapsiblePanel, CollapsibleTrigger, Dialog, DialogActions, DialogBody, DialogClose, DialogContent,
   DialogDescription, DialogTitle, DialogTrigger, EdgeStrips, EmptyState, Facts, Field, Icon, IconButton, Input, Kbd, Light, LiveNumber, Menu,
   MenuCheckboxItem, MenuContent, MenuContextTrigger, MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator, MenuTrigger, Meter, MorphText, Popover,
   PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger, Progress, Radio, RadioGroup, ScrollArea, Segmented, Select, Sheet,
   SheetClose, SheetContent, SheetTrigger, Skeleton, Spinner, StageCanvas, StandaloneCard, Stats, StatusMark, StepTrail, Switch, Tab, Table, Tabs,
-  TabsList, TabsPanel, Textarea, toast, Toasts, Tooltip, Tray, TrayRow, DesktopShell, TopBar, TopBarSearch, Sidebar, SidebarGroup, SidebarItem,
+  TabsList, TabsPanel, Term, Textarea, toast, Toasts, Tooltip, Tray, TrayRow, DesktopShell, TopBar, TopBarSearch, Sidebar, SidebarGroup, SidebarItem,
   SidebarSeparator, SidebarToggle, InsetPanel, PhoneShell, PhoneTopBar, PhoneBack, PhoneBarButton, TabBar, TabBarItem,
 } = kit;
 const { CommandPalette, EpisodeStrip, ExposureRoute, JourneyRow, NodeRoster, PairingCard, Poster, RequestRow, SearchPlan, SeasonSection, StageTrack, WorkHero } =
@@ -182,6 +182,11 @@ const paletteCopy: features.PaletteCopy = {
   escape: "Esc-Taste",
   empty: (query) => t(`Kein Treffer für ${query}`),
   current: "Aktuell",
+};
+
+const seasonMatrix: features.SeasonMatrix<features.EpisodeRow> = {
+  episode: "Folge",
+  columns: [{ id: "hd", header: "HD", cell: (r) => r.word, detail: (r) => ({ label: t(`Details zu ${r.code}`), content: <p>{t(`Datei von ${r.title}`)}</p> }) }],
 };
 
 const fixtures: Record<string, Fixture> = {
@@ -348,6 +353,7 @@ const fixtures: Record<string, Fixture> = {
       </Sheet>
     ),
   },
+  term: { covers: ["Term"], render: () => <Term definition="Spieler draußen erreichen es.">Erreichbar</Term>, open: () => document.querySelector("button")?.click() },
   tooltip: { covers: ["Tooltip"], render: () => <Tooltip content="Hinweis"><Button>Mit Hinweis</Button></Tooltip> },
   toasts: {
     covers: ["Toasts"],
@@ -425,13 +431,43 @@ const fixtures: Record<string, Fixture> = {
     render: () => (
       <div>
         <Poster href="#w" view={{ id: "w", title: "Violet Hour", year: 2024, art: null, tone: "downloading", met: 0.5, progress: 0.42, line: "Lädt", label: "Violet Hour, lädt" }} />
-        <WorkHero view={{ title: "Violet Hour", facts: "2024 · Drama", overview: "Eine Fähre", art: null, failed: false, chips: [{ label: "Vorhanden", tone: "ok" }] }} actions={<Button>Suchen</Button>} />
+        <WorkHero view={{ title: "Violet Hour", facts: "2024 · Drama", overview: "Eine Fähre", art: null, failed: false, chips: [{ label: "Vorhanden", tone: "ok" }] }} actions={<Button>Suchen</Button>} titleImage="/logo.png" />
       </div>
     ),
   },
   season: {
     covers: ["SeasonSection", "EpisodeStrip"],
     render: () => <SeasonSection view={season} copy={{ monitor: (s) => t(`${s.label} überwachen`), strip: stripCopy }} defaultOpen onMonitorChange={() => {}} />,
+  },
+  seasonMatrix: {
+    covers: ["SeasonSection"],
+    render: () => (
+      <SeasonSection
+        view={season}
+        copy={{ monitor: (s) => t(`${s.label} überwachen`), strip: stripCopy }}
+        defaultOpen
+        matrix={seasonMatrix}
+        rowActions={(r) => <IconButton icon="more" label={t(`Aktionen für ${r.code}`)} />}
+        virtual={{ height: 440, count: 10, first: 0 }}
+      />
+    ),
+    open: () => tap(document.querySelector("[aria-label='Details zu E01']")),
+  },
+  seasonCards: {
+    covers: ["SeasonSection"],
+    render: () => {
+      configureStage({ theme: "dark", overrides: { device: "phone" } });
+      return (
+        <SeasonSection
+          view={{ ...season, rows: [...season.rows, { key: "e2", code: "E02", title: "Flut", airs: "19. März", status: "unreleased", word: "Unveröffentlicht", monitored: true }] }}
+          copy={{ monitor: (s) => t(`${s.label} überwachen`), strip: stripCopy }}
+          defaultOpen
+          matrix={{ ...seasonMatrix, span: (r) => (r.key === "e2" ? t("Noch nicht gesehen") : null) }}
+          rowActions={(r) => <IconButton icon="more" label={t(`Aktionen für ${r.code}`)} />}
+        />
+      );
+    },
+    open: () => tap(document.querySelector("[aria-label='Details zu E01']")),
   },
   strip: { covers: ["EpisodeStrip"], render: () => <EpisodeStrip groups={[cells]} label="Staffel 2" copy={stripCopy} /> },
   searchPlan: { covers: ["SearchPlan"], render: () => <SearchPlan copy={planCopy} open onOpenChange={() => {}} plan={plan} onGrab={() => {}} /> },
@@ -462,6 +498,60 @@ const fixtures: Record<string, Fixture> = {
       <ExposureRoute
         route={{ id: "r", title: "Web-Oberfläche", hops: ["Internet", "Router", "turm:8080"], path: "Internet zu Router zu turm:8080", state: "exposed", verdict: "Ohne TLS", risk: "Passwörter im Klartext", fix: "TLS einschalten" }}
         onFix={() => {}}
+      />
+    ),
+  },
+  exposureWanted: {
+    covers: ["ExposureRoute"],
+    render: () => (
+      <ExposureRoute
+        route={{
+          id: "w",
+          title: "Plex",
+          hops: ["Spieler", { label: "Router", name: "Router: geschlossen", status: "bad", note: "nicht erreicht" }],
+          path: "Stationen von Plex",
+          state: "unreachable",
+          verdict: "Braucht Relay",
+          kind: { label: "Direkt", definition: "Spieler verbinden sich direkt." },
+          untested: { label: "Nicht getestet", definition: "Kein Knoten draußen hat es versucht." },
+          definition: "Spieler draußen erreichen es nicht.",
+          severity: "warn",
+          risk: "Der Router lässt nichts herein.",
+        }}
+        selectedHop={1}
+        onSelectHop={() => {}}
+        actions={<IconButton icon="more" label="Plex-Aktionen" />}
+      />
+    ),
+  },
+  exposureFolded: {
+    covers: ["ExposureRoute"],
+    render: () => (
+      <ExposureRoute
+        route={{ id: "f", title: "Plex", folded: true, kind: { label: "Direkt" }, hops: ["Spieler"], path: "Stationen von Plex", state: "reachable", verdict: "Erreichbar", risk: "Keins" }}
+      />
+    ),
+  },
+  pairingPlain: {
+    covers: ["PairingCard"],
+    render: () => (
+      <PairingCard
+        variant="plain"
+        copy={pairingCopy}
+        view={{
+          stage: "waiting",
+          code: "QX7-41B",
+          expires: "Gilt 10 Minuten",
+          line: "Wartet auf den Rechner",
+          ways: { label: "Wege zum Code", items: [{ title: "Befehl.", text: "Auf dem Rechner ausführen:", command: "slipstream join QX7-41B" }] },
+        }}
+        openCodes={{
+          title: "Offene Codes",
+          revoke: "Widerrufen",
+          codes: [{ id: "a", title: "Dieser Code", meta: "Läuft 14:20 ab", revoke: "Diesen Code widerrufen", error: "Schon benutzt" }],
+          onRevoke: () => {},
+        }}
+        address={{ ask: "Erreicht Turm nicht?", open: true, content: <Input aria-label="Rechneradresse" /> }}
       />
     ),
   },
@@ -529,6 +619,7 @@ const components = [...Object.entries(kit), ...Object.entries(features)]
   .map(([name]) => name);
 
 afterEach(() => {
+  configureStage({ theme: "dark" });
   document.body.replaceChildren();
   said.clear();
 });

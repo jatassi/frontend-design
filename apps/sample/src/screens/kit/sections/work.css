@@ -13,6 +13,8 @@
 
   .wks-stack { display: grid; gap: var(--gap); }
   .wks-heroes { gap: 36px; }
+  .wks-detail { display: grid; justify-items: start; gap: 12px; }
+  .wks-scroll { max-height: 480px; overflow-y: auto; overscroll-behavior: contain; }
 
   @media (max-width: 720px) {
     .wks-pad { padding: 14px 12px; }
