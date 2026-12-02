@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Button, Facts, IconButton, Menu, MenuContent, MenuItem, MenuTrigger, PopoverClose, Tray } from "@jatassi/kit";
+import { Artwork, Button, Checkbox, Facts, IconButton, Menu, MenuContent, MenuItem, MenuTrigger, PopoverClose, Tray } from "@jatassi/kit";
 import {
   EpisodeStrip, Poster, SeasonSection, WorkHero, type CellStatus, type EpisodeRow, type SeasonMatrix, type SeasonView, type StripCell,
 } from "@jatassi/kit/features";
@@ -99,7 +99,8 @@ function Strips(): ReactNode {
 function Seasons(): ReactNode {
   const world = useMemo(() => worldAt(42, []), []);
   const [monitoring, setMonitoring] = useState<Monitoring>(new Map());
-  const lowTide = seasonViews(byId(world, "low-tide-country"), monitoring);
+  const lowTideWork = byId(world, "low-tide-country");
+  const lowTide = seasonViews(lowTideWork, monitoring);
   const glass = seasonViews(byId(world, "glasswater"), new Map());
   return (
     <div className="wks-stack">
@@ -109,6 +110,7 @@ function Seasons(): ReactNode {
           key={s.number}
           view={s}
           defaultOpen={s.number === 2}
+          art={<Artwork id={lowTideWork.art} title={s.label} kind="poster" />}
           onMonitorChange={(on) => setMonitoring((m) => new Map(m).set(s.number, on))}
           actions={
             <Button size="sm" variant="ghost" icon="search">
@@ -118,7 +120,7 @@ function Seasons(): ReactNode {
         />
       ))}
       {glass.map((s) => (
-        <SeasonSection key="targets" view={s} copy={seasonCopy} defaultOpen />
+        <SeasonSection key="targets" view={{ ...s, cells: undefined, tally: undefined, count: undefined }} copy={seasonCopy} defaultOpen />
       ))}
     </div>
   );
@@ -151,6 +153,7 @@ const targets: SeasonMatrix<TargetRow> = {
         r.hd === "Met"
           ? {
               label: `Details of ${r.code} 1080p`,
+              hover: true,
               content: (
                 <div className="wks-detail">
                   <Facts items={[{ label: "File", value: `${r.code}.1080p.mkv` }, { label: "Size", value: "2.4 GB" }]} />
@@ -183,13 +186,23 @@ function RowMenu({ row }: { row: EpisodeRow }): ReactNode {
 
 function MatrixSeason(): ReactNode {
   const world = useMemo(() => worldAt(42, []), []);
+  const [monitored, setMonitored] = useState<boolean | "indeterminate">("indeterminate");
   const [s1] = seasonViews(byId(world, "winter-relay"), new Map());
   if (!s1) return null;
   const view: SeasonView<TargetRow> = {
     ...s1,
     rows: s1.rows.map((r, i) => ({ ...r, hd: r.word, uhd: targetWords[i % 3 === 0 && r.status === "met" ? "upgradable" : r.status] })),
   };
-  return <SeasonSection view={view} copy={seasonCopy} defaultOpen matrix={targets} rowActions={(r) => <RowMenu row={r} />} />;
+  return (
+    <SeasonSection
+      view={view}
+      copy={seasonCopy}
+      defaultOpen
+      matrix={targets}
+      rowActions={(r) => <RowMenu row={r} />}
+      monitor={<Checkbox aria-label={`Monitor ${view.label}`} checked={monitored} onCheckedChange={(on) => setMonitored(on === true)} />}
+    />
+  );
 }
 
 const rowHeight = 44;
@@ -313,10 +326,10 @@ function WorkSpecimen(): ReactNode {
       <Block title="Episode strip" note="One cell per episode, coloured by status. Met is ink so a finished season stays calm. Hover any cell.">
         <Strips />
       </Block>
-      <Block title="Season section" note="Tally, Monitor switch and Search in the band. The strip stays when the episodes fold away.">
+      <Block title="Season section" note="Poster, tally, Monitor switch and Search in the band. The strip stays when the episodes fold away. A movie's Targets have no strip or tally.">
         <Seasons />
       </Block>
-      <Block title="Season matrix" note="One column per Target. A met cell opens its file's details, each episode has its own menu, and an episode yet to air says so across the row. Cards on a phone.">
+      <Block title="Season matrix" note="One column per Target. A met cell opens its file's details on hover or press, each episode has its own menu, an episode yet to air says so across the row, and a mixed checkbox monitors a partly monitored season. Cards on a phone.">
         <MatrixSeason />
       </Block>
       <Block title="Long season" note="1,200 episodes. Only the rows in view render; the rest keep their place.">

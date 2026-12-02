@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { IconButton } from "../../primitives/button";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../../primitives/collapsible";
 import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/popover";
@@ -14,10 +14,14 @@ export interface SeasonCopy {
   strip: StripCopy;
 }
 
-/** Caller content a cell opens in a popover, from a button named `label`. */
+/**
+ * Caller content a cell opens in a popover, from a button named `label`.
+ * With `hover`, resting the pointer on the button opens it too.
+ */
 export interface SeasonDetail {
   label: string;
   content: ReactNode;
+  hover?: boolean | undefined;
 }
 
 export interface SeasonColumn<Row> extends TableColumn<Row> {
@@ -36,6 +40,8 @@ export interface SeasonMatrix<Row> {
   columns: readonly [SeasonColumn<Row>, ...SeasonColumn<Row>[]];
   span?: ((row: Row) => ReactNode | null) | undefined;
   lead?: ((row: Row) => ReactNode) | undefined;
+  /** A phone card's accessible name; the row's code and title by default. */
+  name?: ((row: Row) => string) | undefined;
 }
 
 /**
@@ -60,7 +66,13 @@ export interface SeasonSectionProps<Row extends EpisodeRow = EpisodeRow> {
   view: SeasonView<Row>;
   copy: SeasonCopy;
   defaultOpen?: boolean | undefined;
+  open?: boolean | undefined;
+  onOpenChange?: ((open: boolean) => void) | undefined;
   onMonitorChange?: ((on: boolean) => void) | undefined;
+  /** Your own monitor control, such as a mixed-state `Checkbox`, in place of the built-in switch. */
+  monitor?: ReactNode;
+  /** Artwork beside the season's name, such as a level's poster. */
+  art?: ReactNode;
   actions?: ReactNode;
   matrix?: SeasonMatrix<Row> | undefined;
   rowActions?: ((row: Row) => ReactNode) | undefined;
@@ -70,16 +82,25 @@ export interface SeasonSectionProps<Row extends EpisodeRow = EpisodeRow> {
 
 type RowsProps<Row extends EpisodeRow> = Pick<SeasonSectionProps<Row>, "rowActions" | "virtual" | "rowProps"> & { rows: readonly Row[] };
 
+function Detail({ detail }: { detail: SeasonDetail }): ReactNode {
+  const [hovered, setHovered] = useState(false);
+  return (
+    <Popover openOnHover={detail.hover ?? false} closeDelay={160} onOpenChange={(open, { reason }) => setHovered(open && reason === "trigger-hover")}>
+      <PopoverTrigger render={<IconButton icon="info" size="sm" label={detail.label} />} />
+      <PopoverContent aria-label={detail.label} initialFocus={hovered ? "none" : "auto"} finalFocus={hovered ? "none" : "trigger"}>
+        {detail.content}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 function DetailCell<Row>({ column, row }: { column: SeasonColumn<Row>; row: Row }): ReactNode {
   const detail = column.detail?.(row) ?? null;
   if (detail === null) return column.cell(row);
   return (
     <span className="wk-season-cell">
       {column.cell(row)}
-      <Popover>
-        <PopoverTrigger render={<IconButton icon="info" size="sm" label={detail.label} />} />
-        <PopoverContent aria-label={detail.label}>{detail.content}</PopoverContent>
-      </Popover>
+      <Detail detail={detail} />
     </span>
   );
 }
@@ -141,6 +162,7 @@ function Cards<Row extends EpisodeRow>({ label, matrix, rows, rowActions, virtua
           <li
             key={r.key}
             className="wk-card"
+            aria-label={matrix.name ? matrix.name(r) : `${r.code} ${r.title}`}
             data-off={r.monitored ? undefined : ""}
             aria-posinset={virtual ? virtual.first + i + 1 : undefined}
             aria-setsize={virtual?.count}
@@ -202,7 +224,11 @@ export function SeasonSection<Row extends EpisodeRow = EpisodeRow>({
   view,
   copy,
   defaultOpen,
+  open,
+  onOpenChange,
   onMonitorChange,
+  monitor,
+  art,
   actions,
   matrix,
   rowActions,
@@ -210,30 +236,36 @@ export function SeasonSection<Row extends EpisodeRow = EpisodeRow>({
   rowProps,
 }: SeasonSectionProps<Row>): ReactNode {
   const body = { rows: view.rows, rowActions, virtual, rowProps };
+  const summary = [view.tally, view.count].filter(Boolean).join(" · ");
+  const openProps = open === undefined ? { defaultOpen: defaultOpen ?? false } : { open };
   return (
-    <Collapsible defaultOpen={defaultOpen ?? false}>
+    <Collapsible {...openProps} {...(onOpenChange ? { onOpenChange: (next: boolean) => onOpenChange(next) } : {})}>
       <Tray
         className="wk-season-tray"
         title={
-          <CollapsibleTrigger className="wk-season-toggle">
+          <CollapsibleTrigger className="wk-season-toggle" data-art={art ? "" : undefined}>
+            {art ? (
+              <span className="wk-season-art" aria-hidden="true">
+                {art}
+              </span>
+            ) : null}
             <span className="wk-season-name">{view.label}</span>
-            <span className="wk-season-tally">
-              {view.tally} · {view.count}
-            </span>
+            {summary ? <span className="wk-season-tally">{summary}</span> : null}
           </CollapsibleTrigger>
         }
         actions={
           <span className="wk-season-actions">
-            {onMonitorChange ? (
-              <Switch checked={view.monitored} onCheckedChange={onMonitorChange} aria-label={copy.monitor(view)} />
-            ) : null}
+            {monitor ??
+              (onMonitorChange ? <Switch checked={view.monitored} onCheckedChange={onMonitorChange} aria-label={copy.monitor(view)} /> : null)}
             {actions}
           </span>
         }
       >
-        <div className="wk-season-strip">
-          <EpisodeStrip groups={[view.cells]} label={`${view.label}, ${view.tally}`} copy={copy.strip} />
-        </div>
+        {view.cells ? (
+          <div className="wk-season-strip">
+            <EpisodeStrip groups={[view.cells]} label={view.tally ? `${view.label}, ${view.tally}` : view.label} copy={copy.strip} />
+          </div>
+        ) : null}
         <CollapsiblePanel className="wk-season-panel">{matrix ? <Matrix label={view.label} matrix={matrix} {...body} /> : <List {...body} />}</CollapsiblePanel>
       </Tray>
     </Collapsible>

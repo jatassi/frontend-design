@@ -1,4 +1,4 @@
-import type { CellStatus, EpisodeRow, HeroView, PlanRelease, PlanView, PosterView, SeasonView, StripCell, WorkChip } from "@jatassi/kit/features";
+import type { CellStatus, EpisodeRow, HeroView, PlanRelease, PlanView, PosterView, SeasonView, StripCell, StripGroup, WorkChip } from "@jatassi/kit/features";
 import { cellWords, format, notMonitoredWord, type CellRef, type CellState, type Grab, type Release, type SearchRun, type Season, type Work } from "../world";
 
 export type Monitoring = ReadonlyMap<number, boolean>;
@@ -135,7 +135,10 @@ function tallyOf(cells: readonly StripCell[], airs: string | undefined): string 
   return notMonitoredWord;
 }
 
-export function seasonViews(work: Work, monitoring: Monitoring): SeasonView[] {
+/** A season the sample always draws with its strip and summary. */
+export type StripSeason = SeasonView & { cells: StripGroup; tally: string; count: string };
+
+export function seasonViews(work: Work, monitoring: Monitoring): StripSeason[] {
   if (work.kind === "movie") {
     const cells = movieCells(work);
     const rows: EpisodeRow[] = cells.map((c) => ({ key: c.key, code: c.code, title: "Standard", airs: "", status: c.status, word: c.word, monitored: true }));

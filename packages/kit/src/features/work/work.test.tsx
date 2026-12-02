@@ -110,6 +110,66 @@ function Season(props: Partial<SeasonSectionProps<Ep>>): ReactNode {
 }
 
 describe("SeasonSection", () => {
+  const toggle = (): HTMLElement => document.querySelector<HTMLElement>("button[aria-expanded]") as HTMLElement;
+
+  it("opens and closes only as the caller says when the caller holds its open state", async () => {
+    const asked: boolean[] = [];
+    await show(<Season defaultOpen={undefined} open={false} onOpenChange={(next) => asked.push(next)} />);
+    await act(async () => toggle().click());
+    const closed = document.querySelectorAll(bodyRows).length;
+    await show(<Season defaultOpen={undefined} open />);
+    expect([asked, closed, document.querySelectorAll(bodyRows).length]).toEqual([[true], 0, 2]);
+  });
+
+  it.each<[string, Partial<SeasonSectionProps<Ep>>, string[]]>([
+    ["no control", {}, []],
+    ["the built-in switch", { onMonitorChange: () => {} }, ["switch"]],
+    ["the caller's control", { onMonitorChange: () => {}, monitor: <input type="checkbox" aria-label="Monitor" /> }, ["checkbox"]],
+  ])("monitors with %s", async (_, props, kinds) => {
+    await show(<Season {...props} />);
+    const controls = [...document.querySelectorAll('[aria-label="Monitor"]')];
+    expect(controls.map((el) => el.getAttribute("role") ?? (el as HTMLInputElement).type)).toEqual(kinds);
+  });
+
+  it("shows the caller's art in its toggle, hidden from assistive technology so the name stays the season's", async () => {
+    await show(<Season art={<img src="/s1.jpg" alt="" data-art="" />} />);
+    const art = toggle().querySelector("[data-art] img, img[data-art]");
+    expect(art?.closest('[aria-hidden="true"]') !== null && toggle().contains(art ?? null)).toBe(true);
+  });
+
+  it.each<[string, Partial<SeasonView<Ep>>, string, boolean]>([
+    ["tally and count", { cells: [] }, "Season 12 met · 2 episodes", true],
+    ["a tally alone", { count: undefined, cells: [] }, "Season 12 met", true],
+    ["neither, and no strip", { count: undefined, tally: undefined, cells: undefined }, "Season 1", false],
+  ])("sums itself up with %s", async (_, change, name, strip) => {
+    await show(<Season view={{ ...season, ...change }} />);
+    expect([toggle().textContent, document.querySelector('[role="group"][aria-label^="Season 1"]') !== null]).toEqual([name, strip]);
+  });
+
+  it.each([
+    ["a press", false, false, true],
+    ["hover, without hover", false, true, false],
+    ["hover, with hover", true, true, true],
+  ] as const)("on %s, opens a cell's detail or not", async (_, hover, byHover, opens) => {
+    await show(<Season matrix={{ ...matrix, columns: [{ ...matrix.columns[0], detail: (r) => ({ label: `Details of ${r.code}`, content: "File", hover }) }] }} />);
+    const button = document.querySelector<HTMLElement>("[aria-label='Details of E01']");
+    await act(async () => {
+      if (!byHover) return button?.click();
+      for (const type of ["pointerenter", "pointermove", "mouseenter", "mousemove"]) button?.dispatchEvent(new PointerEvent(type, { bubbles: type.endsWith("move"), pointerType: "mouse" }));
+      await new Promise((done) => setTimeout(done, 400));
+    });
+    expect(document.querySelector('[role="dialog"][aria-label="Details of E01"]') !== null).toBe(opens);
+  });
+
+  it.each<[string, SeasonMatrix<Ep>["name"], string[]]>([
+    ["by default", undefined, ["E01 Part 1", "E02 Part 2"]],
+    ["by the matrix's name", (r) => `Edition ${r.key}`, ["Edition e1", "Edition e2"]],
+  ])("names each phone card %s", async (_, name, names) => {
+    phone();
+    await show(<Season matrix={{ ...matrix, name }} />);
+    expect([...document.querySelectorAll(".wk-season-cards > li")].map((li) => li.getAttribute("aria-label"))).toEqual(names);
+  });
+
   it("on a phone, lays each episode out as a card of the matrix's headers and cells, named by the season", async () => {
     phone();
     await show(<Season matrix={matrix} />);
