@@ -151,8 +151,25 @@ function Body({ view, copy, onStart, onChoose, address }: PairingCardProps): Rea
             <Icon name="nodes" />
           </span>
           <p className="pc-lead">{copy.idle.lead(view.host)}</p>
-          <Button className="pc-action" icon="plus" onClick={onStart} disabled={!onStart}>
+          <Button className="pc-action" icon="plus" onClick={onStart} disabled={!onStart} pendingLabel={copy.idle.start}>
             {copy.idle.start}
+          </Button>
+        </div>
+      );
+    case "loading":
+      return (
+        <div className="pc-section">
+          <Status mark="run">{view.line}</Status>
+        </div>
+      );
+    case "unshown":
+    case "expired":
+    case "revoked":
+      return (
+        <div className="pc-section pc-closed">
+          <p className="pc-lead">{view.line}</p>
+          <Button className="pc-action" onClick={onStart} disabled={!onStart} pendingLabel={view.renew}>
+            {view.renew}
           </Button>
         </div>
       );
@@ -179,10 +196,12 @@ function Body({ view, copy, onStart, onChoose, address }: PairingCardProps): Rea
               <dt>{copy.facts.link}</dt>
               <dd>{view.link}</dd>
             </div>
-            <div>
-              <dt>{copy.facts.took}</dt>
-              <dd>{view.took}</dd>
-            </div>
+            {view.took === undefined ? null : (
+              <div>
+                <dt>{copy.facts.took}</dt>
+                <dd>{view.took}</dd>
+              </div>
+            )}
           </dl>
         </div>
       );
@@ -222,7 +241,8 @@ export interface PairingCardProps {
   copy: PairingCopy;
   /** `card` (the default) is a standalone card with light, for open space. `plain` has no card and no light, for inside a dialog, a sheet or a float, which give it their title. */
   variant?: "card" | "plain" | undefined;
-  onStart?: (() => void) | undefined;
+  /** Makes a Join Code, from `idle` or to replace an `unshown`, `expired` or `revoked` one. Return a promise to show the button pending until it settles. */
+  onStart?: (() => void | Promise<unknown>) | undefined;
   onChoose?: ((groups: readonly string[]) => void) | undefined;
   /** Listed until a Node pairs. */
   openCodes?: PairingOpenCodes | undefined;

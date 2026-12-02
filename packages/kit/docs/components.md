@@ -1805,19 +1805,21 @@ import { ExposureRoute, type ExposureHop, type ExposureRouteProps, type Exposure
 
 A `TrayRow` that shows how a service is reachable, as a path of hops with a verdict chip. While the route has a problem, it opens to the risk in a sentence and a fix button. This is the pattern for a standing risk: the status, the specific fact and the fix, with no light. Put it in a `Tray`.
 
-`route` (`ExposureView`) has `id`, `title`, `hops`, `path`, `state`, `verdict`, `risk` and these optional fields:
+`route` (`ExposureView`) has `id`, `title`, `hops`, `path`, `state` and these optional fields:
 
-- `state` (`ExposureState`) says both whether the route is reachable and whether it should be. A route that should stay closed is `exposed` (the problem), `fixing` or `safe`. A route that should be reachable is `reachable`, `unreachable` (the problem) or `fixing`. The verdict chip is green for `safe` and `reachable` and has the problem's status for the rest. The risk shows for the problem and while fixing.
+- `state` (`ExposureState`) says both whether the route is reachable and whether it should be. A route that should stay closed is `exposed` (the problem), `fixing` or `safe`. A route that should be reachable is `reachable`, `unreachable` (the problem) or `fixing`. `unchecked` is a route with no result yet. The verdict chip is green for `safe` and `reachable`, neutral for `unchecked`, and has the problem's status for the rest. The risk and fix show for the problem and while fixing.
+- `verdict` is the chip's word. Leave it out while there is none, such as for an `unchecked` route.
+- `risk` is the problem in a sentence, and `fix` the fix button's label. Each is optional, and the route opens only when it has one of them.
 - `untested` (`ExposureTerm`: a `label` and an optional `definition`) marks a route no outside test confirmed. Its chip sits beside the verdict, and a `reachable` verdict then reads neutral instead of green.
 - `kind` (`ExposureTerm`) says what kind of route it is, such as "Direct", under the title.
 - `folded` draws one line, the title, kind, verdict and actions, with no hops, for a route that works and was tested.
 - `severity` is the problem's status, `bad` (the default) or `warn`.
 - `definition` is what the verdict means. The verdict is then a [`Term`](#term), and so are `kind` and `untested` when they have a `definition`.
-- `hops` are strings or `ExposureHop`s: a `label`, an optional `name` for its accessible name (such as the label and its result), an optional `status` for its mark and an optional `note` under it.
+- `hops` are strings or `ExposureHop`s: a `label`, an optional `status` for its mark, an optional `result` that says the mark in words to a screen reader (read after the label, not shown) and an optional `note` under it. A hop's accessible name is its label, result and note in that order, so it always holds the words it shows. With no hops, the route draws one line, as `folded` does.
 - `path` names the hops: the picture's accessible name, or the list's when the hops are buttons.
-- `fix` is the fix button's label. Without it, the open route shows only the risk. `onFix` enables the button and `primary` makes it the view's ink button.
+- `onFix` enables the fix button and `primary` makes it the view's ink button.
 
-`onSelectHop(index)` makes each hop a toggle button, such as to open that hop in an inspector, and `selectedHop` is the one shown pressed. Without it the hops are one picture. `actions` sits after the verdict, such as the route's menu.
+`onSelectHop(index)` makes each hop a toggle button, such as to open that hop in an inspector, and `selectedHop` is the one shown pressed. Without it the hops are one picture. `actions` sits after the verdict, such as the route's menu. `detail` holds lines under the hops, such as the public address, a skipped check or who tested it. Other props, such as `id` for an anchor, go to the row.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -1867,9 +1869,9 @@ export function WantedRouteExample(): ReactNode {
           kind: { label: "Direct", definition: "Players connect straight to your home." },
           untested: { label: "Not tested", definition: "No Node outside your home has connected to it yet." },
           hops: [
-            { label: "Player", status: "ok", name: "Player: Passes" },
-            { label: "Router", status: "warn", name: "Router: Fails", note: "port closed" },
-            { label: "Origin", name: "Origin: Not reached", note: "not reached" },
+            { label: "Player", status: "ok", result: "Passes" },
+            { label: "Router", status: "warn", result: "Fails", note: "port closed" },
+            { label: "Origin", note: "not reached" },
           ],
           path: "Hops of Plex",
           state: "unreachable",
@@ -1893,7 +1895,16 @@ import {
 } from "@jatassi/kit/features";
 ```
 
-Pairs a new Node, through the stages of `PairingView`: `idle` (a **Create join code** button), `waiting` (the code to copy and its expiry), `dialing`, `paired` (the key, the link and the time it took) and `choosing` (Role Groups to pick, each a `RoleGroupView` with a `group` name and its `roles`). `onStart` creates the code and `onChoose(groups)` adds the Node.
+Pairs a new Node, through the stages of `PairingView`:
+
+- `idle`: a **Create join code** button.
+- `loading`: a `line` with a spinner, such as while the code loads.
+- `unshown`, `expired` and `revoked`: a code that can no longer be shown or used. `unshown` is one made before a reload, whose text was never kept. Each has a `line` that says so and a `renew` label for the button that makes a new code.
+- `waiting`: the code to copy and its expiry. `dialing`: the code, used.
+- `paired`: the key, the link and, when given, the time it `took`.
+- `choosing`: Role Groups to pick, each a `RoleGroupView` with a `group` name and its `roles`.
+
+`onStart` makes a code, from `idle` or to replace an `unshown`, `expired` or `revoked` one. Return a promise to show its button pending. `onChoose(groups)` adds the Node. A long code, key or command wraps inside the card.
 
 `variant` says where it sits:
 

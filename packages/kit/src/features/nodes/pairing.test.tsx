@@ -31,6 +31,7 @@ const waiting: PairingView = {
   },
 };
 const paired: PairingView = { stage: "paired", node: "den", line: "den paired", key: "ed25519:4f2a", link: "Direct", took: "4 s" };
+const { took: _, ...pairedUntimed } = paired;
 
 async function render(props: Partial<PairingCardProps>): Promise<() => Promise<void>> {
   const root = createRoot(document.body.appendChild(document.createElement("div")));
@@ -99,5 +100,22 @@ it("reveals the Node address on press and moves focus into it", async () => {
   const ask = [...document.querySelectorAll("button")].find((b) => b.textContent === "Can't reach tower?");
   await act(async () => ask?.click());
   expect(document.activeElement?.getAttribute("aria-label")).toBe("Node address");
+  await unmount();
+});
+
+it.each<[string, PairingView, string, boolean, string | null]>([
+  ["loading", { stage: "loading", line: "Loading the Join Code" }, "Loading the Join Code", true, null],
+  ["unshown", { stage: "unshown", line: "SlipStream shows a Join Code only once.", renew: "New Join Code" }, "SlipStream shows a Join Code only once.", true, "New Join Code"],
+  ["expired", { stage: "expired", line: "This Join Code expired.", renew: "New Join Code" }, "This Join Code expired.", true, "New Join Code"],
+  ["revoked", { stage: "revoked", line: "This Join Code was revoked.", renew: "New Join Code" }, "This Join Code was revoked.", true, "New Join Code"],
+  ["paired with a time", paired, "Took", true, null],
+  ["paired without a time", pairedUntimed as PairingView, "Took", false, null],
+])("a %s stage shows %j: %s, with its one action", async (_, view, words, shown, action) => {
+  let started = 0;
+  const unmount = await render({ variant: "plain", view, onStart: () => void (started += 1) });
+  expect(document.body.textContent?.includes(words)).toBe(shown);
+  const button = [...document.querySelectorAll("button")].find((b) => b.textContent === action);
+  await act(async () => button?.click());
+  expect([button?.textContent ?? null, started]).toEqual([action, action === null ? 0 : 1]);
   await unmount();
 });
