@@ -36,22 +36,23 @@ it.each<[ExposureState, boolean]>([
   ["safe", false],
   ["reachable", false],
   ["unreachable", true],
+  ["unchecked", false],
 ])("a %s route shows its risk: %s", async (state, shown) => {
   const unmount = await render({ route: route(state) });
   expect(riskShown()).toBe(shown);
   await unmount();
 });
 
-it("makes each hop a button named by the caller, pressed when selected, that reports its index", async () => {
+it("makes each hop a button named by its label, result and note, pressed when selected, that reports its index", async () => {
   const picked: number[] = [];
-  const hops = ["Player", { label: "Router", name: "Router: Fails", status: "bad" as const, note: "port closed" }, "home:32400"];
+  const hops = ["Player", { label: "Router", result: "Fails", status: "bad" as const, note: "port closed" }, "home:32400"];
   const unmount = await render({ route: route("unreachable", { hops }), selectedHop: 2, onSelectHop: (i) => picked.push(i) });
   const list = document.querySelector('[role="list"][aria-label="Hops of Plex"]');
   const buttons = [...(list?.querySelectorAll("button") ?? [])];
-  expect(buttons.map((b) => [b.getAttribute("aria-label") ?? b.textContent, b.getAttribute("aria-pressed")])).toEqual([
-    ["Player", "false"],
-    ["Router: Fails", "false"],
-    ["home:32400", "true"],
+  expect(buttons.map((b) => [b.getAttribute("aria-label"), b.textContent, b.getAttribute("aria-pressed")])).toEqual([
+    [null, "Player", "false"],
+    [null, "Router, Fails port closed", "false"],
+    [null, "home:32400", "true"],
   ]);
   await act(async () => buttons[1]?.click());
   expect(picked).toEqual([1]);
@@ -87,5 +88,17 @@ it("makes the verdict, the kind and the untested chip defined terms, and puts th
 it("draws a folded route as one line with no hops", async () => {
   const unmount = await render({ route: route("reachable", { folded: true, kind: { label: "Direct" } }), onSelectHop: () => {} });
   expect([document.querySelector('[aria-label="Hops of Plex"]'), document.body.textContent?.includes("Direct"), document.body.textContent?.includes("Verdict")]).toEqual([null, true, true]);
+  await unmount();
+});
+
+it("passes other props to the row and holds the detail lines in it", async () => {
+  const unmount = await render({ route: route("reachable"), id: "route-plex", detail: <p>Public address plex.example.com</p> });
+  expect(document.getElementById("route-plex")?.textContent).toContain("Public address plex.example.com");
+  await unmount();
+});
+
+it("draws an unchecked route with no verdict, hops or risk as its title alone", async () => {
+  const unmount = await render({ route: { id: "plex", title: "Plex", hops: [], path: "Hops of Plex", state: "unchecked" } });
+  expect([document.body.textContent, document.querySelector('[aria-label="Hops of Plex"]')]).toEqual(["Plex", null]);
   await unmount();
 });
