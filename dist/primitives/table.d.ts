@@ -13,6 +13,11 @@ export interface TableColumn<Row> {
     compare?: ((a: Row, b: Row) => number) | undefined;
 }
 export type TableColumns<Row> = readonly [TableColumn<Row>, ...TableColumn<Row>[]];
+/** A row whose `cell(row)` isn't null shows it in one cell from column `from` to the last column. */
+export interface TableSpan<Row> {
+    from: string;
+    cell: (row: Row) => ReactNode | null;
+}
 export interface TableSelection<Row> {
     selected: ReadonlySet<string>;
     onSelectedChange: (next: ReadonlySet<string>) => void;
@@ -44,8 +49,10 @@ export interface TableProps<Row> {
     selection?: TableSelection<Row> | undefined;
     layout?: TableLayout | undefined;
     rowProps?: ((row: Row, index: number) => TableRowProps) | undefined;
+    bodyRef?: Ref<HTMLTableSectionElement> | undefined;
+    span?: TableSpan<Row> | undefined;
     className?: string | undefined;
 }
 export declare function tableTracks<Row>(columns: TableColumns<Row>, selectable?: boolean): string;
 export declare function sortRows<Row>(rows: readonly Row[], columns: TableColumns<Row>, sort: TableSort | null | undefined): readonly Row[];
-export declare function Table<Row>({ label, columns, rows, rowKey, sort, onSortChange, selection, layout, rowProps, className }: TableProps<Row>): ReactNode;
+export declare function Table<Row>({ label, columns, rows, rowKey, sort, onSortChange, selection, layout, rowProps, bodyRef, span, className }: TableProps<Row>): ReactNode;

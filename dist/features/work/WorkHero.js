@@ -1,19 +1,27 @@
+import { useState } from "react";
 import { Artwork } from "../../artwork/Artwork.js";
 import { Chip } from "../../primitives/chip.js";
 import { jsx, jsxs } from "react/jsx-runtime";
 // src/features/work/WorkHero.tsx
-function Title({ level, title }) {
+function Title({ level, title, image }) {
+	const [broken, setBroken] = useState(null);
+	const shown = image !== void 0 && image !== broken ? /* @__PURE__ */ jsx("img", {
+		className: "wk-hero-logo",
+		src: image,
+		alt: title,
+		onError: () => setBroken(image)
+	}) : title;
 	if (level === null) return /* @__PURE__ */ jsx("p", {
 		className: "wk-hero-title",
 		"aria-hidden": "true",
-		children: title
+		children: shown
 	});
 	return /* @__PURE__ */ jsx(level === 1 ? "h1" : "h2", {
 		className: "wk-hero-title",
-		children: title
+		children: shown
 	});
 }
-function WorkHero({ view, actions, titleLevel = 2, chipsLabel }) {
+function WorkHero({ view, actions, titleLevel = 2, chipsLabel, titleImage }) {
 	return /* @__PURE__ */ jsxs("header", {
 		className: "wk-hero",
 		children: [/* @__PURE__ */ jsx("div", {
@@ -28,7 +36,8 @@ function WorkHero({ view, actions, titleLevel = 2, chipsLabel }) {
 			children: [
 				/* @__PURE__ */ jsx(Title, {
 					level: titleLevel,
-					title: view.title
+					title: view.title,
+					image: titleImage
 				}),
 				/* @__PURE__ */ jsx("p", {
 					className: "wk-hero-facts",

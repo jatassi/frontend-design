@@ -1,4 +1,4 @@
-import { type HTMLAttributes, type ReactNode } from "react";
+import { type HTMLAttributes, type ReactNode, type Ref } from "react";
 export interface TrayProps {
     title: ReactNode;
     lead?: ReactNode;
@@ -12,5 +12,6 @@ export interface TrayProps {
 export declare function Tray({ title, lead, count, actions, footer, id, className, children }: TrayProps): ReactNode;
 export declare function TrayRow({ children, className, ...rest }: HTMLAttributes<HTMLDivElement> & {
     children: ReactNode;
+    ref?: Ref<HTMLDivElement> | undefined;
     [data: `data-${string}`]: string | undefined;
 }): ReactNode;

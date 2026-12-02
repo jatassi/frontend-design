@@ -1,7 +1,7 @@
 import { Icon } from "../icons/Icon.js";
 import { Checkbox } from "./checkbox.js";
 import { cx } from "./cx.js";
-import { jsx, jsxs } from "react/jsx-runtime";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 // src/primitives/table.tsx
 var pickTrack = "36px";
 function tableTracks(columns, selectable = false) {
@@ -63,7 +63,26 @@ function PickAll({ selection, keys }) {
 		})
 	});
 }
-function Table({ label, columns, rows, rowKey, sort, onSortChange, selection, layout = { kind: "rows" }, rowProps, className }) {
+function Cells({ row, columns, span }) {
+	const at = span ? columns.findIndex((c) => c.id === span.from) : -1;
+	const spanned = span && at >= 0 ? span.cell(row) : null;
+	const wide = columns.length - at;
+	return /* @__PURE__ */ jsxs(Fragment, { children: [(spanned === null ? columns : columns.slice(0, at)).map((c) => /* @__PURE__ */ jsx("td", {
+		className: "k-td",
+		role: "cell",
+		"data-col": c.id,
+		"data-align": c.align,
+		children: c.cell(row)
+	}, c.id)), spanned === null ? null : /* @__PURE__ */ jsx("td", {
+		className: "k-td",
+		role: "cell",
+		"data-span": "",
+		colSpan: wide,
+		style: { gridColumn: `span ${wide}` },
+		children: spanned
+	})] });
+}
+function Table({ label, columns, rows, rowKey, sort, onSortChange, selection, layout = { kind: "rows" }, rowProps, bodyRef, span, className }) {
 	const keys = rows.map(rowKey);
 	const style = { "--k-table-cols": tableTracks(columns, selection !== void 0) };
 	return /* @__PURE__ */ jsxs("table", {
@@ -90,6 +109,7 @@ function Table({ label, columns, rows, rowKey, sort, onSortChange, selection, la
 				}, c.id))]
 			})
 		}), /* @__PURE__ */ jsx("tbody", {
+			ref: bodyRef,
 			className: "k-tbody",
 			role: "rowgroup",
 			style: layout.kind === "virtual" ? { height: layout.height } : void 0,
@@ -110,13 +130,11 @@ function Table({ label, columns, rows, rowKey, sort, onSortChange, selection, la
 							checked: picked,
 							onCheckedChange: (on) => selection.onSelectedChange(toggle(selection.selected, key, on === true))
 						})
-					}) : null, columns.map((c) => /* @__PURE__ */ jsx("td", {
-						className: "k-td",
-						role: "cell",
-						"data-col": c.id,
-						"data-align": c.align,
-						children: c.cell(row)
-					}, c.id))]
+					}) : null, /* @__PURE__ */ jsx(Cells, {
+						row,
+						columns,
+						span
+					})]
 				}, key);
 			})
 		})]

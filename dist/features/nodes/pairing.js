@@ -1,9 +1,10 @@
 import { Toggle, ToggleGroup } from "@ui-sdk/react/toggle";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "../../icons/Icon.js";
 import { MorphText } from "../../motion/MorphText.js";
 import { useMorph } from "../../motion/morph.js";
 import { Button, IconButton } from "../../primitives/button.js";
+import { Chip } from "../../primitives/chip.js";
 import { StandaloneCard } from "../../primitives/blocks.js";
 import { StatusMark } from "../../primitives/status-mark.js";
 import { Light } from "../../light/react.js";
@@ -109,7 +110,92 @@ function Picker({ view, copy, onChoose }) {
 		]
 	});
 }
-function Body({ view, copy, onStart, onChoose }) {
+function Ways({ ways }) {
+	return /* @__PURE__ */ jsx("ol", {
+		className: "pc-ways",
+		"aria-label": ways.label,
+		children: ways.items.map((w) => /* @__PURE__ */ jsxs("li", {
+			className: "pc-way",
+			children: [/* @__PURE__ */ jsxs("p", { children: [
+				/* @__PURE__ */ jsx("b", {
+					className: "pc-way-title",
+					children: w.title
+				}),
+				" ",
+				w.text
+			] }), w.command ? /* @__PURE__ */ jsx("code", {
+				className: "pc-command",
+				children: w.command
+			}) : null]
+		}, w.title))
+	});
+}
+var focusable = "input, textarea, select, button, a[href], [tabindex]";
+function Address({ address }) {
+	const [asked, setAsked] = useState(false);
+	const shown = asked || address.open === true;
+	const region = useRef(null);
+	useLayoutEffect(() => {
+		if (asked) region.current?.querySelector(focusable)?.focus();
+	}, [asked]);
+	if (!shown) return /* @__PURE__ */ jsx(Button, {
+		variant: "ghost",
+		className: "pc-address-ask",
+		onClick: () => setAsked(true),
+		children: address.ask
+	});
+	return /* @__PURE__ */ jsx("div", {
+		ref: region,
+		className: "pc-address",
+		children: address.content
+	});
+}
+function OpenCodes({ open }) {
+	if (open.codes.length === 0) return null;
+	return /* @__PURE__ */ jsxs("div", {
+		className: "pc-codes",
+		children: [/* @__PURE__ */ jsxs("p", {
+			className: "pc-codes-head",
+			children: [/* @__PURE__ */ jsx("b", { children: open.title }), /* @__PURE__ */ jsx(Chip, {
+				variant: "count",
+				children: open.codes.length
+			})]
+		}), /* @__PURE__ */ jsx("ul", {
+			className: "pc-code-list",
+			"aria-label": open.title,
+			children: open.codes.map((c) => /* @__PURE__ */ jsxs("li", {
+				className: "pc-open",
+				children: [/* @__PURE__ */ jsxs("span", {
+					className: "pc-open-main",
+					children: [
+						/* @__PURE__ */ jsx("span", {
+							className: "pc-open-title",
+							children: c.title
+						}),
+						/* @__PURE__ */ jsx("span", {
+							className: "pc-open-meta",
+							children: c.meta
+						}),
+						c.error ? /* @__PURE__ */ jsxs("span", {
+							className: "pc-open-error",
+							children: [/* @__PURE__ */ jsx(StatusMark, {
+								status: "bad",
+								size: 14
+							}), /* @__PURE__ */ jsx("span", { children: c.error })]
+						}) : null
+					]
+				}), /* @__PURE__ */ jsx(Button, {
+					size: "sm",
+					"aria-label": c.revoke,
+					pendingLabel: open.revoke,
+					onClick: () => open.onRevoke(c.id),
+					children: open.revoke
+				})]
+			}, c.id))
+		})]
+	});
+}
+function Body({ view, copy, onStart, onChoose, address }) {
 	switch (view.stage) {
 		case "idle": return /* @__PURE__ */ jsxs("div", {
 			className: "pc-section pc-idle",
@@ -135,15 +221,20 @@ function Body({ view, copy, onStart, onChoose }) {
 		case "waiting":
 		case "dialing": return /* @__PURE__ */ jsxs("div", {
 			className: "pc-section",
-			children: [/* @__PURE__ */ jsx(Code, {
-				code: view.code,
-				used: view.stage === "dialing",
-				expires: view.stage === "waiting" ? view.expires : void 0,
-				copy: copy.code
-			}), /* @__PURE__ */ jsx(Status, {
-				mark: view.stage === "waiting" ? "wait" : "run",
-				children: view.line
-			})]
+			children: [
+				/* @__PURE__ */ jsx(Code, {
+					code: view.code,
+					used: view.stage === "dialing",
+					expires: view.stage === "waiting" ? view.expires : void 0,
+					copy: copy.code
+				}),
+				view.stage === "waiting" && view.ways ? /* @__PURE__ */ jsx(Ways, { ways: view.ways }) : null,
+				/* @__PURE__ */ jsx(Status, {
+					mark: view.stage === "waiting" ? "wait" : "run",
+					children: view.line
+				}),
+				view.stage === "waiting" && address ? /* @__PURE__ */ jsx(Address, { address }) : null
+			]
 		});
 		case "paired": return /* @__PURE__ */ jsxs("div", {
 			className: "pc-section pc-paired",
@@ -175,28 +266,27 @@ function Body({ view, copy, onStart, onChoose }) {
 		}, view.node)] });
 	}
 }
-function PairingCard({ view, copy, onStart, onChoose }) {
+function PairingCard({ variant = "card", ...props }) {
+	const { view, openCodes } = props;
 	const body = useRef(null);
 	useMorph(body, view.stage);
 	const listening = view.stage === "waiting" || view.stage === "dialing";
 	const paired = view.stage === "paired" || view.stage === "choosing";
+	const content = /* @__PURE__ */ jsxs("div", {
+		ref: body,
+		className: "pc-body",
+		"data-variant": variant,
+		children: [/* @__PURE__ */ jsx(Body, { ...props }), openCodes && !paired ? /* @__PURE__ */ jsx(OpenCodes, { open: openCodes }) : null]
+	});
+	if (variant === "plain") return content;
 	return /* @__PURE__ */ jsx(Light, {
 		kind: paired ? "precious" : "alive",
 		active: listening || paired,
 		className: "pc-light",
 		children: /* @__PURE__ */ jsx(StandaloneCard, {
-			title: copy.title,
+			title: props.copy.title,
 			className: "pc",
-			children: /* @__PURE__ */ jsx("div", {
-				ref: body,
-				className: "pc-body",
-				children: /* @__PURE__ */ jsx(Body, {
-					view,
-					copy,
-					onStart,
-					onChoose
-				})
-			})
+			children: content
 		})
 	});
 }

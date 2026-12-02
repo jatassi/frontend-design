@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode } from "react";
 import type { HeroView } from "./types";
 export interface WorkHeroProps {
     view: HeroView;
@@ -11,5 +11,7 @@ export interface WorkHeroProps {
     titleLevel?: 1 | 2 | null | undefined;
     /** The chips' list name, such as "Download status". */
     chipsLabel?: string | undefined;
+    /** A title treatment image shown in place of the text title, with the title as its alt text. The text title returns when it fails to load. */
+    titleImage?: string | undefined;
 }
-export declare function WorkHero({ view, actions, titleLevel, chipsLabel }: WorkHeroProps): ReactNode;
+export declare function WorkHero({ view, actions, titleLevel, chipsLabel, titleImage }: WorkHeroProps): ReactNode;
