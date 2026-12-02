@@ -62,6 +62,7 @@ export {
   type TableRowProps,
   type TableSelection,
   type TableSort,
+  type TableSpan,
 } from "./table";
 export { Facts, type Fact, type FactsProps } from "./facts";
 export { EmptyState, LiveNumber, StandaloneCard, Stats, type EmptyStateProps, type LiveNumberProps, type Stat, type StandaloneCardProps } from "./blocks";

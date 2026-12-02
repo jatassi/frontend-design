@@ -166,7 +166,7 @@ export function StatsExample(): ReactNode {
 ### Table
 
 ```ts
-import { sortRows, Table, tableTracks, type SortDirection, type TableColumn, type TableColumns, type TableLayout, type TableProps, type TableRowProps, type TableSelection, type TableSort } from "@jatassi/kit";
+import { sortRows, Table, tableTracks, type SortDirection, type TableColumn, type TableColumns, type TableLayout, type TableProps, type TableRowProps, type TableSelection, type TableSort, type TableSpan } from "@jatassi/kit";
 ```
 
 A dense table of rows in the kit's look, for a list too wide for `TrayRow`. Put it in a `Tray` as the tray's body. Every string it shows comes from you.
@@ -178,6 +178,7 @@ A dense table of rows in the kit's look, for a list too wide for `TrayRow`. Put 
 - `layout` (`TableLayout`) is `{ kind: "rows" }` by default: every row lays out the column tracks on its own. `{ kind: "subgrid" }` makes the table a subgrid of its parent, so tables under one grid share tracks sized to their widest cell. Give the parent `display: grid` and `grid-template-columns: tableTracks(columns)`. `{ kind: "virtual", height, count }` is for a virtualiser you run: the body is `height` pixels tall, each row is placed at the top for you to move with `rowProps`, and the table announces `count` rows. Give each row its `aria-rowindex` in `rowProps`, counting the header row as 1, so a screen reader knows where the window sits.
 - `rowProps(row, index)` returns attributes for a row's `tr` (`TableRowProps`): a `ref` to measure it, a `style` to place it, an `id` to link to it.
 - `bodyRef` is the `tbody`, so a virtualiser can measure where the rows start.
+- `span` (`TableSpan`) lets a row say one thing across columns: when `cell(row)` isn't `null`, the row shows it in one cell from column `from` to the last column, in place of those columns' cells.
 
 ```tsx
 import { useState, type ReactNode } from "react";
@@ -1528,9 +1529,9 @@ One season in a collapsible tray: a header with its tally and a monitor switch, 
 
 `SeasonView<Row>` and `SeasonSection` take your own row type, any `Row extends EpisodeRow`, so the options below read your fields:
 
-- `matrix` (`SeasonMatrix`) lays the rows out as a `Table` named by `view.label`: an episode column headed `episode` (its code, title and air date), then `columns`, one per Target or quality. A `SeasonColumn` is a `TableColumn` with an optional `detail(row)`, which returns a `SeasonDetail` (`label` and `content`) or `null`. A cell with a detail gets an info button named `label`, which opens `content` in a popover with the same name. Put a `PopoverClose` in `content` for a button that also closes it. The table scrolls sideways when it is wider than the tray.
+- `matrix` (`SeasonMatrix`) lays the rows out as a `Table` named by `view.label`: an episode column headed `episode` (its code, title and air date), then `columns`, one per Target or quality. On a phone (`useEnv().device`) it is a list of cards named by `view.label` instead: the episode, then each column's header over its cell. `span(row)`, when it isn't `null`, is a sentence for a row with no cells yet, such as an episode yet to air: it fills every column after the episode, and is the card's body on a phone. A `SeasonColumn` is a `TableColumn` with an optional `detail(row)`, which returns a `SeasonDetail` (`label` and `content`) or `null`. A cell with a detail gets an info button named `label`, which opens `content` in a popover with the same name. Put a `PopoverClose` in `content` for a button that also closes it. The table scrolls sideways when it is wider than the tray.
 - `rowActions(row)` adds your controls to each row, at its end in the list and beside the episode in the matrix. Pass a `Menu` with an `IconButton` trigger named for the episode.
-- `virtual` (`SeasonWindow`) is for a virtualiser you run, as for `Table`. `view.rows` is then the window: `count` rows in all, the window starting at row `first`, in a body `height` pixels tall. `ref` is that body, so you can measure where the rows start. The kit places each row at the body's top and announces its place among `count`; move each row with `style` from `rowProps(row, index)` (`SeasonRowProps`: `ref`, `style` and `data-*`).
+- `virtual` (`SeasonWindow`) is for a virtualiser you run, as for `Table`, in the list, the matrix and the phone cards alike. `view.rows` is then the window: `count` rows in all, the window starting at row `first`, in a body `height` pixels tall. `ref` is that body, so you can measure where the rows start. The kit places each row at the body's top and announces its place among `count`; move each row with `style` from `rowProps(row, index)` (`SeasonRowProps`: `ref`, `style` and `data-*`).
 
 ```tsx
 import type { ReactNode } from "react";
@@ -1562,7 +1563,7 @@ export function SeasonExample({ monitor }: { monitor: (on: boolean) => void }): 
 }
 ```
 
-A season with one column per Target, a detail on each held file and a menu per episode:
+A season with one column per Target, a detail on each held file, a menu per episode and a sentence for an episode yet to air:
 
 ```tsx
 import type { ReactNode } from "react";
@@ -1600,6 +1601,7 @@ export function MatrixSeason({ view, manual }: { view: SeasonView<Episode>; manu
               },
       },
     ],
+    span: (e) => (e.status === "unreleased" ? `Airs ${e.airs}` : null),
   };
   return (
     <SeasonSection

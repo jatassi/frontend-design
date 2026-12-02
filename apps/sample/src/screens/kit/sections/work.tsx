@@ -162,6 +162,7 @@ const targets: SeasonMatrix<TargetRow> = {
     },
     { id: "uhd", header: "2160p", cell: (r) => r.uhd },
   ],
+  span: (r) => (r.status === "unreleased" ? `Airs ${r.airs}. SlipStream searches once it airs.` : null),
 };
 
 function RowMenu({ row }: { row: EpisodeRow }): ReactNode {
@@ -182,11 +183,11 @@ function RowMenu({ row }: { row: EpisodeRow }): ReactNode {
 
 function MatrixSeason(): ReactNode {
   const world = useMemo(() => worldAt(42, []), []);
-  const s2 = seasonViews(byId(world, "low-tide-country"), new Map()).find((s) => s.number === 2);
-  if (!s2) return null;
+  const [s1] = seasonViews(byId(world, "winter-relay"), new Map());
+  if (!s1) return null;
   const view: SeasonView<TargetRow> = {
-    ...s2,
-    rows: s2.rows.map((r, i) => ({ ...r, hd: r.word, uhd: targetWords[i % 3 === 0 ? "upgradable" : r.status] })),
+    ...s1,
+    rows: s1.rows.map((r, i) => ({ ...r, hd: r.word, uhd: targetWords[i % 3 === 0 && r.status === "met" ? "upgradable" : r.status] })),
   };
   return <SeasonSection view={view} copy={seasonCopy} defaultOpen matrix={targets} rowActions={(r) => <RowMenu row={r} />} />;
 }
@@ -315,7 +316,7 @@ function WorkSpecimen(): ReactNode {
       <Block title="Season section" note="Tally, Monitor switch and Search in the band. The strip stays when the episodes fold away.">
         <Seasons />
       </Block>
-      <Block title="Season matrix" note="One column per Target. A met cell opens its file's details, and each episode has its own menu.">
+      <Block title="Season matrix" note="One column per Target. A met cell opens its file's details, each episode has its own menu, and an episode yet to air says so across the row. Cards on a phone.">
         <MatrixSeason />
       </Block>
       <Block title="Long season" note="1,200 episodes. Only the rows in view render; the rest keep their place.">

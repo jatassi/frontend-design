@@ -44,6 +44,16 @@
   .wk-ep-name .wk-ep-airs { width: auto; text-align: start; }
   .wk-ep-lead .wk-ep-actions { margin-block: -4px; }
   .k-tr[data-off] .wk-ep-title { color: var(--muted); }
+  .wk-season-matrix .k-td[data-span] { color: var(--muted); }
+
+  .wk-season-cards { display: grid; gap: 8px; padding: 10px 12px 12px; box-shadow: 0 -1px 0 var(--line); }
+  .wk-season-cards[data-layout="virtual"] { display: block; position: relative; }
+  .wk-season-cards[data-layout="virtual"] > .wk-card { position: absolute; inset-inline: 12px; top: 10px; }
+  .wk-card { display: grid; gap: 10px; padding: 12px; border-radius: var(--r-field); background: var(--hover); font-size: var(--fs-label); }
+  .wk-card[data-off] .wk-ep-title { color: var(--muted); }
+  .wk-card-cell { display: grid; gap: 4px; justify-items: start; }
+  .wk-card-head { color: var(--muted); font-size: var(--fs-small); font-weight: var(--fw-strong); }
+  .wk-card-span { color: var(--muted); }
   .wk-cell { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
 
   @media (max-width: 720px) {

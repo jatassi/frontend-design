@@ -23,7 +23,7 @@ interface Fixture {
 
 const {
   AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, Artwork, ArtworkSkeleton, Avatar,
-  Button, Checkbox, Chip, Collapsible, CollapsiblePanel, CollapsibleTrigger, Dialog, DialogActions, DialogBody, DialogClose, DialogContent,
+  Button, Checkbox, Chip, Collapsible, configureStage, CollapsiblePanel, CollapsibleTrigger, Dialog, DialogActions, DialogBody, DialogClose, DialogContent,
   DialogDescription, DialogTitle, DialogTrigger, EdgeStrips, EmptyState, Facts, Field, Icon, IconButton, Input, Kbd, Light, LiveNumber, Menu,
   MenuCheckboxItem, MenuContent, MenuContextTrigger, MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator, MenuTrigger, Meter, MorphText, Popover,
   PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger, Progress, Radio, RadioGroup, ScrollArea, Segmented, Select, Sheet,
@@ -182,6 +182,11 @@ const paletteCopy: features.PaletteCopy = {
   escape: "Esc-Taste",
   empty: (query) => t(`Kein Treffer für ${query}`),
   current: "Aktuell",
+};
+
+const seasonMatrix: features.SeasonMatrix<features.EpisodeRow> = {
+  episode: "Folge",
+  columns: [{ id: "hd", header: "HD", cell: (r) => r.word, detail: (r) => ({ label: t(`Details zu ${r.code}`), content: <p>{t(`Datei von ${r.title}`)}</p> }) }],
 };
 
 const fixtures: Record<string, Fixture> = {
@@ -440,11 +445,27 @@ const fixtures: Record<string, Fixture> = {
         view={season}
         copy={{ monitor: (s) => t(`${s.label} überwachen`), strip: stripCopy }}
         defaultOpen
-        matrix={{ episode: "Folge", columns: [{ id: "hd", header: "HD", cell: (r) => r.word, detail: (r) => ({ label: t(`Details zu ${r.code}`), content: <p>{t(`Datei von ${r.title}`)}</p> }) }] }}
+        matrix={seasonMatrix}
         rowActions={(r) => <IconButton icon="more" label={t(`Aktionen für ${r.code}`)} />}
         virtual={{ height: 440, count: 10, first: 0 }}
       />
     ),
+    open: () => tap(document.querySelector("[aria-label='Details zu E01']")),
+  },
+  seasonCards: {
+    covers: ["SeasonSection"],
+    render: () => {
+      configureStage({ theme: "dark", overrides: { device: "phone" } });
+      return (
+        <SeasonSection
+          view={{ ...season, rows: [...season.rows, { key: "e2", code: "E02", title: "Flut", airs: "19. März", status: "unreleased", word: "Unveröffentlicht", monitored: true }] }}
+          copy={{ monitor: (s) => t(`${s.label} überwachen`), strip: stripCopy }}
+          defaultOpen
+          matrix={{ ...seasonMatrix, span: (r) => (r.key === "e2" ? t("Noch nicht gesehen") : null) }}
+          rowActions={(r) => <IconButton icon="more" label={t(`Aktionen für ${r.code}`)} />}
+        />
+      );
+    },
     open: () => tap(document.querySelector("[aria-label='Details zu E01']")),
   },
   strip: { covers: ["EpisodeStrip"], render: () => <EpisodeStrip groups={[cells]} label="Staffel 2" copy={stripCopy} /> },
@@ -543,6 +564,7 @@ const components = [...Object.entries(kit), ...Object.entries(features)]
   .map(([name]) => name);
 
 afterEach(() => {
+  configureStage({ theme: "dark" });
   document.body.replaceChildren();
   said.clear();
 });

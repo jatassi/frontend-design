@@ -165,6 +165,7 @@ These adapt on their own:
 - Every bottom sheet is as tall as its content, up to the screen's height less the top safe area, and scrolls inside past that. A short menu, confirm or form takes only the room it needs and never fills the screen.
 - `CommandPalette` is a float on desktop and a full sheet on phones.
 - Action buttons inside `JourneyRow` and `RequestRow` are `sm` on desktop and `md` on phones.
+- A `SeasonSection` matrix is a table on desktop and one card per episode on phones.
 - `Stats` drops to two columns, and light reaches less far.
 
 `Dialog` and `AlertDialog` stay centred on every screen. On a phone, put a dialog's task or confirm in a `Sheet` instead, with the same title, words and buttons.

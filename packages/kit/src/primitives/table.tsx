@@ -21,6 +21,12 @@ export interface TableColumn<Row> {
 
 export type TableColumns<Row> = readonly [TableColumn<Row>, ...TableColumn<Row>[]];
 
+/** A row whose `cell(row)` isn't null shows it in one cell from column `from` to the last column. */
+export interface TableSpan<Row> {
+  from: string;
+  cell: (row: Row) => ReactNode | null;
+}
+
 export interface TableSelection<Row> {
   selected: ReadonlySet<string>;
   onSelectedChange: (next: ReadonlySet<string>) => void;
@@ -45,6 +51,7 @@ export interface TableProps<Row> {
   layout?: TableLayout | undefined;
   rowProps?: ((row: Row, index: number) => TableRowProps) | undefined;
   bodyRef?: Ref<HTMLTableSectionElement> | undefined;
+  span?: TableSpan<Row> | undefined;
   className?: string | undefined;
 }
 
@@ -102,7 +109,27 @@ function PickAll<Row>({ selection, keys }: { selection: TableSelection<Row>; key
   );
 }
 
-export function Table<Row>({ label, columns, rows, rowKey, sort, onSortChange, selection, layout = { kind: "rows" }, rowProps, bodyRef, className }: TableProps<Row>): ReactNode {
+function Cells<Row>({ row, columns, span }: { row: Row; columns: TableColumns<Row>; span: TableSpan<Row> | undefined }): ReactNode {
+  const at = span ? columns.findIndex((c) => c.id === span.from) : -1;
+  const spanned = span && at >= 0 ? span.cell(row) : null;
+  const wide = columns.length - at;
+  return (
+    <>
+      {(spanned === null ? columns : columns.slice(0, at)).map((c) => (
+        <td key={c.id} className="k-td" role="cell" data-col={c.id} data-align={c.align}>
+          {c.cell(row)}
+        </td>
+      ))}
+      {spanned === null ? null : (
+        <td className="k-td" role="cell" data-span="" colSpan={wide} style={{ gridColumn: `span ${wide}` }}>
+          {spanned}
+        </td>
+      )}
+    </>
+  );
+}
+
+export function Table<Row>({ label, columns, rows, rowKey, sort, onSortChange, selection, layout = { kind: "rows" }, rowProps, bodyRef, span, className }: TableProps<Row>): ReactNode {
   const keys = rows.map(rowKey);
   const style = { "--k-table-cols": tableTracks(columns, selection !== undefined) } as CSSProperties;
   return (
@@ -126,11 +153,7 @@ export function Table<Row>({ label, columns, rows, rowKey, sort, onSortChange, s
                   <Checkbox aria-label={selection.rowLabel(row)} checked={picked} onCheckedChange={(on) => selection.onSelectedChange(toggle(selection.selected, key, on === true))} />
                 </td>
               ) : null}
-              {columns.map((c) => (
-                <td key={c.id} className="k-td" role="cell" data-col={c.id} data-align={c.align}>
-                  {c.cell(row)}
-                </td>
-              ))}
+              <Cells row={row} columns={columns} span={span} />
             </tr>
           );
         })}

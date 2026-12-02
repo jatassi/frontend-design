@@ -4,6 +4,7 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../../primiti
 import { Popover, PopoverContent, PopoverTrigger } from "../../primitives/popover";
 import { Switch } from "../../primitives/switch";
 import { Table, type TableColumn, type TableColumns, type TableRowProps } from "../../primitives/table";
+import { useEnv } from "../../stage/react";
 import { Tray, TrayRow } from "../../primitives/tray";
 import { EpisodeStrip, type StripCopy } from "./EpisodeStrip";
 import type { EpisodeRow, SeasonView } from "./types";
@@ -23,10 +24,15 @@ export interface SeasonColumn<Row> extends TableColumn<Row> {
   detail?: ((row: Row) => SeasonDetail | null) | undefined;
 }
 
-/** Episode rows as a table: an episode column headed `episode`, then `columns`. */
+/**
+ * Episode rows as a table: an episode column headed `episode`, then
+ * `columns`; on a phone, one card per row. A row whose `span(row)` isn't
+ * null shows it across every column in place of its cells.
+ */
 export interface SeasonMatrix<Row> {
   episode: string;
   columns: readonly [SeasonColumn<Row>, ...SeasonColumn<Row>[]];
+  span?: ((row: Row) => ReactNode | null) | undefined;
 }
 
 /**
@@ -102,22 +108,65 @@ function List<Row extends EpisodeRow>({ rows, rowActions, virtual, rowProps }: R
   );
 }
 
-function Matrix<Row extends EpisodeRow>({ label, matrix, rows, rowActions, virtual, rowProps }: RowsProps<Row> & { label: string; matrix: SeasonMatrix<Row> }): ReactNode {
+function Lead<Row extends EpisodeRow>({ row, rowActions }: { row: Row; rowActions: ((row: Row) => ReactNode) | undefined }): ReactNode {
+  return (
+    <span className="wk-ep-lead">
+      <span className="wk-ep-code">{row.code}</span>
+      <span className="wk-ep-name">
+        <span className="wk-ep-title">{row.title}</span>
+        {row.airs ? <span className="wk-ep-airs">{row.airs}</span> : null}
+      </span>
+      {rowActions ? <span className="wk-ep-actions">{rowActions(row)}</span> : null}
+    </span>
+  );
+}
+
+type MatrixProps<Row extends EpisodeRow> = RowsProps<Row> & { label: string; matrix: SeasonMatrix<Row> };
+
+function Cards<Row extends EpisodeRow>({ label, matrix, rows, rowActions, virtual, rowProps }: MatrixProps<Row>): ReactNode {
+  return (
+    <ul aria-label={label} ref={virtual?.ref} className="wk-season-cards" data-layout={virtual ? "virtual" : undefined} style={virtual ? { height: virtual.height } : undefined}>
+      {rows.map((r, i) => {
+        const span = matrix.span?.(r) ?? null;
+        return (
+          <li
+            key={r.key}
+            className="wk-card"
+            data-off={r.monitored ? undefined : ""}
+            aria-posinset={virtual ? virtual.first + i + 1 : undefined}
+            aria-setsize={virtual?.count}
+            {...rowProps?.(r, i)}
+          >
+            <Lead row={r} rowActions={rowActions} />
+            {span !== null ? (
+              <div className="wk-card-span">{span}</div>
+            ) : (
+              matrix.columns.map((c) => (
+                <div key={c.id} className="wk-card-cell" data-col={c.id}>
+                  <span className="wk-card-head">{c.header}</span>
+                  <DetailCell column={c} row={r} />
+                </div>
+              ))
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Matrix<Row extends EpisodeRow>(props: MatrixProps<Row>): ReactNode {
+  return useEnv().device === "phone" ? <Cards {...props} /> : <MatrixTable {...props} />;
+}
+
+function MatrixTable<Row extends EpisodeRow>({ label, matrix, rows, rowActions, virtual, rowProps }: MatrixProps<Row>): ReactNode {
   const episode: TableColumn<Row> = {
     id: "episode",
     header: matrix.episode,
     width: "minmax(180px, 1.4fr)",
-    cell: (r) => (
-      <span className="wk-ep-lead">
-        <span className="wk-ep-code">{r.code}</span>
-        <span className="wk-ep-name">
-          <span className="wk-ep-title">{r.title}</span>
-          {r.airs ? <span className="wk-ep-airs">{r.airs}</span> : null}
-        </span>
-        {rowActions ? <span className="wk-ep-actions">{rowActions(r)}</span> : null}
-      </span>
-    ),
+    cell: (r) => <Lead row={r} rowActions={rowActions} />,
   };
+  const span = matrix.span;
   const columns: TableColumns<Row> = [episode, ...matrix.columns.map((c): TableColumn<Row> => ({ ...c, cell: (r) => <DetailCell column={c} row={r} /> }))];
   const place = (r: Row, i: number): TableRowProps => ({
     "data-off": r.monitored ? undefined : "",
@@ -134,6 +183,7 @@ function Matrix<Row extends EpisodeRow>({ label, matrix, rows, rowActions, virtu
         layout={virtual ? { kind: "virtual", height: virtual.height, count: virtual.count } : undefined}
         rowProps={place}
         bodyRef={virtual?.ref}
+        span={span ? { from: matrix.columns[0].id, cell: span } : undefined}
       />
     </div>
   );

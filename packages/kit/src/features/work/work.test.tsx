@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { act, type AnchorHTMLAttributes, type ReactNode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
+import { configureStage } from "../../stage/react";
 import { EpisodeStrip } from "./EpisodeStrip";
 import { Poster } from "./Poster";
 import { SeasonSection, type SeasonMatrix, type SeasonSectionProps } from "./SeasonSection";
@@ -12,10 +13,17 @@ const still = { finished: Promise.resolve(), cancel() {}, finish() {}, onfinish:
 Object.assign(Element.prototype, { getAnimations: () => [], animate: () => still });
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
-afterEach(() => document.body.replaceChildren());
+const roots: Root[] = [];
+
+afterEach(async () => {
+  for (const root of roots.splice(0)) await act(async () => root.unmount());
+  document.body.replaceChildren();
+  configureStage({ theme: "dark" });
+});
 
 async function show(node: React.ReactNode): Promise<void> {
   const root = createRoot(document.body.appendChild(document.createElement("div")));
+  roots.push(root);
   await act(async () => root.render(node));
 }
 
@@ -94,16 +102,34 @@ const matrix: SeasonMatrix<Ep> = {
   columns: [{ id: "hd", header: "HD", cell: (r) => r.quality, detail: (r) => (r.key === "e1" ? { label: `Details of ${r.code}`, content: <p>{r.title} file</p> } : null) }],
 };
 
-const layouts: readonly [string, SeasonMatrix<Ep> | undefined][] = [
-  ["list", undefined],
-  ["matrix", matrix],
-];
+const phone = (): void => configureStage({ theme: "dark", overrides: { device: "phone" } });
+const bodyRows = '[role="listitem"], [role="rowgroup"]:last-child > [role="row"], .wk-season-cards > li';
 
 function Season(props: Partial<SeasonSectionProps<Ep>>): ReactNode {
   return <SeasonSection view={season} copy={seasonCopy} defaultOpen {...props} />;
 }
 
 describe("SeasonSection", () => {
+  it("on a phone, lays each episode out as a card of the matrix's headers and cells, named by the season", async () => {
+    phone();
+    await show(<Season matrix={matrix} />);
+    const cards = [...document.querySelectorAll('ul[aria-label="Season 1"] > li')];
+    expect([document.querySelector('[role="table"]'), cards.map((c) => [...c.querySelectorAll(".wk-card-cell")].map((cell) => cell.textContent))]).toEqual([
+      null,
+      [["HD1080p"], ["HD2080p"]],
+    ]);
+  });
+
+  it.each([["desktop", false], ["phone", true]] as const)("on a %s, shows a row's span in place of its cells, keeping the episode", async (_, onPhone) => {
+    if (onPhone) phone();
+    await show(<Season matrix={{ ...matrix, span: (r) => (r.key === "e2" ? "Not seen yet" : null) }} />);
+    const rows = [...document.querySelectorAll(bodyRows)];
+    expect(rows.map((r) => [r.querySelector(".wk-ep-code")?.textContent, r.querySelector("[data-span], .wk-card-span")?.textContent ?? null, r.querySelectorAll('[data-col="hd"]').length])).toEqual([
+      ["E01", null, 1],
+      ["E02", "Not seen yet", 0],
+    ]);
+  });
+
   it("lays each episode out against the matrix's columns, in a table named by the season", async () => {
     await show(<Season matrix={matrix} />);
     const table = document.querySelector('[role="table"][aria-label="Season 1"]');
@@ -114,7 +140,8 @@ describe("SeasonSection", () => {
     ]);
   });
 
-  it("opens a cell's detail in a popover from a button its detail names", async () => {
+  it.each([["desktop", false], ["phone", true]] as const)("on a %s, opens a cell's detail in a popover from a button its detail names", async (_, onPhone) => {
+    if (onPhone) phone();
     await show(<Season matrix={matrix} />);
     const buttons = [...document.querySelectorAll("button[aria-label^='Details of']")];
     expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual(["Details of E01"]);
@@ -122,16 +149,23 @@ describe("SeasonSection", () => {
     expect(document.querySelector('[role="dialog"][aria-label="Details of E01"]')?.textContent).toBe("Part 1 file");
   });
 
-  it.each(layouts)("as a %s, puts each row's actions in that row", async (_, m) => {
+  it.each<[string, SeasonMatrix<Ep> | undefined, boolean]>([
+    ["list", undefined, false],
+    ["matrix", matrix, false],
+    ["phone matrix", matrix, true],
+  ])("as a %s, puts each row's actions in that row", async (_, m, onPhone) => {
+    if (onPhone) phone();
     await show(<Season matrix={m} rowActions={(r) => <button type="button">{`Search ${r.code}`}</button>} />);
-    const rows = [...document.querySelectorAll('[role="listitem"], [role="rowgroup"]:last-child > [role="row"]')];
+    const rows = [...document.querySelectorAll(bodyRows)];
     expect(rows.map((r) => r.querySelector("button:last-of-type")?.textContent)).toEqual(["Search E01", "Search E02"]);
   });
 
-  it.each<[string, SeasonMatrix<Ep> | undefined, string, string]>([
-    ["list", undefined, '[role="listitem"]', "aria-posinset"],
-    ["matrix", matrix, '[role="rowgroup"]:last-child > [role="row"]', "aria-rowindex"],
-  ])("as a %s, places a window of rows where the caller says and announces where it sits", async (_, m, rowSel, index) => {
+  it.each<[string, SeasonMatrix<Ep> | undefined, boolean, string, string]>([
+    ["list", undefined, false, '[role="listitem"]', "aria-posinset"],
+    ["matrix", matrix, false, '[role="rowgroup"]:last-child > [role="row"]', "aria-rowindex"],
+    ["phone matrix", matrix, true, ".wk-season-cards > li", "aria-posinset"],
+  ])("as a %s, places a window of rows where the caller says and announces where it sits", async (_, m, onPhone, rowSel, index) => {
+    if (onPhone) phone();
     let body: HTMLElement | null = null;
     await show(
       <Season
@@ -148,7 +182,7 @@ describe("SeasonSection", () => {
     ]).toEqual([
       true,
       "4400px",
-      m
+      index === "aria-rowindex"
         ? [["42", "translateY(1760px)"], ["43", "translateY(1804px)"]]
         : [["41", "translateY(1760px)"], ["42", "translateY(1804px)"]],
     ]);
