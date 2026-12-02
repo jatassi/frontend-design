@@ -27,12 +27,15 @@ export interface SeasonColumn<Row> extends TableColumn<Row> {
 /**
  * Episode rows as a table: an episode column headed `episode`, then
  * `columns`; on a phone, one card per row. A row whose `span(row)` isn't
- * null shows it across every column in place of its cells.
+ * null shows it across every column in place of its cells. `lead(row)`
+ * replaces the episode's code, title and date in the first column and the
+ * card's head.
  */
 export interface SeasonMatrix<Row> {
   episode: string;
   columns: readonly [SeasonColumn<Row>, ...SeasonColumn<Row>[]];
   span?: ((row: Row) => ReactNode | null) | undefined;
+  lead?: ((row: Row) => ReactNode) | undefined;
 }
 
 /**
@@ -108,14 +111,20 @@ function List<Row extends EpisodeRow>({ rows, rowActions, virtual, rowProps }: R
   );
 }
 
-function Lead<Row extends EpisodeRow>({ row, rowActions }: { row: Row; rowActions: ((row: Row) => ReactNode) | undefined }): ReactNode {
+function Lead<Row extends EpisodeRow>({ row, lead, rowActions }: { row: Row; lead: SeasonMatrix<Row>["lead"]; rowActions: ((row: Row) => ReactNode) | undefined }): ReactNode {
   return (
     <span className="wk-ep-lead">
-      <span className="wk-ep-code">{row.code}</span>
-      <span className="wk-ep-name">
-        <span className="wk-ep-title">{row.title}</span>
-        {row.airs ? <span className="wk-ep-airs">{row.airs}</span> : null}
-      </span>
+      {lead ? (
+        <span className="wk-ep-name">{lead(row)}</span>
+      ) : (
+        <>
+          <span className="wk-ep-code">{row.code}</span>
+          <span className="wk-ep-name">
+            <span className="wk-ep-title">{row.title}</span>
+            {row.airs ? <span className="wk-ep-airs">{row.airs}</span> : null}
+          </span>
+        </>
+      )}
       {rowActions ? <span className="wk-ep-actions">{rowActions(row)}</span> : null}
     </span>
   );
@@ -137,7 +146,7 @@ function Cards<Row extends EpisodeRow>({ label, matrix, rows, rowActions, virtua
             aria-setsize={virtual?.count}
             {...rowProps?.(r, i)}
           >
-            <Lead row={r} rowActions={rowActions} />
+            <Lead row={r} lead={matrix.lead} rowActions={rowActions} />
             {span !== null ? (
               <div className="wk-card-span">{span}</div>
             ) : (
@@ -164,7 +173,7 @@ function MatrixTable<Row extends EpisodeRow>({ label, matrix, rows, rowActions, 
     id: "episode",
     header: matrix.episode,
     width: "minmax(180px, 1.4fr)",
-    cell: (r) => <Lead row={r} rowActions={rowActions} />,
+    cell: (r) => <Lead row={r} lead={matrix.lead} rowActions={rowActions} />,
   };
   const span = matrix.span;
   const columns: TableColumns<Row> = [episode, ...matrix.columns.map((c): TableColumn<Row> => ({ ...c, cell: (r) => <DetailCell column={c} row={r} /> }))];

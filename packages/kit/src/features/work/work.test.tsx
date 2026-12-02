@@ -130,6 +130,17 @@ describe("SeasonSection", () => {
     ]);
   });
 
+  it.each<[string, boolean, SeasonMatrix<Ep>["lead"], string[]]>([
+    ["desktop", false, undefined, ["E01Part 1⋯", "E02Part 2⋯"]],
+    ["phone", true, undefined, ["E01Part 1⋯", "E02Part 2⋯"]],
+    ["desktop", false, (r) => `Cut ${r.key}`, ["Cut e1⋯", "Cut e2⋯"]],
+    ["phone", true, (r) => `Cut ${r.key}`, ["Cut e1⋯", "Cut e2⋯"]],
+  ])("on a %s, leads each row with the episode or the matrix's own lead, beside the row's actions", async (_, onPhone, lead, shown) => {
+    if (onPhone) phone();
+    await show(<Season matrix={{ ...matrix, lead }} rowActions={() => <button type="button">⋯</button>} />);
+    expect([...document.querySelectorAll(".wk-ep-lead")].map((el) => el.textContent)).toEqual(shown);
+  });
+
   it("lays each episode out against the matrix's columns, in a table named by the season", async () => {
     await show(<Season matrix={matrix} />);
     const table = document.querySelector('[role="table"][aria-label="Season 1"]');
