@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Button, Dialog, DialogBody, DialogContent, DialogTitle, DialogTrigger, Field, IconButton, Input, Segmented, Tray } from "@jatassi/kit";
-import { ExposureRoute, NodeRoster, PairingCard, type ExposureState, type ExposureView, type NodeRowView, type PairingView } from "@jatassi/kit/features";
+import { ExposureRoute, NodeRoster, PairingCard, type ExposureView, type NodeRowView, type PairingView } from "@jatassi/kit/features";
 import { nodesView } from "../../../map/nodes";
 import { pairingTimes, seconds, storyIds, tlsTakes, worldAt, type Action } from "../../../world";
 import { pairingCopy, rosterCopy } from "../../../map/copy";
@@ -98,11 +98,16 @@ function LiveRoute(): ReactNode {
   );
 }
 
-const wanted = (state: ExposureState): ExposureView => ({
-  id: `plex-${state}`,
+type Wanted = "folded" | "untested" | "unreachable";
+
+const reachable = { word: "Reachable", definition: "Players outside your home can connect to it." };
+
+const wanted = (shape: Wanted): ExposureView => ({
+  id: `plex-${shape}`,
   title: "Plex on tower",
+  kind: { label: "Direct", definition: "Players connect straight to your home." },
   hops:
-    state === "unreachable"
+    shape === "unreachable"
       ? [
           { label: "Player", status: "ok", name: "Player: Passes" },
           { label: "Router", status: "warn", name: "Router: Fails", note: "port closed" },
@@ -111,27 +116,26 @@ const wanted = (state: ExposureState): ExposureView => ({
       : [
           { label: "Player", status: "ok", name: "Player: Passes" },
           { label: "Router", status: "ok", name: "Router: Passes" },
-          state === "untested"
-            ? { label: "tower:32400", name: "tower:32400: Not tested from outside", note: "not tested" }
-            : { label: "tower:32400", status: "ok", name: "tower:32400: Passes" },
+          { label: "tower:32400", name: "tower:32400: Not tested from outside", note: "not tested" },
         ],
   path: "Hops of Plex on tower",
-  state,
+  state: shape === "unreachable" ? "unreachable" : "reachable",
   severity: "warn",
-  verdict: state === "unreachable" ? "Fixable" : "Reachable",
-  definition:
-    state === "unreachable" ? "One change on your side lets players outside your home connect to it." : "Players outside your home can connect to it.",
+  folded: shape === "folded",
+  ...(shape === "untested" ? { untested: { label: "Not tested", definition: "No Node outside your home has connected to it yet, so SlipStream can't confirm what players see." } } : {}),
+  verdict: shape === "unreachable" ? "Fixable" : reachable.word,
+  definition: shape === "unreachable" ? "One change on your side lets players outside your home connect to it." : reachable.definition,
   risk: "The router doesn't forward port 32400 to tower, so players outside your home can't connect.",
 });
 
-const wantedStates: readonly ExposureState[] = ["reachable", "untested", "unreachable"];
+const wantedShapes: readonly Wanted[] = ["folded", "untested", "unreachable"];
 
 function WantedRoutes(): ReactNode {
   const [selected, setSelected] = useState<{ route: string; hop: number } | null>(null);
   return (
-    <Tray title="Wanted routes" count={`${wantedStates.length} states`}>
-      {wantedStates.map((state) => {
-        const route = wanted(state);
+    <Tray title="Wanted routes" count={`${wantedShapes.length} states`}>
+      {wantedShapes.map((shape) => {
+        const route = wanted(shape);
         return (
           <ExposureRoute
             key={route.id}
@@ -257,7 +261,7 @@ function NodesSection(): ReactNode {
           <LiveRoute />
         </div>
       </Block>
-      <Block title="Wanted route" note="A route that should be reachable reads green when it is and amber or red when it is not. Each hop is a button for an inspector, and the verdict carries its definition.">
+      <Block title="Wanted route" note="A route that should be reachable folds to one line once it works and was tested, reads neutral with a Not tested chip until then, and amber or red when it fails. Each hop is a button for an inspector, and the kind, verdict and chip open their definitions.">
         <WantedRoutes />
       </Block>
       <Block title="Pairing card" note="Alive while it waits, precious once on paired, then the same card becomes the Role Group picker.">

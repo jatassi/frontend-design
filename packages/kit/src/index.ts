@@ -10,13 +10,13 @@ export {
   DialogTitle, DialogTrigger, EmptyState, Field, IconButton, Input, Kbd, LiveNumber, Menu, MenuCheckboxItem, MenuContent, MenuContextTrigger,
   MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator, MenuTrigger, Meter, Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger,
   Progress, Radio, RadioGroup, ScrollArea, Segmented, Select, Sheet, SheetClose, SheetContent, SheetTrigger, Skeleton, Spinner,
-  StandaloneCard, Stats, StatusMark, StepTrail, Switch, Tab, Tabs, TabsList, TabsPanel, Textarea, toast, Toasts, Tooltip, Tray,
+  StandaloneCard, Stats, StatusMark, StepTrail, Switch, Tab, Tabs, TabsList, TabsPanel, Term, Textarea, toast, Toasts, Tooltip, Tray,
   TrayRow, Table, tableTracks, sortRows, Facts, type Fact, type FactsProps, type SortDirection, type TableColumn, type TableColumns,
   type TableLayout, type TableProps, type TableRowProps, type TableSelection, type TableSort, type AvatarProps, type ButtonProps, type ButtonSize, type ButtonVariant, type CheckboxProps, type ChipProps, type DialogContentProps,
   type EmptyStateProps, type FieldProps, type IconButtonProps, type InputProps, type LiveNumberProps, type MenuItemProps, type MeterProps,
   type ProgressProps, type RadioProps, type ScrollAreaProps, type SegmentedOption, type SegmentedProps, type SelectOption, type SelectProps,
   type SheetContentProps, type SheetProps, type SkeletonProps, type SpinnerProps, type StandaloneCardProps, type Stat, type Status,
-  type StatusMarkProps, type Step, type StepStatus, type SwitchProps, type ToastSpec, type ToastsProps, type ToastStatus, type TooltipProps, type TrayProps,
+  type StatusMarkProps, type Step, type StepStatus, type SwitchProps, type TermProps, type ToastSpec, type ToastsProps, type ToastStatus, type TooltipProps, type TrayProps,
 } from "./primitives";
 export { MorphText, useFlipList, type MorphTextProps } from "./motion";
 export {

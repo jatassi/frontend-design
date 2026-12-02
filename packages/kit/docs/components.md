@@ -987,6 +987,29 @@ export function TooltipExample(): ReactNode {
 }
 ```
 
+### Term
+
+```ts
+import { Term, type TermProps } from "@jatassi/kit";
+```
+
+A word that opens what it means, for a technical term a person may not know. The word underlines with a dotted line and is one button. It opens `definition` in a float on hover, on keyboard focus, on tap and on Enter, without taking focus, and carries it as its `aria-description` for screen readers. `children` is the term as it reads: its word, or a `Chip` with its word, whose underline then sits inside the chip. Use `Tooltip` to name a control. Use `Term` to explain a word. Built on `Popover`, so on a phone the definition comes up as a sheet.
+
+```tsx
+import type { ReactNode } from "react";
+import { Chip, Term } from "@jatassi/kit";
+
+export function TermExample(): ReactNode {
+  return (
+    <Term definition="Players outside your home can connect to it.">
+      <Chip status="ok" dot>
+        Reachable
+      </Chip>
+    </Term>
+  );
+}
+```
+
 ### toast and Toasts
 
 ```ts
@@ -1673,16 +1696,19 @@ export function NodeRosterExample(): ReactNode {
 ### ExposureRoute
 
 ```ts
-import { ExposureRoute, type ExposureHop, type ExposureRouteProps, type ExposureState, type ExposureView } from "@jatassi/kit/features";
+import { ExposureRoute, type ExposureHop, type ExposureRouteProps, type ExposureState, type ExposureTerm, type ExposureView } from "@jatassi/kit/features";
 ```
 
 A `TrayRow` that shows how a service is reachable, as a path of hops with a verdict chip. While the route has a problem, it opens to the risk in a sentence and a fix button. This is the pattern for a standing risk: the status, the specific fact and the fix, with no light. Put it in a `Tray`.
 
 `route` (`ExposureView`) has `id`, `title`, `hops`, `path`, `state`, `verdict`, `risk` and these optional fields:
 
-- `state` (`ExposureState`) says both whether the route is reachable and whether it should be. A route that should stay closed is `exposed` (the problem), `fixing` or `safe`. A route that should be reachable is `reachable`, `untested` (reachable as far as the checks go, with no outside test yet), `unreachable` (the problem) or `fixing`. The verdict chip is green for `safe` and `reachable`, neutral for `untested`, and the problem's status for the rest. The risk shows for the problem and while fixing.
+- `state` (`ExposureState`) says both whether the route is reachable and whether it should be. A route that should stay closed is `exposed` (the problem), `fixing` or `safe`. A route that should be reachable is `reachable`, `unreachable` (the problem) or `fixing`. The verdict chip is green for `safe` and `reachable` and has the problem's status for the rest. The risk shows for the problem and while fixing.
+- `untested` (`ExposureTerm`: a `label` and an optional `definition`) marks a route no outside test confirmed. Its chip sits beside the verdict, and a `reachable` verdict then reads neutral instead of green.
+- `kind` (`ExposureTerm`) says what kind of route it is, such as "Direct", under the title.
+- `folded` draws one line, the title, kind, verdict and actions, with no hops, for a route that works and was tested.
 - `severity` is the problem's status, `bad` (the default) or `warn`.
-- `definition` is what the verdict means. The verdict then underlines, takes a focus stop, shows the definition on hover and focus, and carries it as its description.
+- `definition` is what the verdict means. The verdict is then a [`Term`](#term), and so are `kind` and `untested` when they have a `definition`.
 - `hops` are strings or `ExposureHop`s: a `label`, an optional `name` for its accessible name (such as the label and its result), an optional `status` for its mark and an optional `note` under it.
 - `path` names the hops: the picture's accessible name, or the list's when the hops are buttons.
 - `fix` is the fix button's label. Without it, the open route shows only the risk. `onFix` enables the button and `primary` makes it the view's ink button.
@@ -1716,7 +1742,7 @@ export function ExposureExample({ fix }: { fix: () => void }): ReactNode {
 }
 ```
 
-A route that should be reachable, with hops that open an inspector and a menu beside the verdict:
+A route that should be reachable and is not, untested from outside, with hops that open an inspector and a menu beside the verdict. Once it works and was tested, the same route passes `state: "reachable"`, drops `untested` and sets `folded`.
 
 ```tsx
 import { useState, type ReactNode } from "react";
@@ -1734,6 +1760,8 @@ export function WantedRouteExample(): ReactNode {
         route={{
           id: "plex",
           title: "Plex",
+          kind: { label: "Direct", definition: "Players connect straight to your home." },
+          untested: { label: "Not tested", definition: "No Node outside your home has connected to it yet." },
           hops: [
             { label: "Player", status: "ok", name: "Player: Passes" },
             { label: "Router", status: "warn", name: "Router: Fails", note: "port closed" },

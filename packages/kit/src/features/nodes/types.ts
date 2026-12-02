@@ -23,10 +23,15 @@ export interface NodeRowView {
 /**
  * How a route reads. A route that should stay closed is `exposed` (the risk),
  * `fixing` or `safe`. A route that should be reachable is `reachable`,
- * `untested` (reachable as far as the checks go, but nothing outside confirmed
- * it), `unreachable` (the problem) or `fixing`.
+ * `unreachable` (the problem) or `fixing`.
  */
-export type ExposureState = "exposed" | "fixing" | "safe" | "reachable" | "untested" | "unreachable";
+export type ExposureState = "exposed" | "fixing" | "safe" | "reachable" | "unreachable";
+
+/** A word with what it means, which opens on hover, focus and tap. */
+export interface ExposureTerm {
+  label: string;
+  definition?: string | undefined;
+}
 
 export interface ExposureHop {
   label: string;
@@ -47,6 +52,12 @@ export interface ExposureView {
   verdict: string;
   /** What the verdict means, shown on hover and focus and read as its description. */
   definition?: string | undefined;
+  /** What kind of route it is, shown with the title. */
+  kind?: ExposureTerm | undefined;
+  /** Marks a route no outside test confirmed: a chip beside the verdict, and a reachable route reads neutral, not green. */
+  untested?: ExposureTerm | undefined;
+  /** Draws one line, the title, kind, verdict and actions, with no hops: for a route that works and was tested. */
+  folded?: boolean | undefined;
   /** How loud the problem reads: `bad` (the default) or `warn`. */
   severity?: "bad" | "warn" | undefined;
   risk: string;

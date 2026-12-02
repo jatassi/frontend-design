@@ -238,3 +238,4 @@ The kit says nothing of its own. Every word a component shows, and every accessi
 - Errors say what happened, why, and what to do next when there is something to do. Never "Something went wrong".
 - The more it costs to get wrong, the more words it earns. A destructive confirmation uses plain, full sentences that name the consequence. Its button names the verb and the object: "Remove member", never "Remove".
 - Sentence case. No jokes, no emoji, no cheering.
+- A technical term a person may not know goes in a `Term` with its definition, which opens on hover, focus and tap.

@@ -12,7 +12,7 @@ export {
   SearchPlan, type IndexerState, type PlanIndexer, type PlanRelease, type PlanStatus, type PlanView, type SearchPlanCopy, type SearchPlanProps,
 } from "./search-plan";
 export {
-  ExposureRoute, NodeRoster, PairingCard, type ExposureHop, type ExposureRouteProps, type ExposureState, type ExposureView, type NodeRosterCopy,
+  ExposureRoute, NodeRoster, PairingCard, type ExposureHop, type ExposureRouteProps, type ExposureState, type ExposureTerm, type ExposureView, type NodeRosterCopy,
   type NodeRosterProps, type NodeRowView, type NodeStanding, type PairingAddress, type PairingCardProps, type PairingCodeView, type PairingCopy,
   type PairingOpenCodes, type PairingView, type PairingWay, type PairingWays, type RoleChipView, type RoleGroupView,
 } from "./nodes";

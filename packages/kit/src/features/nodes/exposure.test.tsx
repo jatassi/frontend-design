@@ -5,6 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import { ExposureRoute, type ExposureRouteProps } from "./exposure";
 import type { ExposureState, ExposureView } from "./types";
 
+Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {} });
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true, ResizeObserver: class { observe(): void {} disconnect(): void {} } });
 
 afterEach(() => document.body.replaceChildren());
@@ -34,7 +35,6 @@ it.each<[ExposureState, boolean]>([
   ["fixing", true],
   ["safe", false],
   ["reachable", false],
-  ["untested", false],
   ["unreachable", true],
 ])("a %s route shows its risk: %s", async (state, shown) => {
   const unmount = await render({ route: route(state) });
@@ -65,14 +65,27 @@ it("draws the hops as one picture named by the path without onSelectHop", async 
   await unmount();
 });
 
-it("gives a defined verdict a focus stop described by its definition, and puts the actions beside it", async () => {
+it("makes the verdict, the kind and the untested chip defined terms, and puts the actions after them", async () => {
   const unmount = await render({
-    route: route("reachable", { definition: "Players outside your home can connect to it." }),
+    route: route("reachable", {
+      definition: "Players outside your home can connect to it.",
+      kind: { label: "Direct", definition: "Players connect straight to your home." },
+      untested: { label: "Not tested", definition: "No Node outside your home has connected to it yet." },
+    }),
     actions: <button type="button">Plex actions</button>,
   });
-  const term = document.querySelector('[aria-description="Players outside your home can connect to it."]');
-  expect(term?.getAttribute("tabindex")).toBe("0");
-  expect(term?.textContent).toBe("Verdict");
-  expect(document.querySelector("button")?.textContent).toBe("Plex actions");
+  const buttons = [...document.querySelectorAll("button:not([disabled])")].map((b) => [b.textContent, b.getAttribute("aria-description")]);
+  expect(buttons).toEqual([
+    ["Direct", "Players connect straight to your home."],
+    ["Verdict", "Players outside your home can connect to it."],
+    ["Not tested", "No Node outside your home has connected to it yet."],
+    ["Plex actions", null],
+  ]);
+  await unmount();
+});
+
+it("draws a folded route as one line with no hops", async () => {
+  const unmount = await render({ route: route("reachable", { folded: true, kind: { label: "Direct" } }), onSelectHop: () => {} });
+  expect([document.querySelector('[aria-label="Hops of Plex"]'), document.body.textContent?.includes("Direct"), document.body.textContent?.includes("Verdict")]).toEqual([null, true, true]);
   await unmount();
 });

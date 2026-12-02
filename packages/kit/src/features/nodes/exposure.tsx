@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { MorphText } from "../../motion";
-import { Button, Chip, Spinner, StatusMark, Tooltip, TrayRow } from "../../primitives";
+import { Button, Chip, Spinner, StatusMark, Term, TrayRow } from "../../primitives";
 import type { Point } from "../../stage/model";
 import type { ExposureHop, ExposureState, ExposureView } from "./types";
 
@@ -38,14 +38,13 @@ function Reveal({ open, children }: { open: boolean; children: ReactNode }): Rea
   );
 }
 
-type Reading = "fine" | "problem" | "fixing" | "unknown";
+type Reading = "fine" | "problem" | "fixing";
 
 const readings: Record<ExposureState, Reading> = {
   exposed: "problem",
   fixing: "fixing",
   safe: "fine",
   reachable: "fine",
-  untested: "unknown",
   unreachable: "problem",
 };
 
@@ -104,19 +103,19 @@ function Hops({ route, selected, onSelect }: { route: ExposureView; selected: nu
   );
 }
 
+const defined = (definition: string | undefined, look: ReactNode): ReactNode => (definition ? <Term definition={definition}>{look}</Term> : look);
+
 function Verdict({ route, status }: { route: ExposureView; status: "ok" | "bad" | "warn" | undefined }): ReactNode {
-  const chip = (
-    <Chip status={status} dot={status !== undefined}>
-      <MorphText>{route.verdict}</MorphText>
-    </Chip>
-  );
-  if (!route.definition) return chip;
   return (
-    <Tooltip content={route.definition}>
-      <span className="er-term" tabIndex={0} aria-description={route.definition}>
-        {chip}
-      </span>
-    </Tooltip>
+    <>
+      {defined(
+        route.definition,
+        <Chip status={status} dot={status !== undefined}>
+          <MorphText>{route.verdict}</MorphText>
+        </Chip>,
+      )}
+      {route.untested ? defined(route.untested.definition, <Chip>{route.untested.label}</Chip>) : null}
+    </>
   );
 }
 
@@ -137,14 +136,19 @@ export function ExposureRoute({ route, primary = false, onFix, onSelectHop, sele
   const severity = route.severity ?? "bad";
   const open = reading === "problem" || reading === "fixing";
   const fixing = reading === "fixing";
-  const status = reading === "fine" ? "ok" : reading === "unknown" ? undefined : severity;
+  const status = reading !== "fine" ? severity : route.untested ? undefined : "ok";
   return (
-    <TrayRow className="er" data-state={route.state}>
+    <TrayRow className="er" data-state={route.state} data-folded={route.folded ? "" : undefined}>
       <div className="er-top">
-        <b className="er-title">{route.title}</b>
-        <div className="er-route">
-          <Hops route={route} selected={selectedHop} onSelect={onSelectHop} />
-        </div>
+        <span className="er-head">
+          <b className="er-title">{route.title}</b>
+          {route.kind ? <span className="er-kind">{defined(route.kind.definition, route.kind.label)}</span> : null}
+        </span>
+        {route.folded ? null : (
+          <div className="er-route">
+            <Hops route={route} selected={selectedHop} onSelect={onSelectHop} />
+          </div>
+        )}
         <span className="er-verdict">
           <Verdict route={route} status={status} />
           {actions}

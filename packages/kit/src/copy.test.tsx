@@ -28,7 +28,7 @@ const {
   MenuCheckboxItem, MenuContent, MenuContextTrigger, MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator, MenuTrigger, Meter, MorphText, Popover,
   PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger, Progress, Radio, RadioGroup, ScrollArea, Segmented, Select, Sheet,
   SheetClose, SheetContent, SheetTrigger, Skeleton, Spinner, StageCanvas, StandaloneCard, Stats, StatusMark, StepTrail, Switch, Tab, Table, Tabs,
-  TabsList, TabsPanel, Textarea, toast, Toasts, Tooltip, Tray, TrayRow, DesktopShell, TopBar, TopBarSearch, Sidebar, SidebarGroup, SidebarItem,
+  TabsList, TabsPanel, Term, Textarea, toast, Toasts, Tooltip, Tray, TrayRow, DesktopShell, TopBar, TopBarSearch, Sidebar, SidebarGroup, SidebarItem,
   SidebarSeparator, SidebarToggle, InsetPanel, PhoneShell, PhoneTopBar, PhoneBack, PhoneBarButton, TabBar, TabBarItem,
 } = kit;
 const { CommandPalette, EpisodeStrip, ExposureRoute, JourneyRow, NodeRoster, PairingCard, Poster, RequestRow, SearchPlan, SeasonSection, StageTrack, WorkHero } =
@@ -348,6 +348,7 @@ const fixtures: Record<string, Fixture> = {
       </Sheet>
     ),
   },
+  term: { covers: ["Term"], render: () => <Term definition="Spieler draußen erreichen es.">Erreichbar</Term>, open: () => document.querySelector("button")?.click() },
   tooltip: { covers: ["Tooltip"], render: () => <Tooltip content="Hinweis"><Button>Mit Hinweis</Button></Tooltip> },
   toasts: {
     covers: ["Toasts"],
@@ -476,6 +477,8 @@ const fixtures: Record<string, Fixture> = {
           path: "Stationen von Plex",
           state: "unreachable",
           verdict: "Braucht Relay",
+          kind: { label: "Direkt", definition: "Spieler verbinden sich direkt." },
+          untested: { label: "Nicht getestet", definition: "Kein Knoten draußen hat es versucht." },
           definition: "Spieler draußen erreichen es nicht.",
           severity: "warn",
           risk: "Der Router lässt nichts herein.",
@@ -483,6 +486,14 @@ const fixtures: Record<string, Fixture> = {
         selectedHop={1}
         onSelectHop={() => {}}
         actions={<IconButton icon="more" label="Plex-Aktionen" />}
+      />
+    ),
+  },
+  exposureFolded: {
+    covers: ["ExposureRoute"],
+    render: () => (
+      <ExposureRoute
+        route={{ id: "f", title: "Plex", folded: true, kind: { label: "Direkt" }, hops: ["Spieler"], path: "Stationen von Plex", state: "reachable", verdict: "Erreichbar", risk: "Keins" }}
       />
     ),
   },
