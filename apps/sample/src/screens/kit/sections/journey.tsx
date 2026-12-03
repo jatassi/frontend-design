@@ -145,6 +145,11 @@ function Requests(): ReactNode {
       />
       <RequestRow copy={requestCopy} view={{ ...approvedView, key: "approved" }} href="#kit-journey" />
       <RequestRow copy={requestCopy} view={{ ...pendingView, key: "denied", state: { kind: "denied", reason: "Already in the library in 2160p." } }} href="#kit-journey" />
+      <RequestRow
+        copy={{ denied: requestCopy.denied }}
+        view={{ ...pendingView, key: "member", asked: "Requested 2 h ago", limit: "Waits for an Admin to approve it" }}
+        href="#kit-journey"
+      />
     </Tray>
   );
 }

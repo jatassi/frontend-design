@@ -12,6 +12,7 @@
 @import "./primitives/popup.css";
 @import "./primitives/overlay.css";
 @import "./primitives/select.css";
+@import "./primitives/autocomplete.css";
 @import "./primitives/tooltip.css";
 @import "./stage/stage.css";
 @import "./primitives/marks.css";

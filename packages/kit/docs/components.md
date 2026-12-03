@@ -665,6 +665,52 @@ export function SelectExample({ onChange }: { onChange: (p: Profile) => void }):
 }
 ```
 
+### Autocomplete
+
+```ts
+import { Autocomplete, type AutocompleteGroup, type AutocompleteProps, type AutocompleteRow } from "@jatassi/kit";
+```
+
+A search field that suggests rows in labelled groups as someone types, such as Works ready to watch above Works to request. Wraps UI SDK `Autocomplete` (`autocomplete.md`) with `filter={false}`: the caller's groups are the results, already found for the text. The text is the value, so a pick never changes it.
+
+- `label` names the field, and `placeholder` shows while it is empty. The kit has no default for either.
+- `value` and `onValueChange` hold the text.
+- `groups` (`AutocompleteGroup[]`), in order: a `key`, a `label`, `rows` and an optional `note` under the rows, such as why some results are missing. A group with no rows and a note still shows its label and note. The suggestions open only while a group has a row or a note, and the field's description reads every note.
+- A row (`AutocompleteRow`) is a `key` (unique in its group), a `title`, a `meta` line under it, a `tag` at the end, such as the row's state, and `art`, a small poster.
+- `onPick(row)` runs when a row is chosen by a click or Enter. `onSubmit()` runs on Enter with no row highlighted. Escape closes the suggestions and keeps the text.
+- `fills`: `"float"` opens a float under the field. `"page"` does the same on desktop and fills the screen under the field on a phone, for a field that is the page's own search.
+
+```tsx
+import { useState, type ReactNode } from "react";
+import { Autocomplete, type AutocompleteGroup } from "@jatassi/kit";
+
+const groups: AutocompleteGroup[] = [
+  { key: "ready", label: "Ready to watch", rows: [{ key: "violet", title: "Violet Hour", meta: "2024 · Movie", tag: "Ready to watch", art: null }] },
+  {
+    key: "request",
+    label: "Request",
+    rows: [{ key: "harbour", title: "Harbour Weather", meta: "2022 · Series", tag: "Request", art: null }],
+    note: "Some results are missing because the metadata source isn't responding.",
+  },
+];
+
+export function AutocompleteExample({ open, search }: { open: (key: string) => void; search: (text: string) => void }): ReactNode {
+  const [text, setText] = useState("");
+  return (
+    <Autocomplete
+      label="Search"
+      placeholder="Search"
+      value={text}
+      onValueChange={setText}
+      groups={text.trim().length >= 2 ? groups : []}
+      onPick={(row) => open(row.key)}
+      onSubmit={() => search(text.trim())}
+      fills="float"
+    />
+  );
+}
+```
+
 ## Status and progress
 
 ### StatusMark
@@ -1426,21 +1472,21 @@ export function StageTrackExample({ segments }: { segments: readonly Segment[] }
 ### RequestRow
 
 ```ts
-import { RequestRow, type RequestCopy, type RequestRowProps, type RequestState, type RequestView } from "@jatassi/kit/features";
+import { RequestRow, type DecisionCopy, type RequestCopy, type RequestRowProps, type RequestState, type RequestView } from "@jatassi/kit/features";
 ```
 
-A portal user's Request in a row that is decided inline. Pending, it shows who asked and the limit, with **Deny** (a popover that asks for a reason) and **Approve**. Approved, it becomes the Grab's journey. Denied, it shows the reason. It sits in a `Tray` beside `JourneyRow`s.
+A Request in a row. Pending, it shows who requested it and the limit. Approved, it becomes the Grab's journey. Denied, it shows the reason. It sits in a `Tray` beside `JourneyRow`s. An Admin decides it inline: give `onApprove`, `onDeny` and the decision copy together, and the pending row shows **Deny** (a popover that asks for a reason) and **Approve**. A Member's own row leaves all three out and shows no buttons.
 
 - `view` (`RequestView`): `key`, `title`, `art`, `facts`, `requester`, `asked` ("Requested by Ana · 2 h ago"), `limit` ("Request limit · 3 of 5 this week"), and `state`.
 - `state` (`RequestState`): `{ kind: "pending" }`, `{ kind: "approved", journey }` with a `JourneyView`, or `{ kind: "denied", reason }`.
-- `onApprove` and `onDeny(reason)` show the buttons. `flipKey`, `href` and `onOpen` work as on `JourneyRow`.
-- `copy` (`RequestCopy`): `approve` and `deny` (the buttons), `denied` (the denied state's word), and `denyForm` with the popover's `title(view)` and `note(view)`, the `reason` field's label and `placeholder`, and the `cancel` and `submit` buttons.
+- `copy` (`RequestCopy`): `denied`, the denied state's word. With `onApprove` and `onDeny(reason)` it is `RequestCopy & DecisionCopy`, which adds `approve` and `deny` (the buttons) and `denyForm` with the popover's `title(view)` and `note(view)`, the `reason` field's label and `placeholder`, and the `cancel` and `submit` buttons. The types refuse one without the others.
+- `flipKey`, `href` and `onOpen` work as on `JourneyRow`.
 
 ```tsx
 import type { ReactNode } from "react";
-import { RequestRow, type RequestCopy, type RequestView } from "@jatassi/kit/features";
+import { RequestRow, type DecisionCopy, type RequestCopy, type RequestView } from "@jatassi/kit/features";
 
-const requestCopy: RequestCopy = {
+const requestCopy: RequestCopy & DecisionCopy = {
   approve: "Approve",
   deny: "Deny",
   denied: "Denied",
@@ -1466,7 +1512,12 @@ const pending: RequestView = {
 };
 
 export function RequestRowExample({ approve, deny }: { approve: () => void; deny: (reason: string) => void }): ReactNode {
-  return <RequestRow view={pending} copy={requestCopy} onApprove={approve} onDeny={deny} />;
+  return (
+    <>
+      <RequestRow view={pending} copy={requestCopy} onApprove={approve} onDeny={deny} />
+      <RequestRow view={{ ...pending, asked: "Requested 2 h ago", limit: "Waits for an Admin to approve it" }} copy={{ denied: "Denied" }} />
+    </>
+  );
 }
 ```
 
@@ -1478,7 +1529,7 @@ import { Poster, type PosterProps, type PosterView } from "@jatassi/kit/features
 
 A Library poster that is a link, with a mark on the art that says what the Work needs. The mark is a ring filled to the progress or to the share met, with the percent while something runs. A failed Work shows a red dot and its failure. Hover or focus opens the mark to the full line. A complete Work shows no mark.
 
-- `view` (`PosterView`): `id`, `title`, `year`, `art`, `tone` (`failed`, `downloading`, `importing`, `converting`, `missing` or `complete`), `met` (the share met, 0 to 1), `progress` (0 to 1 while something runs, else `null`), `line` (the full line the mark opens to, such as "Downloading 42%" or "Import failed", or `null`), and `label` (the link's accessible name, which carries the status).
+- `view` (`PosterView`): `id`, `title`, `year` (`null` when the year isn't known), `art`, `tone` (`failed`, `downloading`, `importing`, `converting`, `missing` or `complete`), `met` (the share met, 0 to 1), `progress` (0 to 1 while something runs, else `null`), `line` (the full line the mark opens to, such as "Downloading 42%" or "Import failed", or `null`), and `label` (the link's accessible name, which carries the status).
 - `href` is the link's target. `onOpen` runs on a plain click.
 - `render` is the link element, such as a router's link. Its own props win over the kit's, so it can carry its own `href`, `tabIndex`, key handlers and data attributes, and `href` can be left out.
 - `markEdge` is `"top"` (the default) or `"bottom"`. Put the mark on the edge away from the artwork's title. The grey title card for `art: null` has its title at the top.

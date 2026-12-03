@@ -19,6 +19,7 @@ export {
   type MenuItemProps,
 } from "./menu";
 export { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "./popover";
+export { Autocomplete, type AutocompleteGroup, type AutocompleteProps, type AutocompleteRow } from "./autocomplete";
 export { Select, type SelectOption, type SelectProps } from "./select";
 export { Term, type TermProps } from "./term";
 export { Tooltip, type TooltipProps } from "./tooltip";

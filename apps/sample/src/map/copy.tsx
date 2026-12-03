@@ -1,5 +1,5 @@
 import type { ToastsProps } from "@jatassi/kit";
-import type { JourneyCopy, NodeRosterCopy, PairingCopy, PaletteCopy, RequestCopy, SearchPlanCopy, SeasonCopy, StripCopy } from "@jatassi/kit/features";
+import type { DecisionCopy, JourneyCopy, NodeRosterCopy, PairingCopy, PaletteCopy, RequestCopy, SearchPlanCopy, SeasonCopy, StripCopy } from "@jatassi/kit/features";
 
 const list = (words: readonly string[]): string =>
   words.length <= 1 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
@@ -24,7 +24,7 @@ export const journeyCopy: JourneyCopy = {
   },
 };
 
-export const requestCopy: RequestCopy = {
+export const requestCopy: RequestCopy & DecisionCopy = {
   approve: "Approve",
   deny: "Deny",
   denied: "Denied",

@@ -1,0 +1,24 @@
+@layer kit {
+  .k-ac-field { width: 100%; }
+  .k-ac-list { width: max(var(--anchor-width, 320px), 320px); }
+  .k-ac-list[data-fills="page"] {
+    width: var(--anchor-width);
+    height: calc(var(--available-height, 1px) - 1px);
+    max-height: none;
+    padding: 6px 8px calc(10px + var(--safe-bottom));
+    border-radius: 0;
+    font-size: var(--fs-body);
+  }
+
+  .k-ac-group + .k-ac-group { margin-top: 4px; }
+
+  .k-ac-item { min-height: 44px; gap: 10px; }
+  .k-ac-art { flex: none; width: 24px; --art-radius: 3px; }
+  .k-ac-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .k-ac-title,
+  .k-ac-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .k-ac-meta { color: var(--muted); font-size: var(--fs-small); }
+  .k-ac-tag { flex: none; color: var(--muted); font-size: var(--fs-small); }
+
+  .k-ac-note { padding: 2px 10px 8px; color: var(--muted); font-size: var(--fs-small); line-height: var(--lh-body); }
+}
