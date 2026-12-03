@@ -15,6 +15,7 @@
     .rq .jr-facts { display: block; }
     .rq .jr-top { grid-template-columns: 32px minmax(0, 1fr); grid-template-areas: "art main" "art journey" "art side"; }
     .rq .jr-top .jr-side { display: flex; justify-content: flex-start; min-height: 30px; margin-top: 8px; }
+    .rq .jr-top .jr-side:not(:has(.k-btn, .k-chip)) { display: none; }
     .rq-side { justify-items: start; }
     .rq-decide { flex-direction: row-reverse; gap: 8px; }
     .rq-decide .k-btn::after { content: ""; position: absolute; inset: -7px -2px; }
