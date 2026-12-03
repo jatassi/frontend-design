@@ -22,7 +22,7 @@ interface Fixture {
 }
 
 const {
-  AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, Artwork, ArtworkSkeleton, Avatar,
+  AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, Artwork, ArtworkSkeleton, Autocomplete, Avatar,
   Button, Checkbox, Chip, Collapsible, configureStage, CollapsiblePanel, CollapsibleTrigger, Dialog, DialogActions, DialogBody, DialogClose, DialogContent,
   DialogDescription, DialogTitle, DialogTrigger, EdgeStrips, EmptyState, Facts, Field, Icon, IconButton, Input, Kbd, Light, LiveNumber, Menu,
   MenuCheckboxItem, MenuContent, MenuContextTrigger, MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator, MenuTrigger, Meter, MorphText, Popover,
@@ -97,7 +97,7 @@ const pending: RequestView = {
   state: { kind: "pending" },
 };
 
-const requestCopy: features.RequestCopy = {
+const requestCopy: features.RequestCopy & features.DecisionCopy = {
   approve: "Annehmen",
   deny: "Ablehnen",
   denied: "Abgelehnt",
@@ -257,6 +257,29 @@ const fixtures: Record<string, Fixture> = {
   segmented: {
     covers: ["Segmented"],
     render: () => <Segmented aria-label="Zeigen" defaultValue="all" options={[{ value: "all", label: "Alle" }, { value: "met", label: "Vorhanden" }]} />,
+  },
+  autocomplete: {
+    covers: ["Autocomplete"],
+    render: () => (
+      <Autocomplete
+        label="Suchen"
+        placeholder="Titel suchen"
+        value="sal"
+        onValueChange={() => {}}
+        groups={[
+          { key: "ready", label: "Zum Ansehen", rows: [{ key: "w1", title: "Salzmarsch", meta: "2024 · Film", tag: "Bereit", art: null }], note: "Einige fehlen" },
+          { key: "ask", label: "Wünschen", rows: [], note: <p>{t("Gleich wieder")}</p> },
+        ]}
+        onPick={() => {}}
+        onSubmit={() => {}}
+        fills="float"
+      />
+    ),
+    open: () => {
+      const input = document.querySelector<HTMLElement>('[role="combobox"]');
+      input?.focus();
+      input?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    },
   },
   select: {
     covers: ["Select"],
@@ -424,6 +447,7 @@ const fixtures: Record<string, Fixture> = {
     render: () => <RequestRow view={pending} copy={requestCopy} onApprove={() => {}} onDeny={() => {}} />,
     open: () => press(requestCopy.deny),
   },
+  requestViewing: { covers: ["RequestRow"], render: () => <RequestRow view={pending} copy={{ denied: "Abgelehnt" }} /> },
   requestDenied: { covers: ["RequestRow"], render: () => <RequestRow view={{ ...pending, state: { kind: "denied", reason: "Schon da" } }} copy={requestCopy} /> },
   requestApproved: { covers: ["RequestRow"], render: () => <RequestRow view={{ ...pending, state: { kind: "approved", journey: failed } }} copy={requestCopy} /> },
   work: {

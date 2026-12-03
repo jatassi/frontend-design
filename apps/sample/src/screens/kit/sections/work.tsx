@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Artwork, Button, Checkbox, Facts, IconButton, Menu, MenuContent, MenuItem, MenuTrigger, PopoverClose, Tray } from "@jatassi/kit";
 import {
-  EpisodeStrip, Poster, SeasonSection, WorkHero, type CellStatus, type EpisodeRow, type SeasonMatrix, type SeasonView, type StripCell,
+  EpisodeStrip, Poster, SeasonSection, WorkHero, type CellStatus, type EpisodeRow, type PosterView, type SeasonMatrix, type SeasonView, type StripCell,
 } from "@jatassi/kit/features";
 import { heroView, posterView, seasonViews, type Monitoring } from "../../../map/work";
 import { worldAt, type Work } from "../../../world";
@@ -261,6 +261,18 @@ const cast: readonly { id: string; t: number }[] = [
   { id: "north-of-ember", t: 42 },
 ];
 
+const undated: PosterView = {
+  id: "undated",
+  title: "Harbour Lights",
+  year: null,
+  art: null,
+  tone: "missing",
+  met: 0,
+  progress: null,
+  line: "Not out yet",
+  label: "Harbour Lights, not out yet",
+};
+
 const storyEnd = 60;
 
 function useStory(playing: boolean): number {
@@ -279,7 +291,7 @@ function Posters(): ReactNode {
   return (
     <div className="wks-posters">
       <div className="wks-bar">
-        <span>Complete, partly met, missing, a pack downloading, a pack importing, one failed episode.</span>
+        <span>Complete, partly met, missing, a pack downloading, a pack importing, one failed episode, and a Work with no year yet.</span>
         <Button size="sm" variant="ghost" icon={playing ? "pause" : "play"} onClick={() => setPlaying((p) => !p)}>
           {playing ? `Story ${offset} s` : "Play the story"}
         </Button>
@@ -289,6 +301,7 @@ function Posters(): ReactNode {
           const work = byId(worldAt(t + offset, []), id);
           return <Poster key={id} view={posterView(work)} markEdge={markEdge(work.art)} href="#kit" />;
         })}
+        <Poster view={undated} href="#kit" />
       </div>
     </div>
   );

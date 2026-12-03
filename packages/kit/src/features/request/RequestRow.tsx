@@ -24,9 +24,12 @@ export interface RequestView {
 }
 
 export interface RequestCopy {
+  denied: string;
+}
+
+export interface DecisionCopy {
   approve: string;
   deny: string;
-  denied: string;
   denyForm: {
     title: (view: RequestView) => string;
     note: (view: RequestView) => string;
@@ -37,17 +40,17 @@ export interface RequestCopy {
   };
 }
 
-export interface RequestRowProps {
+type Viewing = { copy: RequestCopy; onApprove?: never; onDeny?: never };
+type Deciding = { copy: RequestCopy & DecisionCopy; onApprove: () => void; onDeny: (reason: string) => void };
+
+export type RequestRowProps = {
   view: RequestView;
-  copy: RequestCopy;
   flipKey?: string | undefined;
   href?: string | undefined;
   onOpen?: (() => void) | undefined;
-  onApprove?: (() => void) | undefined;
-  onDeny?: ((reason: string) => void) | undefined;
-}
+} & (Viewing | Deciding);
 
-function Deny({ view, copy, onDeny }: { view: RequestView; copy: RequestCopy; onDeny: (reason: string) => void }): ReactNode {
+function Deny({ view, copy, onDeny }: { view: RequestView; copy: DecisionCopy; onDeny: (reason: string) => void }): ReactNode {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const size = useActionSize();
@@ -107,24 +110,24 @@ function Journey({ view, copy }: { view: RequestView; copy: RequestCopy }): Reac
   );
 }
 
-function Side({ view, copy, onApprove, onDeny }: Pick<RequestRowProps, "view" | "copy" | "onApprove" | "onDeny">): ReactNode {
+function Side({ view, decide }: { view: RequestView; decide: Deciding | null }): ReactNode {
   const size = useActionSize();
   const s = view.state;
   if (s.kind === "approved") return s.journey.node ? <Chip>{s.journey.node}</Chip> : <span />;
-  if (s.kind === "denied") return <span />;
+  if (s.kind === "denied" || !decide) return <span />;
   return (
     <span className="rq-decide">
-      {onDeny ? <Deny view={view} copy={copy} onDeny={onDeny} /> : null}
-      {onApprove ? (
-        <Button size={size} onClick={onApprove}>
-          {copy.approve}
-        </Button>
-      ) : null}
+      <Deny view={view} copy={decide.copy} onDeny={decide.onDeny} />
+      <Button size={size} onClick={decide.onApprove}>
+        {decide.copy.approve}
+      </Button>
     </span>
   );
 }
 
-export function RequestRow({ view, copy, flipKey = view.key, href, onOpen, onApprove, onDeny }: RequestRowProps): ReactNode {
+export function RequestRow(props: RequestRowProps): ReactNode {
+  const { view, copy, flipKey = view.key, href, onOpen } = props;
+  const decide = props.onApprove ? { copy: props.copy, onApprove: props.onApprove, onDeny: props.onDeny } : null;
   return (
     <div className="jr rq" data-flip-key={flipKey} data-state={view.state.kind}>
       <div className="jr-top">
@@ -140,7 +143,7 @@ export function RequestRow({ view, copy, flipKey = view.key, href, onOpen, onApp
         </div>
         <div className="jr-side">
           <Swap swapKey={view.state.kind} className="rq-side">
-            <Side view={view} copy={copy} onApprove={onApprove} onDeny={onDeny} />
+            <Side view={view} decide={decide} />
           </Swap>
         </div>
       </div>

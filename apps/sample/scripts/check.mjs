@@ -126,6 +126,36 @@ const checks = [
       return sheet !== "" && body === sheet ? [] : [`the sheet's body reads --available-height as "${body}", the sheet as "${sheet}"`];
     },
   },
+  ...[
+    { size: "phone", fills: "fills the screen under its field" },
+    { size: "desktop", fills: "floats under its field" },
+  ].map(({ size, fills }) => ({
+    name: `a page's autocomplete ${fills}`,
+    size,
+    async run(page) {
+      const field = page.getByRole("combobox", { name: "Search", exact: true });
+      await field.scrollIntoViewIfNeeded();
+      await field.fill("th");
+      await page.getByRole("listbox").waitFor();
+      await still(page, ".k-ac-list");
+      const [list, screen] = await page.evaluate(() => [
+        document.querySelector(".k-ac-list").getBoundingClientRect().toJSON(),
+        { width: document.documentElement.clientWidth, height: innerHeight },
+      ]);
+      const at = await field.evaluate((el) => el.closest(".k-input-group").getBoundingClientRect().toJSON());
+      const near = (a, b) => Math.abs(a - b) <= 2;
+      const problems = [];
+      if (size === "phone") {
+        if (!near(list.left, 0) || !near(list.width, screen.width)) problems.push(`the list spans ${Math.round(list.left)} to ${Math.round(list.right)} px of ${screen.width}`);
+        if (!near(list.top, at.bottom)) problems.push(`the list starts at ${Math.round(list.top)} px, the field ends at ${Math.round(at.bottom)} px`);
+        if (!near(list.bottom, screen.height)) problems.push(`the list ends at ${Math.round(list.bottom)} px of ${screen.height}`);
+      } else {
+        if (list.top < at.bottom || list.top > at.bottom + 12) problems.push(`the list starts at ${Math.round(list.top)} px, the field ends at ${Math.round(at.bottom)} px`);
+        if (!near(list.left, at.left) || list.width < at.width - 2) problems.push(`the list spans ${Math.round(list.left)} to ${Math.round(list.right)} px under a field from ${Math.round(at.left)} to ${Math.round(at.right)} px`);
+      }
+      return problems;
+    },
+  })),
 ];
 
 async function main() {

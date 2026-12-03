@@ -2,7 +2,7 @@ export {
   JourneyRow, StageTrack, type JourneyCopy, type JourneyFailure, type JourneyRowProps, type JourneyTone, type JourneyView, type Segment,
   type SegmentState, type StageTrackProps,
 } from "./journey";
-export { RequestRow, type RequestCopy, type RequestRowProps, type RequestState, type RequestView } from "./request";
+export { RequestRow, type DecisionCopy, type RequestCopy, type RequestRowProps, type RequestState, type RequestView } from "./request";
 export {
   EpisodeStrip, Poster, SeasonSection, WorkHero, type CellStatus, type ChipTone, type EpisodeRow, type EpisodeStripProps, type HeroView,
   type PosterProps, type PosterView, type SeasonColumn, type SeasonCopy, type SeasonDetail, type SeasonMatrix, type SeasonRowProps,

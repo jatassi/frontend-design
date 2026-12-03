@@ -26,7 +26,7 @@ type PosterTone = "failed" | "downloading" | "importing" | "converting" | "missi
 export interface PosterView {
   id: string;
   title: string;
-  year: number;
+  year: number | null;
   art: ArtworkId | null;
   tone: PosterTone;
   met: number;
