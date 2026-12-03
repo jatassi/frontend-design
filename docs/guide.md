@@ -37,7 +37,7 @@ A surface gets its material from its `data-role` attribute. Kit components set t
 | `data-role` | Material | Set by | Use it for |
 | --- | --- | --- | --- |
 | `panel` | The panel tone at 75% over the field, so a quarter of the field's colour shows through, and a hairline. | `InsetPanel`, or you | The one surface that holds the page. On desktop, the inset panel beside the sidebar. |
-| `float` | Frost: the overlay tone at 70% over a 12 px blur, with a hairline and a soft halo. | `MenuContent`, `PopoverContent`, `Select`, `CommandPalette` on desktop | Anything that floats over the page and closes again. For your own float, set `data-role="float"`, `border-radius: var(--r-menu)` and a 4 px padding. |
+| `float` | Frost: the overlay tone at 70% over a 12 px blur, with a hairline and a soft halo. | `MenuContent`, `PopoverContent`, `Select`, `Autocomplete`, `CommandPalette` on desktop | Anything that floats over the page and closes again. For your own float, set `data-role="float"`, `border-radius: var(--r-menu)` and a 4 px padding. |
 | `toast` | Frost. | `Toasts` | Toasts only. |
 | `dialog` | Frost, over a dimming scrim. | `DialogContent`, `AlertDialogContent` | Focused tasks and confirmations. |
 | `sheet` | Frost. | `SheetContent`, `CommandPalette` on phones | Detail that belongs beside the page: right edge on desktop, bottom on phones. |

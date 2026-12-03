@@ -21,9 +21,11 @@ export interface RequestView {
     state: RequestState;
 }
 export interface RequestCopy {
+    denied: string;
+}
+export interface DecisionCopy {
     approve: string;
     deny: string;
-    denied: string;
     denyForm: {
         title: (view: RequestView) => string;
         note: (view: RequestView) => string;
@@ -33,13 +35,21 @@ export interface RequestCopy {
         submit: string;
     };
 }
-export interface RequestRowProps {
-    view: RequestView;
+type Viewing = {
     copy: RequestCopy;
+    onApprove?: never;
+    onDeny?: never;
+};
+type Deciding = {
+    copy: RequestCopy & DecisionCopy;
+    onApprove: () => void;
+    onDeny: (reason: string) => void;
+};
+export type RequestRowProps = {
+    view: RequestView;
     flipKey?: string | undefined;
     href?: string | undefined;
     onOpen?: (() => void) | undefined;
-    onApprove?: (() => void) | undefined;
-    onDeny?: ((reason: string) => void) | undefined;
-}
-export declare function RequestRow({ view, copy, flipKey, href, onOpen, onApprove, onDeny }: RequestRowProps): ReactNode;
+} & (Viewing | Deciding);
+export declare function RequestRow(props: RequestRowProps): ReactNode;
+export {};

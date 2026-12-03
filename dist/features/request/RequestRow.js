@@ -93,25 +93,31 @@ function Journey({ view, copy }) {
 		})]
 	});
 }
-function Side({ view, copy, onApprove, onDeny }) {
+function Side({ view, decide }) {
 	const size = useActionSize();
 	const s = view.state;
 	if (s.kind === "approved") return s.journey.node ? /* @__PURE__ */ jsx(Chip, { children: s.journey.node }) : /* @__PURE__ */ jsx("span", {});
-	if (s.kind === "denied") return /* @__PURE__ */ jsx("span", {});
+	if (s.kind === "denied" || !decide) return /* @__PURE__ */ jsx("span", {});
 	return /* @__PURE__ */ jsxs("span", {
 		className: "rq-decide",
-		children: [onDeny ? /* @__PURE__ */ jsx(Deny, {
+		children: [/* @__PURE__ */ jsx(Deny, {
 			view,
-			copy,
-			onDeny
-		}) : null, onApprove ? /* @__PURE__ */ jsx(Button, {
+			copy: decide.copy,
+			onDeny: decide.onDeny
+		}), /* @__PURE__ */ jsx(Button, {
 			size,
-			onClick: onApprove,
-			children: copy.approve
-		}) : null]
+			onClick: decide.onApprove,
+			children: decide.copy.approve
+		})]
 	});
 }
-function RequestRow({ view, copy, flipKey = view.key, href, onOpen, onApprove, onDeny }) {
+function RequestRow(props) {
+	const { view, copy, flipKey = view.key, href, onOpen } = props;
+	const decide = props.onApprove ? {
+		copy: props.copy,
+		onApprove: props.onApprove,
+		onDeny: props.onDeny
+	} : null;
 	return /* @__PURE__ */ jsx("div", {
 		className: "jr rq",
 		"data-flip-key": flipKey,
@@ -152,9 +158,7 @@ function RequestRow({ view, copy, flipKey = view.key, href, onOpen, onApprove, o
 						className: "rq-side",
 						children: /* @__PURE__ */ jsx(Side, {
 							view,
-							copy,
-							onApprove,
-							onDeny
+							decide
 						})
 					})
 				})

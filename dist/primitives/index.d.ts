@@ -8,6 +8,7 @@ export { Segmented, type SegmentedOption, type SegmentedProps } from "./segmente
 export { Tab, Tabs, TabsList, TabsPanel } from "./tabs";
 export { Menu, MenuCheckboxItem, MenuContent, MenuContextTrigger, MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator, MenuTrigger, type MenuItemProps, } from "./menu";
 export { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "./popover";
+export { Autocomplete, type AutocompleteGroup, type AutocompleteProps, type AutocompleteRow } from "./autocomplete";
 export { Select, type SelectOption, type SelectProps } from "./select";
 export { Term, type TermProps } from "./term";
 export { Tooltip, type TooltipProps } from "./tooltip";
