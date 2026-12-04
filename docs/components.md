@@ -471,7 +471,8 @@ export function SegmentedExample(): ReactNode {
 
 ```ts
 import {
-  Menu, MenuCheckboxItem, MenuContent, MenuContextTrigger, MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator, MenuTrigger, type MenuItemProps,
+  Menu, MenuCheckboxItem, MenuContent, MenuContextTrigger, MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator, MenuTrigger,
+  type MenuCheckboxItemProps, type MenuItemProps,
 } from "@jatassi/kit";
 ```
 
@@ -481,6 +482,7 @@ A frosted menu that grows from its trigger. Wraps UI SDK `Menu` (`menu.md`), who
 - `MenuTrigger` and `MenuGroup` are UI SDK's own. Give `MenuTrigger` a `render` element, usually a `Button` or `IconButton`.
 - `MenuContent` is the float, 6 px from the trigger. It takes UI SDK's `side` and `align`.
 - `MenuItem` takes a `value` and an optional `icon`. `MenuCheckboxItem` takes `checked` and `onCheckedChange` and shows a check.
+- Either item takes `description`, a muted second line that wraps. It is the item's accessible description, and the first line stays its name. With `disabled`, the item dims and takes no press, and its description can say why.
 - `MenuGroupLabel` heads a `MenuGroup`. `MenuSeparator` divides items. Put a destructive item last, below a separator.
 - `MenuContextTrigger` wraps an area that opens the menu on right-click or long press.
 

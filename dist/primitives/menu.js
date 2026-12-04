@@ -1,4 +1,5 @@
 import { Menu as Menu$1, MenuCheckboxItem as MenuCheckboxItem$1, MenuContent as MenuContent$1, MenuContextTrigger as MenuContextTrigger$1, MenuGroup, MenuGroupLabel as MenuGroupLabel$1, MenuItem as MenuItem$1, MenuItemIcon, MenuItemIndicator, MenuSeparator as MenuSeparator$1, MenuTrigger } from "@ui-sdk/react/menu";
+import { useId } from "react";
 import { Icon } from "../icons/Icon.js";
 import { pageBody } from "./body.js";
 import { cx } from "./cx.js";
@@ -27,9 +28,39 @@ function MenuContent({ className, sideOffset = 6, ...rest }) {
 		...rest
 	});
 }
-function MenuItem({ icon, children, className, ...rest }) {
+function useItemText(children, description) {
+	const id = useId();
+	if (!description) return {
+		text: /* @__PURE__ */ jsx("span", {
+			className: "k-item-label",
+			children
+		}),
+		aria: {}
+	};
+	return {
+		text: /* @__PURE__ */ jsxs("span", {
+			className: "k-item-text",
+			children: [/* @__PURE__ */ jsx("span", {
+				id: `${id}-label`,
+				className: "k-item-label",
+				children
+			}), /* @__PURE__ */ jsx("span", {
+				id: `${id}-desc`,
+				className: "k-item-desc",
+				children: description
+			})]
+		}),
+		aria: {
+			"aria-labelledby": `${id}-label`,
+			"aria-describedby": `${id}-desc`
+		}
+	};
+}
+function MenuItem({ icon, children, description, className, ...rest }) {
+	const { text, aria } = useItemText(children, description);
 	return /* @__PURE__ */ jsxs(MenuItem$1, {
 		className: cx("k-item", className),
+		...aria,
 		...rest,
 		children: [icon ? /* @__PURE__ */ jsx(MenuItemIcon, {
 			className: "k-item-icon",
@@ -37,20 +68,16 @@ function MenuItem({ icon, children, className, ...rest }) {
 				name: icon,
 				size: 14
 			})
-		}) : null, /* @__PURE__ */ jsx("span", {
-			className: "k-item-label",
-			children
-		})]
+		}) : null, text]
 	});
 }
-function MenuCheckboxItem({ children, className, ...rest }) {
+function MenuCheckboxItem({ children, description, className, ...rest }) {
+	const { text, aria } = useItemText(children, description);
 	return /* @__PURE__ */ jsxs(MenuCheckboxItem$1, {
 		className: cx("k-item", className),
+		...aria,
 		...rest,
-		children: [/* @__PURE__ */ jsx("span", {
-			className: "k-item-label",
-			children
-		}), /* @__PURE__ */ jsx(MenuItemIndicator, {
+		children: [text, /* @__PURE__ */ jsx(MenuItemIndicator, {
 			className: "k-item-check",
 			children: /* @__PURE__ */ jsx(Icon, {
 				name: "check",
