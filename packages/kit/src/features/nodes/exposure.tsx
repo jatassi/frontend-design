@@ -8,25 +8,42 @@ import type { ExposureHop, ExposureState, ExposureView } from "./types";
 const same = (a: readonly Point[], b: readonly Point[]): boolean =>
   a.length === b.length && a.every((p, i) => p.x === b[i]?.x && p.y === b[i]?.y);
 
-function useHopPoints(ref: RefObject<HTMLDivElement | null>): readonly Point[] {
-  const [points, setPoints] = useState<readonly Point[]>([]);
+interface HopLayout {
+  points: readonly Point[];
+  stacked: boolean;
+}
+
+const minHopGap = 16;
+
+// The hops stand in a row while their words fit side by side, and stack in
+// a column when they don't. The words' widths don't depend on the layout,
+// so the choice is stable.
+const fitsInRow = (host: HTMLElement, width: number): boolean => {
+  const hops = [...host.querySelectorAll<HTMLElement>(".er-hop")];
+  const words = hops.map((hop) => Math.max(0, ...[...hop.querySelectorAll<HTMLElement>("[data-hop-dot], .er-hop-label, .er-hop-note")].map((e) => e.getBoundingClientRect().width)));
+  return words.reduce((sum, w) => sum + w, 0) + minHopGap * (hops.length - 1) <= width;
+};
+
+function useHopLayout(ref: RefObject<HTMLDivElement | null>): HopLayout {
+  const [layout, setLayout] = useState<HopLayout>({ points: [], stacked: false });
   useLayoutEffect(() => {
     const host = ref.current;
     if (!host) return;
     const measure = (): void => {
       const box = host.getBoundingClientRect();
-      const next = [...host.querySelectorAll<HTMLElement>("[data-hop-dot]")].map((dot) => {
+      const stacked = !fitsInRow(host, box.width);
+      const points = [...host.querySelectorAll<HTMLElement>("[data-hop-dot]")].map((dot) => {
         const r = dot.getBoundingClientRect();
         return { x: Math.round(r.left + r.width / 2 - box.left), y: Math.round(r.top + r.height / 2 - box.top) };
       });
-      setPoints((prev) => (same(prev, next) ? prev : next));
+      setLayout((prev) => (prev.stacked === stacked && same(prev.points, points) ? prev : { points, stacked }));
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(host);
     return () => ro.disconnect();
   }, [ref]);
-  return points;
+  return layout;
 }
 
 function Reveal({ open, children }: { open: boolean; children: ReactNode }): ReactNode {
@@ -73,7 +90,7 @@ const endOf = (i: number, count: number): "source" | "far" | undefined => (i ===
 
 function Hops({ route, selected, onSelect }: { route: ExposureView; selected: number | undefined; onSelect: ((index: number) => void) | undefined }): ReactNode {
   const path = useRef<HTMLDivElement>(null);
-  const points = useHopPoints(path);
+  const { points, stacked } = useHopLayout(path);
   const hops = route.hops.map(hopOf);
   const line = (
     <svg className="er-line" aria-hidden="true">
@@ -82,7 +99,7 @@ function Hops({ route, selected, onSelect }: { route: ExposureView; selected: nu
   );
   if (!onSelect) {
     return (
-      <div ref={path} className="er-path" role="img" aria-label={route.path}>
+      <div ref={path} className="er-path" role="img" aria-label={route.path} data-stacked={stacked || undefined}>
         {line}
         {hops.map((hop, i) => (
           <span key={i} className="er-hop" data-end={endOf(i, hops.length)}>
@@ -93,7 +110,7 @@ function Hops({ route, selected, onSelect }: { route: ExposureView; selected: nu
     );
   }
   return (
-    <div ref={path} className="er-path" role="list" aria-label={route.path}>
+    <div ref={path} className="er-path" role="list" aria-label={route.path} data-stacked={stacked || undefined}>
       {line}
       {hops.map((hop, i) => (
         <span key={i} className="er-hop" role="listitem" data-end={endOf(i, hops.length)}>

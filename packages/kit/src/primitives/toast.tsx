@@ -7,7 +7,7 @@ import {
   ToastRegion,
   ToastTitle,
 } from "@ui-sdk/react/toast";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Icon, type IconName } from "../icons";
 import { useEnv } from "../stage/react";
 import { Spinner } from "./spinner";
@@ -85,14 +85,17 @@ function KitToast({ type, icon, dismissLabel }: { type: string | undefined; icon
 export interface ToastsProps {
   label: string;
   dismissLabel: string;
+  /** Keeps this many pixels at the bottom of the window clear of the desktop stack, such as for a bar floating there. */
+  clear?: number | undefined;
 }
 
 // On a phone the stack takes the top edge, clear of the tab bar and of the
 // actions along the bottom of a sheet.
-export function Toasts({ label, dismissLabel }: ToastsProps): ReactNode {
+export function Toasts({ label, dismissLabel, clear = 0 }: ToastsProps): ReactNode {
   const side = useEnv().device === "phone" ? "top" : "bottom";
+  const style = { "--toasts-clear": `${side === "bottom" ? clear : 0}px` } as CSSProperties;
   return (
-    <ToastRegion toaster={toaster} side={side} align="end" maxVisible={4} className="k-toasts" aria-label={label}>
+    <ToastRegion toaster={toaster} side={side} align="end" maxVisible={4} className="k-toasts" style={style} aria-label={label}>
       {(t) => <KitToast type={t.type} icon={(t.data as { icon?: IconName | undefined }).icon} dismissLabel={dismissLabel} />}
     </ToastRegion>
   );

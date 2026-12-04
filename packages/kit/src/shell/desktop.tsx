@@ -37,7 +37,7 @@ export function TopBar({ brand, search, children }: TopBarProps): ReactNode {
     <header className="k-topbar">
       <div className="k-topbar-brand">{brand}</div>
       <span className="k-topbar-spacer" />
-      {search}
+      {search ? <div className="k-topbar-find">{search}</div> : null}
       {children ? <div className="k-topbar-end">{children}</div> : null}
     </header>
   );

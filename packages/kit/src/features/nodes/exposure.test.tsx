@@ -102,3 +102,20 @@ it("draws an unchecked route with no verdict, hops or risk as its title alone", 
   expect([document.body.textContent, document.querySelector('[aria-label="Hops of Plex"]')]).toEqual(["Plex", null]);
   await unmount();
 });
+
+it.each<[number, boolean]>([
+  [400, false],
+  [200, true],
+])("in a row %ipx wide, stacks seven hops' labels: %s", async (width, stacked) => {
+  const rect = HTMLElement.prototype.getBoundingClientRect;
+  HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+    const w = this.classList.contains("er-path") ? width : this.matches(".er-hop-label, .er-hop-note") ? (this.textContent ?? "").length * 6 : 9;
+    return { ...rect.call(this), width: w };
+  };
+  const hops = ["Player", "DNS", "Relay", "TLS", "Connection", "Origin", { label: "Media Server", note: "not reached" }];
+  const unmount = await render({ route: route("unreachable", { hops }) });
+  const shown = document.querySelector('[aria-label="Hops of Plex"]')?.hasAttribute("data-stacked");
+  HTMLElement.prototype.getBoundingClientRect = rect;
+  await unmount();
+  expect(shown).toBe(stacked);
+});

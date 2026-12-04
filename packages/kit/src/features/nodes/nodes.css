@@ -62,6 +62,10 @@
   .er-hop-btn[aria-pressed="true"] { background: var(--hover); }
   .er-hop-btn[aria-pressed="true"] .er-hop-label { color: var(--text); }
   .er-verdict { justify-self: end; display: flex; align-items: center; gap: 6px; }
+  .er-path[data-stacked] { flex-direction: column; gap: 10px; padding: 4px 0; }
+  .er-path[data-stacked] :is(.er-hop, .er-hop-btn) { display: flex; align-items: center; gap: 8px; }
+  .er-path[data-stacked] .er-dot { margin-inline: 2.5px; }
+  .er-path[data-stacked] .er-hop-note { margin-top: 0; }
 
 
   .er-reveal {
