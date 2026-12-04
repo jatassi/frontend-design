@@ -9,7 +9,8 @@ export interface SheetContentProps extends Omit<ComponentProps<typeof DrawerCont
     handleLabel: string;
     description?: ReactNode;
     actions?: ReactNode;
+    foot?: ReactNode;
     className?: string | undefined;
     children?: ReactNode;
 }
-export declare function SheetContent({ title, handleLabel, description, actions, className, children, ...rest }: SheetContentProps): ReactNode;
+export declare function SheetContent({ title, handleLabel, description, actions, foot, className, children, ...rest }: SheetContentProps): ReactNode;

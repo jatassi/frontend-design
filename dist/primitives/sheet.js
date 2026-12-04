@@ -29,7 +29,7 @@ function Sheet({ snapPoints, defaultSnapPoint, container = pageBody(), ...rest }
 		...rest
 	});
 }
-function SheetContent({ title, handleLabel, description, actions, className, children, ...rest }) {
+function SheetContent({ title, handleLabel, description, actions, foot, className, children, ...rest }) {
 	const { device } = useEnv();
 	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx(DrawerBackdrop, { className: "k-sheet-backdrop" }), /* @__PURE__ */ jsxs(DrawerContent, {
 		className: cx("k-sheet", className),
@@ -53,8 +53,13 @@ function SheetContent({ title, handleLabel, description, actions, className, chi
 			}),
 			/* @__PURE__ */ jsx("div", {
 				className: "k-sheet-body",
+				"data-foot": foot ? "" : void 0,
 				children
-			})
+			}),
+			foot ? /* @__PURE__ */ jsx("div", {
+				className: "k-sheet-foot",
+				children: foot
+			}) : null
 		]
 	})] });
 }
