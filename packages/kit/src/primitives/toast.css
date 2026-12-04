@@ -9,7 +9,8 @@
     height: var(--toast-front-height);
     margin: 0;
     padding: 0;
-    transition: height var(--t-big) var(--ease);
+    translate: 0 calc(-1 * var(--toasts-lift));
+    transition: height var(--t-big) var(--ease), translate var(--t-state) var(--ease);
   }
   .k-toasts[data-expanded] { height: calc(var(--toast-stack-height) + (var(--toast-count) - 1) * 8px); }
   @media (hover: hover) {
@@ -61,6 +62,7 @@
   .k-toast-title { font-size: var(--fs-label); font-weight: var(--fw-title); }
   .k-toast-desc { color: var(--muted); font-size: var(--fs-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+  :root[data-motion="reduce"] .k-toasts { transition: height var(--t-big) var(--ease); }
   :root[data-motion="reduce"] .k-toast { transition: opacity 240ms var(--ease-fade) !important; }
   :root[data-motion="reduce"] .k-toast:is([data-starting-style], [data-ending-style]:not([data-swipe-direction])) { --x: 0px; --y: calc(var(--toast-index) * -10px); opacity: 0; }
 
