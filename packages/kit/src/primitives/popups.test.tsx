@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, it } from "vitest";
 import { AlertDialog, AlertDialogContent, AlertDialogTitle } from "./alert-dialog";
 import { Dialog, DialogContent, DialogTitle } from "./dialog";
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "./menu";
+import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuTrigger } from "./menu";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "./popover";
 import { Sheet, SheetContent } from "./sheet";
 
@@ -33,5 +33,33 @@ it.each<[string, string, ReactNode]>([
   );
   const list = document.querySelector("ul");
   expect([document.querySelector(`[role="${role}"]`) !== null, new Set([...(list?.children ?? [])].map((el) => el.tagName))]).toEqual([true, new Set(["LI"])]);
+  await act(async () => root.unmount());
+});
+
+it("names a menu item by its first line and describes it by its second", async () => {
+  const root = createRoot(document.body.appendChild(document.createElement("div")));
+  await act(async () =>
+    root.render(
+      <Menu defaultOpen>
+        <MenuTrigger>Actions</MenuTrigger>
+        <MenuContent>
+          <MenuItem value="search" description="Every indexer">Search</MenuItem>
+          <MenuCheckboxItem value="ipv6" description="Plex goes through the Relay Node">IPv6 is enough</MenuCheckboxItem>
+          <MenuItem value="refresh">Refresh</MenuItem>
+        </MenuContent>
+      </Menu>,
+    ),
+  );
+  const text = (id: string | null): string | null => id && (document.getElementById(id)?.textContent ?? null);
+  const items = [...document.querySelectorAll('[role^="menuitem"]')].map((el) => [
+    el.getAttribute("role"),
+    text(el.getAttribute("aria-labelledby")) ?? el.textContent,
+    text(el.getAttribute("aria-describedby")),
+  ]);
+  expect(items).toEqual([
+    ["menuitem", "Search", "Every indexer"],
+    ["menuitemcheckbox", "IPv6 is enough", "Plex goes through the Relay Node"],
+    ["menuitem", "Refresh", null],
+  ]);
   await act(async () => root.unmount());
 });
