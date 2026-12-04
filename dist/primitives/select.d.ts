@@ -1,11 +1,13 @@
 import { Select as Base } from "@ui-sdk/react/select";
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, type ReactNode } from "react";
 import "./room";
 export interface SelectOption<T extends string> {
     value: T;
     label: string;
     disabled?: boolean | undefined;
     leading?: ReactNode;
+    description?: string | undefined;
+    group?: string | undefined;
 }
 type BaseProps = ComponentProps<typeof Base>;
 export interface SelectProps<T extends string> extends Omit<BaseProps, "children" | "value" | "defaultValue" | "onValueChange" | "multiple"> {
