@@ -98,16 +98,29 @@ function LiveRoute(): ReactNode {
   );
 }
 
-type Wanted = "folded" | "untested" | "unreachable";
+type Wanted = "folded" | "untested" | "unreachable" | "relayed";
 
 const reachable = { word: "Reachable", definition: "Players outside your home can connect to it." };
 
 const wanted = (shape: Wanted): ExposureView => ({
   id: `plex-${shape}`,
   title: "Plex on tower",
-  kind: { label: "Direct", definition: "Players connect straight to your home." },
+  kind:
+    shape === "relayed"
+      ? { label: "Through a relay", definition: "Players connect to a Node outside your home, which forwards them home." }
+      : { label: "Direct", definition: "Players connect straight to your home." },
   hops:
-    shape === "unreachable"
+    shape === "relayed"
+      ? [
+          { label: "Player", status: "ok", result: "Passes" },
+          { label: "DNS", status: "ok", result: "Passes" },
+          { label: "Relay", status: "bad", result: "Fails" },
+          { label: "TLS", note: "not reached" },
+          { label: "Connection", note: "not reached" },
+          { label: "Origin", note: "not reached" },
+          { label: "Media Server", note: "not reached" },
+        ]
+      : shape === "unreachable"
       ? [
           { label: "Player", status: "ok", result: "Passes" },
           { label: "Router", status: "warn", result: "Fails", note: "port closed" },
@@ -119,16 +132,21 @@ const wanted = (shape: Wanted): ExposureView => ({
           { label: "tower:32400", note: "not tested" },
         ],
   path: "Hops of Plex on tower",
-  state: shape === "unreachable" ? "unreachable" : "reachable",
-  severity: "warn",
+  state: shape === "unreachable" || shape === "relayed" ? "unreachable" : "reachable",
+  severity: shape === "relayed" ? "bad" : "warn",
   folded: shape === "folded",
   ...(shape === "untested" ? { untested: { label: "Not tested", definition: "No Node outside your home has connected to it yet, so SlipStream can't confirm what players see." } } : {}),
-  verdict: shape === "unreachable" ? "Fixable" : reachable.word,
-  definition: shape === "unreachable" ? "One change on your side lets players outside your home connect to it." : reachable.definition,
+  verdict: shape === "relayed" ? "Needs a relay" : shape === "unreachable" ? "Fixable" : reachable.word,
+  definition:
+    shape === "relayed"
+      ? "Your home network can't accept connections from outside, so players need a Node outside your home to forward them."
+      : shape === "unreachable"
+        ? "One change on your side lets players outside your home connect to it."
+        : reachable.definition,
   risk: "The router doesn't forward port 32400 to tower, so players outside your home can't connect.",
 });
 
-const wantedShapes: readonly Wanted[] = ["folded", "untested", "unreachable"];
+const wantedShapes: readonly Wanted[] = ["folded", "untested", "unreachable", "relayed"];
 
 function WantedRoutes(): ReactNode {
   const [selected, setSelected] = useState<{ route: string; hop: number } | null>(null);
@@ -139,6 +157,7 @@ function WantedRoutes(): ReactNode {
         return (
           <ExposureRoute
             key={route.id}
+            id={`route-${route.id}`}
             route={route}
             selectedHop={selected?.route === route.id ? selected.hop : undefined}
             onSelectHop={(hop) => setSelected({ route: route.id, hop })}
