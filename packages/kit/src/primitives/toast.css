@@ -3,13 +3,13 @@
     --edge: 24px;
     position: fixed;
     right: calc(var(--edge) + var(--safe-right));
-    bottom: 24px;
+    bottom: var(--edge);
     z-index: 60;
     width: 340px;
     height: var(--toast-front-height);
     margin: 0;
     padding: 0;
-    translate: 0 calc(-1 * var(--toasts-lift));
+    translate: 0 calc(-1 * max(0px, var(--toasts-clear) - var(--edge)));
     transition: height var(--t-big) var(--ease), translate var(--t-state) var(--ease);
   }
   .k-toasts[data-expanded] { height: calc(var(--toast-stack-height) + (var(--toast-count) - 1) * 8px); }

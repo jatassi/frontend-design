@@ -1068,7 +1068,7 @@ export function TermExample(): ReactNode {
 import { toast, Toasts, type ToastSpec, type ToastsProps, type ToastStatus } from "@jatassi/kit";
 ```
 
-Frosted toasts at the bottom right, or along the top edge on a phone, that pile into a stack and fan out on hover. Built on UI SDK `Toast` (`toast.md`). Render `<Toasts label="Notifications" dismissLabel="Dismiss" />` once near the root: `label` names the region and `dismissLabel` names each close button. Call `toast(spec)` from anywhere. It returns the toast's id, and `toast.dismiss(id)` closes that toast. `lift` raises the desktop stack that many pixels while something floats over the bottom of the view, such as a bar of actions for picked rows, so the toasts don't cover it. A phone's stack sits at the top and ignores it.
+Frosted toasts at the bottom right, or along the top edge on a phone, that pile into a stack and fan out on hover. Built on UI SDK `Toast` (`toast.md`). Render `<Toasts label="Notifications" dismissLabel="Dismiss" />` once near the root: `label` names the region and `dismissLabel` names each close button. Call `toast(spec)` from anywhere. It returns the toast's id, and `toast.dismiss(id)` closes that toast. `clear` keeps that many pixels at the bottom of the window free of the desktop stack while something floats there, such as a bar of actions for picked rows, so the toasts rise above it instead of covering it. A phone's stack sits at the top and ignores it.
 
 - `title`: terse, sentence case. `description`: one fact line.
 - `status` (`ToastStatus`): `ok` and `bad` show a status mark, `run` shows a spinner and stays until updated, `info` shows an info icon. Without a status, `icon` picks the icon.
