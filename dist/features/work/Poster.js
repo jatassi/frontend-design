@@ -13,24 +13,25 @@ function Fold({ shown, children }) {
 function Mark({ view }) {
 	const value = view.progress ?? view.met;
 	const failed = view.tone === "failed";
+	const empty = !failed && view.progress === null && view.met === 0;
 	const rest = failed ? view.line : view.progress !== null ? percent(view.progress) : null;
 	const more = failed ? null : view.line;
 	return /* @__PURE__ */ jsxs("span", {
 		className: "wk-mark",
+		"data-empty": empty || void 0,
 		"aria-hidden": "true",
 		children: [
 			failed ? /* @__PURE__ */ jsx("span", { className: "wk-mark-dot" }) : /* @__PURE__ */ jsxs("svg", {
-				className: "wk-mark-ring",
+				className: "wk-mark-pie",
 				viewBox: "0 0 12 12",
 				children: [/* @__PURE__ */ jsx("circle", {
 					cx: "6",
 					cy: "6",
-					r: "4.4",
-					pathLength: "100"
+					r: "6"
 				}), /* @__PURE__ */ jsx("circle", {
 					cx: "6",
 					cy: "6",
-					r: "4.4",
+					r: "3",
 					pathLength: "100",
 					style: { strokeDashoffset: 100 - value * 100 }
 				})]

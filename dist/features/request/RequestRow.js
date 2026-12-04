@@ -112,7 +112,7 @@ function Side({ view, decide }) {
 	});
 }
 function RequestRow(props) {
-	const { view, copy, flipKey = view.key, href, onOpen } = props;
+	const { view, copy, flipKey = view.key, href, link, onOpen } = props;
 	const decide = props.onApprove ? {
 		copy: props.copy,
 		onApprove: props.onApprove,
@@ -135,6 +135,7 @@ function RequestRow(props) {
 					children: [/* @__PURE__ */ jsx(JourneyTitle, {
 						title: view.title,
 						href,
+						link,
 						onOpen
 					}), /* @__PURE__ */ jsx("span", {
 						className: "jr-facts",

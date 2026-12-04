@@ -1,3 +1,4 @@
+import { renderElement } from "@ui-sdk/react/primitive";
 import { useRef } from "react";
 import { Artwork } from "../../artwork/Artwork.js";
 import { AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger } from "../../primitives/alert-dialog.js";
@@ -13,16 +14,17 @@ import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 function useActionSize() {
 	return useEnv().device === "phone" ? "md" : "sm";
 }
-function JourneyTitle({ title, href, onOpen }) {
-	return href ? /* @__PURE__ */ jsx("a", {
+function JourneyTitle({ title, href, link, onOpen }) {
+	if (href === void 0 && link === void 0) return /* @__PURE__ */ jsx("span", {
+		className: "jr-title",
+		children: title
+	});
+	return renderElement("a", {
 		className: "jr-title",
 		href,
 		onClick: onOpen,
 		children: title
-	}) : /* @__PURE__ */ jsx("span", {
-		className: "jr-title",
-		children: title
-	});
+	}, link);
 }
 function Mark({ tone }) {
 	if (tone === "done") return /* @__PURE__ */ jsx("span", {
@@ -133,7 +135,7 @@ function Failure({ open, failure, copy, onSearchAgain, onBlocklist }) {
 		})
 	});
 }
-function JourneyRow({ view, copy, flipKey = view.key, href, onOpen, onSearchAgain, onBlocklist }) {
+function JourneyRow({ view, copy, flipKey = view.key, href, link, onOpen, onSearchAgain, onBlocklist }) {
 	const open = view.tone === "failed" && view.failure !== null;
 	return /* @__PURE__ */ jsxs("div", {
 		className: "jr",
@@ -153,6 +155,7 @@ function JourneyRow({ view, copy, flipKey = view.key, href, onOpen, onSearchAgai
 					children: [/* @__PURE__ */ jsx(JourneyTitle, {
 						title: view.title,
 						href,
+						link,
 						onOpen
 					}), /* @__PURE__ */ jsx("span", {
 						className: "jr-facts",

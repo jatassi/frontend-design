@@ -64,7 +64,7 @@ import {
 
 `PhoneShell` puts `topBar` and `tabBar` over the page, both fixed and padded by the safe-area tokens, and its `children` in a `main` that scrolls with the window. The page pads its own content: `--safe-top` plus `--m-bar-h` at the top, `--m-gutter` at the sides and `--m-tabbar-h` plus `--safe-bottom` at the bottom.
 
-- `PhoneTopBar` is clear over the large title and turns to frost with the page's `title` in the middle when `compact` is true, as the large title scrolls under it. Set `compact` on a pushed page from the start. `start` holds a `PhoneBack`, `end` holds `PhoneBarButton`s and other small controls. The title is hidden from screen readers until `compact`.
+- `PhoneTopBar` is clear over the large title and turns to frost with the page's `title` in the middle when `compact` is true, as the large title scrolls under it. A pushed page that shows its own title at the top, such as a `WorkHero`, works the same way: set `compact` once that title scrolls under the bar, so the title never shows twice. Set `compact` from the start only on a pushed page with no title of its own. `start` holds a `PhoneBack`, `end` holds `PhoneBarButton`s and other small controls. The title is hidden from screen readers until `compact`.
 - `PhoneBack` is the back link, a chevron and the `label` of the page it returns to, with `render` for the link element.
 - `PhoneBarButton` is a round icon button for the bar, named by `label`.
 - `TabBar` is the frosted bar of the main pages, a `nav` named by `label`. `current` is the index of the current tab, where the pill sits; leave it out when no tab is current. `hidden` slides it away, for a pushed page.
@@ -576,7 +576,7 @@ export function FieldExample({ error }: { error?: string }): ReactNode {
 import { Checkbox, type CheckboxProps } from "@jatassi/kit";
 ```
 
-An ink checkbox. Wraps UI SDK `Checkbox` (`checkbox.md`): `checked`, `defaultChecked`, `onCheckedChange` and `indeterminate` behave as documented there. With `children`, it renders as a label beside the box. Without them, give it an `aria-label`. `size="lg"` draws a 24px box, a whole pointer target for a box with no label, such as one laid over a card.
+An ink checkbox. Wraps UI SDK `Checkbox` (`checkbox.md`): `checked`, `defaultChecked`, `onCheckedChange` and `indeterminate` behave as documented there. With `children`, it renders as a label beside the box, and a tap on the label toggles it. Without them, give it an `aria-label`. `size="lg"` draws a 24px box, a whole pointer target for a box with no label, such as one laid over a card. On a touch screen the box and its label take taps across 44 px.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -990,6 +990,8 @@ import { Sheet, SheetClose, SheetContent, SheetTrigger, type SheetContentProps, 
 ```
 
 A frosted panel from the edge, for detail that belongs beside the page, and on a phone for a dialog's task or confirm. Wraps UI SDK `Drawer` (`drawer.md`). `Sheet` picks the side: the right edge on desktop, the bottom on phones. A bottom sheet is as tall as its content, up to the screen's height less the top safe area and 12 px, and its body scrolls inside past that. It never stands taller than its content, so a short confirm takes only the room it needs. Its snap points are 55% and full height, capped at its own size, so a sheet shorter than 55% of the screen opens at its full size and one taller opens at 55% and drags up to its full size (override them with `snapPoints` and `defaultSnapPoint`). It takes `open`, `defaultOpen` and `onOpenChange`. `SheetContent` takes a `title`, the `handleLabel` that names the drag handle on phones, an optional `description`, `actions` for the header's right end, and the body as `children`. `SheetTrigger` and `SheetClose` take a `render` element.
+
+On a phone, the scrim under a sheet is solid over the tab bar's band, so the tab bar never shows through the sheet's frost. Menus and selects that open as bottom sheets do the same.
 
 On a phone, a sheet moves by scrolling the viewport it sits in. Scrolling an element in it into view with `block: "start"` or `"end"` moves the sheet too, and can close it, so use `block: "nearest"`. A tap lands where the sheet is when the finger lifts, so a test that taps into a sheet waits for it to rest first.
 
@@ -1405,7 +1407,8 @@ One Grab's journey in a row: the poster, the title and facts, the narrated curre
 - `step` is a key for the current narration. Change it when the step changes, and the line swaps with a settle. Keep it when only the numbers change.
 - A `Segment` has a `stop` name, a `state` (`SegmentState`: `done`, `current`, `ahead`, `skip` or `failed`), `progress` from 0 to 1 for the current stop, `waiting`, and the `tip` its tooltip shows.
 - `JourneyFailure` has the `cause`, the time `window`, the `release`, the `indexer` and whether it is `blocklisted`.
-- `flipKey` defaults to `view.key`. `href` and `onOpen` make the title a link. `onSearchAgain` and `onBlocklist` show the failure actions.
+- `flipKey` defaults to `view.key`. `onSearchAgain` and `onBlocklist` show the failure actions.
+- `href`, `link` or both make the title a link, and the link takes taps and clicks across the whole row. The row's buttons, and on desktop its stage track's tooltips, stay their own targets. `link` is the link element, such as a router's link, so opening the row stays in the app. Its own props win over the kit's, so it can carry its own target, and `href` can be left out. `onOpen` runs when the link is clicked.
 - `copy` (`JourneyCopy`): `searchAgain` and `blocklist` (the button labels), `blocklisted` (the chip), `source(release, indexer)` (the failed Release and where it came from), and `confirm` with the blocklist dialog's `title`, `body(release, indexer)` and `cancel`. `release` arrives styled as a Release name.
 
 ```tsx
@@ -1446,7 +1449,7 @@ const downloading: JourneyView = {
 export function JourneyRowExample(): ReactNode {
   return (
     <Tray title="Jobs" count={1}>
-      <JourneyRow view={downloading} copy={journeyCopy} href="#/work/low-tide-country" />
+      <JourneyRow view={downloading} copy={journeyCopy} link={<a href="#/work/low-tide-country" />} />
     </Tray>
   );
 }
@@ -1480,7 +1483,7 @@ A Request in a row. Pending, it shows who requested it and the limit. Approved, 
 - `view` (`RequestView`): `key`, `title`, `art`, `facts`, `requester`, `asked` ("Requested by Ana · 2 h ago"), `limit` ("Request limit · 3 of 5 this week"), and `state`.
 - `state` (`RequestState`): `{ kind: "pending" }`, `{ kind: "approved", journey }` with a `JourneyView`, or `{ kind: "denied", reason }`.
 - `copy` (`RequestCopy`): `denied`, the denied state's word. With `onApprove` and `onDeny(reason)` it is `RequestCopy & DecisionCopy`, which adds `approve` and `deny` (the buttons) and `denyForm` with the popover's `title(view)` and `note(view)`, the `reason` field's label and `placeholder`, and the `cancel` and `submit` buttons. The types refuse one without the others.
-- `flipKey`, `href` and `onOpen` work as on `JourneyRow`.
+- `flipKey`, `href`, `link` and `onOpen` work as on `JourneyRow`: the link covers the row, and **Deny** and **Approve** stay their own targets.
 
 ```tsx
 import type { ReactNode } from "react";
@@ -1527,7 +1530,7 @@ export function RequestRowExample({ approve, deny }: { approve: () => void; deny
 import { Poster, type PosterProps, type PosterView } from "@jatassi/kit/features";
 ```
 
-A Library poster that is a link, with a mark on the art that says what the Work needs. The mark is a ring filled to the progress or to the share met, with the percent while something runs. A failed Work shows a red dot and its failure. Hover or focus opens the mark to the full line. A complete Work shows no mark.
+A Library poster that is a link, with a mark on the art that says what the Work needs. The mark is a small pie filled to the progress or to the share met, with the percent while something runs. A failed Work shows a red dot and its failure. Hover or focus opens the mark to the full line. A complete Work shows no mark, and nor does one with nothing met and nothing running, so put its state in a caption under the poster and in `label`.
 
 - `view` (`PosterView`): `id`, `title`, `year` (`null` when the year isn't known), `art`, `tone` (`failed`, `downloading`, `importing`, `converting`, `missing` or `complete`), `met` (the share met, 0 to 1), `progress` (0 to 1 while something runs, else `null`), `line` (the full line the mark opens to, such as "Downloading 42%" or "Import failed", or `null`), and `label` (the link's accessible name, which carries the status).
 - `href` is the link's target. `onOpen` runs on a plain click.
@@ -1735,7 +1738,7 @@ export function LongSeason({ view, copy, box }: { view: SeasonView; copy: Season
 import { EpisodeStrip, type CellStatus, type EpisodeStripProps, type StripCell, type StripCopy, type StripGroup } from "@jatassi/kit/features";
 ```
 
-A strip of cells, one per episode, coloured by status. In a group of more than 24 cells, a run of 4 or more with the same status folds into one segment. Each segment has a tooltip. `groups` is a list of `StripGroup` (a list of `StripCell`), drawn side by side with a gap between groups. A `StripCell` has `key`, `code`, `title`, `status` (`CellStatus`: `failed`, `missing`, `downloading`, `importing`, `converting`, `upgradable`, `unreleased` or `met`), `word`, `progress` and `monitored`. `label` is the strip's accessible name. Changed cells ripple. `copy` (`StripCopy`) names a folded segment: `range(first, last)` is its heading and `count(cells, word)` its status.
+A strip of cells, one per episode, coloured by status. A cell is at most 24 px wide, so a short season reads as separate episodes and not as a progress bar, and the strip leaves the rest of its width empty. In a group of more than 24 cells, a run of 4 or more with the same status folds into one segment. Each segment has a tooltip with its heading and `word`, which is where a person learns what each cell's look means, so make `word` name the state ("Not out yet · Jan 15", "Not in the library"). `groups` is a list of `StripGroup` (a list of `StripCell`), drawn side by side with a gap between groups. A `StripCell` has `key`, `code`, `title`, `status` (`CellStatus`: `failed`, `missing`, `downloading`, `importing`, `converting`, `upgradable`, `unreleased` or `met`), `word`, `progress` and `monitored`. `label` is the strip's accessible name. Changed cells ripple. `copy` (`StripCopy`) names a folded segment: `range(first, last)` is its heading and `count(cells, word)` its status.
 
 ```tsx
 import type { ReactNode } from "react";

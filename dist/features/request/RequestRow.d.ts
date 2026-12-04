@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
 import type { ArtworkId } from "../../artwork/types";
+import { type TitleLink } from "../journey/JourneyRow";
 import type { JourneyView } from "../journey/types";
 export type RequestState = {
     kind: "pending";
@@ -48,8 +49,6 @@ type Deciding = {
 export type RequestRowProps = {
     view: RequestView;
     flipKey?: string | undefined;
-    href?: string | undefined;
-    onOpen?: (() => void) | undefined;
-} & (Viewing | Deciding);
+} & TitleLink & (Viewing | Deciding);
 export declare function RequestRow(props: RequestRowProps): ReactNode;
 export {};

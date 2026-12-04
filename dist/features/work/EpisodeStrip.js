@@ -49,14 +49,14 @@ function useRipple(groups) {
 function EpisodeStrip({ groups, label, copy, className }) {
 	const segs = groups.map((g) => fold(g));
 	const delays = useRipple(segs);
-	const span = (seg) => ({ flexGrow: seg.cells.length });
+	const span = (cells) => ({ "--n": cells });
 	return /* @__PURE__ */ jsx("div", {
 		className: cx("wk-strip", className),
 		role: "group",
 		"aria-label": label,
 		children: segs.map((g, i) => /* @__PURE__ */ jsx("span", {
 			className: "wk-strip-group",
-			style: { flexGrow: g.reduce((n, s) => n + s.cells.length, 0) },
+			style: span(g.reduce((n, s) => n + s.cells.length, 0)),
 			children: g.map((seg) => /* @__PURE__ */ jsx(Tooltip, {
 				content: /* @__PURE__ */ jsxs("span", {
 					className: "wk-tip",
@@ -71,7 +71,7 @@ function EpisodeStrip({ groups, label, copy, className }) {
 				}),
 				children: /* @__PURE__ */ jsx("span", {
 					className: "wk-hit",
-					style: span(seg),
+					style: span(seg.cells.length),
 					role: "img",
 					"aria-label": `${head(seg, copy)}, ${word(seg, copy)}`,
 					children: /* @__PURE__ */ jsx(Bar, {
