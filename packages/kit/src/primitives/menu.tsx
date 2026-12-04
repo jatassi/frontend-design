@@ -9,7 +9,7 @@ import {
   MenuItemIndicator,
   MenuSeparator as BaseSeparator,
 } from "@ui-sdk/react/menu";
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useId } from "react";
 import { Icon, type IconName } from "../icons";
 import { pageBody } from "./body";
 import { cx } from "./cx";
@@ -34,26 +34,53 @@ export function MenuContent({ className, sideOffset = 6, ...rest }: Omit<Compone
 export interface MenuItemProps extends Omit<ComponentProps<typeof BaseItem>, "className" | "children"> {
   icon?: IconName | undefined;
   children: ReactNode;
+  description?: ReactNode | undefined;
   className?: string | undefined;
 }
 
-export function MenuItem({ icon, children, className, ...rest }: MenuItemProps): ReactNode {
+export interface MenuCheckboxItemProps extends Omit<ComponentProps<typeof BaseCheckboxItem>, "className" | "children"> {
+  children: ReactNode;
+  description?: ReactNode | undefined;
+  className?: string | undefined;
+}
+
+function useItemText(children: ReactNode, description: ReactNode): { text: ReactNode; aria: { "aria-labelledby"?: string; "aria-describedby"?: string } } {
+  const id = useId();
+  if (!description) return { text: <span className="k-item-label">{children}</span>, aria: {} };
+  return {
+    text: (
+      <span className="k-item-text">
+        <span id={`${id}-label`} className="k-item-label">
+          {children}
+        </span>
+        <span id={`${id}-desc`} className="k-item-desc">
+          {description}
+        </span>
+      </span>
+    ),
+    aria: { "aria-labelledby": `${id}-label`, "aria-describedby": `${id}-desc` },
+  };
+}
+
+export function MenuItem({ icon, children, description, className, ...rest }: MenuItemProps): ReactNode {
+  const { text, aria } = useItemText(children, description);
   return (
-    <BaseItem className={cx("k-item", className)} {...rest}>
+    <BaseItem className={cx("k-item", className)} {...aria} {...rest}>
       {icon ? (
         <MenuItemIcon className="k-item-icon">
           <Icon name={icon} size={14} />
         </MenuItemIcon>
       ) : null}
-      <span className="k-item-label">{children}</span>
+      {text}
     </BaseItem>
   );
 }
 
-export function MenuCheckboxItem({ children, className, ...rest }: Omit<ComponentProps<typeof BaseCheckboxItem>, "className" | "children"> & Cls & { children: ReactNode }): ReactNode {
+export function MenuCheckboxItem({ children, description, className, ...rest }: MenuCheckboxItemProps): ReactNode {
+  const { text, aria } = useItemText(children, description);
   return (
-    <BaseCheckboxItem className={cx("k-item", className)} {...rest}>
-      <span className="k-item-label">{children}</span>
+    <BaseCheckboxItem className={cx("k-item", className)} {...aria} {...rest}>
+      {text}
       <MenuItemIndicator className="k-item-check">
         <Icon name="check" size={14} />
       </MenuItemIndicator>

@@ -16,6 +16,7 @@ export {
   MenuItem,
   MenuSeparator,
   MenuTrigger,
+  type MenuCheckboxItemProps,
   type MenuItemProps,
 } from "./menu";
 export { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "./popover";

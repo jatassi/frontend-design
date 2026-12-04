@@ -14,7 +14,7 @@ export {
   TrayRow, Table, tableTracks, sortRows, Facts, type Fact, type FactsProps, type SortDirection, type TableColumn, type TableColumns,
   type TableLayout, type TableProps, type TableRowProps, type TableSelection, type TableSort, type TableSpan, type AutocompleteGroup, type AutocompleteProps,
   type AutocompleteRow, type AvatarProps, type ButtonProps, type ButtonSize, type ButtonVariant, type CheckboxProps, type ChipProps, type DialogContentProps,
-  type EmptyStateProps, type FieldProps, type IconButtonProps, type InputProps, type LiveNumberProps, type MenuItemProps, type MeterProps,
+  type EmptyStateProps, type FieldProps, type IconButtonProps, type InputProps, type LiveNumberProps, type MenuCheckboxItemProps, type MenuItemProps, type MeterProps,
   type ProgressProps, type RadioProps, type ScrollAreaProps, type SegmentedOption, type SegmentedProps, type SelectOption, type SelectProps,
   type SheetContentProps, type SheetProps, type SkeletonProps, type SpinnerProps, type StandaloneCardProps, type Stat, type Status,
   type StatusMarkProps, type Step, type StepStatus, type SwitchProps, type TermProps, type ToastSpec, type ToastsProps, type ToastStatus, type TooltipProps, type TrayProps,

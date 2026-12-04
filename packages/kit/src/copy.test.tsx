@@ -312,7 +312,7 @@ const fixtures: Record<string, Fixture> = {
             <MenuGroup>
               <MenuGroupLabel>Werk</MenuGroupLabel>
               <MenuItem value="search" icon="search">Jetzt suchen</MenuItem>
-              <MenuCheckboxItem value="watch">Überwacht</MenuCheckboxItem>
+              <MenuCheckboxItem value="watch" description="Gehört zu einer Sammlung">Überwacht</MenuCheckboxItem>
             </MenuGroup>
             <MenuSeparator />
           </MenuContent>
