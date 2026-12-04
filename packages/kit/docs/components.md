@@ -21,7 +21,7 @@ import {
 
 `DesktopShell` fills the window: `topBar` across the top on the ground, then `sidebar` beside its `children`, which is an `InsetPanel`. `collapsed` narrows the sidebar from `--sidebar-w` to the `--rail-w` rail, fades the labels and shows each item's name as a tooltip. The window never scrolls; the panel does.
 
-- `TopBar` is the slim bar on the ground, `--topbar-h` tall. `brand` sits at the left, `search` (a `TopBarSearch`) at the right, and `children` after it: status words, a bell, the page's main action.
+- `TopBar` is the slim bar on the ground, `--topbar-h` tall. `brand` sits at the left, `search` at the right, and `children` after it: status words, a bell, the page's main action. `search` goes in a slot 300px wide that narrows when the bar runs out of room. A `TopBarSearch` or a field of your own, such as an `Autocomplete`, fills it.
 - `TopBarSearch` is the well that opens your command palette. It takes a `label`, an optional `shortcut` (a `Kbd`) and the button's props.
 - `Sidebar` is the column of the current object's pages, a `nav` named by `label`. Its `children` are `SidebarGroup` lists, with a `SidebarSeparator` between groups. `foot` sits below the nav and does not scroll with it, for a `SidebarToggle` and an account menu.
 - `SidebarItem` is one page: `icon`, `label` and `render`, the link element (a router link). `current` marks it as the current page when `render` does not set `aria-current` itself. `trailing` shows after the label (a count), `mark` sits on the icon in the rail only, `tooltip` replaces the label in the rail's tooltip, `backdrop` paints behind the item (a progress fill), and `nested` indents it under its parent. Put a parent's children in a nested `SidebarGroup` as its `children`.
@@ -1068,7 +1068,7 @@ export function TermExample(): ReactNode {
 import { toast, Toasts, type ToastSpec, type ToastsProps, type ToastStatus } from "@jatassi/kit";
 ```
 
-Frosted toasts at the bottom right, or along the top edge on a phone, that pile into a stack and fan out on hover. Built on UI SDK `Toast` (`toast.md`). Render `<Toasts label="Notifications" dismissLabel="Dismiss" />` once near the root: `label` names the region and `dismissLabel` names each close button. Call `toast(spec)` from anywhere. It returns the toast's id, and `toast.dismiss(id)` closes that toast.
+Frosted toasts at the bottom right, or along the top edge on a phone, that pile into a stack and fan out on hover. Built on UI SDK `Toast` (`toast.md`). Render `<Toasts label="Notifications" dismissLabel="Dismiss" />` once near the root: `label` names the region and `dismissLabel` names each close button. Call `toast(spec)` from anywhere. It returns the toast's id, and `toast.dismiss(id)` closes that toast. `lift` raises the desktop stack that many pixels while something floats over the bottom of the view, such as a bar of actions for picked rows, so the toasts don't cover it. A phone's stack sits at the top and ignores it.
 
 - `title`: terse, sentence case. `description`: one fact line.
 - `status` (`ToastStatus`): `ok` and `bad` show a status mark, `run` shows a spinner and stays until updated, `info` shows an info icon. Without a status, `icon` picks the icon.
@@ -1871,7 +1871,7 @@ A `TrayRow` that shows how a service is reachable, as a path of hops with a verd
 - `folded` draws one line, the title, kind, verdict and actions, with no hops, for a route that works and was tested.
 - `severity` is the problem's status, `bad` (the default) or `warn`.
 - `definition` is what the verdict means. The verdict is then a [`Term`](#term), and so are `kind` and `untested` when they have a `definition`.
-- `hops` are strings or `ExposureHop`s: a `label`, an optional `status` for its mark, an optional `result` that says the mark in words to a screen reader (read after the label, not shown) and an optional `note` under it. A hop's accessible name is its label, result and note in that order, so it always holds the words it shows. With no hops, the route draws one line, as `folded` does.
+- `hops` are strings or `ExposureHop`s: a `label`, an optional `status` for its mark, an optional `result` that says the mark in words to a screen reader (read after the label, not shown) and an optional `note` under it. A hop's accessible name is its label, result and note in that order, so it always holds the words it shows. With no hops, the route draws one line, as `folded` does. The hops stand in a row while their labels and notes fit side by side, and stack in a column, each note beside its label, when they don't, as seven hops do on a phone.
 - `path` names the hops: the picture's accessible name, or the list's when the hops are buttons.
 - `onFix` enables the fix button and `primary` makes it the view's ink button.
 
