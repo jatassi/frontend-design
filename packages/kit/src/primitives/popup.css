@@ -28,7 +28,7 @@
     padding: 6px 8px calc(10px + var(--safe-bottom));
     border-radius: var(--r-dialog) var(--r-dialog) 0 0;
     font-size: var(--fs-body);
-    --sheet-backdrop: var(--scrim);
+    --sheet-backdrop: var(--sheet-scrim);
   }
 
   .k-item {

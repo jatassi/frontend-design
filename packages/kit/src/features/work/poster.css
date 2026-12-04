@@ -44,18 +44,18 @@
     transition: scale var(--t-state) var(--ease), opacity var(--t-state) var(--ease-fade);
   }
   .wk-poster[data-mark="bottom"] .wk-mark { top: auto; bottom: 6px; transform-origin: bottom right; }
-  .wk-poster[data-tone="complete"] .wk-mark { scale: .8; opacity: 0; }
+  :is(.wk-poster[data-tone="complete"] .wk-mark, .wk-mark[data-empty]) { scale: .8; opacity: 0; }
 
-  .wk-mark-ring { flex: none; width: 12px; height: 12px; rotate: -90deg; }
-  .wk-mark-ring circle { fill: none; stroke-width: 1.8; }
-  .wk-mark-ring circle:first-child { stroke: color-mix(in oklch, var(--text) 26%, transparent); }
-  .wk-mark-ring circle:last-child {
+  .wk-mark-pie { flex: none; width: 12px; height: 12px; rotate: -90deg; }
+  .wk-mark-pie circle:first-child { fill: color-mix(in oklch, var(--text) 22%, transparent); }
+  .wk-mark-pie circle:last-child {
+    fill: none;
     stroke: var(--text);
+    stroke-width: 6;
     stroke-dasharray: 100;
-    stroke-linecap: round;
     transition: stroke-dashoffset var(--t-state) var(--ease), stroke var(--t-state) var(--ease-fade);
   }
-  .wk-poster:is([data-tone="downloading"], [data-tone="importing"], [data-tone="converting"]) .wk-mark-ring circle:last-child { stroke: var(--tone); }
+  .wk-poster:is([data-tone="downloading"], [data-tone="importing"], [data-tone="converting"]) .wk-mark-pie circle:last-child { stroke: var(--tone); }
   .wk-mark-dot { flex: none; width: 12px; height: 12px; border: 2px solid transparent; border-radius: var(--r-pill); background: var(--bad) content-box; }
 
   .wk-fold {

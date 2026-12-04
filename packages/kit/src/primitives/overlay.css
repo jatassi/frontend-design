@@ -1,4 +1,8 @@
 @layer kit {
+  /* A bottom sheet's frost lets the tab bar's words through at the screen's
+     edge, so under a phone sheet the scrim is solid over the tab bar's band. */
+  :root { --sheet-scrim: linear-gradient(var(--scrim), var(--scrim)), linear-gradient(to top, var(--ground) calc(var(--m-tabbar-h) + var(--safe-bottom)), transparent 0); }
+
   .k-pop {
     width: min(280px, var(--available-width, 280px));
     padding: 14px;
@@ -11,7 +15,7 @@
     overflow-y: auto;
     padding: 18px 16px calc(16px + var(--safe-bottom));
     border-radius: var(--r-dialog) var(--r-dialog) 0 0;
-    --sheet-backdrop: var(--scrim);
+    --sheet-backdrop: var(--sheet-scrim);
   }
 
   :is([data-slot="drawer-viewport"], [data-slot="menu-viewport"], [data-slot="select-viewport"], [data-slot="popover-viewport"]):has(> [data-closed]) { pointer-events: none !important; }
@@ -54,6 +58,7 @@
   .k-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 
   .k-sheet-backdrop { position: fixed; inset: 0; background: var(--scrim); }
+  :root[data-device="phone"] .k-sheet-backdrop { background: var(--sheet-scrim); }
 
   .k-sheet {
     display: flex;

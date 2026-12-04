@@ -67,12 +67,12 @@ function useRipple(groups: readonly Segment[][]): Map<string, number> {
 export function EpisodeStrip({ groups, label, copy, className }: EpisodeStripProps): ReactNode {
   const segs = groups.map((g) => fold(g));
   const delays = useRipple(segs);
-  const span = (seg: Segment): CSSProperties => ({ flexGrow: seg.cells.length });
+  const span = (cells: number): CSSProperties => ({ "--n": cells }) as CSSProperties;
 
   return (
     <div className={cx("wk-strip", className)} role="group" aria-label={label}>
       {segs.map((g, i) => (
-        <span key={i} className="wk-strip-group" style={{ flexGrow: g.reduce((n, s) => n + s.cells.length, 0) }}>
+        <span key={i} className="wk-strip-group" style={span(g.reduce((n, s) => n + s.cells.length, 0))}>
           {g.map((seg) => (
             <Tooltip
               key={seg.key}
@@ -84,7 +84,7 @@ export function EpisodeStrip({ groups, label, copy, className }: EpisodeStripPro
                 </span>
               }
             >
-              <span className="wk-hit" style={span(seg)} role="img" aria-label={`${head(seg, copy)}, ${word(seg, copy)}`}>
+              <span className="wk-hit" style={span(seg.cells.length)} role="img" aria-label={`${head(seg, copy)}, ${word(seg, copy)}`}>
                 <Bar seg={seg} delay={delays.get(seg.key) ?? 0} />
               </span>
             </Tooltip>

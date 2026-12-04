@@ -1,8 +1,9 @@
 @layer kit {
   .wk-strip { display: flex; align-items: center; width: 100%; min-width: 0; gap: 6px; }
-  .wk-strip-group { display: flex; align-items: center; flex-basis: 0; min-width: 0; gap: 2px; }
+  .wk-strip-group, .wk-hit { flex: var(--n) 1 0; max-width: calc(var(--n) * 24px + (var(--n) - 1) * 2px); }
+  .wk-strip-group { display: flex; align-items: center; min-width: 0; gap: 2px; }
 
-  .wk-hit { display: flex; align-items: center; flex-basis: 0; min-width: 2px; height: 22px; cursor: default; }
+  .wk-hit { display: flex; align-items: center; min-width: 2px; height: 22px; cursor: default; }
 
   :is(.wk-cell, .wk-dot)[data-status] {
     --cell: color-mix(in oklch, var(--text) 78%, transparent);
