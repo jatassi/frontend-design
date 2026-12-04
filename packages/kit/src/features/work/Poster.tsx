@@ -26,16 +26,17 @@ function Fold({ shown, children }: { shown: "rest" | "more" | "both"; children: 
 function Mark({ view }: { view: PosterView }): ReactNode {
   const value = view.progress ?? view.met;
   const failed = view.tone === "failed";
+  const empty = !failed && view.progress === null && view.met === 0;
   const rest = failed ? view.line : view.progress !== null ? percent(view.progress) : null;
   const more = failed ? null : view.line;
   return (
-    <span className="wk-mark" aria-hidden="true">
+    <span className="wk-mark" data-empty={empty || undefined} aria-hidden="true">
       {failed ? (
         <span className="wk-mark-dot" />
       ) : (
-        <svg className="wk-mark-ring" viewBox="0 0 12 12">
-          <circle cx="6" cy="6" r="4.4" pathLength="100" />
-          <circle cx="6" cy="6" r="4.4" pathLength="100" style={{ strokeDashoffset: 100 - value * 100 }} />
+        <svg className="wk-mark-pie" viewBox="0 0 12 12">
+          <circle cx="6" cy="6" r="6" />
+          <circle cx="6" cy="6" r="3" pathLength="100" style={{ strokeDashoffset: 100 - value * 100 }} />
         </svg>
       )}
       {rest ? <Fold shown={more ? "rest" : "both"}>{rest}</Fold> : null}

@@ -46,6 +46,21 @@ describe("Poster", () => {
   });
 });
 
+describe("Poster mark", () => {
+  it.each<[string, Partial<PosterView>, boolean]>([
+    ["nothing met and nothing running", { tone: "missing", met: 0 }, false],
+    ["part met", { tone: "missing", met: 0.5 }, true],
+    ["running from nothing", { tone: "downloading", met: 0, progress: 0 }, true],
+    ["failed", { tone: "failed", met: 0, line: "Import failed" }, true],
+    ["complete", { tone: "complete", met: 1 }, false],
+  ])("with %s, shows a mark: %s", async (_, change, shown) => {
+    await show(<Poster view={{ ...view, ...change }} href="/works/w" />);
+    const mark = document.querySelector(".wk-mark");
+    const hidden = mark?.hasAttribute("data-empty") === true || document.querySelector(".wk-poster")?.getAttribute("data-tone") === "complete";
+    expect(!hidden).toBe(shown);
+  });
+});
+
 describe("WorkHero", () => {
   const hero = { title: "Violet Hour", facts: "2024", overview: "", art: null, failed: false, chips: [] };
   it.each<[WorkHeroProps["titleLevel"], string, string | null]>([

@@ -1,3 +1,4 @@
+import { renderElement, type RenderProp } from "@ui-sdk/react/primitive";
 import { useRef, type ReactNode } from "react";
 import { Artwork } from "../../artwork/Artwork";
 import { AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger } from "../../primitives/alert-dialog";
@@ -10,12 +11,18 @@ import { StageTrack } from "./StageTrack";
 import { Swap } from "./Swap";
 import type { JourneyCopy, JourneyFailure, JourneyTone, JourneyView } from "./types";
 
-export interface JourneyRowProps {
+/** Where a row's title leads. The link covers the whole row. */
+export interface TitleLink {
+  href?: string | undefined;
+  /** The link element, such as a router's link. Its own props win over the kit's, so it can carry its own target and `href` can be left out. */
+  link?: RenderProp | undefined;
+  onOpen?: (() => void) | undefined;
+}
+
+export interface JourneyRowProps extends TitleLink {
   view: JourneyView;
   copy: JourneyCopy;
   flipKey?: string | undefined;
-  href?: string | undefined;
-  onOpen?: (() => void) | undefined;
   onSearchAgain?: (() => void) | undefined;
   onBlocklist?: (() => void) | undefined;
 }
@@ -24,14 +31,9 @@ export function useActionSize(): ButtonSize {
   return useEnv().device === "phone" ? "md" : "sm";
 }
 
-export function JourneyTitle({ title, href, onOpen }: { title: string; href?: string | undefined; onOpen?: (() => void) | undefined }): ReactNode {
-  return href ? (
-    <a className="jr-title" href={href} onClick={onOpen}>
-      {title}
-    </a>
-  ) : (
-    <span className="jr-title">{title}</span>
-  );
+export function JourneyTitle({ title, href, link, onOpen }: { title: string } & TitleLink): ReactNode {
+  if (href === undefined && link === undefined) return <span className="jr-title">{title}</span>;
+  return renderElement("a", { className: "jr-title", href, onClick: onOpen, children: title }, link);
 }
 
 function Mark({ tone }: { tone: JourneyTone }): ReactNode {
@@ -104,14 +106,14 @@ function Failure({ open, failure, copy, onSearchAgain, onBlocklist }: { open: bo
   );
 }
 
-export function JourneyRow({ view, copy, flipKey = view.key, href, onOpen, onSearchAgain, onBlocklist }: JourneyRowProps): ReactNode {
+export function JourneyRow({ view, copy, flipKey = view.key, href, link, onOpen, onSearchAgain, onBlocklist }: JourneyRowProps): ReactNode {
   const open = view.tone === "failed" && view.failure !== null;
   return (
     <div className="jr" data-flip-key={flipKey} data-tone={view.tone} data-open={open || undefined}>
       <div className="jr-top">
         <Artwork className="jr-art" id={view.art} title={view.title} />
         <div className="jr-main">
-          <JourneyTitle title={view.title} href={href} onOpen={onOpen} />
+          <JourneyTitle title={view.title} href={href} link={link} onOpen={onOpen} />
           <span className="jr-facts">{view.facts}</span>
         </div>
         <div className="jr-journey">

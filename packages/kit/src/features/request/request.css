@@ -18,6 +18,5 @@
     .rq .jr-top .jr-side:not(:has(.k-btn, .k-chip)) { display: none; }
     .rq-side { justify-items: start; }
     .rq-decide { flex-direction: row-reverse; gap: 8px; }
-    .rq-decide .k-btn::after { content: ""; position: absolute; inset: -7px -2px; }
   }
 }

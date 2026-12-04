@@ -165,6 +165,7 @@ These adapt on their own:
 - Every bottom sheet is as tall as its content, up to the screen's height less the top safe area, and scrolls inside past that. A short menu, confirm or form takes only the room it needs and never fills the screen.
 - `CommandPalette` is a float on desktop and a full sheet on phones.
 - Action buttons inside `JourneyRow` and `RequestRow` are `sm` on desktop and `md` on phones.
+- On a touch screen, buttons of either size, icon buttons, segmented items, switches, checkboxes, radios and their labels take taps across at least 44 px without growing. A `JourneyRow` or `RequestRow` with a link opens from a tap anywhere on the row.
 - A `SeasonSection` matrix is a table on desktop and one card per episode on phones.
 - `Stats` drops to two columns, and light reaches less far.
 

@@ -5,7 +5,7 @@ import { Button } from "../../primitives/button";
 import { Chip } from "../../primitives/chip";
 import { Field, Textarea } from "../../primitives/field";
 import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "../../primitives/popover";
-import { JourneyTitle, Narration, useActionSize } from "../journey/JourneyRow";
+import { JourneyTitle, Narration, useActionSize, type TitleLink } from "../journey/JourneyRow";
 import { StageTrack } from "../journey/StageTrack";
 import { Swap } from "../journey/Swap";
 import type { JourneyView } from "../journey/types";
@@ -46,9 +46,8 @@ type Deciding = { copy: RequestCopy & DecisionCopy; onApprove: () => void; onDen
 export type RequestRowProps = {
   view: RequestView;
   flipKey?: string | undefined;
-  href?: string | undefined;
-  onOpen?: (() => void) | undefined;
-} & (Viewing | Deciding);
+} & TitleLink &
+  (Viewing | Deciding);
 
 function Deny({ view, copy, onDeny }: { view: RequestView; copy: DecisionCopy; onDeny: (reason: string) => void }): ReactNode {
   const [open, setOpen] = useState(false);
@@ -126,14 +125,14 @@ function Side({ view, decide }: { view: RequestView; decide: Deciding | null }):
 }
 
 export function RequestRow(props: RequestRowProps): ReactNode {
-  const { view, copy, flipKey = view.key, href, onOpen } = props;
+  const { view, copy, flipKey = view.key, href, link, onOpen } = props;
   const decide = props.onApprove ? { copy: props.copy, onApprove: props.onApprove, onDeny: props.onDeny } : null;
   return (
     <div className="jr rq" data-flip-key={flipKey} data-state={view.state.kind}>
       <div className="jr-top">
         <Artwork className="jr-art" id={view.art} title={view.title} />
         <div className="jr-main">
-          <JourneyTitle title={view.title} href={href} onOpen={onOpen} />
+          <JourneyTitle title={view.title} href={href} link={link} onOpen={onOpen} />
           <span className="jr-facts">{view.facts}</span>
         </div>
         <div className="jr-journey">
