@@ -10,28 +10,40 @@ import { cx } from "../../primitives/cx.js";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 // src/features/nodes/exposure.tsx
 var same = (a, b) => a.length === b.length && a.every((p, i) => p.x === b[i]?.x && p.y === b[i]?.y);
-function useHopPoints(ref) {
-	const [points, setPoints] = useState([]);
+var minHopGap = 16;
+var fitsInRow = (host, width) => {
+	const hops = [...host.querySelectorAll(".er-hop")];
+	return hops.map((hop) => Math.max(0, ...[...hop.querySelectorAll("[data-hop-dot], .er-hop-label, .er-hop-note")].map((e) => e.getBoundingClientRect().width))).reduce((sum, w) => sum + w, 0) + minHopGap * (hops.length - 1) <= width;
+};
+function useHopLayout(ref) {
+	const [layout, setLayout] = useState({
+		points: [],
+		stacked: false
+	});
 	useLayoutEffect(() => {
 		const host = ref.current;
 		if (!host) return;
 		const measure = () => {
 			const box = host.getBoundingClientRect();
-			const next = [...host.querySelectorAll("[data-hop-dot]")].map((dot) => {
+			const stacked = !fitsInRow(host, box.width);
+			const points = [...host.querySelectorAll("[data-hop-dot]")].map((dot) => {
 				const r = dot.getBoundingClientRect();
 				return {
 					x: Math.round(r.left + r.width / 2 - box.left),
 					y: Math.round(r.top + r.height / 2 - box.top)
 				};
 			});
-			setPoints((prev) => same(prev, next) ? prev : next);
+			setLayout((prev) => prev.stacked === stacked && same(prev.points, points) ? prev : {
+				points,
+				stacked
+			});
 		};
 		measure();
 		const ro = new ResizeObserver(measure);
 		ro.observe(host);
 		return () => ro.disconnect();
 	}, [ref]);
-	return points;
+	return layout;
 }
 function Reveal({ open, children }) {
 	const last = useRef(children);
@@ -88,7 +100,7 @@ function HopFace({ hop }) {
 var endOf = (i, count) => i === 0 ? "source" : i === count - 1 ? "far" : void 0;
 function Hops({ route, selected, onSelect }) {
 	const path = useRef(null);
-	const points = useHopPoints(path);
+	const { points, stacked } = useHopLayout(path);
 	const hops = route.hops.map(hopOf);
 	const line = /* @__PURE__ */ jsx("svg", {
 		className: "er-line",
@@ -100,6 +112,7 @@ function Hops({ route, selected, onSelect }) {
 		className: "er-path",
 		role: "img",
 		"aria-label": route.path,
+		"data-stacked": stacked || void 0,
 		children: [line, hops.map((hop, i) => /* @__PURE__ */ jsx("span", {
 			className: "er-hop",
 			"data-end": endOf(i, hops.length),
@@ -111,6 +124,7 @@ function Hops({ route, selected, onSelect }) {
 		className: "er-path",
 		role: "list",
 		"aria-label": route.path,
+		"data-stacked": stacked || void 0,
 		children: [line, hops.map((hop, i) => /* @__PURE__ */ jsx("span", {
 			className: "er-hop",
 			role: "listitem",

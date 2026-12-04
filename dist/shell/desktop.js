@@ -27,7 +27,10 @@ function TopBar({ brand, search, children }) {
 				children: brand
 			}),
 			/* @__PURE__ */ jsx("span", { className: "k-topbar-spacer" }),
-			search,
+			search ? /* @__PURE__ */ jsx("div", {
+				className: "k-topbar-find",
+				children: search
+			}) : null,
 			children ? /* @__PURE__ */ jsx("div", {
 				className: "k-topbar-end",
 				children

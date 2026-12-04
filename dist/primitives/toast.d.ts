@@ -20,6 +20,8 @@ export declare const toast: typeof show & {
 export interface ToastsProps {
     label: string;
     dismissLabel: string;
+    /** Keeps this many pixels at the bottom of the window clear of the desktop stack, such as for a bar floating there. */
+    clear?: number | undefined;
 }
-export declare function Toasts({ label, dismissLabel }: ToastsProps): ReactNode;
+export declare function Toasts({ label, dismissLabel, clear }: ToastsProps): ReactNode;
 export {};

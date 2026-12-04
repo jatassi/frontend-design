@@ -74,14 +74,16 @@ function KitToast({ type, icon, dismissLabel }) {
 		]
 	});
 }
-function Toasts({ label, dismissLabel }) {
+function Toasts({ label, dismissLabel, clear = 0 }) {
 	const side = useEnv().device === "phone" ? "top" : "bottom";
+	const style = { "--toasts-clear": `${side === "bottom" ? clear : 0}px` };
 	return /* @__PURE__ */ jsx(ToastRegion, {
 		toaster,
 		side,
 		align: "end",
 		maxVisible: 4,
 		className: "k-toasts",
+		style,
 		"aria-label": label,
 		children: (t) => /* @__PURE__ */ jsx(KitToast, {
 			type: t.type,
