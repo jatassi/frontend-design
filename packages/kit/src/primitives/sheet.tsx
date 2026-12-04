@@ -40,11 +40,12 @@ export interface SheetContentProps extends Omit<ComponentProps<typeof DrawerCont
   handleLabel: string;
   description?: ReactNode;
   actions?: ReactNode;
+  foot?: ReactNode;
   className?: string | undefined;
   children?: ReactNode;
 }
 
-export function SheetContent({ title, handleLabel, description, actions, className, children, ...rest }: SheetContentProps): ReactNode {
+export function SheetContent({ title, handleLabel, description, actions, foot, className, children, ...rest }: SheetContentProps): ReactNode {
   const { device } = useEnv();
   return (
     <>
@@ -58,7 +59,10 @@ export function SheetContent({ title, handleLabel, description, actions, classNa
           </div>
           {actions}
         </header>
-        <div className="k-sheet-body">{children}</div>
+        <div className="k-sheet-body" data-foot={foot ? "" : undefined}>
+          {children}
+        </div>
+        {foot ? <div className="k-sheet-foot">{foot}</div> : null}
       </DrawerContent>
     </>
   );

@@ -6,6 +6,11 @@
   .rq-note { overflow: hidden; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
   .rq-side { justify-items: end; }
   .rq-decide { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+  .rq .jr-facts { white-space: normal; text-wrap: pretty; }
+
+  @media (min-width: 721px) {
+    .rq .jr-top { grid-template-columns: 28px minmax(0, 1.6fr) minmax(0, 1fr) auto; height: auto; min-height: var(--row); padding-block: 8px; }
+  }
 
   .rq-pop { width: min(300px, var(--available-width, 300px)); }
   .rq-form { display: grid; gap: 12px; }
